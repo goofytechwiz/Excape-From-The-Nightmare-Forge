@@ -151,6 +151,28 @@ for(let i=0;i<180;i++){
 floweringBushes.count=floweringBushCount;floweringBushes.instanceMatrix.needsUpdate=true;scene.add(floweringBushes);
 floweringBlooms.count=floweringBloomCount;floweringBlooms.instanceMatrix.needsUpdate=true;scene.add(floweringBlooms);
 paleBlooms.count=paleBloomCount;paleBlooms.instanceMatrix.needsUpdate=true;scene.add(paleBlooms);
+// DISTINCT GOTHIC TOPIARY: taller sculpted forms make the formal garden visible from the entrance.
+const topiaryMat=new THREE.MeshStandardMaterial({color:0x315333,roughness:1});
+const topiaryDarkMat=new THREE.MeshStandardMaterial({color:0x203b29,roughness:1});
+const topiaryCone=new THREE.InstancedMesh(new THREE.ConeGeometry(.72,1.85,9),topiaryMat,48);
+const topiaryCrown=new THREE.InstancedMesh(new THREE.SphereGeometry(.52,10,8),topiaryDarkMat,48);
+let topiaryCount=0;
+for(const bed of bedPositions){
+ for(const offset of [-1,1]){
+  const x=bed[0]+offset*bed[2]*.48,z=bed[1]+(offset>0?1:-1)*bed[3]*.25;
+  groundDummy.position.set(x,.98,z);groundDummy.scale.set(1,1,1);groundDummy.rotation.y=grassRand()*Math.PI;groundDummy.updateMatrix();topiaryCone.setMatrixAt(topiaryCount,groundDummy.matrix);
+  groundDummy.position.set(x,1.92,z);groundDummy.scale.set(.92,.92,.92);groundDummy.updateMatrix();topiaryCrown.setMatrixAt(topiaryCount,groundDummy.matrix);
+  topiaryCount++;
+ }
+}
+topiaryCone.count=topiaryCount;topiaryCone.instanceMatrix.needsUpdate=true;scene.add(topiaryCone);
+topiaryCrown.count=topiaryCount;topiaryCrown.instanceMatrix.needsUpdate=true;scene.add(topiaryCrown);
+// A few larger flower clusters create visible color accents between the clipped shrubs.
+const accentFlowerMat=new THREE.MeshStandardMaterial({color:0x987078,roughness:.9});
+const accentFlowers=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.19,1),accentFlowerMat,96);
+let accentCount=0;
+for(const bed of bedPositions){for(let j=0;j<8;j++){const a=grassRand()*Math.PI*2,r=.28+grassRand()*.48;groundDummy.position.set(bed[0]+Math.cos(a)*bed[2]*r,.52+grassRand()*.12,bed[1]+Math.sin(a)*bed[3]*r);groundDummy.scale.setScalar(.8+grassRand()*.6);groundDummy.updateMatrix();accentFlowers.setMatrixAt(accentCount++,groundDummy.matrix);}}
+accentFlowers.count=accentCount;accentFlowers.instanceMatrix.needsUpdate=true;scene.add(accentFlowers);
 // A narrow, consistent perimeter planting line frames the estate without invading paths.
 const borderMat=new THREE.MeshStandardMaterial({color:0x263c27,roughness:1});
 const borderGeo=new THREE.SphereGeometry(1,7,5);
