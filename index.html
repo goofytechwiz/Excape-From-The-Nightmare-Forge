@@ -27,7 +27,7 @@
 <div id="hud"><div class="top"><div class="chip"><div class="brand">EXCAPE FROM THE NIGHTMARE FORGE</div>CHAPTER ONE · THE MANOR GROUNDS</div><button class="action" id="pauseBtn" style="pointer-events:auto">Ⅱ</button></div><div class="bottom"><div class="stick" id="stick"><div class="nub" id="nub"></div></div><div class="hint">Drag the screen to look around · Use the pad to walk · Shift / RUN to sprint</div><div class="actions"><button class="action" id="run">RUN</button><button class="action" id="light">FLASHLIGHT</button></div></div></div>
 <div id="pause"><div style="text-align:center"><h2 style="color:#eee2c9;letter-spacing:.15em">PAUSED</h2><button id="resume">RETURN TO THE GROUNDS</button></div></div>
 <script type="module">
-import * as THREE from 'three';
+import * as THREE from "./engine/three.module.js";
 const loading=document.getElementById('loading');
 try{
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x111a1b);scene.fog=new THREE.FogExp2(0x111a1b,.009);
@@ -136,7 +136,8 @@ for(const x of [-4.3,4.3]){
  const cap=new THREE.Mesh(new THREE.SphereGeometry(.38,12,12),brassMat);cap.position.set(x,5.1,-24);scene.add(cap);
 }
 const foyerLight=new THREE.PointLight(0xb9844e,1.1,35);foyerLight.position.set(0,6,-10);scene.add(foyerLight);
-\n// Moon.
+
+// Moon.
 const moonMesh=new THREE.Mesh(new THREE.SphereGeometry(5,20,20),new THREE.MeshBasicMaterial({color:0xd8ded2}));moonMesh.position.set(-48,55,-105);scene.add(moonMesh);
 const flashlight=new THREE.SpotLight(0xffedce,0,34,Math.PI/7,.35,1.4);camera.add(flashlight);flashlight.position.set(0,-.1,0);flashlight.target.position.set(0,-.1,-1);camera.add(flashlight.target);scene.add(camera);
 let px=0,pz=72,yaw=0,pitch=0,started=false,paused=false,running=false,lightOn=false;
