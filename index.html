@@ -135,7 +135,9 @@ for(const x of [-4.3,4.3]){
  cylinder(x,2.5,-24,.2,5,brassMat);
  const cap=new THREE.Mesh(new THREE.SphereGeometry(.38,12,12),brassMat);cap.position.set(x,5.1,-24);scene.add(cap);
 }
-const foyerLight=new THREE.PointLight(0xd5b17b,2.4,42);foyerLight.position.set(0,6,-10);scene.add(foyerLight);\nconst foyerFill=new THREE.PointLight(0x9eaaa0,1.15,34);foyerFill.position.set(0,4.2,-20);scene.add(foyerFill);\nconst entryFill=new THREE.PointLight(0xb2a58a,1.1,26);entryFill.position.set(0,5,-3);scene.add(entryFill);
+const foyerLight=new THREE.PointLight(0xd5b17b,2.4,42);foyerLight.position.set(0,6,-10);scene.add(foyerLight);
+const foyerFill=new THREE.PointLight(0x9eaaa0,1.15,34);foyerFill.position.set(0,4.2,-20);scene.add(foyerFill);
+const entryFill=new THREE.PointLight(0xb2a58a,1.1,26);entryFill.position.set(0,5,-3);scene.add(entryFill);
 
 // FOYER DRESSING PASS: layered furniture, side-room entrances and architectural detail.
 const velvetMat=new THREE.MeshStandardMaterial({color:0x26302b,roughness:.94});
@@ -196,8 +198,7 @@ const upperGlow=new THREE.PointLight(0x9c7044,.65,24);upperGlow.position.set(0,8
 // Moon.
 const moonMesh=new THREE.Mesh(new THREE.SphereGeometry(5,20,20),new THREE.MeshBasicMaterial({color:0xd8ded2}));moonMesh.position.set(-48,55,-105);scene.add(moonMesh);
 const flashlight=new THREE.SpotLight(0xdce9e5,0,24,Math.PI/11,.52,1.1);camera.add(flashlight);flashlight.position.set(0,-.08,0);flashlight.target.position.set(0,-.12,-1);camera.add(flashlight.target);
-// A faint cone catches the manor mist, making the beam visible in the darkness.
-const beam=new THREE.Mesh(new THREE.ConeGeometry(2.25,28,24,1,true),new THREE.MeshBasicMaterial({color:0xc9d8d4,transparent:true,opacity:.055,depthWrite:false,side:THREE.DoubleSide}));beam.rotation.x=Math.PI/2;beam.position.set(0,-.08,-14);beam.visible=false;camera.add(beam);
+// The focused spotlight provides the beam; avoid a transparent cone mesh that looks like a rectangle.
 const flashlightGlow=new THREE.PointLight(0xdce9e5,0,2.2,2);flashlightGlow.position.set(0,-.12,-.25);camera.add(flashlightGlow);scene.add(camera);
 let px=0,pz=72,yaw=0,pitch=0,started=false,paused=false,running=false,lightOn=false;
 const radius=.42;
