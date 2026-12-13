@@ -211,6 +211,14 @@ const lanternFlame=new THREE.Mesh(new THREE.SphereGeometry(.105,12,12),lanternGl
 const lanternTop=new THREE.Mesh(new THREE.CylinderGeometry(.19,.15,.055,8),brassMat);lanternTop.position.set(.38,-.145,-.72);lanternVisual.add(lanternTop);
 const lanternBase=new THREE.Mesh(new THREE.CylinderGeometry(.17,.19,.055,8),brassMat);lanternBase.position.set(.38,-.535,-.72);lanternVisual.add(lanternBase);
 for(let i=0;i<4;i++){const a=i*Math.PI/2;const rail=new THREE.Mesh(new THREE.BoxGeometry(.025,.34,.025),brassMat);rail.position.set(.38+Math.cos(a)*.145,-.34,-.72+Math.sin(a)*.145);lanternVisual.add(rail)}
+// Visible spectral cone: does not depend on scene light calculations.
+const beamMaterial=new THREE.MeshBasicMaterial({color:0x8fffe0,transparent:true,opacity:.19,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending});
+const beamMesh=new THREE.Mesh(new THREE.ConeGeometry(2.65,12,32,1,true),beamMaterial);
+beamMesh.rotation.x=Math.PI/2;
+beamMesh.position.set(.38,-.34,-6.2);
+lanternVisual.add(beamMesh);
+const beamCore=new THREE.Mesh(new THREE.ConeGeometry(1.15,9,24,1,true),new THREE.MeshBasicMaterial({color:0xcaffef,transparent:true,opacity:.12,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
+beamCore.rotation.x=Math.PI/2;beamCore.position.set(.38,-.34,-4.8);lanternVisual.add(beamCore);
 lanternVisual.visible=false;
 const lanternDirection=new THREE.Vector3();
 let px=0,pz=72,yaw=0,pitch=0,started=false,paused=false,running=false,lanternOn=false;
