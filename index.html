@@ -115,8 +115,8 @@ for(const x of [-10.5,10.5])for(const z of [-7,-20]){
  cylinder(x,9.2,z,.88,.55,brassMat);
 }
 // Coffered ceiling beams and a dramatic central chandelier.
-for(let z=-5;z>-27;z-=5.5)box(0,9.75,z,31,.24,.28,darkWood);
-for(let x=-14;x<=14;x+=7)box(x,9.75,-14,.22,.24,25,darkWood);
+for(let z=-5;z>-27;z-=5.5)box(0,9.75,z,31,.24,.28,woodMat);
+for(let x=-14;x<=14;x+=7)box(x,9.75,-14,.22,.24,25,woodMat);
 cylinder(0,8.8,-13,.09,2.8,brassMat);
 for(let i=0;i<8;i++){
  const a=i*Math.PI/4,x=Math.cos(a)*2.15,z=-13+Math.sin(a)*2.15;
