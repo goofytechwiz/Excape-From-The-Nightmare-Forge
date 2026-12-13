@@ -222,7 +222,7 @@ lanternVisual.visible=false;
 const lanternDirection=new THREE.Vector3();
 let px=0,pz=2.2,yaw=0,pitch=0,started=false,paused=false,running=false,lanternOn=false;
 const radius=.42;
-function stairHeight(x,z){if(Math.abs(x)>4.15||z>-17.25||z<-24.25)return .08;const t=THREE.MathUtils.clamp((-z-17.25)/7,0,1);return .08+t*3.4}
+function stairHeight(x,z){if(Math.abs(x)>4.15||z>-17.25||z<-24.25)return .08;const t=THREE.MathUtils.clamp((-z-17.25)/7,0,1);return .08+t*3.52}
 let playerFloor=.08;
 function blocked(x,z,floor){if(x< -102||x>102||z< -102||z>102)return true;const head=floor+1.68;for(const o of obstacles){const qx=THREE.MathUtils.clamp(x,o.x-o.hx,o.x+o.hx),qz=THREE.MathUtils.clamp(z,o.z-o.hz,o.z+o.hz);if((x-qx)**2+(z-qz)**2<radius*radius&&floor<(o.top??Infinity)-.04&&head>(o.bottom??-Infinity)+.04)return true}return false}
 function move(dx,dz){const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.08));for(let i=0;i<n;i++){const nx=px+dx/n,nz=pz+dz/n;if(!blocked(nx,pz,playerFloor))px=nx;if(!blocked(px,nz,stairHeight(px,nz)))pz=nz;playerFloor=stairHeight(px,pz)}}
