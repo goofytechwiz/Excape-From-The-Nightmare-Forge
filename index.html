@@ -319,6 +319,73 @@ for(let z=-7;z>-26;z-=5.5)for(const x of [-7.2,7.2]){
 }
 const upperGlow=new THREE.PointLight(0x9c7044,.65,24);upperGlow.position.set(0,8,-22);scene.add(upperGlow);
 
+
+// FIRST INTERIOR EXPANSION: two accessible rooms branching from the grand foyer.
+// Partition walls leave broad, unobstructed door openings at the center of each room.
+const wingWallMat=new THREE.MeshStandardMaterial({color:0x51483c,roughness:.92});
+const libraryWoodMat=new THREE.MeshStandardMaterial({color:0x38271d,roughness:.86});
+const libraryLeatherMat=new THREE.MeshStandardMaterial({color:0x33231e,roughness:.95});
+const musicVelvetMat=new THREE.MeshStandardMaterial({color:0x39252b,roughness:.96});
+const roomRugMat=new THREE.MeshStandardMaterial({color:0x30201e,roughness:1});
+const bookSpines=[0x56352c,0x34413a,0x66513a,0x292e35,0x67443d].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.95}));
+for(const side of [-1,1]){
+ // The new interior walls sit inside the existing manor shell; the exterior is unchanged.
+ box(side*9.55,2.55,-7.9,.34,5.1,7.8,wingWallMat,true);
+ box(side*9.55,2.55,-20.95,.34,5.1,14.1,wingWallMat,true);
+ // Wide doorway lintel and carved stone jambs.
+ box(side*9.55,4.82,-14.05,.42,.48,4.35,brassMat,true);
+ for(const z of [-16.12,-11.98]){
+  box(side*9.55,2.45,z,.48,4.9,.42,stairWoodMat,true);
+  box(side*9.55,4.98,z,.62,.16,.58,stairGoldMat);
+ }
+ // Room threshold and a patterned rug just inside the doorway.
+ box(side*12.9,.11,-14.05,6.2,.035,4.15,roomRugMat);
+ for(let k=0;k<5;k++)box(side*12.9,.135,-15.55+k*.75,5.55,.018,.035,stairGoldMat);
+}
+// WEST: THE FORGOTTEN LIBRARY — tall shelves, reading table and scattered books.
+for(const z of [-7.4,-20.2]){
+ box(-15.35,2.25,z,1.05,4.5,6.1,libraryWoodMat,true);
+ for(let y=.65;y<4.25;y+=.9){
+  box(-14.78,y,z, .12,.11,5.85,stairGoldMat);
+  for(let k=0;k<10;k++){
+   const h=.42+((k*7+Math.round(Math.abs(z)))%5)*.09;
+   const book=new THREE.Mesh(new THREE.BoxGeometry(.24,h,.38),bookSpines[(k+Math.round(Math.abs(z)))%bookSpines.length]);
+   book.position.set(-14.86,y+.12+h/2,z-2.55+k*.55);book.castShadow=true;scene.add(book);
+  }
+ }
+}
+box(-12.65,.72,-8.4,3.5,.18,2.0,libraryWoodMat,true);
+for(const x of [-14,-11.3])for(const z of [-9.1,-7.7])box(x,.36,z,.13,.72,.13,stairWoodMat,true);
+box(-12.65,.84,-8.4,2.9,.07,1.55,libraryLeatherMat);
+for(let i=0;i<4;i++){const book=new THREE.Mesh(new THREE.BoxGeometry(.34,.12,.48),bookSpines[i]);book.position.set(-13.8+i*.65,.96,-8.4);scene.add(book)}
+// A high-backed reading chair and a small pool of amber lamplight.
+box(-12.7,.7,-18.1,1.5,.22,1.35,libraryLeatherMat,true);
+box(-12.7,1.45,-18.72,1.5,1.35,.2,libraryLeatherMat,true);
+for(const x of [-13.25,-12.15])box(x,.35,-18.1,.12,.7,.12,stairWoodMat,true);
+const libraryLamp=new THREE.PointLight(0xd59b5c,1.05,13);libraryLamp.position.set(-12.6,3.1,-9.4);scene.add(libraryLamp);
+// EAST: THE MUSIC SALON — a grand piano silhouette, velvet seating and portraits.
+box(13.55,.72,-8.3,3.8,.2,2.0,libraryWoodMat,true);
+box(13.55,1.2,-8.3,3.55,.72,1.78,darkMat,true);
+const pianoLid=new THREE.Mesh(new THREE.BoxGeometry(3.9,.12,2.05),libraryWoodMat);pianoLid.position.set(13.55,1.62,-8.3);pianoLid.rotation.z=-.08;scene.add(pianoLid);
+for(let k=0;k<18;k++)box(12.0+k*.18,1.58,-7.25,.13,.035,.72,k%3===0?stairGoldMat:wallMat);
+box(13.5,.68,-17.4,4.0,.22,1.5,agedWoodMat,true);
+box(13.5,1.28,-17.98,4.0,1.05,.24,musicVelvetMat,true);
+box(11.65,1.05,-17.4,.24,.85,1.5,musicVelvetMat,true);
+box(15.35,1.05,-17.4,.24,.85,1.5,musicVelvetMat,true);
+for(const x of [12,15])for(const z of [-17.9,-16.9])box(x,.32,z,.14,.64,.14,giltMat,true);
+for(const z of [-7.2,-19.9]){
+ box(16.05,3.7,z,.12,2.8,1.8,stairGoldMat);
+ box(15.97,3.7,z,.08,2.5,1.5,portraitMat);
+ box(15.9,3.7,z,.05,2.2,1.2,darkMat);
+}
+const musicLamp=new THREE.PointLight(0xc68c69,.9,13);musicLamp.position.set(13.2,3.6,-11.2);scene.add(musicLamp);
+const salonCool=new THREE.PointLight(0x8ca7a0,.45,10);salonCool.position.set(14.8,3.2,-20.5);scene.add(salonCool);
+// Doorway sconces mark the two new spaces without flooding the foyer with light.
+for(const side of [-1,1]){
+ const sconce=new THREE.PointLight(side<0?0xd6a15e:0xb88b79,.55,8);
+ sconce.position.set(side*10.2,3.1,-14.0);scene.add(sconce);
+}
+
 // Moon.
 const moonMesh=new THREE.Mesh(new THREE.SphereGeometry(5,20,20),new THREE.MeshBasicMaterial({color:0xd8ded2}));moonMesh.position.set(-48,55,-105);scene.add(moonMesh);
 // Cursed Lantern: a real forward-facing spotlight plus a close-range glow.
