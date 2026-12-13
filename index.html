@@ -34,7 +34,7 @@ const scene=new THREE.Scene();scene.background=new THREE.Color(0x111a1b);scene.f
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,260);scene.add(camera);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xb9c7c4,0x34362d,1.55));
-const moon=new THREE.DirectionalLight(0xb9c9d0,1.25);moon.position.set(-35,55,-20);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);scene.add(moon);
+const moon=new THREE.DirectionalLight(0xb9c9d0,1.25);moon.position.set(-35,55,-20);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);moon.shadow.bias=-0.0002;moon.shadow.normalBias=0.025;scene.add(moon);
 const warm=new THREE.PointLight(0xb77b43,2.1,38);warm.position.set(0,5,-19);scene.add(warm);
 const groundMat=new THREE.MeshStandardMaterial({color:0x304a32,roughness:1});
 const pathMat=new THREE.MeshStandardMaterial({color:0x56564b,roughness:.96});
@@ -63,7 +63,7 @@ const obstacles=[];
 function box(x,y,z,w,h,d,mat,collide=false){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);if(collide)obstacles.push({x,z,hx:w/2,hz:d/2});return m}
 function glow(x,y,z,color,intensity,distance){const l=new THREE.PointLight(color,intensity,distance);l.position.set(x,y,z);scene.add(l);return l}
 // Dark estate ground and a broken approach visible through the open front portico.
-box(0,-.55,8,220,1.1,220,groundMat);
+box(0,-.6,8,220,1.1,220,groundMat);
 const forecourt=box(0,-.005,27,15,.08,38,pathMat);
 for(let i=0;i<12;i++){const slab=box((i%2?1:-1)*.55,.045,43-i*2.8,5.8,.07,2.25,i%3?stoneMat:trimMat);slab.rotation.y=(i%2?.025:-.025)}
 for(const side of [-1,1]){
@@ -74,9 +74,9 @@ for(const side of [-1,1]){
  }
 }
 // Manor floor: one continuous stone foundation with a clear central route.
-box(0,-.18,-10,39,.36,39,floorMat);
-box(0,.025,-10,7.6,.055,34,carpetMat);
-for(let z=5;z>-27;z-=2.3){box(0,.06,z,7.2,.025,.055,trimMat)}
+box(0,-.10,-10,39,.36,39,floorMat);
+box(0,.08,-10,7.6,.04,34,carpetMat);
+for(let z=5;z>-27;z-=2.3){box(0,.10,z,7.2,.025,.055,trimMat)}
 // Tall outer walls. The front is deliberately open in the middle as a grand entrance.
 box(-19,5.6,-10,.8,11.2,38,wallMat,true);
 box(19,5.6,-10,.8,11.2,38,wallMat,true);
