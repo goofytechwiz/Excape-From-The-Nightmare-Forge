@@ -39,6 +39,7 @@ const warm=new THREE.PointLight(0xb77b43,2.1,38);warm.position.set(0,5,-19);scen
 const groundMat=new THREE.MeshStandardMaterial({color:0x26372c,roughness:1});
 const pathMat=new THREE.MeshStandardMaterial({color:0x56564b,roughness:.96});
 const stoneMat=new THREE.MeshStandardMaterial({color:0x4a4a43,roughness:.95});
+const brassMat=new THREE.MeshStandardMaterial({color:0x98784b,metalness:.58,roughness:.4});
 const wallMat=new THREE.MeshStandardMaterial({color:0x77766c,roughness:.9});
 const roofMat=new THREE.MeshStandardMaterial({color:0x252c2a,roughness:.92});
 const darkMat=new THREE.MeshStandardMaterial({color:0x101715,roughness:.8});
@@ -189,7 +190,6 @@ for(const x of [-6,6]){cylinder(x,1.8,22,.13,3.6,metalMat,true);const lamp=new T
 // GRAND FOYER: marble runner, carved columns, wall panels, portraits and chandeliers.
 const marbleMat=new THREE.MeshStandardMaterial({color:0x55564f,roughness:.38});
 const woodMat=new THREE.MeshStandardMaterial({color:0x30251d,roughness:.82});
-const brassMat=new THREE.MeshStandardMaterial({color:0x98784b,metalness:.58,roughness:.4});
 const glassMat=new THREE.MeshStandardMaterial({color:0x14252a,emissive:0x101b20,roughness:.25});
 const portraitMat=new THREE.MeshStandardMaterial({color:0x30251f,roughness:1});
 const rugMat=new THREE.MeshStandardMaterial({color:0x382321,roughness:1});
