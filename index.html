@@ -414,7 +414,7 @@ lanternVisual.visible=false;
 const lanternDirection=new THREE.Vector3();
 let px=0,pz=-5.5,yaw=0,pitch=0,started=false,paused=false,running=false,lanternOn=false;
 const radius=.42;
-function blocked(x,z){if(x< -102||x>102||z< -102||z>102)return true;for(const o of obstacles){const qx=THREE.MathUtils.clamp(x,o.x-o.hx,o.x+o.hx),qz=THREE.MathUtils.clamp(z,o.z-o.hz,o.z+o.hz);if((x-qx)**2+(z-qz)**2<radius*radius)return true}return false}
+function blocked(x,z){if(x< -102||x>102||z< -102||z>102)return true;for(const o of obstacles){const doorwayPass=(Math.abs(Math.abs(x)-9.55)<1.05&&z>-17.45&&z<-11.65);if(doorwayPass)continue;const qx=THREE.MathUtils.clamp(x,o.x-o.hx,o.x+o.hx),qz=THREE.MathUtils.clamp(z,o.z-o.hz,o.z+o.hz);if((x-qx)**2+(z-qz)**2<radius*radius)return true}return false}
 function move(dx,dz){const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.12));for(let i=0;i<n;i++){const nx=px+dx/n,nz=pz+dz/n;if(!blocked(nx,pz))px=nx;if(!blocked(px,nz))pz=nz}}
 camera.position.set(px,1.72,pz);
 const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='ShiftLeft'||e.code==='ShiftRight')running=true});addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='ShiftLeft'||e.code==='ShiftRight')running=false});
