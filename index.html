@@ -126,6 +126,60 @@ for(let i=0;i<8;i++){
  const glow=new THREE.PointLight(0xd59a56,.65,12);glow.position.set(x,6.8,z);scene.add(glow);
 }
 const chandelierRing=new THREE.Mesh(new THREE.TorusGeometry(2.35,.11,8,32),brassMat);chandelierRing.rotation.x=Math.PI/2;chandelierRing.position.set(0,7.45,-13);scene.add(chandelierRing);
+
+// GRAND STAIRCASE DETAIL PASS: stone nosings, carved balustrades and a gallery landing.
+const stairEdgeMat=new THREE.MeshStandardMaterial({color:0x77756b,roughness:.72});
+const stairWoodMat=new THREE.MeshStandardMaterial({color:0x241d19,roughness:.72});
+const stairGoldMat=new THREE.MeshStandardMaterial({color:0xa58755,metalness:.66,roughness:.36});
+// Fine brass nosing on every tread makes each rise legible in the low light.
+for(let i=0;i<8;i++){
+ const z=-21.53-i*.48, width=8+i*.55, y=.405+i*.48;
+ box(0,y,z,width,.055,.08,stairEdgeMat);
+}
+// Carved side stringers follow the incline instead of leaving the steps as a bare block stack.
+function slopedRail(x1,y1,z1,x2,y2,z2,r,mat){
+ const a=new THREE.Vector3(x1,y1,z1),b=new THREE.Vector3(x2,y2,z2),delta=new THREE.Vector3().subVectors(b,a);
+ const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,delta.length(),10),mat);
+ m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;
+}
+for(const side of [-1,1]){
+ const x0=side*4.45,x1=side*6.8;
+ slopedRail(x0,1.35,-21.65,x1,4.75,-25.45,.105,stairWoodMat);
+ slopedRail(x0,1.43,-21.65,x1,4.83,-25.45,.045,stairGoldMat);
+ // Repeated turned balusters, spaced along the sloping handrail.
+ for(let i=0;i<8;i++){
+  const t=(i+.35)/8,x=side*(4.45+(6.8-4.45)*t),z=-21.65-3.8*t,y=1.35+3.4*t;
+  const post=new THREE.Mesh(new THREE.CylinderGeometry(.055,.075,.72,10),stairGoldMat);
+  post.position.set(x,y-.34,z);post.castShadow=true;scene.add(post);
+  const collar=new THREE.Mesh(new THREE.SphereGeometry(.105,10,8),stairWoodMat);
+  collar.position.set(x,y-.15,z);scene.add(collar);
+ }
+ // Heavy carved newel posts at the foot and crown of each rail.
+ for(const p of [{x:x0,y:1.05,z:-21.65},{x:x1,y:4.35,z:-25.45}]){
+  const post=new THREE.Mesh(new THREE.CylinderGeometry(.2,.25,.95,12),stairWoodMat);post.position.set(p.x,p.y,p.z);post.castShadow=true;scene.add(post);
+  const finial=new THREE.Mesh(new THREE.SphereGeometry(.25,12,10),stairGoldMat);finial.position.set(p.x,p.y+.58,p.z);scene.add(finial);
+ }
+}
+// Upper landing and a dark gallery wall give the staircase a clear destination.
+box(0,3.82,-27.05,13.4,.28,3.2,stoneMat);
+box(0,5.65,-28.05,13.2,3.6,.35,wallMat);
+box(0,7.65,-27.82,13.4,.18,.55,stairGoldMat);
+for(const side of [-1,1]){
+ box(side*6.35,4.65,-26.0,.18,1.65,2.1,stairWoodMat);
+ box(side*6.35,5.5,-26.0,.28,.12,2.25,stairGoldMat);
+}
+// A tall, cold stained-glass crest above the landing.
+box(0,6.55,-27.82,3.15,2.45,.12,brassMat);
+box(0,6.55,-27.73,2.82,2.12,.08,glassMat);
+box(0,6.55,-27.66,.09,2.12,.07,brassMat);
+box(0,6.55,-27.66,2.82,.09,.07,brassMat);
+const crest=new THREE.Mesh(new THREE.OctahedronGeometry(.72,0),new THREE.MeshStandardMaterial({color:0x31514a,emissive:0x173b34,emissiveIntensity:.8,metalness:.3,roughness:.35}));
+crest.position.set(0,6.55,-27.58);scene.add(crest);
+// Cold gallery lighting contrasts with the foyer's amber sconces.
+for(const side of [-1,1]){
+ const glint=new THREE.PointLight(0x8ab6aa,.75,12);glint.position.set(side*4.6,6.5,-26.5);scene.add(glint);
+}
+
 // Grand staircase silhouette at the far end of the foyer (walkable stair physics will follow).
 for(let i=0;i<8;i++){
  const z=-22-i*.48,y=.2+i*.24;
