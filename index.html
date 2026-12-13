@@ -44,7 +44,6 @@ const wallMat=new THREE.MeshStandardMaterial({color:0x77766c,roughness:.9});
 const roofMat=new THREE.MeshStandardMaterial({color:0x252c2a,roughness:.92});
 const darkMat=new THREE.MeshStandardMaterial({color:0x101715,roughness:.8});
 const metalMat=new THREE.MeshStandardMaterial({color:0x242c2a,metalness:.75,roughness:.4});
-const trunkMat=new THREE.MeshStandardMaterial({color:0x30271e,roughness:1});
 const leafMat=new THREE.MeshStandardMaterial({color:0x29432b,roughness:1});
 const mossMat=new THREE.MeshStandardMaterial({color:0x354333,roughness:1});
 function box(x,y,z,w,h,d,mat,collide=false){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);if(collide)obstacles.push({x,z,hx:w/2,hz:d/2});return m}
@@ -62,7 +61,6 @@ const evergreen=new THREE.MeshStandardMaterial({color:0x29482f,roughness:1});
 const flowerWine=new THREE.MeshStandardMaterial({color:0x895c69,roughness:.9});
 const flowerIvory=new THREE.MeshStandardMaterial({color:0xc2b58e,roughness:.9});
 const trunkMat=new THREE.MeshStandardMaterial({color:0x30271e,roughness:1});
-const leafMat=new THREE.MeshStandardMaterial({color:0x263f2b,roughness:1});
 const fountainStone=new THREE.MeshStandardMaterial({color:0x55584f,roughness:.9});
 const waterMat=new THREE.MeshStandardMaterial({color:0x183536,metalness:.3,roughness:.22});
 const groundDummy=new THREE.Object3D();
