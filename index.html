@@ -50,137 +50,103 @@ function box(x,y,z,w,h,d,mat,collide=false){const m=new THREE.Mesh(new THREE.Box
 const obstacles=[];
 function cylinder(x,y,z,r,h,mat,collide=false){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,9),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);if(collide)obstacles.push({x,z,hx:r,hz:r});return m}
 box(0,-.35,0,220,.7,220,groundMat);
-// OUTDOOR GROUND PASS: replace the featureless green slab with a subtly rolling,
-// mottled estate lawn. The low relief is visual only so existing movement stays level.
-const lawnGeo=new THREE.PlaneGeometry(220,220,96,96);
+// CHAPTER ONE GROUNDS — a clean, designed manor landscape.
+// Remove the previous blanket of oversized grass, ferns, moss and ground-cover instances.
+// Keep the walking surface level and open; detail is arranged in deliberate garden beds.
+const lawnGeo=new THREE.PlaneGeometry(220,220,64,64);
 lawnGeo.rotateX(-Math.PI/2);
 const lawnPos=lawnGeo.attributes.position;
 const lawnColors=[];
 for(let i=0;i<lawnPos.count;i++){
  const x=lawnPos.getX(i),z=lawnPos.getZ(i);
- const n=Math.sin(x*.19+Math.cos(z*.13)*1.7)*.026+Math.cos(z*.23-x*.11)*.018;
- lawnPos.setY(i,.012+n);
- const shade=.78+.13*Math.sin(x*.12+z*.17)+.08*Math.cos(x*.31-z*.21);
- lawnColors.push(.145*shade,.285*shade,.155*shade);
+ const shade=.94+.035*Math.sin(x*.09+z*.07)+.025*Math.cos(x*.15-z*.11);
+ lawnColors.push(.105*shade,.205*shade,.105*shade);
 }
 lawnGeo.setAttribute('color',new THREE.Float32BufferAttribute(lawnColors,3));
 lawnGeo.computeVertexNormals();
 const lawn=new THREE.Mesh(lawnGeo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}));
 lawn.receiveShadow=true;scene.add(lawn);
-// Thousands of tiny grass blades are batched into one draw call for mobile performance.
 let grassSeed=1907;
 function grassRand(){grassSeed=(grassSeed*1664525+1013904223)>>>0;return grassSeed/4294967296}
-const grassGeo=new THREE.ConeGeometry(.20,1.05,3);
-grassGeo.translate(0,.525,0);
-const grassMat=new THREE.MeshStandardMaterial({color:0x668c43,roughness:1});
-const grass=new THREE.InstancedMesh(grassGeo,grassMat,260000);
-grass.castShadow=false;grass.receiveShadow=false;
-const grassDummy=new THREE.Object3D();
-let grassCount=0;
-for(let i=0;i<260000;i++){
- const x=(grassRand()-.5)*206,z=(grassRand()-.5)*206;
- // Keep the main approach and manor entrance clear.
- if(Math.abs(x)<4.8&&z> -42&&z<72)continue;
- if(z< -1&&z> -32&&Math.abs(x)<19)continue;
- grassDummy.position.set(x,.025,z);
- grassDummy.rotation.y=grassRand()*Math.PI*2;
- const s=.82+grassRand()*1.28;grassDummy.scale.set(s,s,s);
- grassDummy.updateMatrix();grass.setMatrixAt(grassCount++,grassDummy.matrix);
+const groundDummy=new THREE.Object3D();
+// A restrained scatter of short grass tufts: the lawn remains clearly visible.
+const tuftGeo=new THREE.ConeGeometry(.075,.30,3);tuftGeo.translate(0,.15,0);
+const tuftMat=new THREE.MeshStandardMaterial({color:0x54743b,roughness:1});
+const tufts=new THREE.InstancedMesh(tuftGeo,tuftMat,28000);
+tufts.castShadow=false;tufts.receiveShadow=false;
+let tuftCount=0;
+for(let i=0;i<28000;i++){
+ const x=(grassRand()-.5)*204,z=(grassRand()-.5)*204;
+ if(Math.abs(x)<5.2&&z>-44&&z<74)continue;
+ if(z< -1&&z> -32&&Math.abs(x)<20)continue;
+ // Leave formal planting beds uncluttered so their shapes read clearly.
+ if((Math.abs(x-12)<4.8||Math.abs(x+12)<4.8)&&z>-42&&z<42)continue;
+ groundDummy.position.set(x,.018,z);
+ groundDummy.rotation.y=grassRand()*Math.PI*2;
+ const s=.55+grassRand()*.65;groundDummy.scale.set(s,s,s);
+ groundDummy.updateMatrix();tufts.setMatrixAt(tuftCount++,groundDummy.matrix);
 }
-grass.count=grassCount;grass.instanceMatrix.needsUpdate=true;scene.add(grass);
-// Dense, low woodland shrubs make the lawn read as a living estate rather than bare terrain.
-const shrubMat=new THREE.MeshStandardMaterial({color:0x29472b,roughness:1});
+tufts.count=tuftCount;tufts.instanceMatrix.needsUpdate=true;scene.add(tufts);
+// Curved-looking oval planting islands arranged as paired garden borders.
+const bedMat=new THREE.MeshStandardMaterial({color:0x292c20,roughness:1});
+const bedEdgeMat=new THREE.MeshStandardMaterial({color:0x59604a,roughness:1});
+const bedGeo=new THREE.CircleGeometry(1,40);bedGeo.rotateX(-Math.PI/2);
+const bedPositions=[
+ [-12,34,4.5,7.0],[12,34,4.5,7.0],
+ [-14,17,3.7,5.6],[14,17,3.7,5.6],
+ [-14,-4,4.0,6.5],[14,-4,4.0,6.5],
+ [-12,-25,4.5,6.2],[12,-25,4.5,6.2],
+ [-31,5,5.2,10.5],[31,5,5.2,10.5],
+ [-48,-18,5.5,12],[48,-18,5.5,12]
+];
+for(const [x,z,rx,rz] of bedPositions){
+ const edge=new THREE.Mesh(bedGeo,bedEdgeMat);edge.position.set(x,.028,z);edge.scale.set(rx+0.38,1,rz+0.38);edge.receiveShadow=true;scene.add(edge);
+ const bed=new THREE.Mesh(bedGeo,bedMat);bed.position.set(x,.04,z);bed.scale.set(rx,1,rz);scene.add(bed);
+}
+// Low clipped evergreen mounds, placed in small groups rather than across the whole lawn.
+const shrubMat=new THREE.MeshStandardMaterial({color:0x29452b,roughness:1});
 const shrubGeo=new THREE.IcosahedronGeometry(1,1);
-const shrubs=new THREE.InstancedMesh(shrubGeo,shrubMat,900);
+const shrubs=new THREE.InstancedMesh(shrubGeo,shrubMat,520);
 const shrubDummy=new THREE.Object3D();let shrubCount=0;
-for(let i=0;i<900;i++){
- const side=i%2?1:-1,x=side*(13+grassRand()*28),z=48-grassRand()*104;
- if(Math.abs(x)<19&&z<1&&z>-37)continue;
- shrubDummy.position.set(x,.55+grassRand()*.35,z);
- const sc=.65+grassRand()*1.15;shrubDummy.scale.set(sc*.95,sc*.7,sc);
- shrubDummy.rotation.set(grassRand()*.3,grassRand()*Math.PI,grassRand()*.3);
+for(let i=0;i<520;i++){
+ const bed=bedPositions[i%bedPositions.length];
+ const angle=grassRand()*Math.PI*2,rad=.18+grassRand()*.62;
+ const x=bed[0]+Math.cos(angle)*bed[2]*rad;
+ const z=bed[1]+Math.sin(angle)*bed[3]*rad;
+ shrubDummy.position.set(x,.38+grassRand()*.12,z);
+ const sc=.38+grassRand()*.38;shrubDummy.scale.set(sc*1.25,sc*.72,sc);
+ shrubDummy.rotation.y=grassRand()*Math.PI;
  shrubDummy.updateMatrix();shrubs.setMatrixAt(shrubCount++,shrubDummy.matrix);
 }
 shrubs.count=shrubCount;shrubs.instanceMatrix.needsUpdate=true;scene.add(shrubs);
-// LUSH UNDERGROWTH: layered fern fans, moss cushions and tiny wildflowers.
-// Instanced batches keep the extra detail inexpensive on mobile GPUs.
-function clearPlantSpot(x,z){
- if(Math.abs(x)<5.1&&z>-43&&z<73)return false;
- if(z<0&&z> -32&&Math.abs(x)<19)return false;
- if(Math.abs(x+12.5)<4.2&&Math.abs(z-27)<4.2)return false;
- return true;
+// Small restrained flower groups add color without filling the walking areas.
+const flowerMat=new THREE.MeshStandardMaterial({color:0xb3a27b,roughness:.9});
+const flowerGeo=new THREE.IcosahedronGeometry(.09,0);
+const flowers=new THREE.InstancedMesh(flowerGeo,flowerMat,420);
+let flowerCount=0;
+for(let i=0;i<420;i++){
+ const bed=bedPositions[i%bedPositions.length];
+ const angle=grassRand()*Math.PI*2,rad=.25+grassRand()*.58;
+ const x=bed[0]+Math.cos(angle)*bed[2]*rad,z=bed[1]+Math.sin(angle)*bed[3]*rad;
+ groundDummy.position.set(x,.38+grassRand()*.2,z);
+ const s=.55+grassRand()*.6;groundDummy.scale.setScalar(s);
+ groundDummy.updateMatrix();flowers.setMatrixAt(flowerCount++,groundDummy.matrix);
 }
-const fernMat=new THREE.MeshStandardMaterial({color:0x315b32,roughness:1});
-const fernTipMat=new THREE.MeshStandardMaterial({color:0x527a3a,roughness:1});
-const fernGeo=new THREE.ConeGeometry(.105,.82,3);fernGeo.translate(0,.41,0);
-const fernTips=new THREE.InstancedMesh(fernGeo,fernMat,11500);
-const fernTipGeo=new THREE.ConeGeometry(.075,.58,3);fernTipGeo.translate(0,.29,0);
-const fernHighlights=new THREE.InstancedMesh(fernTipGeo,fernTipMat,5000);
-const plantDummy=new THREE.Object3D();let fernCount=0,fernHighlightCount=0;
-for(let i=0;i<2300;i++){
- const side=grassRand()<.5?-1:1;
- const cx=side*(6.5+grassRand()*28),cz=49-grassRand()*104;
- const spread=.35+grassRand()*1.7;
- for(let j=0;j<5;j++){
-  const x=cx+(grassRand()-.5)*spread*2,z=cz+(grassRand()-.5)*spread*2;
-  if(!clearPlantSpot(x,z))continue;
-  plantDummy.position.set(x,.04,z);
-  plantDummy.rotation.set((grassRand()-.5)*.75,grassRand()*Math.PI*2,(grassRand()-.5)*.8);
-  const scale=.65+grassRand()*.9;plantDummy.scale.set(scale,scale,scale);
-  plantDummy.updateMatrix();fernTips.setMatrixAt(fernCount++,plantDummy.matrix);
-  if(j%2===0){plantDummy.position.set(x,.045,z);plantDummy.rotation.y+=.45;plantDummy.scale.setScalar(scale*.78);plantDummy.updateMatrix();fernHighlights.setMatrixAt(fernHighlightCount++,plantDummy.matrix)}
- }
+flowers.count=flowerCount;flowers.instanceMatrix.needsUpdate=true;scene.add(flowers);
+// A narrow, consistent perimeter planting line frames the estate without invading paths.
+const borderMat=new THREE.MeshStandardMaterial({color:0x263c27,roughness:1});
+const borderGeo=new THREE.SphereGeometry(1,7,5);
+const borderPlants=new THREE.InstancedMesh(borderGeo,borderMat,360);
+let borderCount=0;
+for(let i=0;i<360;i++){
+ const side=i%4, t=grassRand()*190-95;
+ const x=side<2?(side===0?-98:98):t;
+ const z=side>=2?(side===2?-98:98):t;
+ groundDummy.position.set(x,.42,z);
+ const s=.45+grassRand()*.35;groundDummy.scale.set(s,s*.8,s);
+ groundDummy.updateMatrix();borderPlants.setMatrixAt(borderCount++,groundDummy.matrix);
 }
-fernTips.count=fernCount;fernTips.instanceMatrix.needsUpdate=true;fernHighlights.count=fernHighlightCount;fernHighlights.instanceMatrix.needsUpdate=true;scene.add(fernTips,fernHighlights);
-const mossPatchMat=new THREE.MeshStandardMaterial({color:0x405b32,roughness:1});
-const mossPatchGeo=new THREE.IcosahedronGeometry(1,1);
-const mossPatches=new THREE.InstancedMesh(mossPatchGeo,mossPatchMat,12000);let mossPatchCount=0;
-for(let i=0;i<12000;i++){
- const x=(grassRand()-.5)*198,z=(grassRand()-.5)*198;
- if(!clearPlantSpot(x,z))continue;
- plantDummy.position.set(x,.045,z);
- plantDummy.rotation.set(0,grassRand()*Math.PI*2,0);
- const w=.18+grassRand()*.55;plantDummy.scale.set(w,.045+grassRand()*.035,w*(.65+grassRand()*.7));
- plantDummy.updateMatrix();mossPatches.setMatrixAt(mossPatchCount++,plantDummy.matrix);
-}
-mossPatches.count=mossPatchCount;mossPatches.instanceMatrix.needsUpdate=true;scene.add(mossPatches);
-// Broad, overlapping ground-cover cushions add visible leafy texture between grass blades.
-// They are deliberately larger than the tiny moss flecks so the lawn reads as filled-in.
-const coverMatA=new THREE.MeshStandardMaterial({color:0x365b32,roughness:1});
-const coverMatB=new THREE.MeshStandardMaterial({color:0x496b36,roughness:1});
-const coverGeo=new THREE.IcosahedronGeometry(1,1);
-const coverA=new THREE.InstancedMesh(coverGeo,coverMatA,24000);
-const coverB=new THREE.InstancedMesh(coverGeo,coverMatB,18000);
-coverA.castShadow=false;coverB.castShadow=false;
-let coverCountA=0,coverCountB=0;
-for(let i=0;i<42000;i++){
- const x=(grassRand()-.5)*198,z=(grassRand()-.5)*198;
- if(!clearPlantSpot(x,z))continue;
- const broad=.42+grassRand()*.78;
- plantDummy.position.set(x,.10+grassRand()*.025,z);
- plantDummy.rotation.set((grassRand()-.5)*.08,grassRand()*Math.PI*2,(grassRand()-.5)*.08);
- plantDummy.scale.set(broad,.075+grassRand()*.055,broad*(.65+grassRand()*.7));
- plantDummy.updateMatrix();
- if(i%3===0)coverB.setMatrixAt(coverCountB++,plantDummy.matrix);
- else coverA.setMatrixAt(coverCountA++,plantDummy.matrix);
-}
-coverA.count=coverCountA;coverB.count=coverCountB;
-coverA.instanceMatrix.needsUpdate=true;coverB.instanceMatrix.needsUpdate=true;
-scene.add(coverA,coverB);
-const flowerStemMat=new THREE.MeshStandardMaterial({color:0x526c35,roughness:1});
-const flowerHeadMat=new THREE.MeshStandardMaterial({color:0xb9a77a,roughness:.9});
-const flowerStemGeo=new THREE.CylinderGeometry(.018,.028,.32,4);
-const flowerHeadGeo=new THREE.IcosahedronGeometry(.085,0);
-const flowerStems=new THREE.InstancedMesh(flowerStemGeo,flowerStemMat,2600);
-const flowerHeads=new THREE.InstancedMesh(flowerHeadGeo,flowerHeadMat,2600);let flowerCount=0;
-for(let i=0;i<2600;i++){
- const x=(grassRand()-.5)*190,z=(grassRand()-.5)*190;
- if(!clearPlantSpot(x,z))continue;
- const y=.17+grassRand()*.08;
- plantDummy.position.set(x,y,z);plantDummy.rotation.set(0,grassRand()*Math.PI*2,(grassRand()-.5)*.2);plantDummy.scale.setScalar(.65+grassRand()*.8);plantDummy.updateMatrix();flowerStems.setMatrixAt(flowerCount,plantDummy.matrix);
- plantDummy.position.y=y+.17;plantDummy.scale.setScalar(.8+grassRand()*.7);plantDummy.updateMatrix();flowerHeads.setMatrixAt(flowerCount,plantDummy.matrix);flowerCount++;
-}
-flowerStems.count=flowerCount;flowerStems.instanceMatrix.needsUpdate=true;flowerHeads.count=flowerCount;flowerHeads.instanceMatrix.needsUpdate=true;scene.add(flowerStems,flowerHeads);
+borderPlants.count=borderCount;borderPlants.instanceMatrix.needsUpdate=true;scene.add(borderPlants);
 // Mossy, irregular stones break up the lawn edges and make the grounds feel older.
 const mossMat=new THREE.MeshStandardMaterial({color:0x354437,roughness:1});
 for(let i=0;i<44;i++){
