@@ -282,6 +282,47 @@ for(const landSide of [-1,1]){
   hedgeBall.position.set(landX,.58,landZ);hedgeBall.scale.set(1.25,.8,1.05);hedgeBall.castShadow=true;scene.add(hedgeBall);
  }
 }
+// PROMINENT ENTRY GARDENS: large, clearly visible planted features beside the gate approach.
+const entryBedStone=new THREE.MeshStandardMaterial({color:0x777467,roughness:.92});
+const entryFlowerRed=new THREE.MeshStandardMaterial({color:0x925b67,roughness:.88});
+const entryFlowerGold=new THREE.MeshStandardMaterial({color:0xc0a36d,roughness:.88});
+const entryLeaf=new THREE.MeshStandardMaterial({color:0x38543a,roughness:1});
+for(const side of [-1,1]){
+ const ex=side*14.2,ez=56;
+ const plinth=new THREE.Mesh(new THREE.CylinderGeometry(4.9,5.15,.7,40),entryBedStone);
+ plinth.position.set(ex,.28,ez);plinth.receiveShadow=true;scene.add(plinth);
+ const soil=new THREE.Mesh(new THREE.CircleGeometry(4.55,40),bedSoil);
+ soil.rotation.x=-Math.PI/2;soil.position.set(ex,.65,ez);scene.add(soil);
+ const outerRing=new THREE.Mesh(new THREE.TorusGeometry(4.72,.13,8,48),brassMat);
+ outerRing.rotation.x=Math.PI/2;outerRing.position.set(ex,.66,ez);scene.add(outerRing);
+ for(let k=0;k<9;k++){
+  const a=k*Math.PI*2/9,tx=ex+Math.cos(a)*2.75,tz=ez+Math.sin(a)*2.75;
+  const cone=new THREE.Mesh(new THREE.ConeGeometry(.78,3.1,10),entryLeaf);
+  cone.position.set(tx,2.15,tz);cone.castShadow=true;scene.add(cone);
+  const foot=new THREE.Mesh(new THREE.CylinderGeometry(.52,.68,.38,10),entryBedStone);
+  foot.position.set(tx,.82,tz);scene.add(foot);
+ }
+ const centerTopiary=new THREE.Mesh(new THREE.SphereGeometry(1.35,14,12),evergreen);
+ centerTopiary.position.set(ex,1.75,ez);centerTopiary.scale.y=1.2;centerTopiary.castShadow=true;scene.add(centerTopiary);
+ for(let k=0;k<42;k++){
+  const a=grassRand()*Math.PI*2,r=2.1+grassRand()*1.7;
+  const bloom=new THREE.Mesh(new THREE.SphereGeometry(.18+grassRand()*.09,8,6),k%3===0?entryFlowerGold:entryFlowerRed);
+  bloom.position.set(ex+Math.cos(a)*r,.91,ez+Math.sin(a)*r);bloom.castShadow=true;scene.add(bloom);
+ }
+ const benchX=side*9.8,benchZ=57;
+ box(benchX,.72,benchZ,3.8,.38,.72,entryBedStone,true);
+ box(benchX,.38,benchZ-.2,.38,.72,.42,entryBedStone,true);
+ box(benchX,.38,benchZ+.2,.38,.72,.42,entryBedStone,true);
+}
+for(const side of [-1,1]){
+ for(let k=0;k<18;k++){
+  const t=k/17,px=side*(20+Math.sin(t*Math.PI)*2.8),pz=52-t*36;
+  const edging=new THREE.Mesh(new THREE.SphereGeometry(.34,8,6),entryBedStone);
+  edging.position.set(px,.22,pz);edging.scale.set(1.7,.55,1);scene.add(edging);
+  const groundcover=new THREE.Mesh(new THREE.SphereGeometry(.62,8,6),entryLeaf);
+  groundcover.position.set(px+side*.8,.48,pz);groundcover.scale.set(1.2,.65,1.1);scene.add(groundcover);
+ }
+}
 // GRAND FOYER: marble runner, carved columns, wall panels, portraits and chandeliers.
 const marbleMat=new THREE.MeshStandardMaterial({color:0x55564f,roughness:.38});
 const woodMat=new THREE.MeshStandardMaterial({color:0x30251d,roughness:.82});
