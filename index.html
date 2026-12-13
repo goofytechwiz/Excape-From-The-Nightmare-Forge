@@ -23,9 +23,9 @@
 </head>
 <body>
 <div id="loading">BUILDING A NEW NIGHTMARE…</div>
-<div id="menu"><div id="panel"><div class="kicker">KAEVORYN STUDIOS PRESENTS</div><h1 class="title">EXCAPE FROM<br>THE NIGHTMARE FORGE</h1><div class="tag">Run, dreamer, run… the nightmare knows your name.</div><p class="desc">Enter a terrifying, immersive 3D horror experience where reality and nightmares collide. Your journey begins beyond the gates of a forgotten manor, where dark gardens, silent pathways, and a forest conceal something that has been waiting for you.</p><div class="chapter">CHAPTER ONE · THE MANOR GROUNDS</div><button class="start" id="start">ENTER THE GROUNDS</button></div></div>
+<div id="menu"><div id="panel"><div class="kicker">KAEVORYN STUDIOS PRESENTS</div><h1 class="title">EXCAPE FROM<br>THE NIGHTMARE FORGE</h1><div class="tag">Run, dreamer, run… the nightmare knows your name.</div><p class="desc">Enter a terrifying, immersive 3D horror experience where reality and nightmares collide. Your journey begins inside a forgotten manor. Its grand halls, sealed rooms, and shadowed upper gallery hide something that has been waiting for you.</p><div class="chapter">CHAPTER ONE · INSIDE THE MANOR</div><button class="start" id="start">ENTER THE MANOR</button></div></div>
 <div id="hud"><div class="top"><div class="chip"><div class="brand">EXCAPE FROM THE NIGHTMARE FORGE</div>CHAPTER ONE · THE MANOR GROUNDS</div><button class="action" id="pauseBtn" style="pointer-events:auto">Ⅱ</button></div><div class="bottom"><div class="stick" id="stick"><div class="nub" id="nub"></div></div><div class="hint">Drag the screen to look around · Use the pad to walk · Shift / RUN to sprint</div><div class="actions"><button class="action" id="run">RUN</button><button class="action lanternAction" id="lantern"><span class="lanternMark">☽</span> CURSED LANTERN</button></div></div></div>
-<div id="pause"><div style="text-align:center"><h2 style="color:#eee2c9;letter-spacing:.15em">PAUSED</h2><button id="resume">RETURN TO THE GROUNDS</button></div></div>
+<div id="pause"><div style="text-align:center"><h2 style="color:#eee2c9;letter-spacing:.15em">PAUSED</h2><button id="resume">RETURN TO THE MANOR</button></div></div>
 <script type="module">
 import * as THREE from "./engine/three.module.js";
 const loading=document.getElementById('loading');
@@ -345,7 +345,7 @@ const beamMesh=new THREE.Mesh(new THREE.ConeGeometry(1.15,7,24,1,true),beamMater
 beamMesh.rotation.x=-Math.PI/2;beamMesh.position.set(.43,-.39,-4.25);lanternVisual.add(beamMesh);
 lanternVisual.visible=false;
 const lanternDirection=new THREE.Vector3();
-let px=0,pz=72,yaw=0,pitch=0,started=false,paused=false,running=false,lanternOn=false;
+let px=0,pz=-5.5,yaw=0,pitch=0,started=false,paused=false,running=false,lanternOn=false;
 const radius=.42;
 function blocked(x,z){if(x< -102||x>102||z< -102||z>102)return true;for(const o of obstacles){const qx=THREE.MathUtils.clamp(x,o.x-o.hx,o.x+o.hx),qz=THREE.MathUtils.clamp(z,o.z-o.hz,o.z+o.hz);if((x-qx)**2+(z-qz)**2<radius*radius)return true}return false}
 function move(dx,dz){const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.12));for(let i=0;i<n;i++){const nx=px+dx/n,nz=pz+dz/n;if(!blocked(nx,pz))px=nx;if(!blocked(px,nz))pz=nz}}
