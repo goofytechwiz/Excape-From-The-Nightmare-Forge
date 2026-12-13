@@ -172,9 +172,6 @@ for(let i=0;i<22;i++){
 }
 
 // NEW GROUNDS FEATURES: a formal arrival court with monumental planters and a moonlit reflecting pool.
-const fountainStone=new THREE.MeshStandardMaterial({color:0x55584f,roughness:.88});
-const waterMat=new THREE.MeshStandardMaterial({color:0x172f31,metalness:.42,roughness:.18,transparent:true,opacity:.88});
-const waterGlow=new THREE.MeshStandardMaterial({color:0x294a48,emissive:0x102a28,emissiveIntensity:.45,roughness:.2});
 // A low reflecting pool sits to the left of the main path, outside the walking corridor.
 const poolBase=new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.35,.42,40),fountainStone);poolBase.position.set(-14,.24,29);poolBase.receiveShadow=true;scene.add(poolBase);
 const poolWater=new THREE.Mesh(new THREE.CircleGeometry(2.85,40),waterMat);poolWater.rotation.x=-Math.PI/2;poolWater.position.set(-14,.47,29);scene.add(poolWater);
