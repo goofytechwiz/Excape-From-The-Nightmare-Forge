@@ -46,6 +46,7 @@ const darkMat=new THREE.MeshStandardMaterial({color:0x101715,roughness:.8});
 const metalMat=new THREE.MeshStandardMaterial({color:0x242c2a,metalness:.75,roughness:.4});
 const trunkMat=new THREE.MeshStandardMaterial({color:0x30271e,roughness:1});
 const leafMat=new THREE.MeshStandardMaterial({color:0x29432b,roughness:1});
+const mossMat=new THREE.MeshStandardMaterial({color:0x354333,roughness:1});
 function box(x,y,z,w,h,d,mat,collide=false){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);if(collide)obstacles.push({x,z,hx:w/2,hz:d/2});return m}
 const obstacles=[];
 function cylinder(x,y,z,r,h,mat,collide=false){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,9),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);if(collide)obstacles.push({x,z,hx:r,hz:r});return m}
