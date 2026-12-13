@@ -45,7 +45,7 @@ const roofMat=new THREE.MeshStandardMaterial({color:0x252c2a,roughness:.92});
 const darkMat=new THREE.MeshStandardMaterial({color:0x101715,roughness:.8});
 const metalMat=new THREE.MeshStandardMaterial({color:0x242c2a,metalness:.75,roughness:.4});
 const trunkMat=new THREE.MeshStandardMaterial({color:0x30271e,roughness:1});
-const leafMat=new THREE.MeshStandardMaterial({color:0x17251d,roughness:1});
+const leafMat=new THREE.MeshStandardMaterial({color:0x29432b,roughness:1});
 function box(x,y,z,w,h,d,mat,collide=false){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);if(collide)obstacles.push({x,z,hx:w/2,hz:d/2});return m}
 const obstacles=[];
 function cylinder(x,y,z,r,h,mat,collide=false){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,9),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);if(collide)obstacles.push({x,z,hx:r,hz:r});return m}
@@ -70,23 +70,37 @@ lawn.receiveShadow=true;scene.add(lawn);
 // Thousands of tiny grass blades are batched into one draw call for mobile performance.
 let grassSeed=1907;
 function grassRand(){grassSeed=(grassSeed*1664525+1013904223)>>>0;return grassSeed/4294967296}
-const grassGeo=new THREE.ConeGeometry(.052,.28,3);
-grassGeo.translate(0,.14,0);
-const grassMat=new THREE.MeshStandardMaterial({color:0x526b3c,roughness:1});
-const grass=new THREE.InstancedMesh(grassGeo,grassMat,1250);
+const grassGeo=new THREE.ConeGeometry(.075,.48,3);
+grassGeo.translate(0,.24,0);
+const grassMat=new THREE.MeshStandardMaterial({color:0x52783a,roughness:1});
+const grass=new THREE.InstancedMesh(grassGeo,grassMat,15000);
 const grassDummy=new THREE.Object3D();
 let grassCount=0;
-for(let i=0;i<1250;i++){
+for(let i=0;i<15000;i++){
  const x=(grassRand()-.5)*205,z=(grassRand()-.5)*205;
  // Keep the main approach and manor entrance clear.
  if(Math.abs(x)<4.8&&z> -42&&z<72)continue;
  if(z< -1&&Math.abs(x)<19)continue;
  grassDummy.position.set(x,.025,z);
  grassDummy.rotation.y=grassRand()*Math.PI*2;
- const s=.55+grassRand()*.9;grassDummy.scale.set(s,s,s);
+ const s=.65+grassRand()*1.05;grassDummy.scale.set(s,s,s);
  grassDummy.updateMatrix();grass.setMatrixAt(grassCount++,grassDummy.matrix);
 }
 grass.count=grassCount;grass.instanceMatrix.needsUpdate=true;scene.add(grass);
+// Dense, low woodland shrubs make the lawn read as a living estate rather than bare terrain.
+const shrubMat=new THREE.MeshStandardMaterial({color:0x29472b,roughness:1});
+const shrubGeo=new THREE.IcosahedronGeometry(1,1);
+const shrubs=new THREE.InstancedMesh(shrubGeo,shrubMat,620);
+const shrubDummy=new THREE.Object3D();let shrubCount=0;
+for(let i=0;i<620;i++){
+ const side=i%2?1:-1,x=side*(13+grassRand()*28),z=48-grassRand()*104;
+ if(Math.abs(x)<19&&z<1&&z>-37)continue;
+ shrubDummy.position.set(x,.55+grassRand()*.35,z);
+ const sc=.65+grassRand()*1.15;shrubDummy.scale.set(sc*.95,sc*.7,sc);
+ shrubDummy.rotation.set(grassRand()*.3,grassRand()*Math.PI,grassRand()*.3);
+ shrubDummy.updateMatrix();shrubs.setMatrixAt(shrubCount++,shrubDummy.matrix);
+}
+shrubs.count=shrubCount;shrubs.instanceMatrix.needsUpdate=true;scene.add(shrubs);
 // Mossy, irregular stones break up the lawn edges and make the grounds feel older.
 const mossMat=new THREE.MeshStandardMaterial({color:0x354437,roughness:1});
 for(let i=0;i<44;i++){
@@ -183,7 +197,46 @@ for(let i=0;i<22;i++){
 
 // Trees: solid trunks, separate canopy clusters.
 let seed=81;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
-for(let side of [-1,1])for(let i=0;i<26;i++){const x=side*(13+rand()*28),z=42-rand()*112,r=.38+rand()*.35,h=5+rand()*4;cylinder(x,h/2,z,r,h,trunkMat,true);for(let j=0;j<4;j++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.8+rand()*1.1,1),leafMat);crown.position.set(x+(rand()-.5)*1.8,h*.72+(rand()-.5)*2,z+(rand()-.5)*1.8);crown.castShadow=true;scene.add(crown)}}
+for(let side of [-1,1])for(let i=0;i<26;i++){const x=side*(13+rand()*28),z=42-rand()*112,r=.38+rand()*.35,h=5+rand()*4;cylinder(x,h/2,z,r,h,trunkMat,true);for(let j=0;j<4;j++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(2.45+rand()*1.45,1),leafMat);crown.position.set(x+(rand()-.5)*1.8,h*.72+(rand()-.5)*2,z+(rand()-.5)*1.8);crown.castShadow=true;scene.add(crown)}}
+// THE LIVING WOODLAND: a winding stream, old bridge, fallen timber and an ancient marker.
+const streamMat=new THREE.MeshStandardMaterial({color:0x183c3b,metalness:.28,roughness:.2,transparent:true,opacity:.91});
+const streamBankMat=new THREE.MeshStandardMaterial({color:0x3b4938,roughness:1});
+const streamPoints=[];
+for(let i=0;i<=24;i++){const z=48-i*4;const x=28+Math.sin(z*.105)*3.1;streamPoints.push(new THREE.Vector3(x,.055,z));}
+const streamCurve=new THREE.CatmullRomCurve3(streamPoints);
+const streamShape=new THREE.Mesh(new THREE.TubeGeometry(streamCurve,100,1.45,8,false),streamMat);
+streamShape.scale.y=.035;streamShape.position.y=.08;streamShape.receiveShadow=true;scene.add(streamShape);
+// Broad irregular stones line both banks; the bridge crosses the water on the woodland trail.
+for(let i=0;i<48;i++){
+ const t=i/47,p=streamCurve.getPoint(t),side=i%2?1:-1;
+ const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.42+grassRand()*.48,0),streamBankMat);
+ rock.position.set(p.x+side*(1.55+grassRand()*.35),.18,p.z+(grassRand()-.5)*1.2);
+ rock.scale.set(1.4,.55,.9);rock.rotation.y=grassRand()*Math.PI;rock.castShadow=true;scene.add(rock);
+}
+const bridgeX=28+Math.sin(16*.105)*3.1;
+box(bridgeX,.42,16,6.8,.48,3.4,fountainStone,true);
+box(bridgeX,.82,14.55,6.8,.28,.3,stoneMat,true);
+box(bridgeX,.82,17.45,6.8,.28,.3,stoneMat,true);
+for(let x=-2.7;x<=2.71;x+=.9){
+ box(bridgeX+x,1.08,14.55,.18,.55,.18,fountainStone,true);
+ box(bridgeX+x,1.08,17.45,.18,.55,.18,fountainStone,true);
+}
+box(bridgeX,1.38,14.55,6.9,.16,.24,fountainStone);
+box(bridgeX,1.38,17.45,6.9,.16,.24,fountainStone);
+// A weathered standing stone marks the old woodland path.
+const marker=new THREE.Mesh(new THREE.DodecahedronGeometry(1.25,0),fountainStone);
+marker.position.set(-25,.95,-18);marker.scale.set(.8,1.65,.5);marker.rotation.z=-.08;marker.castShadow=true;scene.add(marker);
+box(-25,.2,-18,2.1,.35,1.45,mossMat);
+// Fallen ancient trunks rest among the outer trees, away from the walking route.
+for(const log of [{x:-30,z:29,len:8,rot:.19},{x:34,z:-31,len:7,rot:-.28},{x:-35,z:-43,len:9,rot:.12}]){
+ const fallen=new THREE.Mesh(new THREE.CylinderGeometry(.34,.48,log.len,9),trunkMat);
+ fallen.position.set(log.x,.43,log.z);fallen.rotation.z=Math.PI/2+log.rot;fallen.rotation.y=.3;
+ fallen.castShadow=true;fallen.receiveShadow=true;scene.add(fallen);
+ for(const end of [-1,1]){
+  const cut=new THREE.Mesh(new THREE.CircleGeometry(.34,10),fountainStone);
+  cut.position.set(log.x+end*log.len*.5,.43,log.z);cut.rotation.y=Math.PI/2;scene.add(cut);
+ }
+}
 // Low garden stones and lamps.
 for(let i=0;i<16;i++){const side=i%2?1:-1,z=37-i*5.8,x=side*(5.8+rand()*1.2);box(x,.45,z,.7,.9,.7,stoneMat,true)}
 for(const x of [-6,6]){cylinder(x,1.8,22,.13,3.6,metalMat,true);const lamp=new THREE.PointLight(0xc58d54,1.1,12);lamp.position.set(x,3.4,22);scene.add(lamp)}
