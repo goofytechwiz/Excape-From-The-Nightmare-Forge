@@ -196,6 +196,24 @@ for(const y of [.65,2.5])box(0,y,53,20,.13,.16,metalMat);
 
 // Moon.
 const moonMesh=new THREE.Mesh(new THREE.SphereGeometry(5,20,20),new THREE.MeshBasicMaterial({color:0xd8ded2}));moonMesh.position.set(-48,55,-105);scene.add(moonMesh);
+// THE WATCHER — a living shadow that manifests on the upper gallery.
+const watcher=new THREE.Group();
+const watcherMat=new THREE.MeshStandardMaterial({color:0x050707,roughness:1,transparent:true,opacity:0});
+const watcherRobe=new THREE.Mesh(new THREE.ConeGeometry(.72,2.35,9),watcherMat);watcherRobe.position.y=1.2;watcher.add(watcherRobe);
+const watcherTorso=new THREE.Mesh(new THREE.SphereGeometry(.48,12,10),watcherMat);watcherTorso.scale.set(.82,1.35,.62);watcherTorso.position.y=2.15;watcher.add(watcherTorso);
+const watcherHead=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),watcherMat);watcherHead.scale.set(.78,1.2,.78);watcherHead.position.y=3.05;watcher.add(watcherHead);
+const watcherEyeMat=new THREE.MeshBasicMaterial({color:0xc83c32,transparent:true,opacity:0});
+for(const ex of [-.13,.13]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.045,8,8),watcherEyeMat);eye.position.set(ex,3.08,-.29);watcher.add(eye)}
+watcher.position.set(11.8,6.95,-13.1);watcher.visible=false;scene.add(watcher);
+const watcherGlow=glow(11.8,9.4,-13.1,0x8d2926,0,7);
+const hauntedLights=[];
+scene.traverse(o=>{if(o.isPointLight&&o!==watcherGlow)hauntedLights.push({light:o,base:o.intensity,phase:Math.random()*6.28})});
+// Dust motes drift through the chandelier light.
+const dustPositions=new Float32Array(150*3);
+for(let i=0;i<150;i++){dustPositions[i*3]=(Math.random()-.5)*28;dustPositions[i*3+1]=1+Math.random()*8;dustPositions[i*3+2]=-28+Math.random()*36}
+const dustGeometry=new THREE.BufferGeometry();dustGeometry.setAttribute('position',new THREE.BufferAttribute(dustPositions,3));
+const dust=new THREE.Points(dustGeometry,new THREE.PointsMaterial({color:0xc8b99a,size:.035,transparent:true,opacity:.34,depthWrite:false}));scene.add(dust);
+let watcherTimer=0,watcherVisibleFor=0,hauntElapsed=0;
 // Cursed Lantern: a real forward-facing spotlight plus a close-range glow.
 const lanternLight=new THREE.PointLight(0x8fffd9,0,30,1.1);scene.add(lanternLight);
 const lanternCore=new THREE.PointLight(0xb5ffe9,0,12,1.25);scene.add(lanternCore);
@@ -238,7 +256,13 @@ document.getElementById('pauseBtn').onclick=()=>{paused=true;document.getElement
 document.getElementById('start').onclick=()=>{started=true;document.getElementById('menu').style.display='none';document.getElementById('hud').style.display='flex';loading.style.display='none'};
 
 const gameClock=new THREE.Clock();
- function animate(){requestAnimationFrame(animate);const delta=Math.min(gameClock.getDelta(),.033);if(started&&!paused){if(lanternOn){lanternLight.intensity=30;lanternCore.intensity=10;lanternBeam.intensity=95;lanternVisual.visible=true;}else{lanternLight.intensity=0;lanternCore.intensity=0;lanternBeam.intensity=0;lanternVisual.visible=false;}const forward=(keys.KeyW||keys.ArrowUp?-1:0)+(keys.KeyS||keys.ArrowDown?1:0)-joyY;const strafe=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyX;const speed=(running?11.4:6.3)*delta,fx=-Math.sin(yaw),fz=-Math.cos(yaw);move((fx*forward+Math.cos(yaw)*strafe)*speed,(fz*forward-Math.sin(yaw)*strafe)*speed);camera.position.set(px,playerFloor+1.72,pz);camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);camera.updateMatrixWorld();camera.getWorldDirection(lanternDirection);const lanternWorld=camera.localToWorld(new THREE.Vector3(.43,-.39,-.78));lanternLight.position.copy(lanternWorld);lanternCore.position.copy(lanternWorld);lanternBeam.position.copy(lanternWorld);lanternBeam.target.position.copy(camera.position).addScaledVector(lanternDirection,18);}renderer.render(scene,camera)}
+ function animate(){requestAnimationFrame(animate);const delta=Math.min(gameClock.getDelta(),.033);if(started&&!paused){
+ hauntElapsed+=delta;watcherTimer+=delta;
+ if(watcherTimer>19&&watcherVisibleFor<=0){watcher.visible=true;watcherVisibleFor=5.8;watcherTimer=0}
+ if(watcherVisibleFor>0){watcherVisibleFor-=delta;watcherMat.opacity=Math.min(1,watcherMat.opacity+delta*1.8);watcherEyeMat.opacity=Math.min(1,watcherEyeMat.opacity+delta*2.5);watcher.position.x=11.8+Math.sin(hauntElapsed*1.4)*.32;watcherGlow.intensity=Math.min(1.5,watcherGlow.intensity+delta*2);if(watcherVisibleFor<=0){watcherMat.opacity=0;watcherEyeMat.opacity=0;watcherGlow.intensity=0;watcher.visible=false}}
+ for(const item of hauntedLights){const pulse=1+Math.sin(hauntElapsed*2.1+item.phase)*.035+(Math.sin(hauntElapsed*11+item.phase)*.025);item.light.intensity=item.base*pulse}
+ const dustAttr=dustGeometry.attributes.position;for(let i=0;i<150;i++){const j=i*3;dustPositions[j+1]+=.12*delta;if(dustPositions[j+1]>9)dustPositions[j+1]=.8;dustPositions[j]+=(Math.sin(hauntElapsed+i)*.018)*delta}dustAttr.needsUpdate=true;
+if(lanternOn){lanternLight.intensity=30;lanternCore.intensity=10;lanternBeam.intensity=95;lanternVisual.visible=true;}else{lanternLight.intensity=0;lanternCore.intensity=0;lanternBeam.intensity=0;lanternVisual.visible=false;}const forward=(keys.KeyW||keys.ArrowUp?-1:0)+(keys.KeyS||keys.ArrowDown?1:0)-joyY;const strafe=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyX;const speed=(running?11.4:6.3)*delta,fx=-Math.sin(yaw),fz=-Math.cos(yaw);move((fx*forward+Math.cos(yaw)*strafe)*speed,(fz*forward-Math.sin(yaw)*strafe)*speed);camera.position.set(px,playerFloor+1.72,pz);camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);camera.updateMatrixWorld();camera.getWorldDirection(lanternDirection);const lanternWorld=camera.localToWorld(new THREE.Vector3(.43,-.39,-.78));lanternLight.position.copy(lanternWorld);lanternCore.position.copy(lanternWorld);lanternBeam.position.copy(lanternWorld);lanternBeam.target.position.copy(camera.position).addScaledVector(lanternDirection,18);}renderer.render(scene,camera)}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.25))});
 loading.style.display='none';animate();
 }catch(err){loading.textContent='THE NEW GROUNDS COULD NOT START: '+(err?.message||String(err));console.error(err)}
