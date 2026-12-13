@@ -70,20 +70,20 @@ lawn.receiveShadow=true;scene.add(lawn);
 // Thousands of tiny grass blades are batched into one draw call for mobile performance.
 let grassSeed=1907;
 function grassRand(){grassSeed=(grassSeed*1664525+1013904223)>>>0;return grassSeed/4294967296}
-const grassGeo=new THREE.ConeGeometry(.105,.66,3);
-grassGeo.translate(0,.33,0);
+const grassGeo=new THREE.ConeGeometry(.14,.82,3);
+grassGeo.translate(0,.41,0);
 const grassMat=new THREE.MeshStandardMaterial({color:0x52783a,roughness:1});
-const grass=new THREE.InstancedMesh(grassGeo,grassMat,42000);
+const grass=new THREE.InstancedMesh(grassGeo,grassMat,90000);
 const grassDummy=new THREE.Object3D();
 let grassCount=0;
-for(let i=0;i<42000;i++){
- const x=(grassRand()-.5)*166,z=(grassRand()-.5)*166;
+for(let i=0;i<90000;i++){
+ const x=(grassRand()-.5)*142,z=(grassRand()-.5)*142;
  // Keep the main approach and manor entrance clear.
  if(Math.abs(x)<4.8&&z> -42&&z<72)continue;
  if(z< -1&&Math.abs(x)<19)continue;
  grassDummy.position.set(x,.025,z);
  grassDummy.rotation.y=grassRand()*Math.PI*2;
- const s=.65+grassRand()*1.05;grassDummy.scale.set(s,s,s);
+ const s=.72+grassRand()*1.12;grassDummy.scale.set(s,s,s);
  grassDummy.updateMatrix();grass.setMatrixAt(grassCount++,grassDummy.matrix);
 }
 grass.count=grassCount;grass.instanceMatrix.needsUpdate=true;scene.add(grass);
