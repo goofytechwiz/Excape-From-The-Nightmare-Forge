@@ -99,14 +99,14 @@ for(const side of [-1,1]){
  box(side*6.75,5.2,-23.1,.55,10.4,11.8,wallMat,true);
  // Carved arch pillars stand outside the walking width; the opening between them is unobstructed.
  for(const z of [-16.45,-9.95]){
-  cylinder(side*6.75,4.9,z,.32,9.8,trimMat);
+  cylinder(side*6.75,4.9,z,.32,9.8,trimMat,true);
   cylinder(side*6.75,.48,z,.52,.75,stoneMat);
   cylinder(side*6.75,9.65,z,.48,.42,brassMat);
  }
  // Side-wing stained-glass windows and their heavy frames.
  for(const z of [-5,-13,-22]){
-  box(side*18.48,5.8,z,.12,5.4,2.4,brassMat);
-  box(side*18.39,5.8,z,.08,4.95,1.95,glassMat);
+  box(side*18.48,5.8,z,.12,5.4,2.4,brassMat,true);
+  box(side*18.39,5.8,z,.08,4.95,1.95,glassMat,true);
   box(side*18.32,5.8,z,.08,4.9,.1,trimMat);
   box(side*18.32,5.8,z,.08,.1,2.0,trimMat);
   glow(side*17.8,4.5,z,side<0?0x8c9c9b:0x9a777d,.38,9);
@@ -132,7 +132,7 @@ for(const side of [-1,1]){
  for(let i=0;i<9;i++){const z=-18.5-i*.62,y=.8+i*.34;const bal=new THREE.Mesh(new THREE.CylinderGeometry(.055,.075,.72,8),brassMat);bal.position.set(side*(4.7+i*.12),y,z);scene.add(bal)}
  box(side*6.8,3.1,-26,.2,6.2,.2,trimMat);
 }
-box(0,3.45,-27.2,13.5,.3,3.2,stoneMat,true);
+box(0,3.45,-26.3,13.5,.3,4.8,stoneMat,true);
 box(0,7.2,-28,13.4,7.2,.5,wallMat);
 box(0,8.2,-27.68,4.4,4.4,.16,brassMat);
 box(0,8.2,-27.56,4.05,4.05,.1,glassMat);
@@ -174,8 +174,8 @@ box(13.3,1.18,-21.2,3.0,.12,.9,velvetMat);
 glow(13.4,3.5,-10,0xb57b70,.8,13);
 glow(15.8,3.1,-22,0x789b9a,.45,10);
 // A small chapel-like alcove at the rear of the east wing.
-box(10.1,2.8,-26.6,.18,5.6,4.3,trimMat);
-box(14.7,2.8,-26.6,.18,5.6,4.3,trimMat);
+box(10.1,2.8,-26.6,.18,5.6,4.3,trimMat,true);
+box(14.7,2.8,-26.6,.18,5.6,4.3,trimMat,true);
 box(12.4,.12,-26.4,4.3,.18,4.5,carpetMat);
 const altar=box(12.4,1.15,-27.1,2.2,1.8,.65,stoneMat,true);
 box(12.4,2.2,-27.1,.08,1.2,.08,brassMat);
@@ -222,7 +222,7 @@ lanternVisual.visible=false;
 const lanternDirection=new THREE.Vector3();
 let px=0,pz=2.2,yaw=0,pitch=0,started=false,paused=false,running=false,lanternOn=false;
 const radius=.42;
-function stairHeight(x,z){if(Math.abs(x)>4.15||z>-17.35||z<-25.65)return .08;const t=THREE.MathUtils.clamp((-z-17.35)/8.3,0,1);return .08+t*3.52}
+function stairHeight(x,z){if(Math.abs(x)>4.15||z>-17.25||z<-24.25)return .08;const t=THREE.MathUtils.clamp((-z-17.25)/7,0,1);return .08+t*3.4}
 let playerFloor=.08;
 function blocked(x,z,floor){if(x< -102||x>102||z< -102||z>102)return true;const head=floor+1.68;for(const o of obstacles){const qx=THREE.MathUtils.clamp(x,o.x-o.hx,o.x+o.hx),qz=THREE.MathUtils.clamp(z,o.z-o.hz,o.z+o.hz);if((x-qx)**2+(z-qz)**2<radius*radius&&floor<(o.top??Infinity)-.04&&head>(o.bottom??-Infinity)+.04)return true}return false}
 function move(dx,dz){const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.08));for(let i=0;i<n;i++){const nx=px+dx/n,nz=pz+dz/n;if(!blocked(nx,pz,playerFloor))px=nx;if(!blocked(px,nz,stairHeight(px,nz)))pz=nz;playerFloor=stairHeight(px,pz)}}
