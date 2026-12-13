@@ -228,6 +228,60 @@ for(const log of [{x:-30,z:29,len:8,rot:.19},{x:34,z:-31,len:7,rot:-.28},{x:-35,
 // Low garden stones and lamps.
 for(let i=0;i<16;i++){const side=i%2?1:-1,z=37-i*5.8,x=side*(5.8+rand()*1.2);box(x,.45,z,.7,.9,.7,stoneMat,true)}
 for(const x of [-6,6]){cylinder(x,1.8,22,.13,3.6,metalMat,true);const lamp=new THREE.PointLight(0xc58d54,1.1,12);lamp.position.set(x,3.4,22);scene.add(lamp)}
+// EXPANDED ESTATE LANDSCAPING: layered planting pockets fill the broad side lawns without closing paths.
+const landBedMat=new THREE.MeshStandardMaterial({color:0x303a2b,roughness:1});
+const landFlowerMat=new THREE.MeshStandardMaterial({color:0x9a6671,roughness:.92});
+const landPaleFlowerMat=new THREE.MeshStandardMaterial({color:0xc0b99b,roughness:.9});
+const landGrassMat=new THREE.MeshStandardMaterial({color:0x40563a,roughness:1});
+const landRockMat=new THREE.MeshStandardMaterial({color:0x55564e,roughness:1});
+const landBedGeo=new THREE.CircleGeometry(1,32);landBedGeo.rotateX(-Math.PI/2);
+const landPockets=[];
+for(const landSide of [-1,1])for(const landZ of [34,3,-29,-59])landPockets.push({x:landSide*43,z:landZ,rx:5.8,rz:8.2});
+for(const pocket of landPockets){
+ const landEdge=new THREE.Mesh(landBedGeo,borderStone);landEdge.position.set(pocket.x,.052,pocket.z);landEdge.scale.set(pocket.rx+.42,1,pocket.rz+.42);scene.add(landEdge);
+ const landSoil=new THREE.Mesh(landBedGeo,landBedMat);landSoil.position.set(pocket.x,.066,pocket.z);landSoil.scale.set(pocket.rx,1,pocket.rz);scene.add(landSoil);
+}
+const landShrubs=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.62,1),evergreen,240);let landShrubCount=0;
+const landBlooms=new THREE.InstancedMesh(new THREE.SphereGeometry(.13,8,6),landFlowerMat,260);let landBloomCount=0;
+const landPaleBlooms=new THREE.InstancedMesh(new THREE.SphereGeometry(.105,8,6),landPaleFlowerMat,220);let landPaleCount=0;
+const landGrass=new THREE.InstancedMesh(new THREE.ConeGeometry(.075,.52,5),landGrassMat,1100);let landGrassCount=0;
+for(const pocket of landPockets){
+ for(let k=0;k<22;k++){
+  const a=grassRand()*Math.PI*2,r=.18+grassRand()*.72;
+  const gx=pocket.x+Math.cos(a)*pocket.rx*r,gz=pocket.z+Math.sin(a)*pocket.rz*r;
+  const size=.48+grassRand()*.38;
+  groundDummy.position.set(gx,.34,gz);groundDummy.scale.set(size*1.25,size*.72,size);groundDummy.rotation.y=a;groundDummy.updateMatrix();
+  landShrubs.setMatrixAt(landShrubCount++,groundDummy.matrix);
+  if(k%2===0){groundDummy.position.set(gx,.57,gz);groundDummy.scale.setScalar(.7+grassRand()*.35);groundDummy.updateMatrix();(k%4===0?landPaleBlooms:landBlooms).setMatrixAt(k%4===0?landPaleCount++:landBloomCount++,groundDummy.matrix);}
+ }
+ for(let k=0;k<95;k++){
+  const a=grassRand()*Math.PI*2,r=Math.sqrt(grassRand());
+  const gx=pocket.x+Math.cos(a)*pocket.rx*.9*r,gz=pocket.z+Math.sin(a)*pocket.rz*.9*r;
+  groundDummy.position.set(gx,.27,gz);groundDummy.scale.set(.7+grassRand()*.6,.55+grassRand()*.65,.7+grassRand()*.6);groundDummy.rotation.y=grassRand()*Math.PI;groundDummy.updateMatrix();landGrass.setMatrixAt(landGrassCount++,groundDummy.matrix);
+ }
+}
+landShrubs.count=landShrubCount;landShrubs.instanceMatrix.needsUpdate=true;scene.add(landShrubs);
+landBlooms.count=landBloomCount;landBlooms.instanceMatrix.needsUpdate=true;scene.add(landBlooms);
+landPaleBlooms.count=landPaleCount;landPaleBlooms.instanceMatrix.needsUpdate=true;scene.add(landPaleBlooms);
+landGrass.count=landGrassCount;landGrass.instanceMatrix.needsUpdate=true;scene.add(landGrass);
+// Small weathered boulder groups and low stone markers break up empty lawn edges.
+for(const landRockGroup of [{x:-34,z:44},{x:51,z:21},{x:-51,z:-4},{x:34,z:-39},{x:-47,z:-54},{x:49,z:-66}]){
+ for(let k=0;k<5;k++){
+  const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.42+grassRand()*.58,0),landRockMat);
+  rock.position.set(landRockGroup.x+(grassRand()-.5)*3.4,.22,landRockGroup.z+(grassRand()-.5)*3.8);
+  rock.scale.set(1.2,.62,.92);rock.rotation.y=grassRand()*Math.PI;rock.castShadow=true;rock.receiveShadow=true;scene.add(rock);
+ }
+ const marker=new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,.72,8),fountainStone);
+ marker.position.set(landRockGroup.x,.36,landRockGroup.z);marker.castShadow=true;scene.add(marker);
+}
+// Low, clipped green borders give the outer garden a deliberate landscaped finish.
+for(const landSide of [-1,1]){
+ for(let k=0;k<34;k++){
+  const landZ=47-k*3.1,landX=landSide*(54+Math.sin(k*.24)*1.5);
+  const hedgeBall=new THREE.Mesh(new THREE.SphereGeometry(.78,9,7),evergreen);
+  hedgeBall.position.set(landX,.58,landZ);hedgeBall.scale.set(1.25,.8,1.05);hedgeBall.castShadow=true;scene.add(hedgeBall);
+ }
+}
 // GRAND FOYER: marble runner, carved columns, wall panels, portraits and chandeliers.
 const marbleMat=new THREE.MeshStandardMaterial({color:0x55564f,roughness:.38});
 const woodMat=new THREE.MeshStandardMaterial({color:0x30251d,roughness:.82});
