@@ -101,6 +101,62 @@ for(let i=0;i<900;i++){
  shrubDummy.updateMatrix();shrubs.setMatrixAt(shrubCount++,shrubDummy.matrix);
 }
 shrubs.count=shrubCount;shrubs.instanceMatrix.needsUpdate=true;scene.add(shrubs);
+// LUSH UNDERGROWTH: layered fern fans, moss cushions and tiny wildflowers.
+// Instanced batches keep the extra detail inexpensive on mobile GPUs.
+function clearPlantSpot(x,z){
+ if(Math.abs(x)<5.1&&z>-43&&z<73)return false;
+ if(z<0&&Math.abs(x)<19)return false;
+ if(Math.abs(x+12.5)<4.2&&Math.abs(z-27)<4.2)return false;
+ return true;
+}
+const fernMat=new THREE.MeshStandardMaterial({color:0x315b32,roughness:1});
+const fernTipMat=new THREE.MeshStandardMaterial({color:0x527a3a,roughness:1});
+const fernGeo=new THREE.ConeGeometry(.105,.82,3);fernGeo.translate(0,.41,0);
+const fernTips=new THREE.InstancedMesh(fernGeo,fernMat,11500);
+const fernTipGeo=new THREE.ConeGeometry(.075,.58,3);fernTipGeo.translate(0,.29,0);
+const fernHighlights=new THREE.InstancedMesh(fernTipGeo,fernTipMat,5000);
+const plantDummy=new THREE.Object3D();let fernCount=0,fernHighlightCount=0;
+for(let i=0;i<2300;i++){
+ const side=grassRand()<.5?-1:1;
+ const cx=side*(6.5+grassRand()*28),cz=49-grassRand()*104;
+ const spread=.35+grassRand()*1.7;
+ for(let j=0;j<5;j++){
+  const x=cx+(grassRand()-.5)*spread*2,z=cz+(grassRand()-.5)*spread*2;
+  if(!clearPlantSpot(x,z))continue;
+  plantDummy.position.set(x,.04,z);
+  plantDummy.rotation.set((grassRand()-.5)*.75,grassRand()*Math.PI*2,(grassRand()-.5)*.8);
+  const scale=.65+grassRand()*.9;plantDummy.scale.set(scale,scale,scale);
+  plantDummy.updateMatrix();fernTips.setMatrixAt(fernCount++,plantDummy.matrix);
+  if(j%2===0){plantDummy.position.set(x,.045,z);plantDummy.rotation.y+=.45;plantDummy.scale.setScalar(scale*.78);plantDummy.updateMatrix();fernHighlights.setMatrixAt(fernHighlightCount++,plantDummy.matrix)}
+ }
+}
+fernTips.count=fernCount;fernTips.instanceMatrix.needsUpdate=true;fernHighlights.count=fernHighlightCount;fernHighlights.instanceMatrix.needsUpdate=true;scene.add(fernTips,fernHighlights);
+const mossPatchMat=new THREE.MeshStandardMaterial({color:0x405b32,roughness:1});
+const mossPatchGeo=new THREE.IcosahedronGeometry(1,1);
+const mossPatches=new THREE.InstancedMesh(mossPatchGeo,mossPatchMat,7200);let mossPatchCount=0;
+for(let i=0;i<7200;i++){
+ const x=(grassRand()-.5)*132,z=(grassRand()-.5)*132;
+ if(!clearPlantSpot(x,z))continue;
+ plantDummy.position.set(x,.045,z);
+ plantDummy.rotation.set(0,grassRand()*Math.PI*2,0);
+ const w=.18+grassRand()*.55;plantDummy.scale.set(w,.045+grassRand()*.035,w*(.65+grassRand()*.7));
+ plantDummy.updateMatrix();mossPatches.setMatrixAt(mossPatchCount++,plantDummy.matrix);
+}
+mossPatches.count=mossPatchCount;mossPatches.instanceMatrix.needsUpdate=true;scene.add(mossPatches);
+const flowerStemMat=new THREE.MeshStandardMaterial({color:0x526c35,roughness:1});
+const flowerHeadMat=new THREE.MeshStandardMaterial({color:0xb9a77a,roughness:.9});
+const flowerStemGeo=new THREE.CylinderGeometry(.018,.028,.32,4);
+const flowerHeadGeo=new THREE.IcosahedronGeometry(.085,0);
+const flowerStems=new THREE.InstancedMesh(flowerStemGeo,flowerStemMat,1900);
+const flowerHeads=new THREE.InstancedMesh(flowerHeadGeo,flowerHeadMat,1900);let flowerCount=0;
+for(let i=0;i<1900;i++){
+ const x=(grassRand()-.5)*124,z=(grassRand()-.5)*124;
+ if(!clearPlantSpot(x,z))continue;
+ const y=.17+grassRand()*.08;
+ plantDummy.position.set(x,y,z);plantDummy.rotation.set(0,grassRand()*Math.PI*2,(grassRand()-.5)*.2);plantDummy.scale.setScalar(.65+grassRand()*.8);plantDummy.updateMatrix();flowerStems.setMatrixAt(flowerCount,plantDummy.matrix);
+ plantDummy.position.y=y+.17;plantDummy.scale.setScalar(.8+grassRand()*.7);plantDummy.updateMatrix();flowerHeads.setMatrixAt(flowerCount,plantDummy.matrix);flowerCount++;
+}
+flowerStems.count=flowerCount;flowerStems.instanceMatrix.needsUpdate=true;flowerHeads.count=flowerCount;flowerHeads.instanceMatrix.needsUpdate=true;scene.add(flowerStems,flowerHeads);
 // Mossy, irregular stones break up the lawn edges and make the grounds feel older.
 const mossMat=new THREE.MeshStandardMaterial({color:0x354437,roughness:1});
 for(let i=0;i<44;i++){
