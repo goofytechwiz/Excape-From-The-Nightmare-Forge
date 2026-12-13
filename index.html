@@ -110,6 +110,76 @@ box(-3.7,4.7,-.7,.16,8.9,.12,metalMat);box(3.7,4.7,-.7,.16,8.9,.12,metalMat);
 // No door leaf: the central entrance is fully open into the manor.
  // Broad stone steps rise from the front grounds toward the doorway.
 for(let i=0;i<6;i++){const z=5.2-i*.92;box(0,.12+i*.035,z,7.2,.24+i*.07,1.18,stoneMat)}
+// THE MANOR GROUNDS: a forgotten formal garden and a broken moonlit fountain.
+const fountainStone=new THREE.MeshStandardMaterial({color:0x55584f,roughness:.88});
+const waterMat=new THREE.MeshStandardMaterial({color:0x172f31,metalness:.42,roughness:.18,transparent:true,opacity:.88});
+const waterGlow=new THREE.MeshStandardMaterial({color:0x294a48,emissive:0x102a28,emissiveIntensity:.45,roughness:.2});
+function ringMesh(x,y,z,outer,inner,h,mat){
+ const g=new THREE.RingGeometry(inner,outer,40);g.rotateX(-Math.PI/2);
+ const m=new THREE.Mesh(g,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;
+}
+// A shallow, cracked fountain sits off the main carriage approach, not in the player's route.
+const fx=-12.5,fz=27;
+cylinder(fx,.32,fz,3.05,.62,fountainStone,true);
+cylinder(fx,.66,fz,2.72,.16,stoneMat,true);
+const pool=new THREE.Mesh(new THREE.CircleGeometry(2.48,48),waterMat);
+pool.rotation.x=-Math.PI/2;pool.position.set(fx,.755,fz);scene.add(pool);
+ringMesh(fx,.77,fz,2.68,2.43,.04,brassMat);
+cylinder(fx,1.15,fz,.48,.78,fountainStone);
+cylinder(fx,1.62,fz,.82,.18,fountainStone);
+cylinder(fx,1.84,fz,.28,.42,fountainStone);
+const fountainBowl=new THREE.Mesh(new THREE.CylinderGeometry(1.18,.48,.32,32,1,true),fountainStone);
+fountainBowl.position.set(fx,2.05,fz);scene.add(fountainBowl);
+const fountainWater=new THREE.Mesh(new THREE.CircleGeometry(.94,32),waterGlow);
+fountainWater.rotation.x=-Math.PI/2;fountainWater.position.set(fx,2.23,fz);scene.add(fountainWater);
+const brokenSpout=new THREE.Mesh(new THREE.ConeGeometry(.16,.48,8),fountainStone);
+brokenSpout.position.set(fx+.18,2.42,fz-.12);brokenSpout.rotation.z=.42;scene.add(brokenSpout);
+// Overgrown clipped hedges and low stone edging frame the garden beds.
+const hedgeMat=new THREE.MeshStandardMaterial({color:0x1c3023,roughness:1});
+const hedgeTopMat=new THREE.MeshStandardMaterial({color:0x293d2a,roughness:1});
+for(const side of [-1,1]){
+ for(let i=0;i<5;i++){
+  const z=40-i*8.4,x=side*(10.5+(i%2)*1.1);
+  box(x,.72,z,1.25,1.45,5.8,hedgeMat,true);
+  box(x,.98,z,1.48,.42,5.95,hedgeTopMat,true);
+  box(side*8.9,.18,z, .34,.36,5.8,fountainStone);
+ }
+}
+// Fallen urns, cracked planters and scattered stones suggest the garden has been abandoned.
+for(let i=0;i<18;i++){
+ const side=i%2?1:-1,x=side*(7.5+grassRand()*8),z=47-grassRand()*83;
+ const urn=new THREE.Mesh(new THREE.CylinderGeometry(.16,.32,.58,9),fountainStone);
+ urn.position.set(x,.29,z);urn.rotation.z=(grassRand()-.5)*.85;urn.castShadow=true;scene.add(urn);
+ const rubble=new THREE.Mesh(new THREE.DodecahedronGeometry(.22+grassRand()*.3,0),mossMat);
+ rubble.position.set(x+(grassRand()-.5)*1.5,.16,z+(grassRand()-.5)*1.5);
+ rubble.rotation.set(grassRand(),grassRand(),grassRand());rubble.castShadow=true;scene.add(rubble);
+}
+// A broken side path curves away from the carriageway toward the tree line.
+for(let i=0;i<15;i++){
+ const t=i/14,x=7.4+Math.sin(t*Math.PI*.92)*10.5,z=39-t*49;
+ const slab=new THREE.Mesh(new THREE.BoxGeometry(2.05,.13,2.65),i%3?stoneMat:fountainStone);
+ slab.position.set(x,.035,z);slab.rotation.y=-.18+Math.sin(t*4)*.16;
+ slab.rotation.z=(grassRand()-.5)*.035;slab.castShadow=true;slab.receiveShadow=true;scene.add(slab);
+}
+// Weather-worn statues watch the approach from the garden edges.
+for(const side of [-1,1]){
+ const sx=side*11.5,sz=12;
+ box(sx,.42,sz,1.5,.8,1.5,fountainStone,true);
+ const plinth=new THREE.Mesh(new THREE.CylinderGeometry(.48,.62,1.5,8),stoneMat);
+ plinth.position.set(sx,1.55,sz);plinth.castShadow=true;scene.add(plinth);
+ const figure=new THREE.Mesh(new THREE.IcosahedronGeometry(.58,1),fountainStone);
+ figure.position.set(sx,2.72,sz);figure.scale.set(.72,1.6,.62);figure.castShadow=true;scene.add(figure);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.27,12,10),fountainStone);
+ head.position.set(sx,3.65,sz);scene.add(head);
+}
+// Scattered dead branches at the forest edge add silhouette without blocking the route.
+for(let i=0;i<22;i++){
+ const side=i%2?1:-1,x=side*(19+grassRand()*20),z=52-grassRand()*105;
+ const branch=new THREE.Mesh(new THREE.CylinderGeometry(.035,.075,2.7,5),trunkMat);
+ branch.position.set(x,1.05,z);branch.rotation.set((grassRand()-.5)*.7,grassRand()*Math.PI,(grassRand()-.5)*.9);
+ branch.castShadow=true;scene.add(branch);
+}
+
 // Trees: solid trunks, separate canopy clusters.
 let seed=81;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
 for(let side of [-1,1])for(let i=0;i<26;i++){const x=side*(13+rand()*28),z=42-rand()*112,r=.38+rand()*.35,h=5+rand()*4;cylinder(x,h/2,z,r,h,trunkMat,true);for(let j=0;j<4;j++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.8+rand()*1.1,1),leafMat);crown.position.set(x+(rand()-.5)*1.8,h*.72+(rand()-.5)*2,z+(rand()-.5)*1.8);crown.castShadow=true;scene.add(crown)}}
