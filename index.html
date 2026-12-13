@@ -134,6 +134,23 @@ for(let i=0;i<420;i++){
  groundDummy.updateMatrix();flowers.setMatrixAt(flowerCount++,groundDummy.matrix);
 }
 flowers.count=flowerCount;flowers.instanceMatrix.needsUpdate=true;scene.add(flowers);
+// Layered flowering shrubs add fuller garden texture while staying inside the planting beds.
+const floweringLeafMat=new THREE.MeshStandardMaterial({color:0x365638,roughness:1});
+const floweringBloomMat=new THREE.MeshStandardMaterial({color:0x9b7772,roughness:.9});
+const floweringCreamMat=new THREE.MeshStandardMaterial({color:0xb9aa83,roughness:.9});
+const floweringBushes=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),floweringLeafMat,180);
+const floweringBlooms=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.105,0),floweringBloomMat,240);
+const paleBlooms=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.075,0),floweringCreamMat,120);
+let floweringBushCount=0,floweringBloomCount=0,paleBloomCount=0;
+for(let i=0;i<180;i++){
+ const bed=bedPositions[i%bedPositions.length],a=grassRand()*Math.PI*2,r=.35+grassRand()*.52;
+ const x=bed[0]+Math.cos(a)*bed[2]*r,z=bed[1]+Math.sin(a)*bed[3]*r,s=.34+grassRand()*.22;
+ groundDummy.position.set(x,.38+s*.45,z);groundDummy.scale.set(s*1.25,s*.9,s);groundDummy.rotation.y=grassRand()*Math.PI;groundDummy.updateMatrix();floweringBushes.setMatrixAt(floweringBushCount++,groundDummy.matrix);
+ for(let j=0;j<2;j++){const ba=grassRand()*Math.PI*2,br=s*(.55+grassRand()*.35);groundDummy.position.set(x+Math.cos(ba)*br,.48+s*.65+grassRand()*.08,z+Math.sin(ba)*br);groundDummy.scale.setScalar(.65+grassRand()*.55);groundDummy.updateMatrix();if((i+j)%3===0)paleBlooms.setMatrixAt(paleBloomCount++,groundDummy.matrix);else floweringBlooms.setMatrixAt(floweringBloomCount++,groundDummy.matrix);}
+}
+floweringBushes.count=floweringBushCount;floweringBushes.instanceMatrix.needsUpdate=true;scene.add(floweringBushes);
+floweringBlooms.count=floweringBloomCount;floweringBlooms.instanceMatrix.needsUpdate=true;scene.add(floweringBlooms);
+paleBlooms.count=paleBloomCount;paleBlooms.instanceMatrix.needsUpdate=true;scene.add(paleBlooms);
 // A narrow, consistent perimeter planting line frames the estate without invading paths.
 const borderMat=new THREE.MeshStandardMaterial({color:0x263c27,roughness:1});
 const borderGeo=new THREE.SphereGeometry(1,7,5);
