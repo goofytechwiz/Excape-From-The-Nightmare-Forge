@@ -303,16 +303,12 @@ for(const side of [-1,1]){
   foot.position.set(tx,.82,tz);scene.add(foot);
  }
  const centerTopiary=new THREE.Mesh(new THREE.SphereGeometry(1.35,14,12),evergreen);
- centerTopiary.position.set(ex,1.75,ez);centerTopiary.scale.y=1.2;centerTopiary.castShadow=true;scene.add(centerTopiary);
+ centerTopiary.position.set(ex,2.38,ez);centerTopiary.scale.y=1.2;centerTopiary.castShadow=true;scene.add(centerTopiary);
  for(let k=0;k<42;k++){
   const a=grassRand()*Math.PI*2,r=2.1+grassRand()*1.7;
   const bloom=new THREE.Mesh(new THREE.SphereGeometry(.18+grassRand()*.09,8,6),k%3===0?entryFlowerGold:entryFlowerRed);
   bloom.position.set(ex+Math.cos(a)*r,.91,ez+Math.sin(a)*r);bloom.castShadow=true;scene.add(bloom);
  }
- const benchX=side*9.8,benchZ=57;
- box(benchX,.72,benchZ,3.8,.38,.72,entryBedStone,true);
- box(benchX,.38,benchZ-.2,.38,.72,.42,entryBedStone,true);
- box(benchX,.38,benchZ+.2,.38,.72,.42,entryBedStone,true);
 }
 for(const side of [-1,1]){
  for(let k=0;k<18;k++){
