@@ -198,8 +198,18 @@ const upperGlow=new THREE.PointLight(0x9c7044,.65,24);upperGlow.position.set(0,8
 // Moon.
 const moonMesh=new THREE.Mesh(new THREE.SphereGeometry(5,20,20),new THREE.MeshBasicMaterial({color:0xd8ded2}));moonMesh.position.set(-48,55,-105);scene.add(moonMesh);
 // Rebuilt as a steady spectral lantern aura; no spotlight beam or flicker.
-const lanternLight=new THREE.PointLight(0x8fffd9,0,16,1.55);scene.add(lanternLight);
-const lanternCore=new THREE.PointLight(0xb5ffe9,0,4.5,2);scene.add(lanternCore);
+const lanternLight=new THREE.PointLight(0x8fffd9,0,26,1.15);scene.add(lanternLight);
+const lanternCore=new THREE.PointLight(0xb5ffe9,0,8,1.4);scene.add(lanternCore);
+// A visible first-person lantern body makes the source of the light unmistakable.
+const lanternVisual=new THREE.Group();camera.add(lanternVisual);
+const lanternBodyMat=new THREE.MeshStandardMaterial({color:0x263c37,metalness:.72,roughness:.32});
+const lanternGlassMat=new THREE.MeshStandardMaterial({color:0xbaffea,emissive:0x5dffd1,emissiveIntensity:3.2,transparent:true,opacity:.88});
+const lanternFrame=new THREE.Mesh(new THREE.CylinderGeometry(.13,.17,.34,8,1,true),lanternBodyMat);lanternFrame.position.set(.38,-.34,-.72);lanternVisual.add(lanternFrame);
+const lanternFlame=new THREE.Mesh(new THREE.SphereGeometry(.105,12,12),lanternGlassMat);lanternFlame.position.set(.38,-.34,-.72);lanternVisual.add(lanternFlame);
+const lanternTop=new THREE.Mesh(new THREE.CylinderGeometry(.19,.15,.055,8),brassMat);lanternTop.position.set(.38,-.145,-.72);lanternVisual.add(lanternTop);
+const lanternBase=new THREE.Mesh(new THREE.CylinderGeometry(.17,.19,.055,8),brassMat);lanternBase.position.set(.38,-.535,-.72);lanternVisual.add(lanternBase);
+for(let i=0;i<4;i++){const a=i*Math.PI/2;const rail=new THREE.Mesh(new THREE.BoxGeometry(.025,.34,.025),brassMat);rail.position.set(.38+Math.cos(a)*.145,-.34,-.72+Math.sin(a)*.145);lanternVisual.add(rail)}
+lanternVisual.visible=false;
 const lanternDirection=new THREE.Vector3();
 let px=0,pz=72,yaw=0,pitch=0,started=false,paused=false,running=false,lanternOn=false;
 const radius=.42;
@@ -212,11 +222,11 @@ function setJoy(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=
 stick.addEventListener('pointerdown',e=>{stick.setPointerCapture(e.pointerId);setJoy(e)});stick.addEventListener('pointermove',e=>{if(e.buttons)setJoy(e)});function resetJoy(){joyX=joyY=0;nub.style.transform='translate(0,0)'}stick.addEventListener('pointerup',resetJoy);stick.addEventListener('pointercancel',resetJoy);
 renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'){drag=true;lastX=e.clientX;lastY=e.clientY}});renderer.domElement.addEventListener('pointermove',e=>{if(drag){yaw-=(e.clientX-lastX)*.004;pitch=THREE.MathUtils.clamp(pitch-(e.clientY-lastY)*.003,-.8,.8);lastX=e.clientX;lastY=e.clientY}});renderer.domElement.addEventListener('pointerup',()=>drag=false);renderer.domElement.addEventListener('pointercancel',()=>drag=false);
 document.getElementById('run').addEventListener('pointerdown',()=>running=true);document.getElementById('run').addEventListener('pointerup',()=>running=false);document.getElementById('run').addEventListener('pointerleave',()=>running=false);
-document.getElementById('lantern').onclick=()=>{lanternOn=!lanternOn;lanternLight.intensity=lanternOn?3.4:0;lanternCore.intensity=lanternOn?1.15:0;const b=document.getElementById('lantern');b.classList.toggle('active',lanternOn);b.innerHTML='<span class="lanternMark">☽</span> '+(lanternOn?'LANTERN LIT':'CURSED LANTERN')};
+document.getElementById('lantern').onclick=()=>{lanternOn=!lanternOn;lanternLight.intensity=lanternOn?24:0;lanternCore.intensity=lanternOn?7:0;lanternVisual.visible=lanternOn;const b=document.getElementById('lantern');b.classList.toggle('active',lanternOn);b.innerHTML='<span class="lanternMark">☽</span> '+(lanternOn?'LANTERN LIT':'CURSED LANTERN')};
 document.getElementById('pauseBtn').onclick=()=>{paused=true;document.getElementById('pause').style.display='grid'};document.getElementById('resume').onclick=()=>{paused=false;document.getElementById('pause').style.display='none'};
 document.getElementById('start').onclick=()=>{started=true;document.getElementById('menu').style.display='none';document.getElementById('hud').style.display='flex';loading.style.display='none'};
 
-function animate(){requestAnimationFrame(animate);if(started&&!paused){if(lanternOn){lanternLight.intensity=3.4;lanternCore.intensity=1.15;}else{lanternLight.intensity=0;lanternCore.intensity=0;}const forward=(keys.KeyW||keys.ArrowUp?-1:0)+(keys.KeyS||keys.ArrowDown?1:0)-joyY;const strafe=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyX;const speed=(running?.19:.105),fx=-Math.sin(yaw),fz=-Math.cos(yaw);move((fx*forward+Math.cos(yaw)*strafe)*speed,(fz*forward-Math.sin(yaw)*strafe)*speed);camera.position.set(px,1.72,pz);camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);camera.updateMatrixWorld();camera.getWorldDirection(lanternDirection);lanternLight.position.copy(camera.position).addScaledVector(lanternDirection,.55);lanternLight.position.y-=.18;lanternCore.position.copy(camera.position).addScaledVector(lanternDirection,.35);lanternCore.position.y-=.12;}renderer.render(scene,camera)}
+function animate(){requestAnimationFrame(animate);if(started&&!paused){if(lanternOn){lanternLight.intensity=24;lanternCore.intensity=7;lanternVisual.visible=true;}else{lanternLight.intensity=0;lanternCore.intensity=0;lanternVisual.visible=false;}const forward=(keys.KeyW||keys.ArrowUp?-1:0)+(keys.KeyS||keys.ArrowDown?1:0)-joyY;const strafe=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyX;const speed=(running?.19:.105),fx=-Math.sin(yaw),fz=-Math.cos(yaw);move((fx*forward+Math.cos(yaw)*strafe)*speed,(fz*forward-Math.sin(yaw)*strafe)*speed);camera.position.set(px,1.72,pz);camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);camera.updateMatrixWorld();camera.getWorldDirection(lanternDirection);lanternLight.position.copy(camera.position).addScaledVector(lanternDirection,.55);lanternLight.position.y-=.18;lanternCore.position.copy(camera.position).addScaledVector(lanternDirection,.35);lanternCore.position.y-=.12;}renderer.render(scene,camera)}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))});
 loading.style.display='none';animate();
 }catch(err){loading.textContent='THE NEW GROUNDS COULD NOT START: '+(err?.message||String(err));console.error(err)}
