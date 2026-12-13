@@ -46,7 +46,7 @@ const darkMat=new THREE.MeshStandardMaterial({color:0x101715,roughness:.8});
 const metalMat=new THREE.MeshStandardMaterial({color:0x242c2a,metalness:.75,roughness:.4});
 const leafMat=new THREE.MeshStandardMaterial({color:0x29432b,roughness:1});
 const mossMat=new THREE.MeshStandardMaterial({color:0x354333,roughness:1});
-function cylinder(x,y,z,r,h,mat,collide=false){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,9),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);if(collide)obstacles.push({x,z,hx:r,hz:r});return m}
+function cylinder(x,y,z,r,h,mat,collide=false){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,9),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);if(collide)obstacles.push({x,z,hx:r,hz:r,bottom:y-h/2,top:y+h/2});return m}
 
 /* COMPLETE CHAPTER ONE REBUILD — THE HAUNTED MANOR.
    Old estate, house shell, foyer, rooms and furniture replaced as one layout. */
@@ -126,13 +126,13 @@ cylinder(0,9.25,-9,.12,2.4,brassMat);
 for(let i=0;i<8;i++){const a=i*Math.PI/4,x=Math.cos(a)*2.1,z=-9+Math.sin(a)*2.1;box(x,8.25,z,.12,1.2,.12,brassMat);const orb=new THREE.Mesh(new THREE.SphereGeometry(.2,12,10),new THREE.MeshStandardMaterial({color:0xffd9a1,emissive:0x9b5423,emissiveIntensity:.75}));orb.position.set(x,7.6,z);scene.add(orb);glow(x,7.55,z,0xd69b58,.5,9)}
 const ring=new THREE.Mesh(new THREE.TorusGeometry(2.3,.09,8,32),brassMat);ring.rotation.x=Math.PI/2;ring.position.set(0,8.55,-9);scene.add(ring);
 // Grand staircase at the far end; sculpted rails and landing are visual features, not doorway blockers.
-for(let i=0;i<9;i++){const step=box(0,.16+i*.34,-18.1-i*.62,8.4+i*.34,.32+i*.68,1.22,stoneMat);step.receiveShadow=true}
+for(let i=0;i<10;i++){const rise=i*.34;const step=box(0,.08+rise/2,-17.85-i*.62,8.4,.16+rise,1.28,stoneMat);step.receiveShadow=true}
 for(const side of [-1,1]){
  const rail=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,6.4,10),woodMat);rail.position.set(side*5.5,2.35,-21);rail.rotation.x=-.52;scene.add(rail);
  for(let i=0;i<9;i++){const z=-18.5-i*.62,y=.8+i*.34;const bal=new THREE.Mesh(new THREE.CylinderGeometry(.055,.075,.72,8),brassMat);bal.position.set(side*(4.7+i*.12),y,z);scene.add(bal)}
  box(side*6.8,3.1,-26,.2,6.2,.2,trimMat);
 }
-box(0,3.45,-27.2,13.5,.3,3.2,stoneMat);
+box(0,3.45,-27.2,13.5,.3,3.2,stoneMat,true);
 box(0,7.2,-28,13.4,7.2,.5,wallMat);
 box(0,8.2,-27.68,4.4,4.4,.16,brassMat);
 box(0,8.2,-27.56,4.05,4.05,.1,glassMat);
@@ -222,9 +222,11 @@ lanternVisual.visible=false;
 const lanternDirection=new THREE.Vector3();
 let px=0,pz=2.2,yaw=0,pitch=0,started=false,paused=false,running=false,lanternOn=false;
 const radius=.42;
-function blocked(x,z){if(x< -102||x>102||z< -102||z>102)return true;for(const o of obstacles){const qx=THREE.MathUtils.clamp(x,o.x-o.hx,o.x+o.hx),qz=THREE.MathUtils.clamp(z,o.z-o.hz,o.z+o.hz);if((x-qx)**2+(z-qz)**2<radius*radius)return true}return false}
-function move(dx,dz){const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.12));for(let i=0;i<n;i++){const nx=px+dx/n,nz=pz+dz/n;if(!blocked(nx,pz))px=nx;if(!blocked(px,nz))pz=nz}}
-camera.position.set(px,1.72,pz);
+function stairHeight(x,z){if(Math.abs(x)>4.15||z>-17.35||z<-25.65)return .08;const t=THREE.MathUtils.clamp((-z-17.35)/8.3,0,1);return .08+t*3.52}
+let playerFloor=.08;
+function blocked(x,z,floor){if(x< -102||x>102||z< -102||z>102)return true;const head=floor+1.68;for(const o of obstacles){const qx=THREE.MathUtils.clamp(x,o.x-o.hx,o.x+o.hx),qz=THREE.MathUtils.clamp(z,o.z-o.hz,o.z+o.hz);if((x-qx)**2+(z-qz)**2<radius*radius&&floor<(o.top??Infinity)-.04&&head>(o.bottom??-Infinity)+.04)return true}return false}
+function move(dx,dz){const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.08));for(let i=0;i<n;i++){const nx=px+dx/n,nz=pz+dz/n;if(!blocked(nx,pz,playerFloor))px=nx;if(!blocked(px,nz,stairHeight(px,nz)))pz=nz;playerFloor=stairHeight(px,pz)}}
+camera.position.set(px,playerFloor+1.72,pz);
 const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='ShiftLeft'||e.code==='ShiftRight')running=true});addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='ShiftLeft'||e.code==='ShiftRight')running=false});
 let joyX=0,joyY=0,drag=false,lastX=0,lastY=0;const stick=document.getElementById('stick'),nub=document.getElementById('nub');
 function setJoy(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),max=r.width*.34,k=Math.min(1,max/(len||1));joyX=dx*k/max;joyY=dy*k/max;nub.style.transform='translate('+dx*k+'px,'+dy*k+'px)'}
@@ -236,7 +238,7 @@ document.getElementById('pauseBtn').onclick=()=>{paused=true;document.getElement
 document.getElementById('start').onclick=()=>{started=true;document.getElementById('menu').style.display='none';document.getElementById('hud').style.display='flex';loading.style.display='none'};
 
 const gameClock=new THREE.Clock();
- function animate(){requestAnimationFrame(animate);const delta=Math.min(gameClock.getDelta(),.033);if(started&&!paused){if(lanternOn){lanternLight.intensity=30;lanternCore.intensity=10;lanternBeam.intensity=95;lanternVisual.visible=true;}else{lanternLight.intensity=0;lanternCore.intensity=0;lanternBeam.intensity=0;lanternVisual.visible=false;}const forward=(keys.KeyW||keys.ArrowUp?-1:0)+(keys.KeyS||keys.ArrowDown?1:0)-joyY;const strafe=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyX;const speed=(running?11.4:6.3)*delta,fx=-Math.sin(yaw),fz=-Math.cos(yaw);move((fx*forward+Math.cos(yaw)*strafe)*speed,(fz*forward-Math.sin(yaw)*strafe)*speed);camera.position.set(px,1.72,pz);camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);camera.updateMatrixWorld();camera.getWorldDirection(lanternDirection);const lanternWorld=camera.localToWorld(new THREE.Vector3(.43,-.39,-.78));lanternLight.position.copy(lanternWorld);lanternCore.position.copy(lanternWorld);lanternBeam.position.copy(lanternWorld);lanternBeam.target.position.copy(camera.position).addScaledVector(lanternDirection,18);}renderer.render(scene,camera)}
+ function animate(){requestAnimationFrame(animate);const delta=Math.min(gameClock.getDelta(),.033);if(started&&!paused){if(lanternOn){lanternLight.intensity=30;lanternCore.intensity=10;lanternBeam.intensity=95;lanternVisual.visible=true;}else{lanternLight.intensity=0;lanternCore.intensity=0;lanternBeam.intensity=0;lanternVisual.visible=false;}const forward=(keys.KeyW||keys.ArrowUp?-1:0)+(keys.KeyS||keys.ArrowDown?1:0)-joyY;const strafe=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyX;const speed=(running?11.4:6.3)*delta,fx=-Math.sin(yaw),fz=-Math.cos(yaw);move((fx*forward+Math.cos(yaw)*strafe)*speed,(fz*forward-Math.sin(yaw)*strafe)*speed);camera.position.set(px,playerFloor+1.72,pz);camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);camera.updateMatrixWorld();camera.getWorldDirection(lanternDirection);const lanternWorld=camera.localToWorld(new THREE.Vector3(.43,-.39,-.78));lanternLight.position.copy(lanternWorld);lanternCore.position.copy(lanternWorld);lanternBeam.position.copy(lanternWorld);lanternBeam.target.position.copy(camera.position).addScaledVector(lanternDirection,18);}renderer.render(scene,camera)}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.25))});
 loading.style.display='none';animate();
 }catch(err){loading.textContent='THE NEW GROUNDS COULD NOT START: '+(err?.message||String(err));console.error(err)}
