@@ -137,6 +137,62 @@ for(const x of [-4.3,4.3]){
 }
 const foyerLight=new THREE.PointLight(0xb9844e,1.1,35);foyerLight.position.set(0,6,-10);scene.add(foyerLight);
 
+// FOYER DRESSING PASS: layered furniture, side-room entrances and architectural detail.
+const velvetMat=new THREE.MeshStandardMaterial({color:0x26302b,roughness:.94});
+const agedWoodMat=new THREE.MeshStandardMaterial({color:0x241b17,roughness:.8});
+const giltMat=new THREE.MeshStandardMaterial({color:0xb08b55,metalness:.62,roughness:.34});
+const ceramicMat=new THREE.MeshStandardMaterial({color:0x343b35,roughness:.55});
+function consoleTable(x,z,side){
+  box(x,1.15,z,2.5,.18,1.05,agedWoodMat,true);
+  box(x,1.65,z,2.28,.12,.88,giltMat);
+  for(const dx of [-1,1])for(const dz of [-.36,.36])box(x+dx*.92,.58,z+dz,.13,1.12,.13,agedWoodMat,true);
+  box(x,1.27,z,2.25,.08,.82,agedWoodMat);
+  const vase=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,.58,12),ceramicMat);vase.position.set(x,2,z);scene.add(vase);
+  const flowers=new THREE.Mesh(new THREE.IcosahedronGeometry(.42,1),leafMat);flowers.position.set(x,2.48,z);scene.add(flowers);
+  const lampBase=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,.22,12),giltMat);lampBase.position.set(x+side*.72,1.82,z);scene.add(lampBase);
+  const shade=new THREE.Mesh(new THREE.ConeGeometry(.34,.5,12,1,true),new THREE.MeshStandardMaterial({color:0xb59a70,side:THREE.DoubleSide}));shade.position.set(x+side*.72,2.2,z);scene.add(shade);
+  const glow=new THREE.PointLight(0xd49a5c,.38,7);glow.position.set(x+side*.72,2.25,z);scene.add(glow);
+}
+for(const side of [-1,1]){
+  consoleTable(side*14.65,-9,side);
+  consoleTable(side*14.65,-20,side);
+  // Upholstered waiting benches beside the central runner.
+  for(const z of [-8,-18]){
+    const x=side*6.6;
+    box(x,.62,z,3.15,.32,1.05,agedWoodMat,true);
+    box(x,1.02,z-.28,3.05,.58,.24,agedWoodMat,true);
+    box(x, .84,z,2.8,.18,.84,velvetMat,true);
+    for(const dx of [-1.25,1.25])box(x+dx,.3,z,.16,.6,.16,giltMat,true);
+  }
+  // Tall urn planters and ornamental wall pilasters.
+  for(const z of [-5,-24]){
+    const urn=new THREE.Mesh(new THREE.CylinderGeometry(.28,.48,.9,14),ceramicMat);urn.position.set(side*12.9,.5,z);scene.add(urn);
+    const plant=new THREE.Mesh(new THREE.IcosahedronGeometry(.85,1),leafMat);plant.position.set(side*12.9,1.55,z);plant.scale.set(.8,1.25,.8);scene.add(plant);
+  }
+  // Decorative side-room double doors set into the side walls.
+  const doorX=side*15.82;
+  box(doorX,2.35,-14,.22,4.7,3.25,agedWoodMat);
+  for(const z of [-14.72,-13.28])box(doorX-side*.16,2.35,z,.08,4.3,.08,giltMat);
+  box(doorX-side*.16,2.35,-14,.08,.08,2.85,giltMat);
+  for(const z of [-14.45,-13.55]){
+    const knob=new THREE.Mesh(new THREE.SphereGeometry(.09,10,10),giltMat);knob.position.set(doorX-side*.24,2.1,z);scene.add(knob);
+  }
+  // Upper gallery balustrade: visual only, safely above the walking plane.
+  box(side*11.2,6.35,-14,9.2,.18,.24,giltMat);
+  for(let z=-9;z>-20;z-=.72)box(side*11.2,5.95,z,.09,.78,.09,agedWoodMat);
+  box(side*11.2,6.78,-14,9.5,.14,.3,agedWoodMat);
+}
+// A compass-like marble medallion breaks up the long entrance runner.
+const medallion=new THREE.Mesh(new THREE.CircleGeometry(1.65,48),giltMat);medallion.rotation.x=-Math.PI/2;medallion.position.set(0,.105,-5.1);scene.add(medallion);
+const medallionInner=new THREE.Mesh(new THREE.CircleGeometry(1.42,48),marbleMat);medallionInner.rotation.x=-Math.PI/2;medallionInner.position.set(0,.112,-5.1);scene.add(medallionInner);
+for(let i=0;i<8;i++){const a=i*Math.PI/4;const star=new THREE.Mesh(new THREE.ConeGeometry(.2,.62,4),giltMat);star.position.set(Math.cos(a)*.88,.16,-5.1+Math.sin(a)*.88);star.rotation.y=-a;scene.add(star)}
+// More substantial ceiling coffers and a second tier of warm light.
+for(let z=-7;z>-26;z-=5.5)for(const x of [-7.2,7.2]){
+  box(x,9.55,z,5.8,.12,.12,giltMat);
+  box(x,9.55,z, .12,.12,4.3,giltMat);
+}
+const upperGlow=new THREE.PointLight(0x9c7044,.65,24);upperGlow.position.set(0,8,-22);scene.add(upperGlow);
+
 // Moon.
 const moonMesh=new THREE.Mesh(new THREE.SphereGeometry(5,20,20),new THREE.MeshBasicMaterial({color:0xd8ded2}));moonMesh.position.set(-48,55,-105);scene.add(moonMesh);
 const flashlight=new THREE.SpotLight(0xffedce,0,34,Math.PI/7,.35,1.4);camera.add(flashlight);flashlight.position.set(0,-.1,0);flashlight.target.position.set(0,-.1,-1);camera.add(flashlight.target);scene.add(camera);
