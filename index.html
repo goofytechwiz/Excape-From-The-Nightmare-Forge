@@ -50,153 +50,43 @@ function box(x,y,z,w,h,d,mat,collide=false){const m=new THREE.Mesh(new THREE.Box
 const obstacles=[];
 function cylinder(x,y,z,r,h,mat,collide=false){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,9),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);if(collide)obstacles.push({x,z,hx:r,hz:r});return m}
 box(0,-.35,0,220,.7,220,groundMat);
-// CHAPTER ONE GROUNDS — a clean, designed manor landscape.
-// Remove the previous blanket of oversized grass, ferns, moss and ground-cover instances.
-// Keep the walking surface level and open; detail is arranged in deliberate garden beds.
-const lawnGeo=new THREE.PlaneGeometry(220,220,64,64);
-lawnGeo.rotateX(-Math.PI/2);
-const lawnPos=lawnGeo.attributes.position;
-const lawnColors=[];
-for(let i=0;i<lawnPos.count;i++){
- const x=lawnPos.getX(i),z=lawnPos.getZ(i);
- lawnPos.setY(i,.035);
- const shade=.94+.035*Math.sin(x*.09+z*.07)+.025*Math.cos(x*.15-z*.11);
- lawnColors.push(.105*shade,.205*shade,.105*shade);
-}
-lawnGeo.setAttribute('color',new THREE.Float32BufferAttribute(lawnColors,3));
-lawnGeo.computeVertexNormals();
-const lawn=new THREE.Mesh(lawnGeo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}));
-lawn.receiveShadow=true;scene.add(lawn);
-let grassSeed=1907;
-function grassRand(){grassSeed=(grassSeed*1664525+1013904223)>>>0;return grassSeed/4294967296}
+// NEW GROUNDS DESIGN: moonlit formal estate park with a strong central arrival axis.
+const lawnMat=new THREE.MeshStandardMaterial({color:0x263f2b,roughness:1});
+const lawnGeo=new THREE.PlaneGeometry(220,220);lawnGeo.rotateX(-Math.PI/2);
+const lawn=new THREE.Mesh(lawnGeo,lawnMat);lawn.position.y=.035;lawn.receiveShadow=true;scene.add(lawn);
+let grassSeed=7139;function grassRand(){grassSeed=(grassSeed*1664525+1013904223)>>>0;return grassSeed/4294967296}
 const groundDummy=new THREE.Object3D();
-// A restrained scatter of short grass tufts: the lawn remains clearly visible.
-const tuftGeo=new THREE.ConeGeometry(.075,.30,3);tuftGeo.translate(0,.15,0);
-const tuftMat=new THREE.MeshStandardMaterial({color:0x54743b,roughness:1});
-const tufts=new THREE.InstancedMesh(tuftGeo,tuftMat,28000);
-tufts.castShadow=false;tufts.receiveShadow=false;
-let tuftCount=0;
-for(let i=0;i<28000;i++){
- const x=(grassRand()-.5)*204,z=(grassRand()-.5)*204;
- if(Math.abs(x)<5.2&&z>-44&&z<74)continue;
- if(z< -1&&z> -32&&Math.abs(x)<20)continue;
- // Leave formal planting beds uncluttered so their shapes read clearly.
- if((Math.abs(x-12)<4.8||Math.abs(x+12)<4.8)&&z>-42&&z<42)continue;
- groundDummy.position.set(x,.045,z);
- groundDummy.rotation.y=grassRand()*Math.PI*2;
- const s=.55+grassRand()*.65;groundDummy.scale.set(s,s,s);
- groundDummy.updateMatrix();tufts.setMatrixAt(tuftCount++,groundDummy.matrix);
-}
-tufts.count=tuftCount;tufts.instanceMatrix.needsUpdate=true;scene.add(tufts);
-// Curved-looking oval planting islands arranged as paired garden borders.
-const bedMat=new THREE.MeshStandardMaterial({color:0x292c20,roughness:1});
-const bedEdgeMat=new THREE.MeshStandardMaterial({color:0x59604a,roughness:1});
-const bedGeo=new THREE.CircleGeometry(1,40);bedGeo.rotateX(-Math.PI/2);
-const bedPositions=[
- [-12,34,4.5,7.0],[12,34,4.5,7.0],
- [-14,17,3.7,5.6],[14,17,3.7,5.6],
- [-14,-4,4.0,6.5],[14,-4,4.0,6.5],
- [-12,-25,4.5,6.2],[12,-25,4.5,6.2],
- [-31,5,5.2,10.5],[31,5,5.2,10.5],
- [-48,-18,5.5,12],[48,-18,5.5,12]
-];
-for(const [x,z,rx,rz] of bedPositions){
- const edge=new THREE.Mesh(bedGeo,bedEdgeMat);edge.position.set(x,.058,z);edge.scale.set(rx+0.38,1,rz+0.38);edge.receiveShadow=true;scene.add(edge);
- const bed=new THREE.Mesh(bedGeo,bedMat);bed.position.set(x,.075,z);bed.scale.set(rx,1,rz);scene.add(bed);
-}
-// Low clipped evergreen mounds, placed in small groups rather than across the whole lawn.
-const shrubMat=new THREE.MeshStandardMaterial({color:0x29452b,roughness:1});
-const shrubGeo=new THREE.IcosahedronGeometry(1,1);
-const shrubs=new THREE.InstancedMesh(shrubGeo,shrubMat,520);
-const shrubDummy=new THREE.Object3D();let shrubCount=0;
-for(let i=0;i<520;i++){
- const bed=bedPositions[i%bedPositions.length];
- const angle=grassRand()*Math.PI*2,rad=.18+grassRand()*.62;
- const x=bed[0]+Math.cos(angle)*bed[2]*rad;
- const z=bed[1]+Math.sin(angle)*bed[3]*rad;
- shrubDummy.position.set(x,.38+grassRand()*.12,z);
- const sc=.38+grassRand()*.38;shrubDummy.scale.set(sc*1.25,sc*.72,sc);
- shrubDummy.rotation.y=grassRand()*Math.PI;
- shrubDummy.updateMatrix();shrubs.setMatrixAt(shrubCount++,shrubDummy.matrix);
-}
-shrubs.count=shrubCount;shrubs.instanceMatrix.needsUpdate=true;scene.add(shrubs);
-// Small restrained flower groups add color without filling the walking areas.
-const flowerMat=new THREE.MeshStandardMaterial({color:0xb3a27b,roughness:.9});
-const flowerGeo=new THREE.IcosahedronGeometry(.09,0);
-const flowers=new THREE.InstancedMesh(flowerGeo,flowerMat,420);
-let flowerCount=0;
-for(let i=0;i<420;i++){
- const bed=bedPositions[i%bedPositions.length];
- const angle=grassRand()*Math.PI*2,rad=.25+grassRand()*.58;
- const x=bed[0]+Math.cos(angle)*bed[2]*rad,z=bed[1]+Math.sin(angle)*bed[3]*rad;
- groundDummy.position.set(x,.38+grassRand()*.2,z);
- const s=.55+grassRand()*.6;groundDummy.scale.setScalar(s);
- groundDummy.updateMatrix();flowers.setMatrixAt(flowerCount++,groundDummy.matrix);
-}
-flowers.count=flowerCount;flowers.instanceMatrix.needsUpdate=true;scene.add(flowers);
-// Layered flowering shrubs add fuller garden texture while staying inside the planting beds.
-const floweringLeafMat=new THREE.MeshStandardMaterial({color:0x365638,roughness:1});
-const floweringBloomMat=new THREE.MeshStandardMaterial({color:0x9b7772,roughness:.9});
-const floweringCreamMat=new THREE.MeshStandardMaterial({color:0xb9aa83,roughness:.9});
-const floweringBushes=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),floweringLeafMat,180);
-const floweringBlooms=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.105,0),floweringBloomMat,240);
-const paleBlooms=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.075,0),floweringCreamMat,120);
-let floweringBushCount=0,floweringBloomCount=0,paleBloomCount=0;
-for(let i=0;i<180;i++){
- const bed=bedPositions[i%bedPositions.length],a=grassRand()*Math.PI*2,r=.35+grassRand()*.52;
- const x=bed[0]+Math.cos(a)*bed[2]*r,z=bed[1]+Math.sin(a)*bed[3]*r,s=.34+grassRand()*.22;
- groundDummy.position.set(x,.38+s*.45,z);groundDummy.scale.set(s*1.25,s*.9,s);groundDummy.rotation.y=grassRand()*Math.PI;groundDummy.updateMatrix();floweringBushes.setMatrixAt(floweringBushCount++,groundDummy.matrix);
- for(let j=0;j<2;j++){const ba=grassRand()*Math.PI*2,br=s*(.55+grassRand()*.35);groundDummy.position.set(x+Math.cos(ba)*br,.48+s*.65+grassRand()*.08,z+Math.sin(ba)*br);groundDummy.scale.setScalar(.65+grassRand()*.55);groundDummy.updateMatrix();if((i+j)%3===0)paleBlooms.setMatrixAt(paleBloomCount++,groundDummy.matrix);else floweringBlooms.setMatrixAt(floweringBloomCount++,groundDummy.matrix);}
-}
-floweringBushes.count=floweringBushCount;floweringBushes.instanceMatrix.needsUpdate=true;scene.add(floweringBushes);
-floweringBlooms.count=floweringBloomCount;floweringBlooms.instanceMatrix.needsUpdate=true;scene.add(floweringBlooms);
-paleBlooms.count=paleBloomCount;paleBlooms.instanceMatrix.needsUpdate=true;scene.add(paleBlooms);
-// DISTINCT GOTHIC TOPIARY: taller sculpted forms make the formal garden visible from the entrance.
-const topiaryMat=new THREE.MeshStandardMaterial({color:0x315333,roughness:1});
-const topiaryDarkMat=new THREE.MeshStandardMaterial({color:0x203b29,roughness:1});
-const topiaryCone=new THREE.InstancedMesh(new THREE.ConeGeometry(.72,1.85,9),topiaryMat,48);
-const topiaryCrown=new THREE.InstancedMesh(new THREE.SphereGeometry(.52,10,8),topiaryDarkMat,48);
-let topiaryCount=0;
-for(const bed of bedPositions){
- for(const offset of [-1,1]){
-  const x=bed[0]+offset*bed[2]*.48,z=bed[1]+(offset>0?1:-1)*bed[3]*.25;
-  groundDummy.position.set(x,.98,z);groundDummy.scale.set(1,1,1);groundDummy.rotation.y=grassRand()*Math.PI;groundDummy.updateMatrix();topiaryCone.setMatrixAt(topiaryCount,groundDummy.matrix);
-  groundDummy.position.set(x,1.92,z);groundDummy.scale.set(.92,.92,.92);groundDummy.updateMatrix();topiaryCrown.setMatrixAt(topiaryCount,groundDummy.matrix);
-  topiaryCount++;
- }
-}
-topiaryCone.count=topiaryCount;topiaryCone.instanceMatrix.needsUpdate=true;scene.add(topiaryCone);
-topiaryCrown.count=topiaryCount;topiaryCrown.instanceMatrix.needsUpdate=true;scene.add(topiaryCrown);
-// A few larger flower clusters create visible color accents between the clipped shrubs.
-const accentFlowerMat=new THREE.MeshStandardMaterial({color:0x987078,roughness:.9});
-const accentFlowers=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.19,1),accentFlowerMat,96);
-let accentCount=0;
-for(const bed of bedPositions){for(let j=0;j<8;j++){const a=grassRand()*Math.PI*2,r=.28+grassRand()*.48;groundDummy.position.set(bed[0]+Math.cos(a)*bed[2]*r,.52+grassRand()*.12,bed[1]+Math.sin(a)*bed[3]*r);groundDummy.scale.setScalar(.8+grassRand()*.6);groundDummy.updateMatrix();accentFlowers.setMatrixAt(accentCount++,groundDummy.matrix);}}
-accentFlowers.count=accentCount;accentFlowers.instanceMatrix.needsUpdate=true;scene.add(accentFlowers);
-// A narrow, consistent perimeter planting line frames the estate without invading paths.
-const borderMat=new THREE.MeshStandardMaterial({color:0x263c27,roughness:1});
-const borderGeo=new THREE.SphereGeometry(1,7,5);
-const borderPlants=new THREE.InstancedMesh(borderGeo,borderMat,360);
-let borderCount=0;
-for(let i=0;i<360;i++){
- const side=i%4, t=grassRand()*190-95;
- const x=side<2?(side===0?-98:98):t;
- const z=side>=2?(side===2?-98:98):t;
- groundDummy.position.set(x,.42,z);
- const s=.45+grassRand()*.35;groundDummy.scale.set(s,s*.8,s);
- groundDummy.updateMatrix();borderPlants.setMatrixAt(borderCount++,groundDummy.matrix);
-}
-borderPlants.count=borderCount;borderPlants.instanceMatrix.needsUpdate=true;scene.add(borderPlants);
-// Mossy, irregular stones break up the lawn edges and make the grounds feel older.
-const mossMat=new THREE.MeshStandardMaterial({color:0x354437,roughness:1});
-for(let i=0;i<44;i++){
- const side=i%2?1:-1,z=58-grassRand()*116,x=side*(5.5+grassRand()*24);
- const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.35+grassRand()*.55,0),mossMat);
- rock.position.set(x,.18,z);rock.scale.set(1.4,.55,.9);rock.rotation.y=grassRand()*Math.PI;
- rock.castShadow=true;rock.receiveShadow=true;scene.add(rock);
-}
+const borderStone=new THREE.MeshStandardMaterial({color:0x626052,roughness:.94});
+const bedSoil=new THREE.MeshStandardMaterial({color:0x20291d,roughness:1});
+const evergreen=new THREE.MeshStandardMaterial({color:0x29452d,roughness:1});
+const flowerWine=new THREE.MeshStandardMaterial({color:0x875b67,roughness:.9});
+const flowerIvory=new THREE.MeshStandardMaterial({color:0xb8aa83,roughness:.9});
+const bedGeo=new THREE.CircleGeometry(1,48);bedGeo.rotateX(-Math.PI/2);
+const islands=[[-13,37,5.2,8.4],[13,37,5.2,8.4],[-14,15,4.5,6.5],[14,15,4.5,6.5],[-14,-10,5.2,8],[14,-10,5.2,8],[-34,7,7,13],[34,7,7,13],[-53,-27,8,15],[53,-27,8,15]];
+for(const [x,z,rx,rz] of islands){const rim=new THREE.Mesh(bedGeo,borderStone);rim.position.set(x,.058,z);rim.scale.set(rx+.55,1,rz+.55);scene.add(rim);const soil=new THREE.Mesh(bedGeo,bedSoil);soil.position.set(x,.075,z);soil.scale.set(rx,1,rz);scene.add(soil);}
+// Structured evergreen masses and visible flowering drifts, kept inside the islands.
+const shrubGeo=new THREE.IcosahedronGeometry(1,1),shrubMesh=new THREE.InstancedMesh(shrubGeo,evergreen,240);let shrubN=0;
+const bloomA=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.16,1),flowerWine,300);let bloomN=0;
+const bloomB=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.12,1),flowerIvory,220);let bloomBN=0;
+for(const bed of islands){for(let j=0;j<24;j++){const ang=grassRand()*Math.PI*2,r=.18+grassRand()*.7,x=bed[0]+Math.cos(ang)*bed[2]*r,z=bed[1]+Math.sin(ang)*bed[3]*r,sc=.42+grassRand()*.42;groundDummy.position.set(x,.36,z);groundDummy.scale.set(sc*1.2,sc*.78,sc);groundDummy.rotation.y=ang;groundDummy.updateMatrix();shrubMesh.setMatrixAt(shrubN++,groundDummy.matrix);if(j%2===0){groundDummy.position.set(x,.64,z);groundDummy.scale.setScalar(.85+grassRand()*.45);groundDummy.updateMatrix();(j%4===0?bloomB:bloomA).setMatrixAt(j%4===0?bloomBN++:bloomN++,groundDummy.matrix);}}}
+shrubMesh.count=shrubN;shrubMesh.instanceMatrix.needsUpdate=true;scene.add(shrubMesh);bloomA.count=bloomN;bloomA.instanceMatrix.needsUpdate=true;scene.add(bloomA);bloomB.count=bloomBN;bloomB.instanceMatrix.needsUpdate=true;scene.add(bloomB);
+// Tall clipped yew forms make the garden silhouette unmistakable from the gate.
+const yewCone=new THREE.InstancedMesh(new THREE.ConeGeometry(.78,2.35,10),evergreen,40);let yewN=0;
+for(const bed of islands){for(const side of [-1,1]){const x=bed[0]+side*bed[2]*.58,z=bed[1];groundDummy.position.set(x,1.2,z);groundDummy.scale.set(1,1,1);groundDummy.updateMatrix();yewCone.setMatrixAt(yewN++,groundDummy.matrix);}}
+yewCone.count=yewN;yewCone.instanceMatrix.needsUpdate=true;scene.add(yewCone);
+// Two broad side lawns and a central stone arrival walk; the walking corridor stays clear.
 box(0,-.015,12,7,.08,112,pathMat);
 for(let i=0;i<18;i++){const z=52-i*6.2;box(0,.035,z,6.5,.1,3.7,i%2?stoneMat:pathMat)}
+// Secondary curved garden walks branch out from the main approach.
+for(const side of [-1,1]){for(let i=0;i<13;i++){const t=i/12,x=side*(7.2+Math.sin(t*Math.PI)*9.5),z=43-t*54;const slab=new THREE.Mesh(new THREE.BoxGeometry(2.8,.12,3.2),i%3?stoneMat:borderStone);slab.position.set(x,.035,z);slab.rotation.y=side*(.12+Math.sin(t*4)*.16);slab.receiveShadow=true;scene.add(slab);}}
+// Low formal stone edging outlines the long lawn panels without blocking movement.
+for(const side of [-1,1]){for(const z of [42,22,2,-18,-38]){box(side*21,.18,z,.38,.36,13,borderStone);}}
+// A repeated row of warm lantern pillars marks the route toward the manor.
+for(const side of [-1,1]){for(const z of [43,29,15,1,-13]){box(side*7.4,.72,z,.72,1.44,.72,stoneMat);box(side*7.4,1.52,z,.92,.18,.92,brassMat);const glow=new THREE.PointLight(0xc58d54,.8,9);glow.position.set(side*7.4,2,z);scene.add(glow);}}
+// Formal outer border planting, deliberately spaced rather than a blanket of foliage.
+const borderPlant=new THREE.InstancedMesh(new THREE.SphereGeometry(1,8,6),evergreen,180);let borderN=0;
+for(let side of [-1,1]){for(let i=0;i<45;i++){const z=50-i*2.35;groundDummy.position.set(side*(23+Math.sin(i*.31)*1.2),.55,z);const sc=.55+(i%4)*.08;groundDummy.scale.set(sc,sc*.8,sc);groundDummy.updateMatrix();borderPlant.setMatrixAt(borderN++,groundDummy.matrix);}}
+borderPlant.count=borderN;borderPlant.instanceMatrix.needsUpdate=true;scene.add(borderPlant);
 // Gate: two stone piers and iron leaves leave a broad central opening.
 for(const x of [-8,8]){box(x,2.5,49,1.5,5,1.5,stoneMat,true);box(x,5.3,49,2.1,.55,2.1,wallMat,true);cylinder(x,6.1,49,.42,1.2,metalMat)}
 for(const x of [-5.3,5.3]){box(x,2.05,49,.18,4.1,.2,metalMat,true);for(let y=.3;y<4;y+=.55)cylinder(x,y,49,.07,.12,metalMat)}
@@ -281,6 +171,20 @@ for(let i=0;i<22;i++){
  branch.castShadow=true;scene.add(branch);
 }
 
+// NEW GROUNDS FEATURES: a formal arrival court with monumental planters and a moonlit reflecting pool.
+const fountainStone=new THREE.MeshStandardMaterial({color:0x55584f,roughness:.88});
+const waterMat=new THREE.MeshStandardMaterial({color:0x172f31,metalness:.42,roughness:.18,transparent:true,opacity:.88});
+const waterGlow=new THREE.MeshStandardMaterial({color:0x294a48,emissive:0x102a28,emissiveIntensity:.45,roughness:.2});
+// A low reflecting pool sits to the left of the main path, outside the walking corridor.
+const poolBase=new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.35,.42,40),fountainStone);poolBase.position.set(-14,.24,29);poolBase.receiveShadow=true;scene.add(poolBase);
+const poolWater=new THREE.Mesh(new THREE.CircleGeometry(2.85,40),waterMat);poolWater.rotation.x=-Math.PI/2;poolWater.position.set(-14,.47,29);scene.add(poolWater);
+const poolRim=new THREE.Mesh(new THREE.TorusGeometry(3.08,.16,8,48),borderStone);poolRim.rotation.x=Math.PI/2;poolRim.position.set(-14,.48,29);scene.add(poolRim);
+// Four tall stone urns create a strong, readable garden entrance composition.
+for(const side of [-1,1]){for(const z of [39,-4]){const x=side*10.2;box(x,.42,z,1.7,.84,1.7,fountainStone,true);cylinder(x,1.22,z,.58,.78,brassMat);const bowl=new THREE.Mesh(new THREE.CylinderGeometry(.72,.34,.34,12),fountainStone);bowl.position.set(x,1.78,z);scene.add(bowl);const topiary=new THREE.Mesh(new THREE.SphereGeometry(.68,12,10),evergreen);topiary.position.set(x,2.35,z);topiary.scale.y=1.25;scene.add(topiary);}}
+// Weathered statues stand beside the lower garden walk, not on the path.
+for(const side of [-1,1]){const sx=side*12.2,sz=11;box(sx,.42,sz,1.5,.8,1.5,fountainStone,true);cylinder(sx,1.45,sz,.55,1.25,stoneMat);const figure=new THREE.Mesh(new THREE.IcosahedronGeometry(.58,1),fountainStone);figure.position.set(sx,2.55,sz);figure.scale.set(.72,1.6,.62);figure.castShadow=true;scene.add(figure);const head=new THREE.Mesh(new THREE.SphereGeometry(.27,12,10),fountainStone);head.position.set(sx,3.48,sz);scene.add(head);}
+// Woodland debris stays beyond the garden edges.
+for(let i=0;i<18;i++){const side=i%2?1:-1,x=side*(25+grassRand()*10),z=48-grassRand()*100;const branch=new THREE.Mesh(new THREE.CylinderGeometry(.035,.075,2.7,5),trunkMat);branch.position.set(x,1.05,z);branch.rotation.set((grassRand()-.5)*.7,grassRand()*Math.PI,(grassRand()-.5)*.9);branch.castShadow=true;scene.add(branch);}
 // Trees: solid trunks, separate canopy clusters.
 let seed=81;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
 for(let side of [-1,1])for(let i=0;i<32;i++){const x=side*(13+rand()*28),z=42-rand()*112,r=.38+rand()*.35,h=5+rand()*4;cylinder(x,h/2,z,r,h,trunkMat,true);for(let j=0;j<4;j++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(2.45+rand()*1.45,1),leafMat);crown.position.set(x+(rand()-.5)*1.8,h*.72+(rand()-.5)*2,z+(rand()-.5)*1.8);crown.castShadow=true;scene.add(crown)}}
