@@ -70,20 +70,21 @@ lawn.receiveShadow=true;scene.add(lawn);
 // Thousands of tiny grass blades are batched into one draw call for mobile performance.
 let grassSeed=1907;
 function grassRand(){grassSeed=(grassSeed*1664525+1013904223)>>>0;return grassSeed/4294967296}
-const grassGeo=new THREE.ConeGeometry(.14,.82,3);
-grassGeo.translate(0,.41,0);
-const grassMat=new THREE.MeshStandardMaterial({color:0x52783a,roughness:1});
-const grass=new THREE.InstancedMesh(grassGeo,grassMat,150000);
+const grassGeo=new THREE.ConeGeometry(.20,1.05,3);
+grassGeo.translate(0,.525,0);
+const grassMat=new THREE.MeshStandardMaterial({color:0x668c43,roughness:1});
+const grass=new THREE.InstancedMesh(grassGeo,grassMat,260000);
+grass.castShadow=false;grass.receiveShadow=false;
 const grassDummy=new THREE.Object3D();
 let grassCount=0;
-for(let i=0;i<150000;i++){
+for(let i=0;i<260000;i++){
  const x=(grassRand()-.5)*206,z=(grassRand()-.5)*206;
  // Keep the main approach and manor entrance clear.
  if(Math.abs(x)<4.8&&z> -42&&z<72)continue;
  if(z< -1&&z> -32&&Math.abs(x)<19)continue;
  grassDummy.position.set(x,.025,z);
  grassDummy.rotation.y=grassRand()*Math.PI*2;
- const s=.72+grassRand()*1.12;grassDummy.scale.set(s,s,s);
+ const s=.82+grassRand()*1.28;grassDummy.scale.set(s,s,s);
  grassDummy.updateMatrix();grass.setMatrixAt(grassCount++,grassDummy.matrix);
 }
 grass.count=grassCount;grass.instanceMatrix.needsUpdate=true;scene.add(grass);
@@ -143,6 +144,29 @@ for(let i=0;i<12000;i++){
  plantDummy.updateMatrix();mossPatches.setMatrixAt(mossPatchCount++,plantDummy.matrix);
 }
 mossPatches.count=mossPatchCount;mossPatches.instanceMatrix.needsUpdate=true;scene.add(mossPatches);
+// Broad, overlapping ground-cover cushions add visible leafy texture between grass blades.
+// They are deliberately larger than the tiny moss flecks so the lawn reads as filled-in.
+const coverMatA=new THREE.MeshStandardMaterial({color:0x365b32,roughness:1});
+const coverMatB=new THREE.MeshStandardMaterial({color:0x496b36,roughness:1});
+const coverGeo=new THREE.IcosahedronGeometry(1,1);
+const coverA=new THREE.InstancedMesh(coverGeo,coverMatA,24000);
+const coverB=new THREE.InstancedMesh(coverGeo,coverMatB,18000);
+coverA.castShadow=false;coverB.castShadow=false;
+let coverCountA=0,coverCountB=0;
+for(let i=0;i<42000;i++){
+ const x=(grassRand()-.5)*198,z=(grassRand()-.5)*198;
+ if(!clearPlantSpot(x,z))continue;
+ const broad=.42+grassRand()*.78;
+ plantDummy.position.set(x,.10+grassRand()*.025,z);
+ plantDummy.rotation.set((grassRand()-.5)*.08,grassRand()*Math.PI*2,(grassRand()-.5)*.08);
+ plantDummy.scale.set(broad,.075+grassRand()*.055,broad*(.65+grassRand()*.7));
+ plantDummy.updateMatrix();
+ if(i%3===0)coverB.setMatrixAt(coverCountB++,plantDummy.matrix);
+ else coverA.setMatrixAt(coverCountA++,plantDummy.matrix);
+}
+coverA.count=coverCountA;coverB.count=coverCountB;
+coverA.instanceMatrix.needsUpdate=true;coverB.instanceMatrix.needsUpdate=true;
+scene.add(coverA,coverB);
 const flowerStemMat=new THREE.MeshStandardMaterial({color:0x526c35,roughness:1});
 const flowerHeadMat=new THREE.MeshStandardMaterial({color:0xb9a77a,roughness:.9});
 const flowerStemGeo=new THREE.CylinderGeometry(.018,.028,.32,4);
