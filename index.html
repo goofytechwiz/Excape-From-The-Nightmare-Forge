@@ -202,23 +202,23 @@ const lanternLight=new THREE.PointLight(0x8fffd9,0,30,1.1);scene.add(lanternLigh
 const lanternCore=new THREE.PointLight(0xb5ffe9,0,12,1.25);scene.add(lanternCore);
 const lanternBeam=new THREE.SpotLight(0xbaffea,0,42,Math.PI/5,0.62,1.25);
 lanternBeam.castShadow=false;scene.add(lanternBeam);scene.add(lanternBeam.target);
-// A visible first-person lantern body makes the source of the light unmistakable.
+// Compact antique lantern held low on the right; dark frame, teal glass.
 const lanternVisual=new THREE.Group();camera.add(lanternVisual);
-const lanternBodyMat=new THREE.MeshStandardMaterial({color:0x263c37,metalness:.72,roughness:.32});
-const lanternGlassMat=new THREE.MeshStandardMaterial({color:0xbaffea,emissive:0x5dffd1,emissiveIntensity:3.2,transparent:true,opacity:.88});
-const lanternFrame=new THREE.Mesh(new THREE.CylinderGeometry(.13,.17,.34,8,1,true),lanternBodyMat);lanternFrame.position.set(.38,-.34,-.72);lanternVisual.add(lanternFrame);
-const lanternFlame=new THREE.Mesh(new THREE.SphereGeometry(.105,12,12),lanternGlassMat);lanternFlame.position.set(.38,-.34,-.72);lanternVisual.add(lanternFlame);
-const lanternTop=new THREE.Mesh(new THREE.CylinderGeometry(.19,.15,.055,8),brassMat);lanternTop.position.set(.38,-.145,-.72);lanternVisual.add(lanternTop);
-const lanternBase=new THREE.Mesh(new THREE.CylinderGeometry(.17,.19,.055,8),brassMat);lanternBase.position.set(.38,-.535,-.72);lanternVisual.add(lanternBase);
-for(let i=0;i<4;i++){const a=i*Math.PI/2;const rail=new THREE.Mesh(new THREE.BoxGeometry(.025,.34,.025),brassMat);rail.position.set(.38+Math.cos(a)*.145,-.34,-.72+Math.sin(a)*.145);lanternVisual.add(rail)}
-// Visible spectral cone: does not depend on scene light calculations.
-const beamMaterial=new THREE.MeshBasicMaterial({color:0x8fffe0,transparent:true,opacity:.19,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending});
-const beamMesh=new THREE.Mesh(new THREE.ConeGeometry(2.65,12,32,1,true),beamMaterial);
-beamMesh.rotation.x=Math.PI/2;
-beamMesh.position.set(.38,-.34,-6.2);
-lanternVisual.add(beamMesh);
-const beamCore=new THREE.Mesh(new THREE.ConeGeometry(1.15,9,24,1,true),new THREE.MeshBasicMaterial({color:0xcaffef,transparent:true,opacity:.12,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
-beamCore.rotation.x=Math.PI/2;beamCore.position.set(.38,-.34,-4.8);lanternVisual.add(beamCore);
+lanternVisual.position.set(0,0,0);
+const lanternBodyMat=new THREE.MeshStandardMaterial({color:0x182522,metalness:.82,roughness:.28});
+const lanternBrassMat=new THREE.MeshStandardMaterial({color:0x80602e,metalness:.78,roughness:.3});
+const lanternGlassMat=new THREE.MeshStandardMaterial({color:0x45e9c1,emissive:0x20dcae,emissiveIntensity:2.6,transparent:true,opacity:.72,roughness:.18});
+const lanternHousing=new THREE.Mesh(new THREE.CylinderGeometry(.115,.14,.31,8,1,true),lanternBodyMat);lanternHousing.position.set(.43,-.39,-.78);lanternVisual.add(lanternHousing);
+const lanternWindow=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.235,8),lanternGlassMat);lanternWindow.position.set(.43,-.39,-.78);lanternVisual.add(lanternWindow);
+const lanternCap=new THREE.Mesh(new THREE.CylinderGeometry(.16,.13,.045,8),lanternBrassMat);lanternCap.position.set(.43,-.205,-.78);lanternVisual.add(lanternCap);
+const lanternFoot=new THREE.Mesh(new THREE.CylinderGeometry(.14,.17,.05,8),lanternBrassMat);lanternFoot.position.set(.43,-.575,-.78);lanternVisual.add(lanternFoot);
+for(let n=0;n<4;n++){const a=n*Math.PI/2;const rail=new THREE.Mesh(new THREE.BoxGeometry(.018,.32,.018),lanternBrassMat);rail.position.set(.43+Math.cos(a)*.125,-.39,-.78+Math.sin(a)*.125);lanternVisual.add(rail)}
+const lanternHandle=new THREE.Mesh(new THREE.TorusGeometry(.105,.012,6,16,Math.PI),lanternBrassMat);lanternHandle.position.set(.43,-.15,-.78);lanternHandle.rotation.z=Math.PI;lanternVisual.add(lanternHandle);
+const lanternGlow=new THREE.Mesh(new THREE.SphereGeometry(.055,12,12),new THREE.MeshBasicMaterial({color:0x72ffe0}));lanternGlow.position.set(.43,-.39,-.78);lanternVisual.add(lanternGlow);
+// A subtle colored beam, not a large white object in the player's hand.
+const beamMaterial=new THREE.MeshBasicMaterial({color:0x42ffd0,transparent:true,opacity:.055,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending});
+const beamMesh=new THREE.Mesh(new THREE.ConeGeometry(1.15,7,24,1,true),beamMaterial);
+beamMesh.rotation.x=Math.PI/2;beamMesh.position.set(.43,-.39,-4.25);lanternVisual.add(beamMesh);
 lanternVisual.visible=false;
 const lanternDirection=new THREE.Vector3();
 let px=0,pz=72,yaw=0,pitch=0,started=false,paused=false,running=false,lanternOn=false;
