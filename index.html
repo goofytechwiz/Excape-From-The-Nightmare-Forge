@@ -36,7 +36,7 @@ const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-per
 scene.add(new THREE.HemisphereLight(0xb9c7c4,0x34362d,1.55));
 const moon=new THREE.DirectionalLight(0xb9c9d0,1.25);moon.position.set(-35,55,-20);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);scene.add(moon);
 const warm=new THREE.PointLight(0xb77b43,2.1,38);warm.position.set(0,5,-19);scene.add(warm);
-const groundMat=new THREE.MeshStandardMaterial({color:0x26372c,roughness:1});
+const groundMat=new THREE.MeshStandardMaterial({color:0x304a32,roughness:1});
 const pathMat=new THREE.MeshStandardMaterial({color:0x56564b,roughness:.96});
 const stoneMat=new THREE.MeshStandardMaterial({color:0x4a4a43,roughness:.95});
 const brassMat=new THREE.MeshStandardMaterial({color:0x98784b,metalness:.58,roughness:.4});
@@ -61,7 +61,7 @@ for(let i=0;i<lawnPos.count;i++){
  const n=Math.sin(x*.19+Math.cos(z*.13)*1.7)*.026+Math.cos(z*.23-x*.11)*.018;
  lawnPos.setY(i,.012+n);
  const shade=.78+.13*Math.sin(x*.12+z*.17)+.08*Math.cos(x*.31-z*.21);
- lawnColors.push(.105*shade,.205*shade,.125*shade);
+ lawnColors.push(.145*shade,.285*shade,.155*shade);
 }
 lawnGeo.setAttribute('color',new THREE.Float32BufferAttribute(lawnColors,3));
 lawnGeo.computeVertexNormals();
@@ -70,14 +70,14 @@ lawn.receiveShadow=true;scene.add(lawn);
 // Thousands of tiny grass blades are batched into one draw call for mobile performance.
 let grassSeed=1907;
 function grassRand(){grassSeed=(grassSeed*1664525+1013904223)>>>0;return grassSeed/4294967296}
-const grassGeo=new THREE.ConeGeometry(.075,.48,3);
-grassGeo.translate(0,.24,0);
+const grassGeo=new THREE.ConeGeometry(.105,.66,3);
+grassGeo.translate(0,.33,0);
 const grassMat=new THREE.MeshStandardMaterial({color:0x52783a,roughness:1});
-const grass=new THREE.InstancedMesh(grassGeo,grassMat,15000);
+const grass=new THREE.InstancedMesh(grassGeo,grassMat,42000);
 const grassDummy=new THREE.Object3D();
 let grassCount=0;
-for(let i=0;i<15000;i++){
- const x=(grassRand()-.5)*205,z=(grassRand()-.5)*205;
+for(let i=0;i<42000;i++){
+ const x=(grassRand()-.5)*166,z=(grassRand()-.5)*166;
  // Keep the main approach and manor entrance clear.
  if(Math.abs(x)<4.8&&z> -42&&z<72)continue;
  if(z< -1&&Math.abs(x)<19)continue;
@@ -90,9 +90,9 @@ grass.count=grassCount;grass.instanceMatrix.needsUpdate=true;scene.add(grass);
 // Dense, low woodland shrubs make the lawn read as a living estate rather than bare terrain.
 const shrubMat=new THREE.MeshStandardMaterial({color:0x29472b,roughness:1});
 const shrubGeo=new THREE.IcosahedronGeometry(1,1);
-const shrubs=new THREE.InstancedMesh(shrubGeo,shrubMat,620);
+const shrubs=new THREE.InstancedMesh(shrubGeo,shrubMat,900);
 const shrubDummy=new THREE.Object3D();let shrubCount=0;
-for(let i=0;i<620;i++){
+for(let i=0;i<900;i++){
  const side=i%2?1:-1,x=side*(13+grassRand()*28),z=48-grassRand()*104;
  if(Math.abs(x)<19&&z<1&&z>-37)continue;
  shrubDummy.position.set(x,.55+grassRand()*.35,z);
@@ -197,7 +197,7 @@ for(let i=0;i<22;i++){
 
 // Trees: solid trunks, separate canopy clusters.
 let seed=81;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
-for(let side of [-1,1])for(let i=0;i<26;i++){const x=side*(13+rand()*28),z=42-rand()*112,r=.38+rand()*.35,h=5+rand()*4;cylinder(x,h/2,z,r,h,trunkMat,true);for(let j=0;j<4;j++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(2.45+rand()*1.45,1),leafMat);crown.position.set(x+(rand()-.5)*1.8,h*.72+(rand()-.5)*2,z+(rand()-.5)*1.8);crown.castShadow=true;scene.add(crown)}}
+for(let side of [-1,1])for(let i=0;i<32;i++){const x=side*(13+rand()*28),z=42-rand()*112,r=.38+rand()*.35,h=5+rand()*4;cylinder(x,h/2,z,r,h,trunkMat,true);for(let j=0;j<4;j++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(2.45+rand()*1.45,1),leafMat);crown.position.set(x+(rand()-.5)*1.8,h*.72+(rand()-.5)*2,z+(rand()-.5)*1.8);crown.castShadow=true;scene.add(crown)}}
 // THE LIVING WOODLAND: a winding stream, old bridge, fallen timber and an ancient marker.
 const streamMat=new THREE.MeshStandardMaterial({color:0x183c3b,metalness:.28,roughness:.2,transparent:true,opacity:.91});
 const streamBankMat=new THREE.MeshStandardMaterial({color:0x3b4938,roughness:1});
