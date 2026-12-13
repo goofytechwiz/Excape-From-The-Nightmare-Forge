@@ -73,14 +73,14 @@ function grassRand(){grassSeed=(grassSeed*1664525+1013904223)>>>0;return grassSe
 const grassGeo=new THREE.ConeGeometry(.14,.82,3);
 grassGeo.translate(0,.41,0);
 const grassMat=new THREE.MeshStandardMaterial({color:0x52783a,roughness:1});
-const grass=new THREE.InstancedMesh(grassGeo,grassMat,90000);
+const grass=new THREE.InstancedMesh(grassGeo,grassMat,150000);
 const grassDummy=new THREE.Object3D();
 let grassCount=0;
-for(let i=0;i<90000;i++){
- const x=(grassRand()-.5)*142,z=(grassRand()-.5)*142;
+for(let i=0;i<150000;i++){
+ const x=(grassRand()-.5)*206,z=(grassRand()-.5)*206;
  // Keep the main approach and manor entrance clear.
  if(Math.abs(x)<4.8&&z> -42&&z<72)continue;
- if(z< -1&&Math.abs(x)<19)continue;
+ if(z< -1&&z> -32&&Math.abs(x)<19)continue;
  grassDummy.position.set(x,.025,z);
  grassDummy.rotation.y=grassRand()*Math.PI*2;
  const s=.72+grassRand()*1.12;grassDummy.scale.set(s,s,s);
@@ -105,7 +105,7 @@ shrubs.count=shrubCount;shrubs.instanceMatrix.needsUpdate=true;scene.add(shrubs)
 // Instanced batches keep the extra detail inexpensive on mobile GPUs.
 function clearPlantSpot(x,z){
  if(Math.abs(x)<5.1&&z>-43&&z<73)return false;
- if(z<0&&Math.abs(x)<19)return false;
+ if(z<0&&z> -32&&Math.abs(x)<19)return false;
  if(Math.abs(x+12.5)<4.2&&Math.abs(z-27)<4.2)return false;
  return true;
 }
@@ -133,9 +133,9 @@ for(let i=0;i<2300;i++){
 fernTips.count=fernCount;fernTips.instanceMatrix.needsUpdate=true;fernHighlights.count=fernHighlightCount;fernHighlights.instanceMatrix.needsUpdate=true;scene.add(fernTips,fernHighlights);
 const mossPatchMat=new THREE.MeshStandardMaterial({color:0x405b32,roughness:1});
 const mossPatchGeo=new THREE.IcosahedronGeometry(1,1);
-const mossPatches=new THREE.InstancedMesh(mossPatchGeo,mossPatchMat,7200);let mossPatchCount=0;
-for(let i=0;i<7200;i++){
- const x=(grassRand()-.5)*132,z=(grassRand()-.5)*132;
+const mossPatches=new THREE.InstancedMesh(mossPatchGeo,mossPatchMat,12000);let mossPatchCount=0;
+for(let i=0;i<12000;i++){
+ const x=(grassRand()-.5)*198,z=(grassRand()-.5)*198;
  if(!clearPlantSpot(x,z))continue;
  plantDummy.position.set(x,.045,z);
  plantDummy.rotation.set(0,grassRand()*Math.PI*2,0);
@@ -147,10 +147,10 @@ const flowerStemMat=new THREE.MeshStandardMaterial({color:0x526c35,roughness:1})
 const flowerHeadMat=new THREE.MeshStandardMaterial({color:0xb9a77a,roughness:.9});
 const flowerStemGeo=new THREE.CylinderGeometry(.018,.028,.32,4);
 const flowerHeadGeo=new THREE.IcosahedronGeometry(.085,0);
-const flowerStems=new THREE.InstancedMesh(flowerStemGeo,flowerStemMat,1900);
-const flowerHeads=new THREE.InstancedMesh(flowerHeadGeo,flowerHeadMat,1900);let flowerCount=0;
-for(let i=0;i<1900;i++){
- const x=(grassRand()-.5)*124,z=(grassRand()-.5)*124;
+const flowerStems=new THREE.InstancedMesh(flowerStemGeo,flowerStemMat,2600);
+const flowerHeads=new THREE.InstancedMesh(flowerHeadGeo,flowerHeadMat,2600);let flowerCount=0;
+for(let i=0;i<2600;i++){
+ const x=(grassRand()-.5)*190,z=(grassRand()-.5)*190;
  if(!clearPlantSpot(x,z))continue;
  const y=.17+grassRand()*.08;
  plantDummy.position.set(x,y,z);plantDummy.rotation.set(0,grassRand()*Math.PI*2,(grassRand()-.5)*.2);plantDummy.scale.setScalar(.65+grassRand()*.8);plantDummy.updateMatrix();flowerStems.setMatrixAt(flowerCount,plantDummy.matrix);
