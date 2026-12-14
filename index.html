@@ -116,14 +116,20 @@ for(const side of [-1,1]){
  }
 }
 // Library shelves, banquet room, music salon, chapel and portrait hall.
-for(let z=3;z>-23;z-=6){box(-19,1.8,z,3.8,3.6,.5,mat.wood,true);for(let y=.8;y<3.1;y+=.75)box(-19,y,z-.29,3.6,.09,.12,mat.brass)}
+for(let z=3;z>-23;z-=6){
+ // Open-front bookcases: the old solid timber blocks hid every book placed against them.
+ box(-19,1.82,z+.25,3.55,3.55,.16,mat.wood,true);
+ for(const x of [-20.78,-17.22])box(x,1.82,z-.12,.18,3.62,.62,mat.wood,true);
+ for(const y of [.48,1.23,1.98,2.73,3.53])box(-19,y,z-.12,3.58,.13,.68,mat.wood,true);
+ for(const x of [-20.65,-17.35])box(x,1.82,z-.49,.12,3.45,.08,mat.brass);
+}
 box(-12,1,-14,5,.25,2.2,mat.wood,true);for(const x of [-13.8,-12,-10.2])cylinder(x,1.5,-14,.06,.8,mat.brass);
 box(18,1,-2,4.5,.25,2.3,mat.dark,true);box(18,1.35,-2,4.8,.5,2.5,mat.wood,true);
 for(let i=0;i<22;i++)box(15.8+i*.2,1.65,-.8,.16,.035,.8,i%3?mat.trim:mat.stone);
 for(let z=2;z>-24;z-=7){box(19,1.2,z,2.8,.2,2.1,mat.wood,true);box(19,1.65,z,2.6,.7,2,mat.rug)}
 // The forgotten library: individually bound leather volumes, a rolling ladder and a scholar's reading nook.
 const bookMats=[0x482b2b,0x263b39,0x59462e,0x34304a,0x5a3c30].map(color=>new THREE.MeshStandardMaterial({color,roughness:.86}));
-for(let shelfZ=3;shelfZ>-23;shelfZ-=6){for(let level=0;level<3;level++){let cursor=-20.55;for(let j=0;j<10;j++){const width=.2+(j%3)*.035,height=.48+(j%4)*.09;const book=box(cursor+width/2,.55+level*.75+height/2,shelfZ-.34,width,height,.16,bookMats[(j+level)%bookMats.length]);book.rotation.z=(j%2?1:-1)*.035;cursor+=width+.055;}}}
+for(let shelfZ=3;shelfZ>-23;shelfZ-=6){for(let level=0;level<3;level++){let cursor=-20.48;for(let j=0;j<11;j++){const width=.19+(j%3)*.035,height=.48+(j%4)*.09;const book=box(cursor+width/2,.55+level*.75+height/2,shelfZ-.47,width,height,.16,bookMats[(j+level)%bookMats.length]);book.rotation.z=(j%2?1:-1)*.035;cursor+=width+.055;}}}
 // A narrow rolling ladder hugs the shelves instead of crossing the walking aisle.
 for(const x of [-20.85,-17.35]){const rail=cylinder(x,1.75,-7,.075,3.5,mat.brass);rail.rotation.z=.05;for(let y=.55;y<3.1;y+=.48)box(x===-20.85?-20.72:-17.48,y,-7,.16,.08,.62,mat.wood);cylinder(x,.22,-7,.2,.12,mat.dark);}
 // A small reading desk, open folio and chair occupy the quiet rear corner.
