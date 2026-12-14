@@ -138,6 +138,7 @@ for(const x of [-18,18])for(const z of [-23,7]){
 }
 box(0,11.1,-8,44,.45,38,mat.roof);
 for(let x=-20;x<=20;x+=5){box(x,10.7,-8,.18,.3,38,mat.trim)}
+const windowGlass=new THREE.MeshStandardMaterial({color:0x102326,emissive:0x173638,emissiveIntensity:.32,roughness:.3});
 // Layered roof ridges and dormer windows break up the broad roof into gothic wings.
 for(const x of [-14,-7,0,7,14])box(x,11.42,-8,.22,.28,37,mat.trim);
 for(const z of [-24,-15,-6,3]){
@@ -151,7 +152,6 @@ for(const x of [-10,0,10]){
  box(x,12.82,7.02,1.5,.14,.28,mat.brass);
 }
 // The manor's front elevation: tall dark windows, carved stone piers and a sheltered entrance.
-const windowGlass=new THREE.MeshStandardMaterial({color:0x102326,emissive:0x173638,emissiveIntensity:.32,roughness:.3});
 for(const x of [-19,-13,-7,7,13,19]){
  box(x,3.45,11.48,1.12,3.25,.16,windowGlass);
  for(const sx of [-1,1])box(x+sx*.68,3.45,11.42,.16,3.7,.34,mat.trim);
@@ -169,6 +169,25 @@ for(const x of [-21,-15,-9,9,15,21]){
 box(0,5.1,12.2,8.5,.38,2.8,mat.roof);
 for(const x of [-4,4])box(x,3.1,12.2,.28,4.2,.28,mat.trim);
 box(0,5.15,13.55,8.6,.22,.22,mat.brass);
+// Weathered gargoyle silhouettes guard the roof corners and rear ridge.
+for(const side of [-1,1])for(const z of [-18,-3]){
+ const gx=side*20.1;
+ const perch=box(gx,11.72,z,.95,.34,1.05,mat.stone);
+ const body=new THREE.Mesh(new THREE.DodecahedronGeometry(.62,0),mat.dark);
+ body.position.set(gx,12.35,z);body.scale.set(1.35,.72,.82);body.castShadow=true;scene.add(body);
+ for(const wingSide of [-1,1]){
+  const wing=new THREE.Mesh(new THREE.ConeGeometry(.52,1.45,4),mat.roof);
+  wing.position.set(gx+wingSide*.7,12.85,z);wing.rotation.z=wingSide*.48;wing.rotation.x=Math.PI/2;wing.castShadow=true;scene.add(wing);
+ }
+ const eye=new THREE.Mesh(new THREE.SphereGeometry(.075,8,6),new THREE.MeshBasicMaterial({color:0x9b4b32}));
+ eye.position.set(gx,12.42,z-.48);scene.add(eye);
+}
+// A second line of narrow, dim roof lanterns gives the upper silhouette depth at night.
+for(const x of [-12,12])for(const z of [-20,-2]){
+ box(x,12.15,z,.75,1.25,.75,mat.dark);
+ box(x,12.18,z-.39,.42,.82,.035,windowGlass);
+ lamp(x,12.45,z-.55,0x557b78);
+}
 // Gate and weathered stone markers on the approach.
 for(const x of [-5,5]){box(x,2,16,.45,4,.45,mat.stone,true);box(x,4,16,1,.35,1,mat.trim)}
 box(0,2,16,9,.16,.22,mat.brass);
