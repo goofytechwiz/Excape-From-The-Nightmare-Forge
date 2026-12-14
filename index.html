@@ -143,7 +143,7 @@ const dustGeo=new THREE.BufferGeometry();dustGeo.setAttribute('position',new THR
 const watcher=new THREE.Group(),watchMat=new THREE.MeshStandardMaterial({color:0x030505,transparent:true,opacity:0});const robe=new THREE.Mesh(new THREE.ConeGeometry(.7,2.5,9),watchMat);robe.position.y=1.3;watcher.add(robe);const head=new THREE.Mesh(new THREE.SphereGeometry(.32,12,10),watchMat);head.position.y=2.8;watcher.add(head);watcher.position.set(0,5.25,-42.4);scene.add(watcher);watcher.visible=false;const watcherLight=light(0,7,-42,0xc32c29,0,12);
 const lantern=new THREE.SpotLight(0xbaffea,0,38,Math.PI/5,.62,1.2);scene.add(lantern);scene.add(lantern.target);const lanternFill=new THREE.PointLight(0x8fffd9,0,14);scene.add(lanternFill);
 const lanternVisual=new THREE.Group();camera.add(lanternVisual);const lm=new THREE.MeshStandardMaterial({color:0x18302b,metalness:.8,roughness:.3}),lg=new THREE.MeshStandardMaterial({color:0x46e9bf,emissive:0x20dcae,emissiveIntensity:2.2});const body=new THREE.Mesh(new THREE.CylinderGeometry(.12,.15,.32,8),lm);body.position.set(.43,-.4,-.78);lanternVisual.add(body);const glass=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.23,8),lg);glass.position.set(.43,-.4,-.78);lanternVisual.add(glass);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.16,.13,.05,8),mats.brass);cap.position.set(.43,-.21,-.78);lanternVisual.add(cap);lanternVisual.visible=false;
-let px=0,pz=5.1,yaw=0,pitch=0,started=false,paused=false,running=false,lanternOn=false,haunt=0,watchTime=0;
+let px=0,pz=64,yaw=0,pitch=0,started=false,paused=false,running=false,lanternOn=false,haunt=0,watchTime=0;
 const radius=.4;
 function stairHeight(x,z){
  // Main west staircase: ground floor to first gallery.
@@ -159,7 +159,7 @@ function stairHeight(x,z){
  return .08;
 }
 let playerFloor=stairHeight(px,pz);
-function blocked(x,z,floor){if(x< -29||x>29||z< -49||z>14)return true;const head=floor+1.68;for(const o of obstacles){const qx=THREE.MathUtils.clamp(x,o.x-o.hx,o.x+o.hx),qz=THREE.MathUtils.clamp(z,o.z-o.hz,o.z+o.hz);if((x-qx)**2+(z-qz)**2<radius*radius&&floor<(o.top??Infinity)-.05&&head>(o.bottom??-Infinity)+.05)return true}return false}
+function blocked(x,z,floor){if(x< -108||x>108||z< -135||z>101)return true;const head=floor+1.68;for(const o of obstacles){const qx=THREE.MathUtils.clamp(x,o.x-o.hx,o.x+o.hx),qz=THREE.MathUtils.clamp(z,o.z-o.hz,o.z+o.hz);if((x-qx)**2+(z-qz)**2<radius*radius&&floor<(o.top??Infinity)-.05&&head>(o.bottom??-Infinity)+.05)return true}return false}
 function move(dx,dz){const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.07));for(let i=0;i<n;i++){let nx=px+dx/n,nz=pz+dz/n;if(!blocked(nx,pz,playerFloor))px=nx;const nextFloor=stairHeight(px,nz);if(!blocked(px,nz,nextFloor))pz=nz;playerFloor=stairHeight(px,pz)}}
 camera.position.set(px,playerFloor+1.72,pz);
 const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.code.startsWith('Shift'))running=true});addEventListener('keyup',e=>{keys[e.code]=false;if(e.code.startsWith('Shift'))running=false});
