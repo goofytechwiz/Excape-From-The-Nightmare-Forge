@@ -134,6 +134,53 @@ for(let shelfZ=3;shelfZ>-23;shelfZ-=6){for(let level=0;level<3;level++){let curs
 for(const x of [-20.85,-17.35]){const rail=cylinder(x,1.75,-7,.075,3.5,mat.brass);rail.rotation.z=.05;for(let y=.55;y<3.1;y+=.48)box(x===-20.85?-20.72:-17.48,y,-7,.16,.08,.62,mat.wood);cylinder(x,.22,-7,.2,.12,mat.dark);}
 // A small reading desk, open folio and chair occupy the quiet rear corner.
 box(-13.1,1.05,-21.8,4.1,.18,2.1,mat.wood);for(const x of [-14.7,-11.5])for(const z of [-22.5,-21.1])box(x,.48,z,.16,.95,.16,mat.trim);box(-13.1,1.18,-21.8,1.45,.055,.92,mat.rug);for(const side of [-1,1]){const page=box(-13.1+side*.28,1.27,-21.8,.48,.035,.72,mat.stone);page.rotation.y=side*.08;}box(-13.1,1.1,-19.65,1.35,.2,1.25,mat.wood);box(-13.1,1.75,-19.1,1.2,1.35,.14,mat.wood);lamp(-13.1,2.15,-21.7,0xb58a58);
+// THE MUSIC SALON: a clearly visible grand piano, velvet carpet and candlelit recital corner.
+{
+ const salonRug=new THREE.Mesh(new THREE.CircleGeometry(2.65,40),mat.rug);
+ salonRug.rotation.x=-Math.PI/2;salonRug.position.set(18,.055,-15.6);salonRug.scale.set(1,1,.82);scene.add(salonRug);
+ const salonRim=new THREE.Mesh(new THREE.RingGeometry(2.52,2.68,40),mat.brass);
+ salonRim.rotation.x=-Math.PI/2;salonRim.position.set(18,.065,-15.6);salonRim.scale.set(1,1,.82);scene.add(salonRim);
+ // Piano case and raised lid are positioned in the centre of the room, not hidden against a wall.
+ box(18,1.05,-15.25,3.65,.82,2.05,mat.dark,true);
+ box(18,1.49,-15.25,3.45,.12,1.88,mat.wood);
+ const pianoLid=box(18.05,1.94,-15.12,3.55,.13,1.85,mat.dark);
+ pianoLid.rotation.z=-.13;
+ for(const x of [16.65,17.95,19.25])box(x,.52,-14.55,.16,1.05,.16,mat.trim,true);
+ // Keyboard faces the room entrance; alternating ivory and ebony keys are individually modeled.
+ box(18,1.48,-14.18,2.45,.16,.42,mat.brass);
+ for(let i=0;i<18;i++){
+  const kx=16.86+i*.134;
+  box(kx,1.59,-14.17,.118,.09,.38,mat.stone);
+  if(i%7!==2&&i%7!==6)box(kx+.055,1.66,-14.01,.065,.08,.22,mat.dark);
+ }
+ // Open sheet music on the piano's music rest.
+ box(18,2.05,-15.05,1.25,.08,.12,mat.trim);
+ const scoreL=new THREE.Mesh(new THREE.PlaneGeometry(.52,.66),new THREE.MeshStandardMaterial({color:0xd6c9a8,roughness:1,side:THREE.DoubleSide}));
+ scoreL.position.set(17.68,2.38,-15.04);scoreL.rotation.x=-.22;scoreL.rotation.z=-.08;scene.add(scoreL);
+ const scoreR=scoreL.clone();scoreR.position.x=18.32;scoreR.rotation.z=.08;scene.add(scoreR);
+ for(let i=0;i<5;i++){box(17.68,2.32+i*.055,-14.99,.38,.012,.012,mat.dark);box(18.32,2.32+i*.055,-14.99,.38,.012,.012,mat.dark)}
+ // Matching piano stool, carved music stand and wall portraits complete the salon.
+ box(18,.65,-12.85,1.5,.28,.78,mat.wood,true);
+ for(const x of [17.4,18.6])box(x,.32,-12.85,.12,.62,.12,mat.trim,true);
+ box(20.35,1.25,-17.55,.12,2.35,.12,mat.trim);
+ box(20.35,2.5,-17.55,1.35,.1,.8,mat.wood);
+ const standScore=new THREE.Mesh(new THREE.PlaneGeometry(.72,.62),new THREE.MeshStandardMaterial({color:0xcfc3a5,side:THREE.DoubleSide}));
+ standScore.position.set(20.35,2.56,-17.55);standScore.rotation.y=Math.PI/2;scene.add(standScore);
+ for(const z of [-13.1,-18.3]){
+  box(21.55,3.2,z,.12,2.25,1.5,mat.trim);
+  box(21.46,3.2,z,.08,1.95,1.2,portraitCanvas);
+  const salonSconce=lamp(20.95,3.3,z,0xc18b59);salonSconce.intensity=1.15;
+ }
+ // A small cluster of candle lamps adds warm pools of light without obscuring the piano.
+ for(const x of [15.8,20.5]){
+  cylinder(x,1.15,-18.45,.22,.3,mat.brass);
+  const candle=new THREE.Mesh(new THREE.CylinderGeometry(.055,.07,.42,8),mat.stone);
+  candle.position.set(x,1.5,-18.45);scene.add(candle);
+  const flame=new THREE.Mesh(new THREE.SphereGeometry(.085,8,6),new THREE.MeshBasicMaterial({color:0xffc27d}));
+  flame.position.set(x,1.76,-18.45);scene.add(flame);lamp(x,1.9,-18.45,0xc28d59);
+ }
+ chandelier(18,4.65,-15.6,.72);
+}
 // Upper gallery furniture and tall windows.
 for(const side of [-1,1])for(let z=7;z>-24;z-=8){box(side*18,6.8,z,3.2,.18,2.4,mat.wood,true);box(side*18,8.3,z,3,.12,.18,mat.trim);lamp(side*19,8,z,0x9aa9a7)}
 for(let x=-18;x<=18;x+=6){if(Math.abs(x)>5){arch(x,5.1,-27.45);lamp(x,4,-26.8,0x819b9a)}}
