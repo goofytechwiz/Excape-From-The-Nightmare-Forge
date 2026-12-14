@@ -55,7 +55,8 @@ function rampMesh(){const v=new Float32Array([-15,.08,8,-9,.08,8,-15,5.5,-10,-9,
  // A completely new estate layout: broad approach, forecourt and a compact, navigable two-storey manor.
 box(0,-.62,-5,220,1,220,mat.grass);
 for(const z of [57,46,35,24,14])box(0,-.03,z,7,.12,10,mat.path);
-for(const side of [-1,1])for(let i=0;i<8;i++){const z=57-i*8;tree(side*(12+(i%2)*3),z,.85+(i%3)*.1);cylinder(side*7,1.5,z-3,.1,3,mat.brass);lamp(side*7,2.8,z-3)}
+// Keep every tree beyond the manor's 22-unit side walls; the approach rows frame the estate instead of spawning in its rooms.
+for(const side of [-1,1])for(let i=0;i<8;i++){const z=57-i*8;tree(side*(30+(i%2)*4),z,.85+(i%3)*.1);cylinder(side*7,1.5,z-3,.1,3,mat.brass);lamp(side*7,2.8,z-3)}
 // Manor footprint: 44 wide, 38 deep. Entry faces the distant player.
 box(0,-.16,-8,44,.32,38,mat.stone);
 box(0,.06,-8,6,.06,36,mat.rug);
