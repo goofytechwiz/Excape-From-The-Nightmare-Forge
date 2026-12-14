@@ -343,8 +343,8 @@ for(const x of [-10,10]){
  const sign=box(48,1.15,-48,2.4,.22,.18,mat.wood);sign.rotation.z=-.22;box(48,.72,-48,.18,1.35,.18,mat.wood);
  // The trail now reaches a clear destination: a ruined shrine deep in Hollowwood.
  // Extend the winding stone track beyond the carriage clearing to the shrine entrance.
- for(let i=0;i<9;i++){const z=-70-i*2.45,x=54+Math.sin((14+i)*.34)*3.4;const slab=box(x,.018,z,3.8,.12,2.7,trailMat);slab.rotation.y=Math.sin(i*.65)*.1}
- const shrineX=54+Math.sin(22*.34)*3.4,shrineZ=-94;
+ for(let i=1;i<=9;i++){const z=-70-i*2.45,x=54+Math.sin((24+i)*.34)*3.4;const slab=box(x,.018,z,3.8,.12,2.7,trailMat);slab.rotation.y=Math.sin(i*.65)*.1}
+ const shrineX=54+Math.sin(33*.34)*3.4,shrineZ=-94;
  // Broken outer walls frame a visible, open central doorway.
  box(shrineX-5,2.35,shrineZ,.65,4.7,8.5,mat.wall,true);
  box(shrineX+5,2.35,shrineZ,.65,4.7,8.5,mat.wall,true);
