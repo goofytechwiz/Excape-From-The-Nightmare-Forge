@@ -52,7 +52,7 @@
  <div class="hudBottom">
   <div id="stick"><div id="nub"></div></div>
   <div id="hint">Drag to look around. Use the joystick to explore. Find your way to the manor.</div>
-  <div id="actions"><button class="action" id="runBtn">RUN</button><button class="action" id="lightBtn">LIGHT</button></div>
+  <div id="actions"><button class="action" id="runBtn">RUN</button><button class="action" id="interactBtn">USE</button><button class="action" id="lightBtn">LIGHT</button></div>
  </div>
 </div>
 <div id="crosshair"></div><div id="notice"></div>
@@ -62,7 +62,7 @@ import * as THREE from 'three';
 const $=id=>document.getElementById(id);
 const loading=$('loading');
 let scene,camera,renderer,clock,player,flashlight,started=false,paused=false,lightOn=true,running=false;
-let yaw=0,pitch=0,moveX=0,moveY=0,dragging=false,lastX=0,lastY=0;
+let yaw=0,pitch=0,moveX=0,moveY=0,dragging=false,lastX=0,lastY=0,hasKey=false,doorOpen=false,doorLeft=null,doorRight=null,keyObject=null;
 const colliders=[];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const mat=(color,roughness=.88,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
@@ -74,7 +74,7 @@ function sphere(x,y,z,r,material){const o=new THREE.Mesh(new THREE.SphereGeometr
 function tree(x,z,scale=1){cylinder(x,2.4*scale,z,.45*scale,.75*scale,4.8*scale,M.wood,8,true);for(let i=0;i<4;i++){const b=cylinder(x+(i-1.5)*.6*scale,4.2*scale,z-.15*scale,.18*scale,.34*scale,2.3*scale,M.wood,7);b.rotation.z=(i-1.5)*-.27}for(let i=0;i<7;i++){const a=i*2.399,rr=(i%3)*.65*scale;const c=sphere(x+Math.cos(a)*rr,5.3*scale+(i%2)*.7*scale,z+Math.sin(a)*rr,1.25*scale,i%2?M.leaf:M.leaf2);c.scale.set(1.1,.9,1)}}
 function makeManor(){
  // broad central block, projecting wings and a tall mansard roof
- box(-8,7,-23,16,14,.9,M.stone,0,true);box(8,7,-23,16,14,.9,M.stone,0,true);
+ box(-9.5,7,-23,13,14,.9,M.stone,0,true);box(9.5,7,-23,13,14,.9,M.stone,0,true);
  box(-16.4,7,-34,.9,14,22,M.stone,0,true);box(16.4,7,-34,.9,14,22,M.stone,0,true);
  box(0,7,-45,33,.9,.9,M.stone,0,true);box(0,14.2,-34,34,.65,23,M.pale);
  box(0,10.4,-23,4.5,6.8,.9,M.stone,0,true);
@@ -87,7 +87,7 @@ function makeManor(){
  // entrance porch, stairs and double door
  box(0,2.1,-17.8,8,.4,5,M.dark);box(0,1.25,-16.5,7,.35,3,M.pale);
  for(let i=0;i<5;i++)box(0,.18+i*.23,-14.7-i*.65,6.6-i*.25,.35,.8,M.pale);
- box(-1.05,4.1,-22.48,1.9,4.3,.22,M.wood,0,true);box(1.05,4.1,-22.48,1.9,4.3,.22,M.wood,0,true);
+ doorLeft=box(-1.05,4.1,-22.48,1.9,4.3,.22,M.wood);doorRight=box(1.05,4.1,-22.48,1.9,4.3,.22,M.wood);for(const d of [doorLeft,doorRight]){box(d.position.x+(d===doorLeft?-.82:.82),4.1,-22.5,.12,4.2,.12,M.gold)}
  box(0,6.45,-22.5,4.6,.35,.28,M.pale);
  // central stained glass and facade windows
  const panes=[0x244f83,0x762a48,0x4b327b,0x1b6560,0x9a713b].map(c=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.82}));
@@ -134,7 +134,7 @@ function init(){
  document.addEventListener('keyup',e=>{if(e.code==='ShiftLeft'||e.code==='ShiftRight')running=false});
  $('stick').addEventListener('pointerdown',stickStart);window.addEventListener('pointermove',stickMove);window.addEventListener('pointerup',stickEnd);
  $('runBtn').addEventListener('pointerdown',()=>running=true);$('runBtn').addEventListener('pointerup',()=>running=false);$('runBtn').addEventListener('pointerleave',()=>running=false);
- $('lightBtn').onclick=toggleLight;$('pauseBtn').onclick=togglePause;$('resume').onclick=()=>{paused=false;$('pause').style.display='none'};$('restart').onclick=()=>{player.set(0,1.65,43);yaw=0;pitch=0;paused=false;$('pause').style.display='none';showNotice('THE GARDENS HAVE NOT FORGOTTEN YOU')};$('mainMenu').onclick=()=>{paused=false;started=false;$('pause').style.display='none';$('hud').style.display='none';$('crosshair').style.display='none';$('menu').style.display='grid'};
+ $('lightBtn').onclick=toggleLight;$('interactBtn').onclick=interact;$('pauseBtn').onclick=togglePause;$('resume').onclick=()=>{paused=false;$('pause').style.display='none'};$('restart').onclick=()=>{player.set(0,1.65,43);yaw=0;pitch=0;paused=false;$('pause').style.display='none';showNotice('THE GARDENS HAVE NOT FORGOTTEN YOU')};$('mainMenu').onclick=()=>{paused=false;started=false;$('pause').style.display='none';$('hud').style.display='none';$('crosshair').style.display='none';$('menu').style.display='grid'};
  $('start').onclick=()=>{started=true;$('menu').style.display='none';$('hud').style.display='flex';$('crosshair').style.display='block';showNotice('THE GATES ARE OPEN. THE MANOR IS WAITING.')};
  $('settings').onclick=()=>showNotice('SETTINGS WILL BE EXPANDED IN THE NEXT BUILD');
  $('credits').onclick=()=>showNotice('A KAEVORYN STUDIOS NIGHTMARE');
@@ -151,7 +151,7 @@ function lookMove(e){if(!dragging||paused||!started)return;const dx=e.clientX-la
 function toggleLight(){lightOn=!lightOn;flashlight.visible=lightOn;$('lightBtn').classList.toggle('active',lightOn);showNotice(lightOn?'FLASHLIGHT ON':'FLASHLIGHT OFF')}
 function togglePause(){if(!started)return;paused=!paused;$('pause').style.display=paused?'grid':'none'}
 function showNotice(t){const n=$('notice');n.textContent=t;n.style.opacity='1';clearTimeout(showNotice.t);showNotice.t=setTimeout(()=>n.style.opacity='0',2300)}
-function interact(){if(!started||paused)return;const dx=player.x, dz=player.z+23,dist=Math.hypot(dx,dz);if(dist<4.5)showNotice('THE MANOR DOOR IS SEALED. FIND ANOTHER WAY INSIDE.');else showNotice('NOTHING ANSWERS YOUR CALL.')}
+function interact(){if(!started||paused)return;const keyDist=Math.hypot(player.x+7,player.z-5);const doorDist=Math.hypot(player.x,player.z+22.5);if(!hasKey&&keyDist<3.2){hasKey=true;keyObject.visible=false;showNotice('BRASS KEY ACQUIRED. THE MANOR DOOR MAY YIELD.');return}if(doorDist<5){if(!hasKey){showNotice('THE DOOR IS LOCKED. SOMETHING GLINTS BY THE FOUNTAIN.');return}if(!doorOpen){doorOpen=true;showNotice('THE LOCK TURNS. THE MANOR OPENS ITS EYES.')}else{showNotice('THE MANOR BREATHES IN THE DARKNESS.');}return}if(keyDist<7&&!hasKey){showNotice('A BRASS KEY LIES BESIDE THE FOUNTAIN. PRESS USE.');return}showNotice('THE GARDENS KEEP THEIR SECRETS.')} 
 function onResize(){if(!camera||!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.25))}
 function animate(rain,fogBanks){requestAnimationFrame(()=>animate(rain,fogBanks));const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
  // gentle storm flashes, drifting fog and rain
@@ -162,7 +162,7 @@ function animate(rain,fogBanks){requestAnimationFrame(()=>animate(rain,fogBanks)
   const forward=-moveY,side=moveX;const keyF=(keys.has('KeyW')||keys.has('ArrowUp'))?1:0,keyB=(keys.has('KeyS')||keys.has('ArrowDown'))?1:0,keyL=(keys.has('KeyA')||keys.has('ArrowLeft'))?1:0,keyR=(keys.has('KeyD')||keys.has('ArrowRight'))?1:0;
   const f=forward+keyF-keyB,s=side+keyR-keyL,len=Math.hypot(f,s);if(len>.05){const speed=(running?7.2:4.1)*dt,fx=Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=Math.sin(yaw);const nx=player.x+(fx*f+rx*s)/Math.max(1,len)*speed, nz=player.z+(fz*f+rz*s)/Math.max(1,len)*speed;
    const blocked=colliders.some(c=>nx>c.minX&&nx<c.maxX&&nz>c.minZ&&nz<c.maxZ);if(!blocked){player.x=clamp(nx,-36,36);player.z=clamp(nz,-70,66)}}
-  if(player.z< -9)$('location').textContent='THE MANOR APPROACH';else if(player.z>42)$('location').textContent='THE FRONT LAWN';else $('location').textContent='THE GARDENS';
+  if(player.z< -9)$('location').textContent='THE MANOR APPROACH';else if(player.z>42)$('location').textContent='THE FRONT LAWN';else $('location').textContent='THE GARDENS';\n  $('hint').textContent=doorOpen?'The manor stands open. Step inside, dreamer.':hasKey?'The brass key is warm. Return to the manor entrance.':Math.hypot(player.x+7,player.z-5)<7?'Something glints beside the fountain. Press USE.':'Explore the gardens. Find a way into the manor.';
  }
  camera.position.copy(player);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
  flashlight.position.set(player.x,player.y,player.z);const dir=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));flashlight.target.position.copy(player).add(dir.multiplyScalar(12));
