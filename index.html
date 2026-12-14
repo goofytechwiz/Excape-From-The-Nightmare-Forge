@@ -163,6 +163,49 @@ box(-12.6,.9,-6.1,3.0,.12,1.8,velvetMat);
 box(-12.6,.68,-18.8,2.2,.2,1.5,woodMat,true);
 box(-12.6,1.5,-19.45,2.2,1.5,.22,velvetMat,true);
 glow(-11.2,3.2,-7.8,0xd49a59,.85,12);
+// THE GRAND BALLROOM — a polished dance floor beneath the manor's chandelier.
+const ballroomFloor=box(0,.125,-9.7,10.4,.045,13.2,woodMat);
+for(let ix=0;ix<5;ix++)for(let iz=0;iz<6;iz++){
+ const tile=box(-4.12+ix*2.06,.157,-14.9+iz*2.08,1.96,.025,1.98,(ix+iz)%2?floorMat:woodMat);
+ tile.receiveShadow=true;
+}
+for(const side of [-1,1]){
+ box(side*5.18,.19,-9.7,.13,.11,13.25,trimMat);
+ for(const z of [-14.9,-4.5])box(side*5.18,.19,z, .13,.11,.13,brassMat);
+ // Tall carved columns frame the dance floor without narrowing its central route.
+ for(const z of [-15.2,-4.2]){
+  cylinder(side*5.45,4.25,z,.34,8.3,woodMat,true);
+  cylinder(side*5.45,.45,z,.55,.72,stoneMat);
+  cylinder(side*5.45,8.35,z,.58,.34,trimMat);
+  cylinder(side*5.45,8.62,z,.42,.22,brassMat);
+ }
+ // Gilded wall mirrors and wine-red drapes make the ballroom feel tall and ceremonial.
+ for(const z of [-4.1,-7.0]){
+  box(side*6.42,4.6,z,.12,4.8,2.0,trimMat);
+  box(side*6.34,4.6,z,.08,4.42,1.62,glassMat);
+  box(side*6.27,4.6,z,.055,4.05,.08,brassMat);
+  box(side*6.27,4.6,z,.055,.08,1.55,brassMat);
+ }
+ box(side*6.25,4.65,-5.45,.12,5.3,.48,velvetMat);
+ box(side*6.25,4.65,-8.45,.12,5.3,.48,velvetMat);
+ // Small velvet settees sit against the outer edge, away from the dance floor.
+ box(side*4.35,.72,-2.0,1.35,.22,.82,woodMat,true);
+ box(side*4.35,1.15,-2.0,1.25,.65,.7,velvetMat,true);
+}
+const ballroomMedallion=new THREE.Mesh(new THREE.TorusGeometry(1.35,.055,8,40),brassMat);
+ballroomMedallion.rotation.x=Math.PI/2;
+ballroomMedallion.position.set(0,.19,-9.7);scene.add(ballroomMedallion);
+const ballroomStar=new THREE.Mesh(new THREE.OctahedronGeometry(.48,0),trimMat);
+ballroomStar.position.set(0,.29,-9.7);ballroomStar.rotation.y=Math.PI/4;scene.add(ballroomStar);
+// A raised musicians' balcony is visible above the far end, with a closed velvet curtain.
+box(0,7.35,-16.55,9.4,.24,1.5,woodMat,true);
+box(0,7.8,-17.22,9.2,1.05,.16,velvetMat);
+for(let x=-4.2;x<=4.2;x+=.7){
+ const bal=new THREE.Mesh(new THREE.CylinderGeometry(.045,.06,.78,7),brassMat);
+ bal.position.set(x,7.78,-15.78);scene.add(bal);
+}
+box(0,8.2,-16.52,9.6,.16,.18,trimMat);
+glow(0,6.4,-15.6,0xc28c59,.65,12);
 // THE BANQUET ROOM — west wing. A long abandoned feast still waits for its guests.
 const banquetRug=box(-13.1,.115,-13.35,8.8,.035,8.4,carpetMat);
 const banquetTable=box(-13.1,1.02,-13.35,5.8,.28,2.15,woodMat,true);
