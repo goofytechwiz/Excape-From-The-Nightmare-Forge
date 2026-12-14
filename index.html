@@ -379,8 +379,6 @@ for(const x of [-10,10]){
   cylinder(bx,1.72,shrineZ+1.8,.68,.25,mat.trim);
   lamp(bx,2.15,shrineZ+1.8,0xc0804a);
  }
-}
-
  // The shrine interior: a worn flagstone floor, broken side chapels and a raised rear apse.
  box(shrineX,.02,shrineZ,9.2,.18,7.4,mat.stone);
  box(shrineX,.13,shrineZ+2.2,3.1,.08,3.2,trailMat);
@@ -412,6 +410,8 @@ for(const x of [-10,10]){
   rubble.position.set(shrineX+side*(2.9+(i%3)*.55),.2,shrineZ+2.5-(i%4)*.8);
   rubble.rotation.set(i*.2,i*.61,i*.3);scene.add(rubble);
  }
+
+}
 
 // Two weathered guardian statues mark the inner forecourt, leaving the central path wide open.
 for(const side of [-1,1]){
