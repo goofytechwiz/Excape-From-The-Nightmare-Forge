@@ -79,7 +79,6 @@ for(const x of [-15.5,-8.5])box(x,6.3,-1,.14,1.35,17,mat.trim,true);
 // Room dividers with deliberate open doorways.
 for(const side of [-1,1]){
  for(const z of [2,-9,-20]){
-  box(side*13,2.7,z,.35,5.4,7.8,mat.wall,true);
   box(side*18.2,2.7,z,.35,5.4,7.8,mat.wall,true);
   for(const zz of [z-3.9,z+3.9])box(side*15.6,2.7,zz,5.4,5.4,.3,mat.wall,true);
   lamp(side*18,3,z,side<0?0xc28d59:0x8e9aa0);
