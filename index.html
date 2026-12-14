@@ -227,6 +227,50 @@ for(const x of [-10,10]){
  box(x,1.1,45.95,.65,2.2,.2,mat.dark);
  box(x,2.28,45.95,.8,.12,.3,mat.brass);
 }
+// A monumental family crypt makes the left side of the approach unmistakably different.
+{
+ const cx=-24,cz=23;
+ box(cx,.05,cz,13,.22,13,mat.stone);
+ // Heavy side and rear walls, with a deliberately recessed entrance facing the path.
+ box(cx-6,2.9,cz, .7,5.8,12,mat.wall,true);
+ box(cx+6,2.9,cz, .7,5.8,12,mat.wall,true);
+ box(cx,2.9,cz-6,12,.7,.7,mat.wall,true);
+ box(cx-4.25,2.9,cz+6,3.5,5.8,.7,mat.wall,true);
+ box(cx+4.25,2.9,cz+6,3.5,5.8,.7,mat.wall,true);
+ box(cx,5.85,cz+6,5.2,.55,.9,mat.trim,true);
+ // Monumental roof and stepped gable.
+ box(cx,5.95,cz,13,.55,13,mat.roof);
+ const cryptRoof=new THREE.Mesh(new THREE.ConeGeometry(9.1,5.2,4),mat.roof);
+ cryptRoof.position.set(cx,8.55,cz);cryptRoof.rotation.y=Math.PI/4;cryptRoof.castShadow=true;scene.add(cryptRoof);
+ box(cx,8.05,cz+6.12,7.1,.35,.55,mat.stone);
+ // Recessed iron-dark double door, framed by stone columns.
+ box(cx,2.35,cz+6.39,4.15,4.55,.22,mat.wood,true);
+ for(const side of [-1,1]){
+  const px=cx+side*2.55;
+  cylinder(px,2.9,cz+6.15,.42,5.8,mat.stone,true);
+  cylinder(px,5.85,cz+6.15,.62,.32,mat.trim);
+  const fin=new THREE.Mesh(new THREE.ConeGeometry(.48,.9,4),mat.roof);
+  fin.position.set(px,6.45,cz+6.15);fin.rotation.y=Math.PI/4;scene.add(fin);
+ }
+ box(cx,4.7,cz+6.55,5.7,.28,.35,mat.brass);
+ // A large weathered cross crowns the crypt roof.
+ box(cx,10.95,cz,.22,3.2,.22,mat.trim);
+ box(cx,11.35,cz,1.8,.22,.22,mat.trim);
+ // Tall narrow stained-glass windows glow faintly on both flanks.
+ for(const side of [-1,1]){
+  box(cx+side*6.38,3.45,cz, .12,2.7,1.45,windowGlass);
+  box(cx+side*6.48,3.45,cz,.16,3.05,1.72,mat.trim);
+  lamp(cx+side*6.8,3.6,cz,0x6d8980);
+ }
+ lamp(cx,4.8,cz+7.1,0xb77b49);
+ // Small fenced burial plots sit away from the main walking route.
+ for(let i=0;i<5;i++){
+  const gx=-37-(i%2)*2.2,gz=30-i*4.1;
+  graveMarker(gx,gz,1.15+(i%2)*.35);
+  box(gx, .5,gz-1.15,2.25,.12,.12,mat.trim);
+  for(const side of [-1,1])box(gx+side*1.05,.48,gz,.12,.85,.12,mat.trim);
+ }
+}
 // Two weathered guardian statues mark the inner forecourt, leaving the central path wide open.
 for(const side of [-1,1]){
  const sx=side*12.5,sz=29;
