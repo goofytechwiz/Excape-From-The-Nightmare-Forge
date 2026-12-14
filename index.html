@@ -198,7 +198,7 @@ ballroomMedallion.position.set(0,.19,-9.7);scene.add(ballroomMedallion);
 const ballroomStar=new THREE.Mesh(new THREE.OctahedronGeometry(.48,0),trimMat);
 ballroomStar.position.set(0,.29,-9.7);ballroomStar.rotation.y=Math.PI/4;scene.add(ballroomStar);
 // A raised musicians' balcony is visible above the far end, with a closed velvet curtain.
-box(0,7.35,-16.55,9.4,.24,1.5,woodMat,true);
+box(0,7.35,-16.55,9.4,.24,1.5,woodMat);
 box(0,7.8,-17.22,9.2,1.05,.16,velvetMat);
 for(let x=-4.2;x<=4.2;x+=.7){
  const bal=new THREE.Mesh(new THREE.CylinderGeometry(.045,.06,.78,7),brassMat);
