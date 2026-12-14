@@ -115,6 +115,47 @@ for(const side of [-1,1]){
   lamp(side*18,3,z,side<0?0xc28d59:0x8e9aa0);
  }
 }
+// THE UPPER WATCH GALLERY: a second-floor observatory and collector's cabinet.
+{
+ const galleryRug=new THREE.Mesh(new THREE.PlaneGeometry(7.2,8.8),mat.rug);
+ galleryRug.rotation.x=-Math.PI/2;galleryRug.position.set(-12.7,5.76,-16.2);scene.add(galleryRug);
+ // Tall arched-looking window bays and a moonlit celestial chart.
+ for(const z of [-20.5,-12.1]){
+  box(-21.55,8.15,z,.12,4.4,2.35,mat.trim);
+  box(-21.48,8.15,z,.08,3.95,1.92,mat.glass);
+  box(-21.35,8.15,z,.08,3.65,.08,mat.brass);
+  box(-21.35,8.15,z,.08,.08,1.65,mat.brass);
+  lamp(-20.5,8.1,z,0x6f9b9b);
+ }
+ // A long cabinet of curiosities sits against the inner wall, clear of the gallery route.
+ box(-7.2,6.45,-16.2,1.1,1.45,7.2,mat.wood,true);
+ box(-7.2,7.2,-16.2,1.2,.12,7.35,mat.trim);
+ for(const z of [-18.7,-16.2,-13.7]){
+  box(-7.78,7.12,z,.035,.72,1.7,mat.brass);
+  const relic=new THREE.Mesh(new THREE.DodecahedronGeometry(.32,1),mat.brass);
+  relic.position.set(-7.75,7.68,z);relic.castShadow=true;scene.add(relic);
+ }
+ // Brass telescope on a three-legged stand, aimed toward the high windows.
+ const scope=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,2.35,12),mat.brass);
+ scope.position.set(-13.4,7.35,-16.2);scope.rotation.z=-.52;scope.rotation.x=.12;scene.add(scope);
+ const scopeLens=new THREE.Mesh(new THREE.CircleGeometry(.2,16),mat.glass);
+ scopeLens.position.set(-12.85,7.9,-16.32);scopeLens.rotation.y=Math.PI/2;scene.add(scopeLens);
+ for(let i=0;i<3;i++){
+  const a=i*Math.PI*2/3;
+  const leg=new THREE.Mesh(new THREE.CylinderGeometry(.045,.07,1.55,7),mat.wood);
+  leg.position.set(-13.4+Math.cos(a)*.38,6.55,-16.2+Math.sin(a)*.38);leg.rotation.z=Math.cos(a)*.22;leg.rotation.x=Math.sin(a)*.22;scene.add(leg);
+ }
+ // A celestial globe and open star atlas make the room feel actively studied.
+ cylinder(-17.4,6.18,-16.2,.34,.72,mat.brass);
+ const globe=new THREE.Mesh(new THREE.SphereGeometry(.62,16,12),new THREE.MeshStandardMaterial({color:0x263d49,metalness:.28,roughness:.55}));
+ globe.position.set(-17.4,7.05,-16.2);scene.add(globe);
+ const equator=new THREE.Mesh(new THREE.TorusGeometry(.68,.025,6,32),mat.brass);equator.position.copy(globe.position);equator.rotation.x=.55;scene.add(equator);
+ box(-13.2,6.02,-21.4,2.5,.16,1.45,mat.wood,true);
+ const atlas=new THREE.Mesh(new THREE.PlaneGeometry(1.85,1.05),new THREE.MeshStandardMaterial({color:0xc8b995,side:THREE.DoubleSide}));
+ atlas.rotation.x=-Math.PI/2;atlas.position.set(-13.2,6.12,-21.4);scene.add(atlas);
+ for(let i=0;i<5;i++)box(-13.2,6.14,-21.78+i*.17,1.5,.012,.012,mat.dark);
+ chandelier(-13.2,9.65,-16.2,.58);
+}
 const portraitCanvas=new THREE.MeshStandardMaterial({color:0x171d1b,roughness:1});
 // Library shelves, banquet room, music salon, chapel and portrait hall.
 for(let z=3;z>-23;z-=6){
