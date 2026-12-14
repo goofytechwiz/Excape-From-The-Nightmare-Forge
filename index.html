@@ -138,6 +138,18 @@ for(const x of [-18,18])for(const z of [-23,7]){
 }
 box(0,11.1,-8,44,.45,38,mat.roof);
 for(let x=-20;x<=20;x+=5){box(x,10.7,-8,.18,.3,38,mat.trim)}
+// Layered roof ridges and dormer windows break up the broad roof into gothic wings.
+for(const x of [-14,-7,0,7,14])box(x,11.42,-8,.22,.28,37,mat.trim);
+for(const z of [-24,-15,-6,3]){
+ box(0,11.48,z,42,.18,.22,mat.brass);
+}
+for(const x of [-10,0,10]){
+ const dormer=new THREE.Mesh(new THREE.ConeGeometry(2.05,2.5,4),mat.roof);
+ dormer.position.set(x,12.45,8.25);dormer.rotation.y=Math.PI/4;dormer.castShadow=true;scene.add(dormer);
+ box(x,11.95,7.05,1.12,1.45,.16,windowGlass);
+ for(const sx of [-1,1])box(x+sx*.68,11.95,7.02,.13,1.7,.22,mat.trim);
+ box(x,12.82,7.02,1.5,.14,.28,mat.brass);
+}
 // The manor's front elevation: tall dark windows, carved stone piers and a sheltered entrance.
 const windowGlass=new THREE.MeshStandardMaterial({color:0x102326,emissive:0x173638,emissiveIntensity:.32,roughness:.3});
 for(const x of [-19,-13,-7,7,13,19]){
