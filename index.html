@@ -182,6 +182,31 @@ box(-13.1,1.05,-21.8,4.1,.18,2.1,mat.wood);for(const x of [-14.7,-11.5])for(cons
  }
  chandelier(18,4.65,-15.6,.72);
 }
+// THE ARMOUR GALLERY: four life-sized suits of antique armour watch the central passage.
+{
+ const ironMat=new THREE.MeshStandardMaterial({color:0x343d3b,metalness:.78,roughness:.3});
+ const darkIron=new THREE.MeshStandardMaterial({color:0x111918,metalness:.62,roughness:.42});
+ const shieldMat=new THREE.MeshStandardMaterial({color:0x49302b,metalness:.35,roughness:.62});
+ for(let i=0;i<4;i++){
+  const x=8.1,z=5-i*8.2;
+  box(x,.22,z,.95,.36,.95,mat.stone);
+  box(x,.43,z,.72,.12,.72,mat.brass);
+  const torso=new THREE.Mesh(new THREE.CylinderGeometry(.32,.43,1.05,8),ironMat);torso.position.set(x,1.55,z);scene.add(torso);
+  const breast=new THREE.Mesh(new THREE.SphereGeometry(.39,10,8),darkIron);breast.position.set(x,1.63,z-.25);breast.scale.set(1,.95,.42);scene.add(breast);
+  const helm=new THREE.Mesh(new THREE.SphereGeometry(.29,10,8),ironMat);helm.position.set(x,2.34,z);helm.scale.set(.86,1.18,.9);scene.add(helm);
+  box(x,2.31,z-.255,.28,.075,.035,mat.dark);
+  box(x,2.68,z-.02,.07,.46,.07,mat.trim);
+  for(const side of [-1,1]){
+   const arm=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,.82,7),ironMat);arm.position.set(x+side*.48,1.52,z);arm.rotation.z=side*.2;scene.add(arm);
+   const leg=new THREE.Mesh(new THREE.CylinderGeometry(.14,.17,.78,7),ironMat);leg.position.set(x+side*.2,.88,z);scene.add(leg);
+  }
+  const shield=new THREE.Mesh(new THREE.ConeGeometry(.42,.92,4),shieldMat);shield.position.set(x+.68,1.55,z-.12);shield.rotation.z=Math.PI;shield.rotation.y=Math.PI/4;scene.add(shield);
+  box(x,2.9,z,.82,.08,.82,mat.brass);
+  lamp(x,2.75,z-.45,0x8b7560).intensity=.35;
+ }
+ // A worn runner leads past the silent guards without narrowing the hall.
+ box(8.1,.035,-7.2,1.35,.035,30,mat.rug);
+}
 // Upper gallery furniture and tall windows.
 for(const side of [-1,1])for(let z=7;z>-24;z-=8){box(side*18,6.8,z,3.2,.18,2.4,mat.wood,true);box(side*18,8.3,z,3,.12,.18,mat.trim);lamp(side*19,8,z,0x9aa9a7)}
 for(let x=-18;x<=18;x+=6){if(Math.abs(x)>5){arch(x,5.1,-27.45);lamp(x,4,-26.8,0x819b9a)}}
