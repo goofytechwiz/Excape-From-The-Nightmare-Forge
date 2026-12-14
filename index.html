@@ -40,11 +40,16 @@ const obstacles=[];
 function box(x,y,z,w,h,d,mat,collide=false){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);if(collide)obstacles.push({x,z,hx:w/2,hz:d/2,bottom:y-h/2,top:y+h/2});return m}
 function cyl(x,y,z,r,h,mat,collide=false){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,10),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);if(collide)obstacles.push({x,z,hx:r,hz:r,bottom:y-h/2,top:y+h/2});return m}
 function light(x,y,z,color,intensity=0.7,range=13){const l=new THREE.PointLight(color,intensity,range);l.position.set(x,y,z);scene.add(l);return l}
-function archWindow(x,y,z,w=2.1,h=4.5){box(x,y,z,.18,h,w,mats.trim);box(x,y,z,.1,h-.35,w-.35,mats.glass);box(x,y,z,.08,.1,w-.2,mats.brass)}
+function archWindow(x,y,z,w=2.1,h=4.5){box(x,y,z,.18,h,w,mats.trim,true);box(x,y,z,.1,h-.35,w-.35,mats.glass,true);box(x,y,z,.08,.1,w-.2,mats.brass,true)}
 function chandelier(x,y,z,s=1){cyl(x,y,z,.1,1.4*s,mats.brass);for(let i=0;i<6;i++){const a=i*Math.PI/3,xx=x+Math.cos(a)*1.45*s,zz=z+Math.sin(a)*1.45*s;box(xx,y-.55*s,zz,.09,1.1*s,.09,mats.brass);const orb=new THREE.Mesh(new THREE.SphereGeometry(.13*s,10,8),new THREE.MeshStandardMaterial({color:0xffd49a,emissive:0x9a4b20,emissiveIntensity:.7}));orb.position.set(xx,y-1.15*s,zz);scene.add(orb);light(xx,y-1.2*s,zz,0xc68b53,.48,8)}}
 function tower(x,z,h=22){cyl(x,h/2,z,3.15,h,mats.wall,true);cyl(x,h-.5,z,3.35,.65,mats.trim);const roof=new THREE.Mesh(new THREE.ConeGeometry(4.2,7,4),mats.roof);roof.position.set(x,h+3,z);roof.rotation.y=Math.PI/4;scene.add(roof);for(let a=0;a<4;a++){const an=a*Math.PI/2;archWindow(x+Math.cos(an)*3.05,h*.65,z+Math.sin(an)*3.05,1.15,3.5)}}
  // Fresh footprint: a long central hall, two deep wings, rear cloister and four corner towers.
 box(0,-.58,-17,220,1,240,mats.green);
+// A winding, lantern-lit approach from the distant spawn to the manor gates.
+const pathMat=new THREE.MeshStandardMaterial({color:0x45463e,roughness:1});
+for(const p of [[0,0,47,8,.12,12],[0,0,36,7,.12,12],[2,0,25,7,.12,12],[0,0,16,8,.12,9]])box(p[0],-.03,p[2],p[3],p[4],p[5],pathMat);
+function exteriorTree(x,z,s=1){cyl(x,2.2*s,z,.34*s,4.4*s,mats.wood,true);for(let j=0;j<3;j++){const crown=new THREE.Mesh(new THREE.ConeGeometry((2.1-j*.38)*s,(4.2-j*.35)*s,7),mats.green);crown.position.set(x,(4.3+j*1.45)*s,z);crown.castShadow=true;scene.add(crown)}}
+for(const side of [-1,1])for(let i=0;i<7;i++){const z=55-i*7.1;exteriorTree(side*(12+(i%2)*3),z,.85+(i%3)*.12);cyl(side*(6.2+(i%2)),1.55,z-2,.12,3.1,mats.brass,true);light(side*(6.2+(i%2)),2.9,z-2,0xc18b62,.55,10)}
 box(0,-.12,-17,56,.35,58,mats.stone,true);
 box(0,.08,-17,8,.04,54,mats.rug);
 for(let z=9;z>-44;z-=3.1)box(0,.105,z,7.7,.025,.055,mats.trim);
@@ -108,20 +113,20 @@ for(const x of [-20, -16, 14,18, -24.5,-21.5]){cyl(x,4.2,-14,.14,8.4,mats.brass)
 for(let z=-3;z>-44;z-=13){
  box(-23,.7,z,7.4,.16,5.2,mats.wood,true);
  box(-23,1.0,z,7.1,.12,4.9,mats.trim);
- for(let k=0;k<9;k++){box(-26.1+k*.77,2.0,z-2.4,.48,2.1,.42,mats.wood);for(let y=1.25;y<3.2;y+=.55)box(-26.1+k*.77,y,z-2.16,.42,.08,.08,mats.brass)}
+ for(let k=0;k<9;k++){box(-26.1+k*.77,2.0,z-2.4,.48,2.1,.42,mats.wood,true);for(let y=1.25;y<3.2;y+=.55)box(-26.1+k*.77,y,z-2.16,.42,.08,.08,mats.brass,true)}
  light(-20,3.2,z,0xc18b56,.55,10);
 }
  // Banquet table in the long west chamber.
-box(-18,1,-16,6.8,.25,2.4,mats.wood,true);box(-18,1.16,-16,6.5,.08,2.15,mats.trim);
-for(const x of [-20.7,-18,-15.3]){cyl(x,1.58,-16,.06,.7,mats.brass);light(x,2,-16,0xd79a50,.35,5)}
-for(const side of [-1,1])for(let i=0;i<4;i++){const x=-18+side*4,z=-18.1+i*1.35;box(x,.65,z,1,.18,.72,mats.wood,true);box(x,1.12,z+side*.25,1,.9,.14,mats.velvet,true)}
+box(-23,1,-24,6.8,.25,2.4,mats.wood,true);box(-23,1.16,-24,6.5,.08,2.15,mats.trim,true);
+for(const x of [-25.7,-23,-20.3]){cyl(x,1.58,-24,.06,.7,mats.brass,true);light(x,2,-24,0xd79a50,.35,5)}
+for(const side of [-1,1])for(let i=0;i<4;i++){const x=-23+side*4,z=-26.1+i*1.35;box(x,.65,z,1,.18,.72,mats.wood,true);box(x,1.12,z+side*.25,1,.9,.14,mats.velvet,true)}
  // East: music salon, conservatory, chapel and the abandoned nursery.
 for(const z of [-3,-16,-29,-42]){
- box(18,.78,z,5.5,.18,2.3,mats.wood,true);box(18,1.22,z,5.3,.72,2.1,mats.velvet,true);
+ box(23,.78,z,5.5,.18,2.3,mats.wood,true);box(23,1.22,z,5.3,.72,2.1,mats.velvet,true);
  light(21,3.1,z,0x9d7b86,.45,9);
 }
  // A grand piano in the music salon.
-box(17,1.1,-5,5.2,.25,2.6,mats.dark,true);box(17,1.48,-5,5.4,.14,2.7,mats.wood);
+box(23,1.1,-5,5.2,.25,2.6,mats.dark,true);box(23,1.48,-5,5.4,.14,2.7,mats.wood,true);
 for(let i=0;i<24;i++)box(14.65+i*.2,1.57,-3.62,.17,.035,.82,i%3?mats.trim:mats.stone);
  // The great central hall: chandelier, carpet medallion and towering portrait frames.
 chandelier(0,16.5,-12,1.5);chandelier(0,15.8,-33,1.2);
@@ -147,11 +152,11 @@ let px=0,pz=64,yaw=0,pitch=0,started=false,paused=false,running=false,lanternOn=
 const radius=.4;
 function stairHeight(x,z){
  // Main west staircase: ground floor to first gallery.
- if(x>-20.5&&x<-15.5&&z< -5&&z>-21)return .08+THREE.MathUtils.clamp((-z-5)/16,0,1)*5.33;
+ if(x>-20.8&&x<-15.2&&z< -5&&z>-21.2)return .08+THREE.MathUtils.clamp((-z-5)/16,0,1)*5.33;
  // East staircase: first gallery to the second storey.
- if(x>13.5&&x<18.5&&z< -5&&z>-21)return 5.41+THREE.MathUtils.clamp((-z-5)/16,0,1)*5.34;
+ if(x>13.2&&x<18.8&&z< -5&&z>-21.2)return 5.41+THREE.MathUtils.clamp((-z-5)/16,0,1)*5.34;
  // West tower stair: first gallery to the third storey.
- if(x>-24.7&&x<-21.3&&z< -5&&z>-21)return 5.41+THREE.MathUtils.clamp((-z-5)/16,0,1)*5.34;
+ if(x>-24.9&&x<-21.1&&z< -5&&z>-21.2)return 5.41+THREE.MathUtils.clamp((-z-5)/16,0,1)*5.34;
  if(x>-27.6&&x<-18.3&&z>-46&&z<10)return 10.75;
  if(x>-28&&x<-8&&z>-46&&z<10)return 5.41;
  if(x>8&&x<28&&z>-46&&z<10)return 5.41;
@@ -160,7 +165,7 @@ function stairHeight(x,z){
 }
 let playerFloor=stairHeight(px,pz);
 function blocked(x,z,floor){if(x< -108||x>108||z< -135||z>101)return true;const head=floor+1.68;for(const o of obstacles){const qx=THREE.MathUtils.clamp(x,o.x-o.hx,o.x+o.hx),qz=THREE.MathUtils.clamp(z,o.z-o.hz,o.z+o.hz);if((x-qx)**2+(z-qz)**2<radius*radius&&floor<(o.top??Infinity)-.05&&head>(o.bottom??-Infinity)+.05)return true}return false}
-function move(dx,dz){const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.07));for(let i=0;i<n;i++){let nx=px+dx/n,nz=pz+dz/n;if(!blocked(nx,pz,playerFloor))px=nx;const nextFloor=stairHeight(px,nz);if(!blocked(px,nz,nextFloor))pz=nz;playerFloor=stairHeight(px,pz)}}
+function move(dx,dz){const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.055));for(let i=0;i<n;i++){const sx=dx/n,sz=dz/n;let nx=px+sx,nz=pz+sz;const nextXFloor=stairHeight(nx,pz);if(Math.abs(nextXFloor-playerFloor)<=.42&&!blocked(nx,pz,nextXFloor))px=nx;const nextFloor=stairHeight(px,nz);if(Math.abs(nextFloor-playerFloor)<=.42&&!blocked(px,nz,nextFloor))pz=nz;playerFloor=stairHeight(px,pz)}}
 camera.position.set(px,playerFloor+1.72,pz);
 const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.code.startsWith('Shift'))running=true});addEventListener('keyup',e=>{keys[e.code]=false;if(e.code.startsWith('Shift'))running=false});
 let joyX=0,joyY=0,drag=false,lastX=0,lastY=0;const stick=document.getElementById('stick'),nub=document.getElementById('nub');
