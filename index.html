@@ -152,9 +152,10 @@ function stairHeight(x,z){
  if(x>13.5&&x<18.5&&z< -5&&z>-21)return 5.41+THREE.MathUtils.clamp((-z-5)/16,0,1)*5.34;
  // West tower stair: first gallery to the third storey.
  if(x>-24.7&&x<-21.3&&z< -5&&z>-21)return 5.41+THREE.MathUtils.clamp((-z-5)/16,0,1)*5.34;
- if(x>-28&&x<-8&&z>-46&&z<10)return 5.2;
- if(x>8&&x<28&&z>-46&&z<10)return 5.2;
- if(x>-27.6&&x<-18.3&&z>-46&&z<10)return 10.4;
+ if(x>-27.6&&x<-18.3&&z>-46&&z<10)return 10.75;
+ if(x>-28&&x<-8&&z>-46&&z<10)return 5.41;
+ if(x>8&&x<28&&z>-46&&z<10)return 5.41;
+
  return .08;
 }
 let playerFloor=stairHeight(px,pz);
