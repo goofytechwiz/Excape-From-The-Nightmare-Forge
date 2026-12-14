@@ -169,6 +169,20 @@ for(const x of [-21,-15,-9,9,15,21]){
 box(0,5.1,12.2,8.5,.38,2.8,mat.roof);
 for(const x of [-4,4])box(x,3.1,12.2,.28,4.2,.28,mat.trim);
 box(0,5.15,13.55,8.6,.22,.22,mat.brass);
+// A towering central clock turret crowns the manor above the main entrance.
+box(0,14.35,-8,7.2,6.2,7.2,mat.wall);
+for(const x of [-3.55,3.55])box(x,14.35,-8,.28,6.5,.32,mat.trim);
+for(const z of [-11.55,-4.45])box(0,14.35,z,7.3,6.5,.28,mat.trim);
+const clockFace=new THREE.Mesh(new THREE.CircleGeometry(1.42,32),new THREE.MeshStandardMaterial({color:0x172322,emissive:0x263d38,emissiveIntensity:.24,metalness:.25,roughness:.65}));
+clockFace.position.set(0,14.55,-4.29);scene.add(clockFace);
+for(let n=0;n<12;n++){const a=n*Math.PI/6;const mark=new THREE.Mesh(new THREE.BoxGeometry(.09,.25,.035),mat.brass);mark.position.set(Math.sin(a)*1.18,14.55+Math.cos(a)*1.18,-4.25);mark.rotation.z=-a;scene.add(mark)}
+const hourHand=box(0,14.86,-4.23,.12,.78,.045,mat.brass);
+hourHand.rotation.z=-.65;
+const minuteHand=box(.18,14.55,-4.22,.1,1.12,.045,mat.brass);
+minuteHand.rotation.z=.22;
+const clockHub=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),mat.brass);clockHub.position.set(0,14.55,-4.18);scene.add(clockHub);
+const clockRoof=new THREE.Mesh(new THREE.ConeGeometry(5.2,5.8,4),mat.roof);clockRoof.position.set(0,20.35,-8);clockRoof.rotation.y=Math.PI/4;clockRoof.castShadow=true;scene.add(clockRoof);
+const clockFinial=new THREE.Mesh(new THREE.ConeGeometry(.42,2.1,8),mat.brass);clockFinial.position.set(0,24.2,-8);scene.add(clockFinial);
 // Weathered gargoyle silhouettes guard the roof corners and rear ridge.
 for(const side of [-1,1])for(const z of [-18,-3]){
  const gx=side*20.1;
