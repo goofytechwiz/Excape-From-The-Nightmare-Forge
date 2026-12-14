@@ -341,6 +341,44 @@ for(const x of [-10,10]){
   box(x,2.78,z-1.8,3.6,.14,.14,mat.trim);lamp(x+2.9,2.2,z+1.7,0x98613b)
  }
  const sign=box(48,1.15,-48,2.4,.22,.18,mat.wood);sign.rotation.z=-.22;box(48,.72,-48,.18,1.35,.18,mat.wood);
+ // The trail now reaches a clear destination: a ruined shrine deep in Hollowwood.
+ // Extend the winding stone track beyond the carriage clearing to the shrine entrance.
+ for(let i=0;i<9;i++){const z=-70-i*2.45,x=54+Math.sin((14+i)*.34)*3.4;const slab=box(x,.018,z,3.8,.12,2.7,trailMat);slab.rotation.y=Math.sin(i*.65)*.1}
+ const shrineX=54+Math.sin(22*.34)*3.4,shrineZ=-94;
+ // Broken outer walls frame a visible, open central doorway.
+ box(shrineX-5,2.35,shrineZ,.65,4.7,8.5,mat.wall,true);
+ box(shrineX+5,2.35,shrineZ,.65,4.7,8.5,mat.wall,true);
+ box(shrineX,4.65,shrineZ-4,10.5,.65,.65,mat.wall,true);
+ box(shrineX-3.75,4.5,shrineZ+4,2.5,.5,.65,mat.stone,true);
+ box(shrineX+3.75,4.5,shrineZ+4,2.5,.5,.65,mat.stone,true);
+ // A broken pointed arch makes the endpoint readable from the trail.
+ for(const side of [-1,1]){
+  box(shrineX+side*2.15,2.7,shrineZ+4.18,.55,5.4,.7,mat.trim,true);
+  const brokenCap=new THREE.Mesh(new THREE.ConeGeometry(1.55,2.1,4),mat.roof);
+  brokenCap.position.set(shrineX+side*2.15,5.65,shrineZ+4.15);brokenCap.rotation.z=side*.12;brokenCap.rotation.y=Math.PI/4;scene.add(brokenCap);
+ }
+ box(shrineX,6.05,shrineZ+4.15,4.9,.35,.7,mat.stone);
+ // The shrine's central stone and luminous mark give the player a definite goal.
+ box(shrineX,.28,shrineZ+1.2,3.4,.55,2.6,mat.stone,true);
+ box(shrineX,1.05,shrineZ+1.2,2.45,1.05,.22,mat.dark,true);
+ const sigilMat=new THREE.MeshStandardMaterial({color:0x70cdb0,emissive:0x3bca9f,emissiveIntensity:1.8,metalness:.25});
+ const sigil=new THREE.Mesh(new THREE.TorusGeometry(.72,.075,8,28),sigilMat);
+ sigil.position.set(shrineX,1.15,shrineZ+.99);scene.add(sigil);
+ const shrineGlow=new THREE.PointLight(0x63d9b0,2.2,20);shrineGlow.position.set(shrineX,3,shrineZ+2.8);scene.add(shrineGlow);
+ // Fallen columns and rubble make the destination feel ancient, not like another building.
+ for(const side of [-1,1]){
+  const fallen=cylinder(shrineX+side*6,.55,shrineZ+1.5,.42,4.5,mat.stone);fallen.rotation.z=Math.PI/2;
+  for(let i=0;i<5;i++){const rubble=new THREE.Mesh(new THREE.DodecahedronGeometry(.45+(i%2)*.18,0),i%2?mat.stone:mossMat);rubble.position.set(shrineX+side*(4.5+i*.65),.22,shrineZ+3.2+(i%2)*.8);rubble.rotation.set(i*.3,i*.7,0);scene.add(rubble)}
+ }
+ // A tall waystone and paired braziers mark the final clearing.
+ box(shrineX,2.8,shrineZ-5.2,1.15,5.6,.9,mat.stone,true);
+ box(shrineX,5.7,shrineZ-5.2,1.65,.28,1.2,mat.trim);
+ for(const side of [-1,1]){
+  const bx=shrineX+side*7.2;
+  cylinder(bx,.8,shrineZ+1.8,.52,1.6,mat.stone);
+  cylinder(bx,1.72,shrineZ+1.8,.68,.25,mat.trim);
+  lamp(bx,2.15,shrineZ+1.8,0xc0804a);
+ }
 }
 // Two weathered guardian statues mark the inner forecourt, leaving the central path wide open.
 for(const side of [-1,1]){
