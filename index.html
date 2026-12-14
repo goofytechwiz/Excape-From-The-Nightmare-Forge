@@ -55,6 +55,36 @@ function rampMesh(){const v=new Float32Array([-15,.08,8,-9,.08,8,-15,5.5,-10,-9,
  // A completely new estate layout: broad approach, forecourt and a compact, navigable two-storey manor.
 box(0,-.62,-5,220,1,220,mat.grass);
 for(const z of [57,46,35,24,14])box(0,-.03,z,7,.12,10,mat.path);
+// Formal, restrained landscaping keeps the central approach open.
+const mossMat=new THREE.MeshStandardMaterial({color:0x344337,roughness:1});
+const deadLeaf=new THREE.MeshStandardMaterial({color:0x685b43,roughness:1});
+const waterMat=new THREE.MeshStandardMaterial({color:0x173c3b,metalness:.25,roughness:.22,emissive:0x071d1b});
+function graveMarker(x,z,h=1.15){
+ box(x,.28+h/2,z,.72,h,.24,mat.stone,true);
+ const cap=new THREE.Mesh(new THREE.SphereGeometry(.37,8,6),mat.stone);cap.scale.set(1,.72,.42);cap.position.set(x,.28+h,z);scene.add(cap);
+ box(x,.28+h*.55,z-.14,.08,.48,.06,mat.trim);
+}
+function gardenBed(x,z,w=6,d=4){
+ box(x,-.035,z,w,.12,d,mat.dark);
+ for(const sx of [-1,1]){box(x+sx*(w/2),.08,z,.18,.28,d,mat.stone);box(x,.08,z+sx*(d/2),w,.28,.18,mat.stone)}
+ for(let i=0;i<9;i++){const px=x-w*.38+(i%3)*w*.38,pz=z-d*.28+Math.floor(i/3)*d*.28;const shrub=new THREE.Mesh(new THREE.SphereGeometry(.38+(i%2)*.08,7,6),i%3?mossMat:deadLeaf);shrub.position.set(px,.22,pz);shrub.scale.y=.62;scene.add(shrub)}
+}
+gardenBed(-14,34,6,4);
+gardenBed(14,45,5,3.5);
+// A shallow stone fountain sits beside—not across—the entrance path.
+cylinder(14,.24,34,2.15,.68,mat.stone,true);
+cylinder(14,.62,34,1.78,.12,waterMat);
+cylinder(14,.93,34,.32,.62,mat.trim);
+cylinder(14,1.28,34,.58,.12,mat.stone);
+cylinder(14,1.39,34,.23,.12,mat.brass);
+for(const side of [-1,1])for(let i=0;i<4;i++)graveMarker(side*(19+i%2*2),50-i*9,.85+(i%2)*.25);
+// Small broken stones and restrained moss patches soften the open lawn.
+for(let i=0;i<30;i++){
+ const x=((i*37)%43)-21,z=61-((i*19)%53);
+ if(Math.abs(x)<5.2||(Math.abs(x)<24&&z<11&&z>-27))continue;
+ const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.22+(i%3)*.09,0),i%4?mat.stone:mossMat);
+ rock.position.set(x,.02,z);rock.scale.set(1,.45,.8);rock.rotation.y=i*.71;rock.castShadow=true;scene.add(rock);
+}
 // Keep every tree beyond the manor's 22-unit side walls; the approach rows frame the estate instead of spawning in its rooms.
 for(const side of [-1,1])for(let i=0;i<8;i++){const z=57-i*8;tree(side*(30+(i%2)*4),z,.85+(i%3)*.1);cylinder(side*7,1.5,z-3,.1,3,mat.brass);lamp(side*7,2.8,z-3)}
 // Manor footprint: 44 wide, 38 deep. Entry faces the distant player.
