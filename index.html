@@ -144,3 +144,10 @@ const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.033);if(started&&!paused){watchTime-=dt;if(watchTime<=0){watcher.visible=!watcher.visible;watchTime=watcher.visible?4.5:16;watcherLight.intensity=watcher.visible?2.2:0}const a=(keys.KeyW||keys.ArrowUp?-1:0)+(keys.KeyS||keys.ArrowDown?1:0)-joyY,b=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyX,spd=(running?8.5:5)*dt,fx=-Math.sin(yaw),fz=-Math.cos(yaw);move((fx*a+Math.cos(yaw)*b)*spd,(fz*a-Math.sin(yaw)*b)*spd);camera.position.set(px,playerFloor+1.72,pz);camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);camera.updateMatrixWorld();const dir=new THREE.Vector3();camera.getWorldDirection(dir);const pos=camera.localToWorld(new THREE.Vector3(.43,-.4,-.78));lantern.position.copy(pos);lanternFill.position.copy(pos);lantern.target.position.copy(camera.position).addScaledVector(dir,20)}renderer.render(scene,camera)}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.2))});
 loading.style.display='none';animate();
+}catch(error){
+ console.error('The manor could not start:',error);
+ loading.textContent='THE MANOR COULD NOT START: '+(error&&error.message?error.message:String(error));
+}
+</script>
+</body>
+</html>
