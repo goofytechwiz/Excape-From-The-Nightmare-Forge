@@ -271,6 +271,51 @@ for(const x of [-10,10]){
   for(const side of [-1,1])box(gx+side*1.05,.48,gz,.12,.85,.12,mat.trim);
  }
 }
+// A remote ruined watch-chapel balances the crypt across the forecourt; its bell tower rises above the tree line.
+{
+ const cx=39,cz=19;
+ // raised foundation and three heavy exterior walls; the west-facing entrance stays open
+ box(cx,.05,cz,14,.3,17,mat.stone);
+ box(cx-6.8,3.1,cz,.55,6.2,16,mat.wall,true);
+ box(cx+6.8,3.1,cz,.55,6.2,16,mat.wall,true);
+ box(cx,3.1,cz-8.1,13.6,6.2,.55,mat.wall,true);
+ box(cx-4.65,3.1,cz+8.1,4.3,6.2,.55,mat.wall,true);
+ box(cx+4.65,3.1,cz+8.1,4.3,6.2,.55,mat.wall,true);
+ // steep roof and stepped gable
+ box(cx,6.25,cz,14,.45,17,mat.roof);
+ const chapelRoof=new THREE.Mesh(new THREE.ConeGeometry(10.1,6.4,4),mat.roof);
+ chapelRoof.position.set(cx,9.35,cz);chapelRoof.rotation.y=Math.PI/4;chapelRoof.castShadow=true;scene.add(chapelRoof);
+ // Tall bell tower at the rear end
+ box(cx,10.1,cz-4.8,5.3,8.1,5.3,mat.wall);
+ for(const side of [-1,1])box(cx+side*2.68,10.1,cz-4.8,.22,8.4,.28,mat.trim);
+ for(const zoff of [-7.48,-2.12])box(cx,10.1,cz+zoff,5.45,8.4,.24,mat.trim);
+ for(const side of [-1,1]){
+  box(cx+side*1.15,10.15,cz-7.54,.55,2.6,.18,mat.dark);
+  box(cx+side*1.15,10.15,cz-7.66,.1,2.9,.12,mat.trim);
+ }
+ const bellRoof=new THREE.Mesh(new THREE.ConeGeometry(4.1,5.2,4),mat.roof);
+ bellRoof.position.set(cx,16.95,cz-4.8);bellRoof.rotation.y=Math.PI/4;bellRoof.castShadow=true;scene.add(bellRoof);
+ const bell=cylinder(cx,10.1,cz-4.8,.68,1.25,mat.brass);
+ const bellClapper=cylinder(cx,9.25,cz-4.8,.09,.8,mat.dark);
+ // stone buttresses, cross, and a weathered rose window
+ for(const side of [-1,1]){
+  box(cx+side*5.65,3.5,cz+5.6,1.25,7,1.25,mat.stone,true);
+  box(cx+side*5.65,7.05,cz+5.6,1.55,.3,1.55,mat.trim);
+ }
+ const rose=new THREE.Mesh(new THREE.CircleGeometry(1.45,12),windowGlass);
+ rose.position.set(cx,4.25,cz+8.42);scene.add(rose);
+ cylinder(cx,4.25,cz+8.48,.08,2.5,mat.trim);
+ box(cx,4.25,cz+8.5,2.5,.08,.08,mat.trim);
+ box(cx,7.4,cz+8.45,.22,2.8,.22,mat.trim);
+ box(cx,7.95,cz+8.45,1.35,.2,.22,mat.trim);
+ // two dim lamps frame the chapel entrance; the open threshold remains passable
+ for(const side of [-1,1]){
+  const lx=cx+side*2.9;
+  cylinder(lx,3.1,cz+8.25,.14,2.8,mat.trim);
+  lamp(lx,4.1,cz+8.7,0x9c7651);
+ }
+ lamp(cx,11.2,cz-7.8,0x8e7760);
+}
 // Two weathered guardian statues mark the inner forecourt, leaving the central path wide open.
 for(const side of [-1,1]){
  const sx=side*12.5,sz=29;
