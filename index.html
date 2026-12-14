@@ -115,6 +115,7 @@ for(const side of [-1,1]){
   lamp(side*18,3,z,side<0?0xc28d59:0x8e9aa0);
  }
 }
+const portraitCanvas=new THREE.MeshStandardMaterial({color:0x171d1b,roughness:1});
 // Library shelves, banquet room, music salon, chapel and portrait hall.
 for(let z=3;z>-23;z-=6){
  // Open-front bookcases: the old solid timber blocks hid every book placed against them.
@@ -187,7 +188,6 @@ for(let x=-18;x<=18;x+=6){if(Math.abs(x)>5){arch(x,5.1,-27.45);lamp(x,4,-26.8,0x
 chandelier(0,9.4,-8,1.5);chandelier(0,9.1,-20,1.1);
 // Grand entrance hall detailing: carved wall panels, portrait frames, sconces and a ceremonial floor medallion.
 // Keep the centre aisle completely clear so the player can cross the hall and reach the staircase.
-const portraitCanvas=new THREE.MeshStandardMaterial({color:0x171d1b,roughness:1});
 const portraitGold=new THREE.MeshStandardMaterial({color:0x9a794e,metalness:.52,roughness:.48});
 const portraitShadow=new THREE.MeshStandardMaterial({color:0x080e0d,roughness:1});
 for(const side of [-1,1]){
