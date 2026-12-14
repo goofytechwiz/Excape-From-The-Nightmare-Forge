@@ -127,6 +127,15 @@ for(let x=-18;x<=18;x+=6){if(Math.abs(x)>5){arch(x,5.1,-27.45);lamp(x,4,-26.8,0x
 chandelier(0,9.4,-8,1.5);chandelier(0,9.1,-20,1.1);
 // Roof wings and four square corner towers establish the new silhouette.
 for(const x of [-18,18])for(const z of [-23,7]){box(x,12,z,5,.5,5,mat.roof);const t=new THREE.Mesh(new THREE.ConeGeometry(3.7,6,4),mat.roof);t.position.set(x,15,z);t.rotation.y=Math.PI/4;scene.add(t)}
+// Raised cylindrical turrets, pointed caps and metal finials create a taller gothic skyline.
+for(const x of [-18,18])for(const z of [-23,7]){
+ cylinder(x,13.45,z,1.72,2.9,mat.wall);
+ cylinder(x,14.92,z,1.82,.2,mat.trim);
+ const turret=new THREE.Mesh(new THREE.ConeGeometry(2.45,5.8,8),mat.roof);
+ turret.position.set(x,17.85,z);turret.rotation.y=Math.PI/8;turret.castShadow=true;scene.add(turret);
+ const finial=new THREE.Mesh(new THREE.SphereGeometry(.2,8,8),mat.brass);finial.position.set(x,20.82,z);scene.add(finial);
+ for(let a=0;a<4;a++){const q=a*Math.PI/2;const wx=x+Math.cos(q)*1.72,wz=z+Math.sin(q)*1.72;box(wx,13.45,wz,.12,1.2,.12,mat.trim)}
+}
 box(0,11.1,-8,44,.45,38,mat.roof);
 for(let x=-20;x<=20;x+=5){box(x,10.7,-8,.18,.3,38,mat.trim)}
 // The manor's front elevation: tall dark windows, carved stone piers and a sheltered entrance.
