@@ -227,6 +227,27 @@ for(const x of [-10,10]){
  box(x,1.1,45.95,.65,2.2,.2,mat.dark);
  box(x,2.28,45.95,.8,.12,.3,mat.brass);
 }
+// Two weathered guardian statues mark the inner forecourt, leaving the central path wide open.
+for(const side of [-1,1]){
+ const sx=side*12.5,sz=29;
+ box(sx,.62,sz,2.1,1.2,2.1,mat.stone,true);
+ box(sx,1.32,sz,1.45,.22,1.45,mat.trim);
+ cylinder(sx,2.45,sz,.48,2.05,mat.stone,true);
+ const guardianHead=new THREE.Mesh(new THREE.SphereGeometry(.58,10,8),mat.stone);
+ guardianHead.position.set(sx,3.82,sz);guardianHead.scale.set(.9,1.12,.86);guardianHead.castShadow=true;scene.add(guardianHead);
+ const guardianHood=new THREE.Mesh(new THREE.ConeGeometry(.78,1.45,6),mat.roof);
+ guardianHood.position.set(sx,4.58,sz+.04);guardianHood.castShadow=true;scene.add(guardianHood);
+ for(const armSide of [-1,1]){
+  const guardianArm=new THREE.Mesh(new THREE.BoxGeometry(.34,1.45,.42),mat.stone);
+  guardianArm.position.set(sx+armSide*.66,2.72,sz-.04);guardianArm.rotation.z=armSide*.12;guardianArm.castShadow=true;scene.add(guardianArm);
+ }
+ const guardianEyeMat=new THREE.MeshBasicMaterial({color:0x9b4b32});
+ for(const eyeSide of [-1,1]){
+  const guardianEye=new THREE.Mesh(new THREE.SphereGeometry(.075,8,6),guardianEyeMat);
+  guardianEye.position.set(sx+eyeSide*.2,3.88,sz-.49);scene.add(guardianEye);
+ }
+ lamp(sx,2.1,sz-1.25,0x8a5942);
+}
 // Gate and weathered stone markers on the approach.
 for(const x of [-5,5]){box(x,2,16,.45,4,.45,mat.stone,true);box(x,4,16,1,.35,1,mat.trim)}
 box(0,2,16,9,.16,.22,mat.brass);
