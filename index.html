@@ -380,6 +380,39 @@ for(const x of [-10,10]){
   lamp(bx,2.15,shrineZ+1.8,0xc0804a);
  }
 }
+
+ // The shrine interior: a worn flagstone floor, broken side chapels and a raised rear apse.
+ box(shrineX,.02,shrineZ,9.2,.18,7.4,mat.stone);
+ box(shrineX,.13,shrineZ+2.2,3.1,.08,3.2,trailMat);
+ for(const side of [-1,1]){
+  const ax=shrineX+side*3.65;
+  box(ax,.32,shrineZ-1.15,1.65,.5,3.7,mat.dark,true);
+  box(ax,.62,shrineZ-1.15,1.8,.16,3.85,mat.trim);
+  box(ax,.95,shrineZ-2.35,1.15,1.65,.18,mat.stone,true);
+  box(ax,1.85,shrineZ-2.35,1.35,.18,.35,mat.brass);
+  const niche=new THREE.Mesh(new THREE.ConeGeometry(.62,1.25,5),mat.roof);
+  niche.position.set(ax,2.65,shrineZ-2.35);niche.castShadow=true;scene.add(niche);
+  lamp(ax,2.2,shrineZ-2.25,side<0?0x668f85:0x98704c);
+  cylinder(shrineX+side*4.05,2.1,shrineZ+1.0,.34,4.2,mat.stone,true);
+  cylinder(shrineX+side*4.05,4.25,shrineZ+1.0,.55,.32,mat.trim);
+ }
+ box(shrineX,1.35,shrineZ-3.55,5.8,2.7,.35,mat.wall,true);
+ box(shrineX,2.85,shrineZ-3.32,6.4,.22,.55,mat.trim);
+ const relief=new THREE.Mesh(new THREE.TorusGeometry(1.05,.11,8,24),mat.brass);
+ relief.position.set(shrineX,2.35,shrineZ-3.28);scene.add(relief);
+ const innerRune=new THREE.Mesh(new THREE.TorusGeometry(1.55,.045,6,32),sigilMat);
+ innerRune.rotation.x=-Math.PI/2;innerRune.position.set(shrineX,.235,shrineZ+1.1);scene.add(innerRune);
+ for(const side of [-1,1]){
+  const beam=box(shrineX+side*2.6,5.35,shrineZ-1.3,3.2,.32,.42,mat.roof);
+  beam.rotation.z=side*.16;
+ }
+ for(let i=0;i<12;i++){
+  const side=i%2?1:-1;
+  const rubble=new THREE.Mesh(new THREE.DodecahedronGeometry(.22+(i%3)*.1,0),i%3?mat.stone:mossMat);
+  rubble.position.set(shrineX+side*(2.9+(i%3)*.55),.2,shrineZ+2.5-(i%4)*.8);
+  rubble.rotation.set(i*.2,i*.61,i*.3);scene.add(rubble);
+ }
+
 // Two weathered guardian statues mark the inner forecourt, leaving the central path wide open.
 for(const side of [-1,1]){
  const sx=side*12.5,sz=29;
