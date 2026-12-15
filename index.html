@@ -242,6 +242,15 @@ for(let i=0;i<3;i++){
   const glow=new THREE.PointLight(runeColors[i],.22,3.2);glow.position.set(x,1.35,z-.55);scene.add(glow);
   runePedestals.push({x,z,glyph,glow,baseIntensity:.22,activated:false,phase:i*1.7});
 }
+// A weather-worn clue tablet stands beside the first seal, facing the garden path.
+const cryptClue=new THREE.Group();cryptClue.position.set(-13.35,1.02,-4.65);cryptClue.rotation.y=Math.PI/2;scene.add(cryptClue);
+const clueStone=new THREE.Mesh(new THREE.BoxGeometry(1.02,1.38,.2),darkStone);cryptClue.add(clueStone);
+const clueFrameMat=new THREE.MeshStandardMaterial({color:0x8d7959,metalness:.25,roughness:.72});
+for(const y of [-.57,.57]){const edge=new THREE.Mesh(new THREE.BoxGeometry(1.12,.07,.25),clueFrameMat);edge.position.y=y;cryptClue.add(edge);}
+for(const x of [-.47,.47]){const edge=new THREE.Mesh(new THREE.BoxGeometry(.07,1.18,.25),clueFrameMat);edge.position.x=x;cryptClue.add(edge);}
+const clueGlyphMat=new THREE.MeshBasicMaterial({color:0x91b9bb});
+for(let i=0;i<3;i++){const mark=new THREE.Mesh(new THREE.TorusGeometry(.13,.025,6,16),clueGlyphMat);mark.position.set(0,.32-i*.32,.115);cryptClue.add(mark);}
+const clueGlow=new THREE.PointLight(0x7bc6d1,.28,3);clueGlow.position.set(-12.85,1.2,-4.65);scene.add(clueGlow);
 // The forgotten chamber: a low stone room, sealed from the garden by a rune-locked door.
 const cryptFloor=new THREE.Mesh(new THREE.BoxGeometry(8,.22,10),mat(0x202326));cryptFloor.position.set(-16,-.02,-23);scene.add(cryptFloor);
 box('crypt north wall',-16,1.8,-18,8,3.6,.5,darkStone);
@@ -286,13 +295,14 @@ const beam=new THREE.Mesh(new THREE.ConeGeometry(1.55,16,48,1,true),beamMaterial
 beam.rotation.x=Math.PI/2;beam.position.set(.08,-.12,-8);beam.renderOrder=2;camera.add(beam);
 const fill=new THREE.PointLight(0xd7d4c4,.8,7);fill.position.set(0,0,-.4);camera.add(fill);scene.add(camera);
 const player={x:0,y:1.65,z:16,yaw:0,pitch:0};camera.position.set(player.x,player.y,player.z);
-let hasKey=false,doorOpen=false,runeProgress=0,cryptOpen=false,cryptAwakened=false,cryptWardenScareDone=false,lightOn=true,running=false,paused=true,moveForward=0,moveSide=0,stickId=null,lookId=null,lastX=0,lastY=0,messageTimer=0;
+let hasKey=false,doorOpen=false,runeProgress=0,cryptHintRead=false,cryptOpen=false,cryptAwakened=false,cryptWardenScareDone=false,lightOn=true,running=false,paused=true,moveForward=0,moveSide=0,stickId=null,lookId=null,lastX=0,lastY=0,messageTimer=0;
 function say(t){$('message').textContent=t;$('message').style.opacity='1';messageTimer=3.2}
 function setObjective(t){$('objective').textContent='OBJECTIVE: '+t}
 function nearDoor(){return Math.hypot(player.x,player.z+16.4)<3.2}
 function interact(){
 if(paused)return;
 if(!hasKey&&Math.hypot(player.x+5,player.z-6)<2.2){hasKey=true;key.visible=false;setObjective('SEEK THE THREE RUNES ALONG THE WEST WALL');say('The brass key is cold. Something stirs inside. Beyond the western wall, three old seals wait.');return}
+if(hasKey&&!cryptHintRead&&Math.hypot(player.x+13.35,player.z+4.65)<2.05){cryptHintRead=true;say('The tablet reads: “THREE KEEPERS, THREE SIGNS. WAKE THEM IN THE ORDER THEY STAND. THE WESTERN DOOR WILL REMEMBER.”');return}
 for(let i=0;i<runePedestals.length;i++){
  const rune=runePedestals[i],distance=Math.hypot(player.x-rune.x,player.z-rune.z);
  if(distance<2.25){
