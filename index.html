@@ -175,30 +175,40 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-previous
 watcher.rotation.y=Math.sin(now*.00055)*.18;
 watcherHead.rotation.y=Math.sin(now*.0008)*.16;
 for(const spirit of apparitions){
-  const wave=Math.sin(now*.00042+spirit.phase);
-  const drift=now*.00022+spirit.phase;
-  let veilPulse=.52+Math.max(0,wave)*.2;
+  const wave=Math.sin(now*.0011+spirit.phase);
+  const drift=now*.00055+spirit.phase;
+  let veilPulse=.64+Math.max(0,wave)*.18;
+  let headPulse=Math.min(1,veilPulse+.2);
+  let auraPower=2.0+Math.max(0,wave)*1.1;
   if(spirit.role==='lost'){
-    // The Lost One slowly wanders across the garden path.
-    spirit.group.position.x=spirit.originX+Math.sin(drift)*1.65;
-    spirit.group.position.z=spirit.originZ+Math.cos(drift*.72)*.72;
-    spirit.group.rotation.y=Math.sin(drift)*.38;
+    // The Lost One clearly patrols a broad loop across the path.
+    spirit.group.position.x=spirit.originX+Math.sin(drift)*2.5;
+    spirit.group.position.z=spirit.originZ+Math.cos(drift*.8)*1.35;
+    spirit.group.rotation.y=Math.sin(drift)*.72;
   }else if(spirit.role==='silent'){
-    // The Silent One stays planted and turns to keep its attention on the player.
-    spirit.group.position.x=spirit.originX+Math.sin(now*.0003+spirit.phase)*.12;
+    // The Silent One deliberately turns its whole body toward the player.
+    spirit.group.position.x=spirit.originX+Math.sin(now*.0007+spirit.phase)*.22;
     spirit.group.position.z=spirit.originZ;
     const dx=player.x-spirit.group.position.x,dz=player.z-spirit.group.position.z;
     spirit.group.rotation.y=Math.atan2(dx,dz);
+    spirit.group.position.y=.18+Math.sin(now*.0015+spirit.phase)*.12;
   }else{
-    // The Weeping One lingers by the trees, fading gently but never vanishing completely.
-    spirit.group.position.x=spirit.originX+Math.sin(drift*.55)*.38;
-    spirit.group.position.z=spirit.originZ+Math.cos(drift*.6)*.28;
-    spirit.group.rotation.y=Math.sin(drift*.7)*.3;
-    veilPulse=.28+(.5+.5*Math.sin(now*.00032+spirit.phase))* .48;
+    // The Weeping One vanishes for a few seconds, then returns at a nearby tree line.
+    const cycle=(now*.001+spirit.phase*2)%12;
+    const hidden=cycle>3.5&&cycle<7.5;
+    const alternate=cycle>=7.5;
+    spirit.group.position.x=spirit.originX+(alternate?2.5:Math.sin(drift*.6)*.35);
+    spirit.group.position.z=spirit.originZ+(alternate?1.1:Math.cos(drift*.6)*.3);
+    spirit.group.rotation.y=Math.sin(drift)*.45;
+    const fade=hidden?0.025:(cycle<.8?cycle/.8:cycle>10.9?(12-cycle)/1.1:1);
+    veilPulse=.72*fade;
+    headPulse=.9*fade;
+    auraPower=2.5*fade;
   }
-  spirit.group.position.y=.18+Math.sin(now*.0011+spirit.phase)*.18;
-  spirit.veilMat.opacity=veilPulse;spirit.headMat.opacity=Math.min(.94,veilPulse+.16);
-  spirit.aura.intensity=spirit.role==='weeping'?.7+veilPulse*1.8:1.5+Math.max(0,wave)*1.1;
+  if(spirit.role!=='silent')spirit.group.position.y=.18+Math.sin(now*.0016+spirit.phase)*.22;
+  spirit.veilMat.opacity=veilPulse;
+  spirit.headMat.opacity=headPulse;
+  spirit.aura.intensity=auraPower;
 }
 for(const mote of spiritMotes){
   mote.mesh.position.y=mote.baseY+Math.sin(now*.001+mote.phase)*.42;
