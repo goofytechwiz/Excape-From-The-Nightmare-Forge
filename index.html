@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#070b12">
 <title>EXCAPE FROM THE NIGHTMARE FORGE — Chapter One</title>
 <style>
-:root{color-scheme:dark;--gold:#d7bd82;--ice:#9ec8d8}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#070b12;color:#eee;font-family:Georgia,serif;touch-action:none}#lightningFlash{position:fixed;inset:0;background:radial-gradient(ellipse at 55% 25%,#fff 0%,#dcecff 42%,#9bbbd8 100%);opacity:0;pointer-events:none;z-index:18;mix-blend-mode:screen;transition:opacity .045s}canvas{display:block;width:100%;height:100%;touch-action:none}button{font:inherit;color:inherit}
+:root{color-scheme:dark;--gold:#d7bd82;--ice:#9ec8d8}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#070b12;color:#eee;font-family:Georgia,serif;touch-action:none}canvas{display:block;width:100%;height:100%;touch-action:none}button{font:inherit;color:inherit}
 #loading{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#070b12;color:var(--gold);font:12px system-ui;letter-spacing:.22em}
 #menu{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 70% 28%,#34566a66,transparent 38%),linear-gradient(135deg,#03070c,#101c28 55%,#080b11);overflow:auto}
 .panel{width:min(900px,100%);padding:clamp(24px,5vw,56px);border:1px solid #8eb6c655;border-radius:14px;background:linear-gradient(145deg,#101b27f2,#080e16f5);box-shadow:0 30px 100px #000c}
@@ -28,19 +28,19 @@
 </style>
 </head>
 <body>
-<div id="loading">PREPARING THE ESTATE…</div><div id="lightningFlash"></div>
+<div id="loading">PREPARING THE ESTATE…</div>
 <div id="menu"><div class="panel"><div class="eyebrow">KAEVORYN STUDIOS PRESENTS</div><h1 class="logo">EXCAPE FROM<br>THE NIGHTMARE FORGE</h1><div class="tag">Run, dreamer, run… the nightmare knows your name.</div><div class="chapter">CHAPTER ONE · THE MANOR GROUNDS</div><div class="actions"><button class="btn" id="start">ENTER THE ESTATE</button><button class="btn secondary" id="settings">HOW TO PLAY</button></div><p class="hint" id="help">Explore the grounds. Find the brass key. Unlock the manor doors. Use the joystick to move and drag across the world to look around.</p></div></div>
 <div id="hud"><div id="brand">KAEVORYN STUDIOS · CHAPTER ONE</div><div id="objective">OBJECTIVE: FIND THE BRASS KEY</div><button class="control" id="pause">Ⅱ</button><div id="message"></div><div id="crosshair"></div><div id="controls"><div id="stick"><div id="knob"></div></div><div id="buttons"><button class="control" id="run">RUN</button><button class="control" id="light">LIGHT ON</button><button class="control wide" id="use">INTERACT</button></div></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
 const $=id=>document.getElementById(id);
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x080f18);scene.fog=new THREE.FogExp2(0x111b25,.018);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x080d13);scene.fog=new THREE.FogExp2(0x17202a,.022)
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.08,180);camera.rotation.order='YXZ';
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0x9ab4c9,0x17130f,1.05));
-const moon=new THREE.DirectionalLight(0x9eb8d0,1.15);moon.position.set(-25,38,20);scene.add(moon);const stormFlashLight=new THREE.DirectionalLight(0xdceeff,0);stormFlashLight.position.set(8,45,12);scene.add(stormFlashLight);
+scene.add(new THREE.HemisphereLight(0x8fa2b3,0x11100e,.72));
+const moon=new THREE.DirectionalLight(0xa9bfd0,.82);moon.position.set(-25,38,20);scene.add(moon);
 const mat=(color,roughness=1,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 const stone=mat(0x45484a),darkStone=mat(0x242c31),roofMat=mat(0x171f28),trim=mat(0x77736a),wood=mat(0x38291e),gold=mat(0xb8944d,.45,.65),glass=new THREE.MeshStandardMaterial({color:0x263d4a,emissive:0x142a38,roughness:.25});
 function box(name,x,y,z,w,h,d,material,solid=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.name=name;m.position.set(x,y,z);scene.add(m);if(solid)colliders.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2});return m}
@@ -69,8 +69,7 @@ for(const x of [-8.9,8.9])for(const z of [-21,-27])box('interior column',x,3.5,z
 for(const x of [-5.8,5.8]){box('portrait frame',x,3.2,-30.35,1.5,2.2,.18,gold,false);box('portrait shadow',x,3.2,-30.23,1.25,1.95,.08,darkStone,false)}
 // Grounds: lanterns, trees, hedges and statues.
 for(const x of [-5.2,5.2]){cylinder(x,1.35,-4,.18,.25,2.7,trim);const lamp=cylinder(x,2.9,-4,.34,.3,.55,gold);const glow=new THREE.PointLight(0xd9a75c,.7,8);glow.position.set(x,3,-4);scene.add(glow)}
-const windTrees=[];
-function tree(x,z,s=1){const trunk=cylinder(x,1.5*s,z,.22*s,.35*s,3*s,mat(0x30251d),7);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.6*s,1),mat(0x17231f));crown.position.set(x,3.6*s,z);scene.add(crown);windTrees.push({mesh:crown,phase:Math.random()*Math.PI*2,scale:s});colliders.push({minX:x-.5*s,maxX:x+.5*s,minZ:z-.5*s,maxZ:z+.5*s})}
+function tree(x,z,s=1){const trunk=cylinder(x,1.5*s,z,.22*s,.35*s,3*s,mat(0x30251d),7);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.6*s,1),mat(0x17231f));crown.position.set(x,3.6*s,z);scene.add(crown);colliders.push({minX:x-.5*s,maxX:x+.5*s,minZ:z-.5*s,maxZ:z+.5*s})}
 for(const p of [[-14,-4,1.2],[14,-6,1.4],[-15,10,1.5],[15,12,1.4],[-11,22,1],[11,23,1]])tree(...p);
 // Low drifting ground mist. Soft radial textures keep the fog subtle rather than creating visible hard-edged discs.
 const fogCanvas=document.createElement('canvas');fogCanvas.width=128;fogCanvas.height=128;
@@ -79,8 +78,8 @@ fogGrad.addColorStop(0,'rgba(210,222,224,0.62)');fogGrad.addColorStop(.42,'rgba(
 fogCtx.fillStyle=fogGrad;fogCtx.fillRect(0,0,128,128);
 const fogTexture=new THREE.CanvasTexture(fogCanvas);
 const groundMists=[];
-for(let i=0;i<13;i++){const material=new THREE.MeshBasicMaterial({map:fogTexture,transparent:true,opacity:.72,depthWrite:false,side:THREE.DoubleSide,color:0xc1d0d0});const mist=new THREE.Mesh(new THREE.PlaneGeometry(10+Math.random()*7,4+Math.random()*3),material);mist.rotation.x=-Math.PI/2;mist.position.set(-14+Math.random()*28,.12+Math.random()*.16,-1+Math.random()*29);scene.add(mist);groundMists.push({mesh:mist,phase:Math.random()*Math.PI*2,speed:.18+Math.random()*.2,baseZ:mist.position.z})}
-const rainCount=1150;const rainPositions=new Float32Array(rainCount*6);for(let i=0;i<rainCount;i++){const p=i*6;const x=-24+Math.random()*48,y=Math.random()*25,z=-34+Math.random()*58;rainPositions[p]=x;rainPositions[p+1]=y;rainPositions[p+2]=z;rainPositions[p+3]=x+.13;rainPositions[p+4]=y-.82;rainPositions[p+5]=z+.08}const rainGeometry=new THREE.BufferGeometry();rainGeometry.setAttribute('position',new THREE.BufferAttribute(rainPositions,3));const rain=new THREE.LineSegments(rainGeometry,new THREE.LineBasicMaterial({color:0xc9e5f5,transparent:true,opacity:.78,depthWrite:false}));rain.frustumCulled=false;scene.add(rain);
+for(let i=0;i<8;i++){const material=new THREE.MeshBasicMaterial({map:fogTexture,transparent:true,opacity:.28,depthWrite:false,side:THREE.DoubleSide,color:0xb8c5c8});const mist=new THREE.Mesh(new THREE.PlaneGeometry(12+Math.random()*8,3+Math.random()*2),material);mist.rotation.x=-Math.PI/2;mist.position.set(-14+Math.random()*28,.035+Math.random()*.04,-1+Math.random()*29);scene.add(mist);groundMists.push({mesh:mist,phase:Math.random()*Math.PI*2,speed:.025+Math.random()*.035,baseZ:mist.position.z})}
+
 for(const z of [-1,4,9,14])for(const x of [-8.5,8.5]){const h=box('hedge',x,.65,z,2,1.3,1.2,mat(0x243329));}
 const fountainBase=cylinder(0,.3,1,2.1,2.1,.6,trim,12);const basin=cylinder(0,.72,1,1.5,1.7,.25,mat(0x4d6264),12);const spire=cylinder(0,1.35,1,.22,.38,1.1,trim,8);
 const water=new THREE.Mesh(new THREE.CylinderGeometry(1.35,1.35,.04,16),new THREE.MeshStandardMaterial({color:0x294a54,metalness:.45,roughness:.2}));water.position.set(0,.88,1);scene.add(water);
@@ -101,44 +100,7 @@ function setObjective(t){$('objective').textContent='OBJECTIVE: '+t}
 function nearDoor(){return Math.hypot(player.x,player.z+16.4)<3.2}
 function interact(){if(!paused&&Math.hypot(player.x+5,player.z-6)<2.2&&!hasKey){hasKey=true;key.visible=false;setObjective('UNLOCK THE MANOR');say('The brass key is cold. Something stirs inside.');return}
 if(!paused&&nearDoor()){if(!hasKey){say('The manor doors are locked. Find the brass key.');return}if(!doorOpen){doorOpen=true;say('The doors groan open. The manor welcomes you.');setObjective('ENTER THE MANOR');return}}}
-let audioContext=null,windGain=null,thunderTimer=null,audioMaster=null;
-function noiseBuffer(seconds){const length=Math.floor(audioContext.sampleRate*seconds),buffer=audioContext.createBuffer(1,length,audioContext.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<length;i++)data[i]=Math.random()*2-1;return buffer}
-function flashLightning(){const el=$('lightningFlash');stormFlashLight.intensity=3.8;el.style.opacity='.88';setTimeout(()=>{el.style.opacity='0';stormFlashLight.intensity=0},145);setTimeout(()=>{stormFlashLight.intensity=2.4;el.style.opacity='.62';setTimeout(()=>{el.style.opacity='0';stormFlashLight.intensity=0},105)},235)}
-function startAtmosphere(){
- if(!window.AudioContext)return;
- try{
-  if(audioContext){audioContext.resume?.();return}
-  audioContext=new AudioContext();audioMaster=audioContext.createGain();audioMaster.gain.value=.72;audioMaster.connect(audioContext.destination);
-  const windSource=audioContext.createBufferSource();windSource.buffer=noiseBuffer(4);windSource.loop=true;
-  const windLow=audioContext.createBiquadFilter();windLow.type='lowpass';windLow.frequency.value=310;windLow.Q.value=.55;
-  const windBody=audioContext.createBiquadFilter();windBody.type='peaking';windBody.frequency.value=190;windBody.Q.value=.7;windBody.gain.value=3;
-  windGain=audioContext.createGain();windGain.gain.value=.20;
-  const gustLfo=audioContext.createOscillator(),gustDepth=audioContext.createGain();gustLfo.frequency.value=.075;gustDepth.gain.value=.075;gustLfo.connect(gustDepth);gustDepth.connect(windGain.gain);gustLfo.start();
-  windSource.connect(windLow);windLow.connect(windBody);windBody.connect(windGain);windGain.connect(audioMaster);windSource.start();
-  const rainSource=audioContext.createBufferSource();rainSource.buffer=noiseBuffer(3);rainSource.loop=true;
-  const rainHigh=audioContext.createBiquadFilter();rainHigh.type='highpass';rainHigh.frequency.value=850;
-  const rainLow=audioContext.createBiquadFilter();rainLow.type='lowpass';rainLow.frequency.value=7200;
-  const rainGain=audioContext.createGain();rainGain.gain.value=.115;
-  rainSource.connect(rainHigh);rainHigh.connect(rainLow);rainLow.connect(rainGain);rainGain.connect(audioMaster);rainSource.start();
-  const thunder=()=>{
-   if(!audioContext)return;
-   if(paused){thunderTimer=setTimeout(thunder,2500+Math.random()*4000);return}
-   const now=audioContext.currentTime;
-   const crack=audioContext.createBufferSource();crack.buffer=noiseBuffer(.22);
-   const crackFilter=audioContext.createBiquadFilter();crackFilter.type='highpass';crackFilter.frequency.value=950;
-   const crackGain=audioContext.createGain();crackGain.gain.setValueAtTime(.0001,now);crackGain.gain.exponentialRampToValueAtTime(.13,now+.012);crackGain.gain.exponentialRampToValueAtTime(.0001,now+.24);
-   crack.connect(crackFilter);crackFilter.connect(crackGain);crackGain.connect(audioMaster);crack.start(now);crack.stop(now+.25);
-   const rumble=audioContext.createBufferSource();rumble.buffer=noiseBuffer(7);
-   const rumbleFilter=audioContext.createBiquadFilter();rumbleFilter.type='lowpass';rumbleFilter.frequency.setValueAtTime(210,now);rumbleFilter.frequency.exponentialRampToValueAtTime(48,now+5.8);rumbleFilter.Q.value=.8;
-   const rumbleGain=audioContext.createGain();rumbleGain.gain.setValueAtTime(.0001,now);rumbleGain.gain.linearRampToValueAtTime(.24,now+.18);rumbleGain.gain.setValueAtTime(.16,now+1.1);rumbleGain.gain.linearRampToValueAtTime(.0001,now+7);
-   rumble.connect(rumbleFilter);rumbleFilter.connect(rumbleGain);rumbleGain.connect(audioMaster);rumble.start(now);rumble.stop(now+7.05);
-   const bass=audioContext.createOscillator(),bassGain=audioContext.createGain();bass.type='sine';bass.frequency.setValueAtTime(52,now);bass.frequency.exponentialRampToValueAtTime(29,now+6);bassGain.gain.setValueAtTime(.0001,now);bassGain.gain.linearRampToValueAtTime(.10,now+.35);bassGain.gain.exponentialRampToValueAtTime(.0001,now+6.5);bass.connect(bassGain);bassGain.connect(audioMaster);bass.start(now);bass.stop(now+6.6);
-   flashLightning();thunderTimer=setTimeout(thunder,12000+Math.random()*11000);
-  };
-  thunderTimer=setTimeout(thunder,4000+Math.random()*3000);
- }catch(e){console.warn('Storm audio unavailable',e)}
-}
-function start(){paused=false;$('menu').style.display='none';$('hud').style.display='block';startAtmosphere();say('Find the brass key near the fountain.')}
+function start(){paused=false;$('menu').style.display='none';$('hud').style.display='block';say('Find the brass key near the fountain.')}
 $('start').addEventListener('click',start);$('settings').addEventListener('click',()=>{$('help').textContent='Move with the round joystick. Drag the open world to look around. RUN increases speed. LIGHT toggles your flashlight. INTERACT collects the key and opens the manor doors. Keyboard: WASD or arrows, Shift, F, E, Esc.'});
 $('pause').addEventListener('click',()=>{paused=true;$('menu').style.display='grid';$('hud').style.display='none';document.exitPointerLock?.()});
 $('run').addEventListener('pointerdown',e=>{e.preventDefault();running=true;$('run').classList.add('active')});for(const ev of ['pointerup','pointercancel','lostpointercapture'])$('run').addEventListener(ev,()=>{running=false;$('run').classList.remove('active')});
@@ -165,7 +127,7 @@ const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE
 function blocked(x,z){const radius=.34;for(const c of colliders){if(c.door&&doorOpen)continue;if(x+radius>c.minX&&x-radius<c.maxX&&z+radius>c.minZ&&z-radius<c.maxZ)return true}return Math.abs(x)>24||z>34||z< -38}
 let previous=performance.now();const clock=new THREE.Clock();
 function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-previous)/1000,.04);previous=now;if(!paused){let f=moveForward,s=moveSide;if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||keys.ArrowDown)f-=1;if(keys.KeyD||keys.ArrowRight)s+=1;if(keys.KeyA||keys.ArrowLeft)s-=1;const len=Math.hypot(f,s);if(len>1){f/=len;s/=len}const speed=(running||keys.ShiftLeft?6.4:3.6)*dt;const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw),rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw);const nx=player.x+(fx*f+rx*s)*speed,nz=player.z+(fz*f+rz*s)*speed;if(!blocked(nx,player.z))player.x=nx;if(!blocked(player.x,nz))player.z=nz;camera.position.set(player.x,player.y,player.z);camera.rotation.set(player.pitch,player.yaw,0,'YXZ');if(doorOpen){doorL.rotation.y=-1.25;doorR.rotation.y=1.25}key.rotation.y+=dt*1.2;key.position.y=.65+Math.sin(now*.002)*.12;if(messageTimer>0){messageTimer-=dt;if(messageTimer<=0)$('message').style.opacity='0'}if(hasKey&&doorOpen&&nearDoor())setObjective('STEP INSIDE THE MANOR');}
-if(!paused){const rainPos=rain.geometry.attributes.position;for(let i=0;i<rainCount;i++){const p=i*6;let y=rainPos.array[p+1]-.62;if(y<-.9){y=22+Math.random()*7;const x=-24+Math.random()*48,z=-34+Math.random()*58;rainPos.array[p]=x;rainPos.array[p+2]=z;rainPos.array[p+3]=x+.13;rainPos.array[p+5]=z+.08}rainPos.array[p+1]=y;rainPos.array[p+4]=y-.82}rainPos.needsUpdate=true;for(const t of windTrees){t.mesh.rotation.z=Math.sin(now*.00075+t.phase)*.085*t.scale;t.mesh.rotation.x=Math.cos(now*.00062+t.phase)*.045}for(const m of groundMists){m.mesh.position.x+=m.speed*dt;if(m.mesh.position.x>20)m.mesh.position.x=-20;m.mesh.position.z=m.baseZ+Math.sin(now*.00032+m.phase)*1.15}}renderer.render(scene,camera)}
+if(!paused){for(const m of groundMists){m.mesh.position.x+=m.speed*dt;if(m.mesh.position.x>20)m.mesh.position.x=-20;m.mesh.position.z=m.baseZ+Math.sin(now*.00012+m.phase)*.35;}renderer.render(scene,camera)}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight)});
 $('loading').style.display='none';requestAnimationFrame(frame);
 </script>
