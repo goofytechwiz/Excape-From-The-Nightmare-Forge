@@ -101,16 +101,42 @@ function setObjective(t){$('objective').textContent='OBJECTIVE: '+t}
 function nearDoor(){return Math.hypot(player.x,player.z+16.4)<3.2}
 function interact(){if(!paused&&Math.hypot(player.x+5,player.z-6)<2.2&&!hasKey){hasKey=true;key.visible=false;setObjective('UNLOCK THE MANOR');say('The brass key is cold. Something stirs inside.');return}
 if(!paused&&nearDoor()){if(!hasKey){say('The manor doors are locked. Find the brass key.');return}if(!doorOpen){doorOpen=true;say('The doors groan open. The manor welcomes you.');setObjective('ENTER THE MANOR');return}}}
-let audioContext=null,windGain=null,thunderTimer=null;
+let audioContext=null,windGain=null,thunderTimer=null,audioMaster=null;
+function noiseBuffer(seconds){const length=Math.floor(audioContext.sampleRate*seconds),buffer=audioContext.createBuffer(1,length,audioContext.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<length;i++)data[i]=Math.random()*2-1;return buffer}
 function flashLightning(){const el=$('lightningFlash');stormFlashLight.intensity=3.8;el.style.opacity='.88';setTimeout(()=>{el.style.opacity='0';stormFlashLight.intensity=0},145);setTimeout(()=>{stormFlashLight.intensity=2.4;el.style.opacity='.62';setTimeout(()=>{el.style.opacity='0';stormFlashLight.intensity=0},105)},235)}
 function startAtmosphere(){
- if(audioContext){audioContext.resume?.();return}if(!window.AudioContext)return;
+ if(!window.AudioContext)return;
  try{
-  audioContext=new AudioContext();const length=audioContext.sampleRate*3;const buffer=audioContext.createBuffer(1,length,audioContext.sampleRate);const data=buffer.getChannelData(0);for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*.22;
-  const windSource=audioContext.createBufferSource();windSource.buffer=buffer;windSource.loop=true;const windFilter=audioContext.createBiquadFilter();windFilter.type='lowpass';windFilter.frequency.value=360;windGain=audioContext.createGain();windGain.gain.value=.48;windFilter.frequency.value=620;windSource.connect(windFilter);windFilter.connect(windGain);windGain.connect(audioContext.destination);windSource.start();
-  const thunder=()=>{if(!audioContext||paused)return;const now=audioContext.currentTime;const src=audioContext.createBufferSource();src.buffer=buffer;const filter=audioContext.createBiquadFilter();filter.type='lowpass';filter.frequency.setValueAtTime(115,now);filter.frequency.exponentialRampToValueAtTime(42,now+3.8);const gain=audioContext.createGain();gain.gain.setValueAtTime(.0001,now);gain.gain.linearRampToValueAtTime(.62,now+.32);gain.gain.exponentialRampToValueAtTime(.0001,now+6.8);src.connect(filter);filter.connect(gain);gain.connect(audioContext.destination);src.start(now);src.stop(now+7);const bass=audioContext.createOscillator();const bassGain=audioContext.createGain();bass.type='sine';bass.frequency.setValueAtTime(58,now);bass.frequency.exponentialRampToValueAtTime(32,now+5.5);bassGain.gain.setValueAtTime(.0001,now);bassGain.gain.linearRampToValueAtTime(.22,now+.3);bassGain.gain.exponentialRampToValueAtTime(.0001,now+6);bass.connect(bassGain);bassGain.connect(audioContext.destination);bass.start(now);bass.stop(now+6.1);flashLightning();thunderTimer=setTimeout(thunder,9000+Math.random()*12000)};
-  thunderTimer=setTimeout(thunder,2500+Math.random()*2500);
- }catch(e){audioContext=null}
+  if(audioContext){audioContext.resume?.();return}
+  audioContext=new AudioContext();audioMaster=audioContext.createGain();audioMaster.gain.value=.72;audioMaster.connect(audioContext.destination);
+  const windSource=audioContext.createBufferSource();windSource.buffer=noiseBuffer(4);windSource.loop=true;
+  const windLow=audioContext.createBiquadFilter();windLow.type='lowpass';windLow.frequency.value=310;windLow.Q.value=.55;
+  const windBody=audioContext.createBiquadFilter();windBody.type='peaking';windBody.frequency.value=190;windBody.Q.value=.7;windBody.gain.value=3;
+  windGain=audioContext.createGain();windGain.gain.value=.20;
+  const gustLfo=audioContext.createOscillator(),gustDepth=audioContext.createGain();gustLfo.frequency.value=.075;gustDepth.gain.value=.075;gustLfo.connect(gustDepth);gustDepth.connect(windGain.gain);gustLfo.start();
+  windSource.connect(windLow);windLow.connect(windBody);windBody.connect(windGain);windGain.connect(audioMaster);windSource.start();
+  const rainSource=audioContext.createBufferSource();rainSource.buffer=noiseBuffer(3);rainSource.loop=true;
+  const rainHigh=audioContext.createBiquadFilter();rainHigh.type='highpass';rainHigh.frequency.value=850;
+  const rainLow=audioContext.createBiquadFilter();rainLow.type='lowpass';rainLow.frequency.value=7200;
+  const rainGain=audioContext.createGain();rainGain.gain.value=.115;
+  rainSource.connect(rainHigh);rainHigh.connect(rainLow);rainLow.connect(rainGain);rainGain.connect(audioMaster);rainSource.start();
+  const thunder=()=>{
+   if(!audioContext)return;
+   if(paused){thunderTimer=setTimeout(thunder,2500+Math.random()*4000);return}
+   const now=audioContext.currentTime;
+   const crack=audioContext.createBufferSource();crack.buffer=noiseBuffer(.22);
+   const crackFilter=audioContext.createBiquadFilter();crackFilter.type='highpass';crackFilter.frequency.value=950;
+   const crackGain=audioContext.createGain();crackGain.gain.setValueAtTime(.0001,now);crackGain.gain.exponentialRampToValueAtTime(.13,now+.012);crackGain.gain.exponentialRampToValueAtTime(.0001,now+.24);
+   crack.connect(crackFilter);crackFilter.connect(crackGain);crackGain.connect(audioMaster);crack.start(now);crack.stop(now+.25);
+   const rumble=audioContext.createBufferSource();rumble.buffer=noiseBuffer(7);
+   const rumbleFilter=audioContext.createBiquadFilter();rumbleFilter.type='lowpass';rumbleFilter.frequency.setValueAtTime(210,now);rumbleFilter.frequency.exponentialRampToValueAtTime(48,now+5.8);rumbleFilter.Q.value=.8;
+   const rumbleGain=audioContext.createGain();rumbleGain.gain.setValueAtTime(.0001,now);rumbleGain.gain.linearRampToValueAtTime(.24,now+.18);rumbleGain.gain.setValueAtTime(.16,now+1.1);rumbleGain.gain.linearRampToValueAtTime(.0001,now+7);
+   rumble.connect(rumbleFilter);rumbleFilter.connect(rumbleGain);rumbleGain.connect(audioMaster);rumble.start(now);rumble.stop(now+7.05);
+   const bass=audioContext.createOscillator(),bassGain=audioContext.createGain();bass.type='sine';bass.frequency.setValueAtTime(52,now);bass.frequency.exponentialRampToValueAtTime(29,now+6);bassGain.gain.setValueAtTime(.0001,now);bassGain.gain.linearRampToValueAtTime(.10,now+.35);bassGain.gain.exponentialRampToValueAtTime(.0001,now+6.5);bass.connect(bassGain);bassGain.connect(audioMaster);bass.start(now);bass.stop(now+6.6);
+   flashLightning();thunderTimer=setTimeout(thunder,12000+Math.random()*11000);
+  };
+  thunderTimer=setTimeout(thunder,4000+Math.random()*3000);
+ }catch(e){console.warn('Storm audio unavailable',e)}
 }
 function start(){paused=false;$('menu').style.display='none';$('hud').style.display='block';startAtmosphere();say('Find the brass key near the fountain.')}
 $('start').addEventListener('click',start);$('settings').addEventListener('click',()=>{$('help').textContent='Move with the round joystick. Drag the open world to look around. RUN increases speed. LIGHT toggles your flashlight. INTERACT collects the key and opens the manor doors. Keyboard: WASD or arrows, Shift, F, E, Esc.'});
