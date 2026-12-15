@@ -68,7 +68,11 @@ box('interior floor',0,.02,-23,19,.12,14,mat(0x292b2b),false);
 for(const x of [-8.9,8.9])for(const z of [-21,-27])box('interior column',x,3.5,z,.5,7,.5,trim);
 for(const x of [-5.8,5.8]){box('portrait frame',x,3.2,-30.35,1.5,2.2,.18,gold,false);box('portrait shadow',x,3.2,-30.23,1.25,1.95,.08,darkStone,false)}
 // Grounds: lanterns, trees, hedges and statues.
-for(const x of [-5.2,5.2]){cylinder(x,1.35,-4,.18,.25,2.7,trim);const lamp=cylinder(x,2.9,-4,.34,.3,.55,gold);const glow=new THREE.PointLight(0xd9a75c,.7,8);glow.position.set(x,3,-4);scene.add(glow)}
+const lanternLights=[];
+for(const x of [-5.2,5.2]){cylinder(x,1.35,-4,.18,.25,2.7,trim);const lamp=cylinder(x,2.9,-4,.34,.3,.55,gold);const glow=new THREE.PointLight(0xd9a75c,.7,8);glow.position.set(x,3,-4);scene.add(glow);lanternLights.push({light:glow,base:.7,phase:x*1.7})}
+// A few distant manor windows hold a faint, intermittent interior glow.
+const windowLights=[];
+for(const x of [-6.7,6.7])for(const y of [2.8,5.6]){const glow=new THREE.PointLight(0x9bb8c8,0,5);glow.position.set(x,y,-15.65);scene.add(glow);windowLights.push({light:glow,phase:x*2.1+y,base:.28})}
 function tree(x,z,s=1){const trunk=cylinder(x,1.5*s,z,.22*s,.35*s,3*s,mat(0x30251d),7);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.6*s,1),mat(0x17231f));crown.position.set(x,3.6*s,z);scene.add(crown);colliders.push({minX:x-.5*s,maxX:x+.5*s,minZ:z-.5*s,maxZ:z+.5*s})}
 for(const p of [[-14,-4,1.2],[14,-6,1.4],[-15,10,1.5],[15,12,1.4],[-11,22,1],[11,23,1]])tree(...p);
 // Low drifting ground mist. Soft radial textures keep the fog subtle rather than creating visible hard-edged discs.
@@ -127,6 +131,9 @@ const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE
 function blocked(x,z){const radius=.34;for(const c of colliders){if(c.door&&doorOpen)continue;if(x+radius>c.minX&&x-radius<c.maxX&&z+radius>c.minZ&&z-radius<c.maxZ)return true}return Math.abs(x)>24||z>34||z< -38}
 let previous=performance.now();const clock=new THREE.Clock();
 function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-previous)/1000,.04);previous=now;if(!paused){let f=moveForward,s=moveSide;if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||keys.ArrowDown)f-=1;if(keys.KeyD||keys.ArrowRight)s+=1;if(keys.KeyA||keys.ArrowLeft)s-=1;const len=Math.hypot(f,s);if(len>1){f/=len;s/=len}const speed=(running||keys.ShiftLeft?6.4:3.6)*dt;const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw),rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw);const nx=player.x+(fx*f+rx*s)*speed,nz=player.z+(fz*f+rz*s)*speed;if(!blocked(nx,player.z))player.x=nx;if(!blocked(player.x,nz))player.z=nz;camera.position.set(player.x,player.y,player.z);camera.rotation.set(player.pitch,player.yaw,0,'YXZ');if(doorOpen){doorL.rotation.y=-1.25;doorR.rotation.y=1.25}key.rotation.y+=dt*1.2;key.position.y=.65+Math.sin(now*.002)*.12;if(messageTimer>0){messageTimer-=dt;if(messageTimer<=0)$('message').style.opacity='0'}if(hasKey&&doorOpen&&nearDoor())setObjective('STEP INSIDE THE MANOR');}
+// Quiet environmental motion: restrained lantern flutter and rare window glow.
+for(const item of lanternLights){const wave=Math.sin(now*.0011+item.phase)*.035+Math.sin(now*.0037+item.phase*2)*.018;item.light.intensity=item.base+wave}
+for(const item of windowLights){const pulse=Math.max(0,Math.sin(now*.00019+item.phase)-.82)/.18;item.light.intensity=item.base*pulse}
 if(!paused){for(const m of groundMists){m.mesh.position.x+=m.speed*dt;if(m.mesh.position.x>20)m.mesh.position.x=-20;m.mesh.position.z=m.baseZ+Math.sin(now*.00012+m.phase)*.35;}renderer.render(scene,camera)}
 }
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight)});
