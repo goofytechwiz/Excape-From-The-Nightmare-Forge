@@ -86,6 +86,35 @@ watcherLimb([-.42,2.35,0],[-.7,1.35,.05],.17);watcherLimb([.42,2.35,0],[.7,1.35,
 const watcherEyes=new THREE.MeshBasicMaterial({color:0xc5dce0});for(const x of [-.13,.13]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.045,8,8),watcherEyes);eye.position.set(x,2.86,-.305);watcher.add(eye)}
 const watcherBacklight=new THREE.PointLight(0x9ab9c9,1.15,7);watcherBacklight.position.set(4.1,2.6,-9.4);scene.add(watcherBacklight);
 const watcherShadow=new THREE.Mesh(new THREE.CircleGeometry(.8,16),new THREE.MeshBasicMaterial({color:0x030608,transparent:true,opacity:.75}));watcherShadow.rotation.x=-Math.PI/2;watcherShadow.position.set(4.1,.012,-8.5);scene.add(watcherShadow);
+// Apparitions haunt the paths: translucent figures drift through the grounds, then thin away.
+const apparitions=[];
+function makeApparition(x,z,phase,scale=1){
+  const ghost=new THREE.Group();ghost.position.set(x,0,z);ghost.scale.setScalar(scale);scene.add(ghost);
+  const veilMat=new THREE.MeshStandardMaterial({color:0xa9c8cf,emissive:0x496a78,emissiveIntensity:.8,transparent:true,opacity:.3,roughness:.3,depthWrite:false,side:THREE.DoubleSide});
+  const veil=new THREE.Mesh(new THREE.ConeGeometry(.62,2.25,12,3,true),veilMat);veil.position.y=1.22;veil.scale.set(1,.95,.72);ghost.add(veil);
+  const headMat=new THREE.MeshStandardMaterial({color:0xc5d9dc,emissive:0x7195a0,emissiveIntensity:.65,transparent:true,opacity:.38,roughness:.25,depthWrite:false});
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.3,12,10),headMat);head.position.y=2.42;head.scale.set(.8,1.12,.75);ghost.add(head);
+  const eyeMat=new THREE.MeshBasicMaterial({color:0xd8f5f4,transparent:true,opacity:.8});
+  for(const ex of [-.105,.105]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.035,7,7),eyeMat);eye.position.set(ex,2.45,-.215);ghost.add(eye)}
+  const aura=new THREE.PointLight(0x9bcbd4,.65,4);aura.position.y=1.8;ghost.add(aura);
+  apparitions.push({group:ghost,veilMat,headMat,aura,phase,originX:x,originZ:z});
+}
+makeApparition(-6.8,2.5,.4,.88);
+makeApparition(8.1,8.5,2.3,1.05);
+makeApparition(-10.5,16,4.2,.78);
+// Small cold lights drift between the trees like distant eyes.
+const spiritMotes=[];
+const moteMat=new THREE.MeshBasicMaterial({color:0xb8e4e8,transparent:true,opacity:.72});
+for(let i=0;i<22;i++){const mote=new THREE.Mesh(new THREE.SphereGeometry(.035+(i%3)*.012,6,6),moteMat);mote.position.set(-13+Math.random()*26,.45+Math.random()*3,-2+Math.random()*27);scene.add(mote);spiritMotes.push({mesh:mote,phase:Math.random()*6.28,speed:.25+Math.random()*.35,baseY:mote.position.y})}
+// Old, half-sunken grave markers make the garden feel abandoned rather than merely unlit.
+const graveMat=mat(0x343b3b),graveTrim=mat(0x555d59);
+for(const [x,z,tilt] of [[-8.2,3,.08],[-10,7,-.12],[9.4,2,.1],[11,8,-.08]]){
+  const marker=new THREE.Group();marker.position.set(x,.02,z);marker.rotation.z=tilt;scene.add(marker);
+  const slab=new THREE.Mesh(new THREE.BoxGeometry(.82,1.15,.2),graveMat);slab.position.y=.58;marker.add(slab);
+  const cap=new THREE.Mesh(new THREE.BoxGeometry(.9,.13,.24),graveTrim);cap.position.y=1.08;marker.add(cap);
+  const crossbar=new THREE.Mesh(new THREE.BoxGeometry(.48,.09,.08),graveTrim);crossbar.position.set(0,.79,-.115);marker.add(crossbar);
+  const upright=new THREE.Mesh(new THREE.BoxGeometry(.09,.5,.08),graveTrim);upright.position.set(0,.79,-.115);marker.add(upright);
+}
 // Low drifting ground mist. Soft radial textures keep the fog subtle rather than creating visible hard-edged discs.
 const fogCanvas=document.createElement('canvas');fogCanvas.width=128;fogCanvas.height=128;
 const fogCtx=fogCanvas.getContext('2d');const fogGrad=fogCtx.createRadialGradient(64,64,4,64,64,62);
@@ -142,6 +171,24 @@ const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE
 function blocked(x,z){const radius=.34;for(const c of colliders){if(c.door&&doorOpen)continue;if(x+radius>c.minX&&x-radius<c.maxX&&z+radius>c.minZ&&z-radius<c.maxZ)return true}return Math.abs(x)>24||z>34||z< -38}
 let previous=performance.now();const clock=new THREE.Clock();
 function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-previous)/1000,.04);previous=now;if(!paused){let f=moveForward,s=moveSide;if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||keys.ArrowDown)f-=1;if(keys.KeyD||keys.ArrowRight)s+=1;if(keys.KeyA||keys.ArrowLeft)s-=1;const len=Math.hypot(f,s);if(len>1){f/=len;s/=len}const speed=(running||keys.ShiftLeft?6.4:3.6)*dt;const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw),rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw);const nx=player.x+(fx*f+rx*s)*speed,nz=player.z+(fz*f+rz*s)*speed;if(!blocked(nx,player.z))player.x=nx;if(!blocked(player.x,nz))player.z=nz;camera.position.set(player.x,player.y,player.z);camera.rotation.set(player.pitch,player.yaw,0,'YXZ');if(doorOpen){doorL.rotation.y=-1.25;doorR.rotation.y=1.25}key.rotation.y+=dt*1.2;key.position.y=.65+Math.sin(now*.002)*.12;if(messageTimer>0){messageTimer-=dt;if(messageTimer<=0)$('message').style.opacity='0'}if(hasKey&&doorOpen&&nearDoor())setObjective('STEP INSIDE THE MANOR');}
+// The watcher subtly tracks the player; the apparitions drift and breathe with cold light.
+watcher.rotation.y=Math.sin(now*.00055)*.18;
+watcherHead.rotation.y=Math.sin(now*.0008)*.16;
+for(const spirit of apparitions){
+  const wave=Math.sin(now*.00042+spirit.phase);
+  spirit.group.position.x=spirit.originX+Math.sin(now*.00022+spirit.phase)*1.05;
+  spirit.group.position.z=spirit.originZ+Math.cos(now*.00018+spirit.phase)*.45;
+  spirit.group.position.y=.18+Math.sin(now*.0011+spirit.phase)*.18;
+  const veilPulse=.22+Math.max(0,wave)*.12;
+  spirit.veilMat.opacity=veilPulse;spirit.headMat.opacity=veilPulse+.08;
+  spirit.aura.intensity=.35+Math.max(0,wave)*.55;
+  spirit.group.rotation.y=Math.sin(now*.00035+spirit.phase)*.22;
+}
+for(const mote of spiritMotes){
+  mote.mesh.position.y=mote.baseY+Math.sin(now*.001+mote.phase)*.42;
+  mote.mesh.position.x+=Math.sin(now*.0005+mote.phase)*.0018;
+  mote.mesh.material.opacity=.25+Math.max(0,Math.sin(now*.0015+mote.phase))*.65;
+}
 // Quiet environmental motion: restrained lantern flutter and rare window glow.
 for(const item of lanternLights){const wave=Math.sin(now*.0011+item.phase)*.035+Math.sin(now*.0037+item.phase*2)*.018;item.light.intensity=item.base+wave}
 for(const item of windowLights){const pulse=Math.max(0,Math.sin(now*.00019+item.phase)-.82)/.18;item.light.intensity=item.base*pulse}
