@@ -93,8 +93,12 @@ const watcherShoulders=new THREE.Mesh(new THREE.SphereGeometry(.57,12,9),watcher
 const watcherHead=new THREE.Mesh(new THREE.SphereGeometry(.34,14,12),watcherBlack);watcherHead.position.set(0,2.82,0);watcher.add(watcherHead);
 function watcherLimb(a,b,r){const start=new THREE.Vector3(...a),end=new THREE.Vector3(...b),delta=end.clone().sub(start);const limb=new THREE.Mesh(new THREE.CylinderGeometry(r*.72,r,delta.length(),8),watcherBlack);limb.position.copy(start).add(end).multiplyScalar(.5);limb.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());watcher.add(limb)}
 watcherLimb([-.42,2.35,0],[-.7,1.35,.05],.17);watcherLimb([.42,2.35,0],[.7,1.35,.05],.17);
-const watcherEyes=new THREE.MeshBasicMaterial({color:0xc5dce0});for(const x of [-.13,.13]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.045,8,8),watcherEyes);eye.position.set(x,2.86,-.305);watcher.add(eye)}
+const watcherEyes=new THREE.MeshBasicMaterial({color:0xdaf6ff,emissive:0x8bc7df,emissiveIntensity:1.8});
+const watcherEyeMeshes=[];
+for(const x of [-.13,.13]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.052,10,8),watcherEyes);eye.position.set(x,2.86,-.305);watcher.add(eye);watcherEyeMeshes.push(eye)}
 const watcherBacklight=new THREE.PointLight(0x9ab9c9,1.15,7);watcherBacklight.position.set(4.1,2.6,-9.4);scene.add(watcherBacklight);
+const watcherHome=new THREE.Vector3(4.1,0,-8.5);
+let watcherAwake=false,watcherScareDone=false;
 const watcherShadow=new THREE.Mesh(new THREE.CircleGeometry(.8,16),new THREE.MeshBasicMaterial({color:0x030608,transparent:true,opacity:.75}));watcherShadow.rotation.x=-Math.PI/2;watcherShadow.position.set(4.1,.012,-8.5);scene.add(watcherShadow);
 // Apparitions haunt the paths: translucent figures drift through the grounds, then thin away.
 const apparitions=[];
@@ -254,9 +258,37 @@ function triggerJumpScare(spirit,now){
 }
 let previous=performance.now();const clock=new THREE.Clock();
 function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-previous)/1000,.04);previous=now;if(!paused){if(scareCooldown>0)scareCooldown-=dt*1000;if(scareActiveUntil&&now>scareActiveUntil){$('scare').classList.remove('active');scareActiveUntil=0}let f=moveForward,s=moveSide;if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||keys.ArrowDown)f-=1;if(keys.KeyD||keys.ArrowRight)s+=1;if(keys.KeyA||keys.ArrowLeft)s-=1;const len=Math.hypot(f,s);if(len>1){f/=len;s/=len}const speed=(running||keys.ShiftLeft?6.4:3.6)*dt;const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw),rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw);const nx=player.x+(fx*f+rx*s)*speed,nz=player.z+(fz*f+rz*s)*speed;if(!blocked(nx,player.z))player.x=nx;if(!blocked(player.x,nz))player.z=nz;camera.position.set(player.x,player.y,player.z);camera.rotation.set(player.pitch,player.yaw,0,'YXZ');if(doorOpen){doorL.rotation.y=-1.25;doorR.rotation.y=1.25}key.rotation.y+=dt*1.2;key.position.y=.65+Math.sin(now*.002)*.12;if(messageTimer>0){messageTimer-=dt;if(messageTimer<=0)$('message').style.opacity='0'}if(hasKey&&doorOpen&&nearDoor())setObjective('STEP INSIDE THE MANOR');}
-// The watcher subtly tracks the player; the apparitions drift and breathe with cold light.
-watcher.rotation.y=Math.sin(now*.00055)*.18;
-watcherHead.rotation.y=Math.sin(now*.0008)*.16;
+// THE WATCHER: it advances only while outside the player's view, then freezes when noticed.
+const watcherDistance=Math.hypot(player.x-watcher.position.x,player.z-watcher.position.z);
+if(watcherDistance<23)watcherAwake=true;
+if(watcherAwake&&!paused){
+  const behindX=player.x+Math.sin(player.yaw)*6.2;
+  const behindZ=player.z+Math.cos(player.yaw)*6.2;
+  const toWatcherX=watcher.position.x-player.x,toWatcherZ=watcher.position.z-player.z;
+  const len=Math.max(.001,Math.hypot(toWatcherX,toWatcherZ));
+  const facing=(-Math.sin(player.yaw)*toWatcherX-Math.cos(player.yaw)*toWatcherZ)/len;
+  const watched=facing>.22&&watcherDistance<19;
+  if(!watched){
+    const target=new THREE.Vector3(behindX,0,behindZ);
+    const glide=1-Math.exp(-dt*.62);
+    watcher.position.lerp(target,glide);
+    watcher.position.y=.025+Math.sin(now*.0021)*.035;
+  }
+  const dx=player.x-watcher.position.x,dz=player.z-watcher.position.z;
+  watcher.rotation.y=Math.atan2(dx,dz);
+  watcherHead.rotation.z=(watched?-.34:.12)+Math.sin(now*.0011)*.055;
+  watcherHead.rotation.x=Math.sin(now*.0017)*.045;
+  watcherBacklight.intensity=watched?.48:1.25+Math.sin(now*.003)*.12;
+  for(const eye of watcherEyeMeshes)eye.visible=Math.sin(now*.0022+(eye.position.x>0?1:0))>-.78;
+  if(watcherDistance<2.15&&!watcherScareDone&&scareCooldown<=0&&scareCount<4){
+    watcherScareDone=true;
+    triggerJumpScare({group:watcher},now);
+    say('THE WATCHER FOUND YOU.');
+  }
+}else{
+  watcher.rotation.y=Math.sin(now*.00055)*.18;
+  watcherHead.rotation.z=Math.sin(now*.0008)*.08;
+}
 for(const spirit of apparitions){
   const wave=Math.sin(now*.0011+spirit.phase);
   const drift=now*.00055+spirit.phase;
