@@ -62,7 +62,14 @@ const lawn=new THREE.Mesh(new THREE.PlaneGeometry(17,28),mat(0x222b24));lawn.rot
 // Manor shell, with an intentionally open central entrance.
 box('left wing',-6.7,4,-17,8,8,1.1,stone);box('right wing',6.7,4,-17,8,8,1.1,stone);
 box('upper bridge',0,7.25,-17,5.5,1.5,1.1,stone);
-box('left side',-10.1,4,-24,1.1,8,14,stone);box('right side',10.1,4,-24,1.1,8,14,stone);
+// A concealed breach in the western wall gives access to the crypt passage.
+box('left side north',-10.1,4,-19.25,1.1,8,4.5,stone);
+box('left side south',-10.1,4,-29.25,1.1,8,3.5,stone);
+const cryptApproach=new THREE.Mesh(new THREE.PlaneGeometry(2.35,6.1),mat(0x242522));cryptApproach.rotation.x=-Math.PI/2;cryptApproach.position.set(-11.25,.012,-24.5);scene.add(cryptApproach);
+for(const z of [-22.1,-26.9]){
+ const sconce=box('crypt passage sconce',-10.78,1.65,z,.16,.72,.16,trim,false);
+ const flame=new THREE.PointLight(0x9a6841,.28,3);flame.position.set(-10.72,1.9,z);scene.add(flame);
+}box('right side',10.1,4,-24,1.1,8,14,stone);
 box('rear wall',0,4,-31,21,8,1.1,stone);
 box('roof',0,8.4,-23,23,1,17,roofMat,false);
 const gable=new THREE.Mesh(new THREE.ConeGeometry(8.5,5,4),roofMat);gable.rotation.y=Math.PI/4;gable.scale.set(1.5,.8,1);gable.position.set(0,10.2,-17);scene.add(gable);
@@ -285,7 +292,7 @@ function setObjective(t){$('objective').textContent='OBJECTIVE: '+t}
 function nearDoor(){return Math.hypot(player.x,player.z+16.4)<3.2}
 function interact(){
 if(paused)return;
-if(!hasKey&&Math.hypot(player.x+5,player.z-6)<2.2){hasKey=true;key.visible=false;setObjective('UNLOCK THE MANOR');say('The brass key is cold. Something stirs inside.');return}
+if(!hasKey&&Math.hypot(player.x+5,player.z-6)<2.2){hasKey=true;key.visible=false;setObjective('SEEK THE THREE RUNES ALONG THE WEST WALL');say('The brass key is cold. Something stirs inside. Beyond the western wall, three old seals wait.');return}
 for(let i=0;i<runePedestals.length;i++){
  const rune=runePedestals[i],distance=Math.hypot(player.x-rune.x,player.z-rune.z);
  if(distance<2.25){
