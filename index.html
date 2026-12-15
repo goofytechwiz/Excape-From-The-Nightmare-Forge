@@ -128,8 +128,10 @@ function blocked(x,z){const radius=.34;for(const c of colliders){if(c.door&&door
 let previous=performance.now();const clock=new THREE.Clock();
 function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-previous)/1000,.04);previous=now;if(!paused){let f=moveForward,s=moveSide;if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||keys.ArrowDown)f-=1;if(keys.KeyD||keys.ArrowRight)s+=1;if(keys.KeyA||keys.ArrowLeft)s-=1;const len=Math.hypot(f,s);if(len>1){f/=len;s/=len}const speed=(running||keys.ShiftLeft?6.4:3.6)*dt;const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw),rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw);const nx=player.x+(fx*f+rx*s)*speed,nz=player.z+(fz*f+rz*s)*speed;if(!blocked(nx,player.z))player.x=nx;if(!blocked(player.x,nz))player.z=nz;camera.position.set(player.x,player.y,player.z);camera.rotation.set(player.pitch,player.yaw,0,'YXZ');if(doorOpen){doorL.rotation.y=-1.25;doorR.rotation.y=1.25}key.rotation.y+=dt*1.2;key.position.y=.65+Math.sin(now*.002)*.12;if(messageTimer>0){messageTimer-=dt;if(messageTimer<=0)$('message').style.opacity='0'}if(hasKey&&doorOpen&&nearDoor())setObjective('STEP INSIDE THE MANOR');}
 if(!paused){for(const m of groundMists){m.mesh.position.x+=m.speed*dt;if(m.mesh.position.x>20)m.mesh.position.x=-20;m.mesh.position.z=m.baseZ+Math.sin(now*.00012+m.phase)*.35;}renderer.render(scene,camera)}
+}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight)});
-$('loading').style.display='none';requestAnimationFrame(frame);
+$('loading').style.display='none';
+requestAnimationFrame(frame);
 </script>
 </body>
 </html>
