@@ -217,7 +217,7 @@ function animate(rain,fogBanks){requestAnimationFrame(()=>animate(rain,fogBanks)
  const a=rain.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-dt*18;if(y<0)y=42;a.setY(i,y)}a.needsUpdate=true;
  fogBanks.forEach((f,i)=>{f.position.x+=Math.sin(t*.13+i)*dt*.22;f.position.z+=Math.cos(t*.09+i)*dt*.18});
  if(started&&!paused){
-  const forward=moveY,side=-moveX;const keyF=(keys.has('KeyW')||keys.has('ArrowUp'))?1:0,keyB=(keys.has('KeyS')||keys.has('ArrowDown'))?1:0,keyL=(keys.has('KeyA')||keys.has('ArrowLeft'))?1:0,keyR=(keys.has('KeyD')||keys.has('ArrowRight'))?1:0;
+  const forward=-moveY,side=-moveX;const keyF=(keys.has('KeyW')||keys.has('ArrowUp'))?1:0,keyB=(keys.has('KeyS')||keys.has('ArrowDown'))?1:0,keyL=(keys.has('KeyA')||keys.has('ArrowLeft'))?1:0,keyR=(keys.has('KeyD')||keys.has('ArrowRight'))?1:0;
   const f=forward+keyF-keyB,s=side+keyR-keyL,len=Math.hypot(f,s);if(len>.05){const speed=(running?7.2:4.1)*dt,fx=Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=Math.sin(yaw);const nx=player.x+(fx*f+rx*s)/Math.max(1,len)*speed, nz=player.z+(fz*f+rz*s)/Math.max(1,len)*speed;
    const blocked=colliders.some(c=>nx>c.minX&&nx<c.maxX&&nz>c.minZ&&nz<c.maxZ);if(!blocked){player.x=clamp(nx,-36,36);player.z=clamp(nz,-70,66);const onStairs=Math.abs(player.x)<3.45&&player.z<=-28.45&&player.z>=-38.15;const onGallery=Math.abs(player.x)<5.1&&player.z< -38.15&&player.z> -43.8;let rise=0;if(onStairs){rise=clamp((-28.45-player.z)/9.35,0,1)*4.45}else if(onGallery){rise=4.45}player.y=1.65+rise}}
   if(player.z< -9)$('location').textContent='THE MANOR APPROACH';else if(player.z>42)$('location').textContent='THE FRONT LAWN';else $('location').textContent='THE GARDENS';
