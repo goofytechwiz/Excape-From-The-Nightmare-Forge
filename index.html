@@ -219,6 +219,44 @@ for(let i=0;i<8;i++){const material=new THREE.MeshBasicMaterial({map:fogTexture,
 for(const z of [-1,4,9,14])for(const x of [-8.5,8.5]){const h=box('hedge',x,.65,z,2,1.3,1.2,mat(0x243329));}
 const fountainBase=cylinder(0,.3,1,2.1,2.1,.6,trim,12);const basin=cylinder(0,.72,1,1.5,1.7,.25,mat(0x4d6264),12);const spire=cylinder(0,1.35,1,.22,.38,1.1,trim,8);
 const water=new THREE.Mesh(new THREE.CylinderGeometry(1.35,1.35,.04,16),new THREE.MeshStandardMaterial({color:0x294a54,metalness:.45,roughness:.2}));water.position.set(0,.88,1);scene.add(water);
+
+// A concealed crypt sits beyond the manor's western wall. Three rune stones seal its door.
+const runePedestals=[];
+const runeColors=[0x7bc6d1,0xb89b68,0x9b8acb];
+for(let i=0;i<3;i++){
+  const z=-7-i*4, x=-12.15;
+  const base=new THREE.Mesh(new THREE.BoxGeometry(.78,.72,.78),darkStone);base.position.set(x,.36,z);scene.add(base);
+  const cap=new THREE.Mesh(new THREE.BoxGeometry(.9,.12,.9),trim);cap.position.set(x,.77,z);scene.add(cap);
+  const runeMat=new THREE.MeshBasicMaterial({color:runeColors[i]});
+  const glyph=new THREE.Group();glyph.position.set(x,1.28,z-.405);scene.add(glyph);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.23,.035,7,20),runeMat);glyph.add(ring);
+  const slash=new THREE.Mesh(new THREE.BoxGeometry(.055,.48,.055),runeMat);slash.rotation.z=(i-1)*.42;glyph.add(slash);
+  const cross=new THREE.Mesh(new THREE.BoxGeometry(.32,.045,.045),runeMat);cross.rotation.z=.55-i*.25;glyph.add(cross);
+  const glow=new THREE.PointLight(runeColors[i],.22,3.2);glow.position.set(x,1.35,z-.55);scene.add(glow);
+  runePedestals.push({x,z,glyph,glow,baseIntensity:.22,activated:false,phase:i*1.7});
+}
+// The forgotten chamber: a low stone room, sealed from the garden by a rune-locked door.
+const cryptFloor=new THREE.Mesh(new THREE.BoxGeometry(8,.22,10),mat(0x202326));cryptFloor.position.set(-16,-.02,-23);scene.add(cryptFloor);
+box('crypt north wall',-16,1.8,-18,8,3.6,.5,darkStone);
+box('crypt south wall',-16,1.8,-28,8,3.6,.5,darkStone);
+box('crypt west wall',-20,1.8,-23,.5,3.6,10,darkStone);
+box('crypt east wall upper',-12,1.8,-26, .5,3.6,4,darkStone);
+box('crypt east wall lower',-12,1.8,-20, .5,3.6,4,darkStone);
+box('crypt ceiling',-16,3.7,-23,8,.35,10,roofMat,false);
+const cryptDoor=new THREE.Group();cryptDoor.position.set(-12.05,0,-24.65);scene.add(cryptDoor);
+const cryptPanel=new THREE.Mesh(new THREE.BoxGeometry(.22,3.05,2.7),wood);cryptPanel.position.set(0,1.52,1.35);cryptDoor.add(cryptPanel);
+for(let y=.55;y<2.8;y+=.72){const band=new THREE.Mesh(new THREE.BoxGeometry(.3,.09,2.72),gold);band.position.set(0,y,1.35);cryptDoor.add(band)}
+const cryptSeal=new THREE.Mesh(new THREE.TorusGeometry(.42,.075,8,24),gold);cryptSeal.position.set(.14,1.85,1.35);cryptDoor.add(cryptSeal);
+colliders.push({minX:-12.2,maxX:-11.9,minZ:-24.7,maxZ:-22,cryptDoor:true});
+const sarcophagus=box('sealed sarcophagus',-16, .72,-23,2.1,1.25,3.3,stone);
+const sarcLid=box('sarcophagus lid',-16,1.42,-23,2.35,.28,3.55,trim,false);
+for(const x of [-17.2,-14.8]){
+  const pillar=box('crypt pillar',x,1.65,-26.4,.48,3.3,.48,stone);
+}
+const cryptGlow=new THREE.PointLight(0x91a9b4,.12,10);cryptGlow.position.set(-16,2.8,-23);scene.add(cryptGlow);
+const cryptShadowMat=new THREE.MeshStandardMaterial({color:0x050608,roughness:1});
+const sleepingShape=new THREE.Mesh(new THREE.CapsuleGeometry(.48,1.3,4,8),cryptShadowMat);sleepingShape.position.set(-16,1.9,-26.2);sleepingShape.rotation.x=.22;scene.add(sleepingShape);
+
 // Brass key, glowing softly.
 const key=new THREE.Group();key.position.set(-5,.65,6);scene.add(key);const ring=new THREE.Mesh(new THREE.TorusGeometry(.24,.055,8,20),gold);ring.position.x=-.18;key.add(ring);const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.7,8),gold);shaft.rotation.z=Math.PI/2;shaft.position.x=.25;key.add(shaft);const tooth=new THREE.Mesh(new THREE.BoxGeometry(.16,.18,.1),gold);tooth.position.set(.48,-.16,0);key.add(tooth);const keyGlow=new THREE.PointLight(0xe7bd64,1.4,4);keyGlow.position.set(0,.4,0);key.add(keyGlow);
 // Camera-mounted flashlight: all parts are children of the camera and share its exact orientation.
@@ -230,12 +268,28 @@ const beam=new THREE.Mesh(new THREE.ConeGeometry(1.55,16,48,1,true),beamMaterial
 beam.rotation.x=Math.PI/2;beam.position.set(.08,-.12,-8);beam.renderOrder=2;camera.add(beam);
 const fill=new THREE.PointLight(0xd7d4c4,.8,7);fill.position.set(0,0,-.4);camera.add(fill);scene.add(camera);
 const player={x:0,y:1.65,z:16,yaw:0,pitch:0};camera.position.set(player.x,player.y,player.z);
-let hasKey=false,doorOpen=false,lightOn=true,running=false,paused=true,moveForward=0,moveSide=0,stickId=null,lookId=null,lastX=0,lastY=0,messageTimer=0;
+let hasKey=false,doorOpen=false,runeProgress=0,cryptOpen=false,lightOn=true,running=false,paused=true,moveForward=0,moveSide=0,stickId=null,lookId=null,lastX=0,lastY=0,messageTimer=0;
 function say(t){$('message').textContent=t;$('message').style.opacity='1';messageTimer=3.2}
 function setObjective(t){$('objective').textContent='OBJECTIVE: '+t}
 function nearDoor(){return Math.hypot(player.x,player.z+16.4)<3.2}
-function interact(){if(!paused&&Math.hypot(player.x+5,player.z-6)<2.2&&!hasKey){hasKey=true;key.visible=false;setObjective('UNLOCK THE MANOR');say('The brass key is cold. Something stirs inside.');return}
-if(!paused&&nearDoor()){if(!hasKey){say('The manor doors are locked. Find the brass key.');return}if(!doorOpen){doorOpen=true;say('The doors groan open. The manor welcomes you.');setObjective('ENTER THE MANOR');return}}}
+function interact(){
+if(paused)return;
+if(!hasKey&&Math.hypot(player.x+5,player.z-6)<2.2){hasKey=true;key.visible=false;setObjective('UNLOCK THE MANOR');say('The brass key is cold. Something stirs inside.');return}
+for(let i=0;i<runePedestals.length;i++){
+ const rune=runePedestals[i],distance=Math.hypot(player.x-rune.x,player.z-rune.z);
+ if(distance<2.25){
+  if(rune.activated){say('The rune is already awake.');return}
+  if(i!==runeProgress){say('The stone rejects your touch. Another symbol must come first.');return}
+  rune.activated=true;runeProgress++;rune.glow.intensity=1.35;rune.glyph.scale.setScalar(1.28);
+  if(runeProgress===3){cryptOpen=true;setObjective('EXPLORE THE FORGOTTEN CHAMBER');say('A deep mechanism turns beneath the garden. The hidden door has opened.');}
+  else{setObjective('AWAKEN THE THREE RUNES · '+runeProgress+'/3');say(['The first seal answers.','The second seal answers.'][runeProgress-1]);}
+  return;
+ }
+}
+if(Math.hypot(player.x+12.05,player.z+23.3)<3.1&&!cryptOpen){say('Three rune stones bind this door. Find them along the western wall.');return}
+if(!cryptOpen&&Math.hypot(player.x+12.05,player.z+23.3)<3.1){say('The hidden door stands open.');return}
+if(nearDoor()){if(!hasKey){say('The manor doors are locked. Find the brass key.');return}if(!doorOpen){doorOpen=true;say('The doors groan open. The manor welcomes you.');setObjective('ENTER THE MANOR');return}}
+}
 function start(){paused=false;$('menu').style.display='none';$('hud').style.display='block';say('Find the brass key near the fountain.')}
 $('start').addEventListener('click',start);$('settings').addEventListener('click',()=>{$('help').textContent='Move with the round joystick. Drag the open world to look around. RUN increases speed. LIGHT toggles your flashlight. INTERACT collects the key and opens the manor doors. Keyboard: WASD or arrows, Shift, F, E, Esc.'});
 $('pause').addEventListener('click',()=>{paused=true;$('menu').style.display='grid';$('hud').style.display='none';document.exitPointerLock?.()});
@@ -260,7 +314,7 @@ document.addEventListener('touchend',()=>{if(lookId==='touch')lookId=null},{pass
 
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement&&!paused){player.yaw-=e.movementX*.0025;player.pitch=Math.max(-1.25,Math.min(1.25,player.pitch-e.movementY*.0025))}});
 const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE')interact();if(e.code==='KeyF')$('light').click();if(e.code==='Escape'&&!paused)$('pause').click()});addEventListener('keyup',e=>keys[e.code]=false);
-function blocked(x,z){const radius=.34;for(const c of colliders){if(c.door&&doorOpen)continue;if(x+radius>c.minX&&x-radius<c.maxX&&z+radius>c.minZ&&z-radius<c.maxZ)return true}return Math.abs(x)>24||z>34||z< -38}
+function blocked(x,z){const radius=.34;for(const c of colliders){if(c.door&&doorOpen)continue;if(c.cryptDoor&&cryptOpen)continue;if(x+radius>c.minX&&x-radius<c.maxX&&z+radius>c.minZ&&z-radius<c.maxZ)return true}return Math.abs(x)>24||z>34||z< -38}
 let scareCooldown=0,scareActiveUntil=0,scareCount=0,audioCtx=null;
 function triggerJumpScare(spirit,now){
   if(paused||scareCooldown>0||scareActiveUntil>now)return;
@@ -280,7 +334,7 @@ function triggerJumpScare(spirit,now){
   spirit.group.rotation.y=player.yaw+Math.PI;
 }
 let previous=performance.now();const clock=new THREE.Clock();
-function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-previous)/1000,.04);previous=now;if(!paused){if(scareCooldown>0)scareCooldown-=dt*1000;if(scareActiveUntil&&now>scareActiveUntil){$('scare').classList.remove('active');scareActiveUntil=0}let f=moveForward,s=moveSide;if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||keys.ArrowDown)f-=1;if(keys.KeyD||keys.ArrowRight)s+=1;if(keys.KeyA||keys.ArrowLeft)s-=1;const len=Math.hypot(f,s);if(len>1){f/=len;s/=len}const speed=(running||keys.ShiftLeft?6.4:3.6)*dt;const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw),rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw);const nx=player.x+(fx*f+rx*s)*speed,nz=player.z+(fz*f+rz*s)*speed;if(!blocked(nx,player.z))player.x=nx;if(!blocked(player.x,nz))player.z=nz;camera.position.set(player.x,player.y,player.z);camera.rotation.set(player.pitch,player.yaw,0,'YXZ');if(doorOpen){doorL.rotation.y=-1.25;doorR.rotation.y=1.25}key.rotation.y+=dt*1.2;key.position.y=.65+Math.sin(now*.002)*.12;if(messageTimer>0){messageTimer-=dt;if(messageTimer<=0)$('message').style.opacity='0'}if(hasKey&&doorOpen&&nearDoor())setObjective('STEP INSIDE THE MANOR');}
+function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-previous)/1000,.04);previous=now;if(!paused){if(scareCooldown>0)scareCooldown-=dt*1000;if(scareActiveUntil&&now>scareActiveUntil){$('scare').classList.remove('active');scareActiveUntil=0}let f=moveForward,s=moveSide;if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||keys.ArrowDown)f-=1;if(keys.KeyD||keys.ArrowRight)s+=1;if(keys.KeyA||keys.ArrowLeft)s-=1;const len=Math.hypot(f,s);if(len>1){f/=len;s/=len}const speed=(running||keys.ShiftLeft?6.4:3.6)*dt;const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw),rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw);const nx=player.x+(fx*f+rx*s)*speed,nz=player.z+(fz*f+rz*s)*speed;if(!blocked(nx,player.z))player.x=nx;if(!blocked(player.x,nz))player.z=nz;camera.position.set(player.x,player.y,player.z);camera.rotation.set(player.pitch,player.yaw,0,'YXZ');if(doorOpen){doorL.rotation.y=-1.25;doorR.rotation.y=1.25}if(cryptOpen)cryptDoor.rotation.y=-1.35;key.rotation.y+=dt*1.2;key.position.y=.65+Math.sin(now*.002)*.12;if(messageTimer>0){messageTimer-=dt;if(messageTimer<=0)$('message').style.opacity='0'}if(hasKey&&doorOpen&&nearDoor())setObjective('STEP INSIDE THE MANOR');}
 // THE WATCHER: it advances only while outside the player's view, then freezes when noticed.
 const watcherDistance=Math.hypot(player.x-watcher.position.x,player.z-watcher.position.z);
 if(watcherDistance<23)watcherAwake=true;
@@ -350,6 +404,7 @@ for(const spirit of apparitions){
   if(spirit.arms){for(const arm of spirit.arms){const swing=Math.sin(now*.0015+spirit.phase+arm.side)*.12;arm.upper.rotation.z=swing;arm.lower.rotation.x=Math.sin(now*.0019+spirit.phase)*.12;}}
   if(!paused&&scareCooldown<=0){const distance=Math.hypot(player.x-spirit.group.position.x,player.z-spirit.group.position.z);if(distance<2.15&&scareCount<4)triggerJumpScare(spirit,now);}
 }
+for(const rune of runePedestals){if(!rune.activated)rune.glow.intensity=rune.baseIntensity+.08*(1+Math.sin(now*.002+rune.phase));rune.glyph.rotation.y=Math.sin(now*.001+rune.phase)*.12;}cryptGlow.intensity=cryptOpen?.55+.18*Math.sin(now*.003):.12;
 for(const mote of spiritMotes){
   mote.mesh.position.y=mote.baseY+Math.sin(now*.001+mote.phase)*.42;
   mote.mesh.position.x+=Math.sin(now*.0005+mote.phase)*.0018;
