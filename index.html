@@ -255,7 +255,18 @@ for(const x of [-17.2,-14.8]){
 }
 const cryptGlow=new THREE.PointLight(0x91a9b4,.12,10);cryptGlow.position.set(-16,2.8,-23);scene.add(cryptGlow);
 const cryptShadowMat=new THREE.MeshStandardMaterial({color:0x050608,roughness:1});
-const sleepingShape=new THREE.Mesh(new THREE.CapsuleGeometry(.48,1.3,4,8),cryptShadowMat);sleepingShape.position.set(-16,1.9,-26.2);sleepingShape.rotation.x=.22;scene.add(sleepingShape);
+const cryptWarden=new THREE.Group();cryptWarden.position.set(-16,-.72,-26.2);scene.add(cryptWarden);
+const wardenBody=new THREE.Mesh(new THREE.CapsuleGeometry(.43,.95,5,9),cryptShadowMat);wardenBody.position.y=1.12;wardenBody.rotation.x=-.16;cryptWarden.add(wardenBody);
+const wardenHead=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),mat(0x111316));wardenHead.position.set(0,1.92,.03);cryptWarden.add(wardenHead);
+const wardenHood=new THREE.Mesh(new THREE.SphereGeometry(.42,12,8,0,Math.PI*2,0,Math.PI*.68),mat(0x080a0c));wardenHood.position.set(0,2.02,0);cryptWarden.add(wardenHood);
+const wardenArmMat=cryptShadowMat;
+for(const side of [-1,1]){
+ const upper=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.62,4,7),wardenArmMat);upper.position.set(side*.48,1.35,.02);upper.rotation.z=side*-.22;cryptWarden.add(upper);
+ const hand=new THREE.Mesh(new THREE.SphereGeometry(.15,8,7),wardenArmMat);hand.position.set(side*.58,.86,-.02);cryptWarden.add(hand);
+ const eye=new THREE.Mesh(new THREE.SphereGeometry(.055,8,8),new THREE.MeshBasicMaterial({color:0xff4a26}));eye.position.set(side*.13,1.98,.32);cryptWarden.add(eye);
+}
+const wardenGlow=new THREE.PointLight(0x9e2619,.0,4);wardenGlow.position.set(0,1.8,.45);cryptWarden.add(wardenGlow);
+const wardenSigil=new THREE.Mesh(new THREE.TorusGeometry(.42,.025,6,20),new THREE.MeshBasicMaterial({color:0x8c2520,transparent:true,opacity:.35}));wardenSigil.rotation.x=Math.PI/2;wardenSigil.position.set(0,.04,0);scene.add(wardenSigil);
 
 // Brass key, glowing softly.
 const key=new THREE.Group();key.position.set(-5,.65,6);scene.add(key);const ring=new THREE.Mesh(new THREE.TorusGeometry(.24,.055,8,20),gold);ring.position.x=-.18;key.add(ring);const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.7,8),gold);shaft.rotation.z=Math.PI/2;shaft.position.x=.25;key.add(shaft);const tooth=new THREE.Mesh(new THREE.BoxGeometry(.16,.18,.1),gold);tooth.position.set(.48,-.16,0);key.add(tooth);const keyGlow=new THREE.PointLight(0xe7bd64,1.4,4);keyGlow.position.set(0,.4,0);key.add(keyGlow);
@@ -268,7 +279,7 @@ const beam=new THREE.Mesh(new THREE.ConeGeometry(1.55,16,48,1,true),beamMaterial
 beam.rotation.x=Math.PI/2;beam.position.set(.08,-.12,-8);beam.renderOrder=2;camera.add(beam);
 const fill=new THREE.PointLight(0xd7d4c4,.8,7);fill.position.set(0,0,-.4);camera.add(fill);scene.add(camera);
 const player={x:0,y:1.65,z:16,yaw:0,pitch:0};camera.position.set(player.x,player.y,player.z);
-let hasKey=false,doorOpen=false,runeProgress=0,cryptOpen=false,lightOn=true,running=false,paused=true,moveForward=0,moveSide=0,stickId=null,lookId=null,lastX=0,lastY=0,messageTimer=0;
+let hasKey=false,doorOpen=false,runeProgress=0,cryptOpen=false,cryptAwakened=false,cryptWardenScareDone=false,lightOn=true,running=false,paused=true,moveForward=0,moveSide=0,stickId=null,lookId=null,lastX=0,lastY=0,messageTimer=0;
 function say(t){$('message').textContent=t;$('message').style.opacity='1';messageTimer=3.2}
 function setObjective(t){$('objective').textContent='OBJECTIVE: '+t}
 function nearDoor(){return Math.hypot(player.x,player.z+16.4)<3.2}
@@ -286,6 +297,7 @@ for(let i=0;i<runePedestals.length;i++){
   return;
  }
 }
+if(cryptOpen&&!cryptAwakened&&Math.hypot(player.x+16,player.z+23)<4.15){cryptAwakened=true;sarcLid.userData.opening=true;setObjective('SURVIVE WHAT YOU WOKE');say('The lid shifts. Something beneath it is breathing.');return}
 if(Math.hypot(player.x+12.05,player.z+23.3)<3.1&&!cryptOpen){say('Three rune stones bind this door. Find them along the western wall.');return}
 if(!cryptOpen&&Math.hypot(player.x+12.05,player.z+23.3)<3.1){say('The hidden door stands open.');return}
 if(nearDoor()){if(!hasKey){say('The manor doors are locked. Find the brass key.');return}if(!doorOpen){doorOpen=true;say('The doors groan open. The manor welcomes you.');setObjective('ENTER THE MANOR');return}}
@@ -403,6 +415,17 @@ for(const spirit of apparitions){
   spirit.aura.intensity=auraPower;
   if(spirit.arms){for(const arm of spirit.arms){const swing=Math.sin(now*.0015+spirit.phase+arm.side)*.12;arm.upper.rotation.z=swing;arm.lower.rotation.x=Math.sin(now*.0019+spirit.phase)*.12;}}
   if(!paused&&scareCooldown<=0){const distance=Math.hypot(player.x-spirit.group.position.x,player.z-spirit.group.position.z);if(distance<2.15&&scareCount<4)triggerJumpScare(spirit,now);}
+}
+if(sarcLid.userData.opening){sarcLid.position.x+=(-14.65-sarcLid.position.x)*Math.min(1,dt*1.25);sarcLid.position.y=1.58+Math.sin(now*.006)*.025;cryptWarden.position.y=Math.min(.12,cryptWarden.position.y+dt*.42);wardenGlow.intensity=Math.min(1.1,wardenGlow.intensity+dt*.38);wardenSigil.material.opacity=Math.min(.8,wardenSigil.material.opacity+dt*.18);}
+if(cryptAwakened&&!paused){
+ const dx=player.x-cryptWarden.position.x,dz=player.z-cryptWarden.position.z,dist=Math.hypot(dx,dz);
+ if(dist>.95&&player.x>-20&&player.x<-11.5&&player.z<-17&&player.z>-29){
+  const step=Math.min(dt*.62,dist-.9);cryptWarden.position.x+=dx/dist*step;cryptWarden.position.z+=dz/dist*step;
+ }
+ cryptWarden.rotation.y=Math.atan2(-dx,-dz);
+ cryptWarden.position.y=.12+Math.sin(now*.006)*.045;
+ wardenSigil.position.x=cryptWarden.position.x;wardenSigil.position.z=cryptWarden.position.z;
+ if(dist<1.7&&!cryptWardenScareDone&&scareCooldown<=0&&scareCount<4){cryptWardenScareDone=true;triggerJumpScare({group:cryptWarden},now);say('THE CRYPT WARDEN HAS AWAKENED.');}
 }
 for(const rune of runePedestals){if(!rune.activated)rune.glow.intensity=rune.baseIntensity+.08*(1+Math.sin(now*.002+rune.phase));rune.glyph.rotation.y=Math.sin(now*.001+rune.phase)*.12;}cryptGlow.intensity=cryptOpen?.55+.18*Math.sin(now*.003):.12;
 for(const mote of spiritMotes){
