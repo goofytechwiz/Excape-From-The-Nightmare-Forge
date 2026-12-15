@@ -338,7 +338,7 @@ if(Math.hypot(player.x+12.05,player.z+23.3)<3.1&&!cryptOpen){say('Three rune sto
 if(!cryptOpen&&Math.hypot(player.x+12.05,player.z+23.3)<3.1){say('The hidden door stands open.');return}
 if(nearDoor()){if(!hasKey){say('The manor doors are locked. Find the brass key.');return}if(!doorOpen){doorOpen=true;say('The doors groan open. The manor welcomes you.');setObjective('ENTER THE MANOR');return}}
 }
-function start(){paused=false;$('menu').style.display='none';$('hud').style.display='block';say('Find the brass key near the fountain.')}
+function start(){paused=false;$('menu').style.display='none';$('hud').style.display='block';const next=cryptAwakened?'The Crypt Warden is awake. Escape the Forgotten Crypt.':cryptOpen?'The Forgotten Crypt is open. Investigate the sarcophagus.':hasKey?'The brass key is yours. Seek the three runes along the western wall.':'Find the brass key near the fountain.';say(next)}
 function saveOptions(){try{localStorage.setItem('nightmareForgeSettings',JSON.stringify(gameOptions))}catch(e){}}
 function syncSettings(){ $('qualitySetting').value=gameOptions.quality;$('sensitivitySetting').value=gameOptions.sensitivity;$('sensitivityValue').textContent=gameOptions.sensitivity+'%';$('volumeSetting').value=gameOptions.volume;$('volumeValue').textContent=gameOptions.volume+'%';$('invertSetting').checked=gameOptions.invert;}
 let settingsReturn='mainPanel';
@@ -355,7 +355,7 @@ $('credits').addEventListener('click',()=>showMenuPage('creditsPanel'));
 $('backCredits').addEventListener('click',()=>showMenuPage('mainPanel'));
 $('resumeGame').addEventListener('click',()=>{paused=false;$('menu').style.display='none';$('hud').style.display='block'});
 $('pauseSettings').addEventListener('click',()=>showSettings('pausePanel'));
-$('returnTitle').addEventListener('click',()=>{paused=true;resetStick();running=false;$('run').classList.remove('active');showMenuPage('mainPanel');$('menu').style.display='grid';$('hud').style.display='none';document.exitPointerLock?.()});
+$('returnTitle').addEventListener('click',()=>{paused=true;resetStick();running=false;$('run').classList.remove('active');$('start').textContent='CONTINUE THE NIGHTMARE';showMenuPage('mainPanel');$('menu').style.display='grid';$('hud').style.display='none';document.exitPointerLock?.()});
 $('qualitySetting').addEventListener('change',e=>{gameOptions.quality=e.target.value;applyGraphics();saveOptions()});
 $('sensitivitySetting').addEventListener('input',e=>{gameOptions.sensitivity=Number(e.target.value);$('sensitivityValue').textContent=gameOptions.sensitivity+'%';saveOptions()});
 $('volumeSetting').addEventListener('input',e=>{gameOptions.volume=Number(e.target.value);$('volumeValue').textContent=gameOptions.volume+'%';saveOptions()});
