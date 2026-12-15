@@ -484,7 +484,7 @@ for(const item of lanternLights){const wave=Math.sin(now*.0011+item.phase)*.035+
 for(const item of windowLights){const pulse=Math.max(0,Math.sin(now*.00019+item.phase)-.82)/.18;item.light.intensity=item.base*pulse}
 if(!paused){for(const m of groundMists){m.mesh.position.x+=m.speed*dt;if(m.mesh.position.x>20)m.mesh.position.x=-20;m.mesh.position.z=m.baseZ+Math.sin(now*.00012+m.phase)*.35;}renderer.render(scene,camera)}
 }
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight)});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();applyGraphics()});
 $('loading').style.display='none';
 requestAnimationFrame(frame);
 </script>
