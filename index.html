@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#070b12">
 <title>EXCAPE FROM THE NIGHTMARE FORGE — Chapter One</title>
 <style>
-:root{color-scheme:dark;--gold:#d7bd82;--ice:#9ec8d8}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#070b12;color:#eee;font-family:Georgia,serif}canvas{display:block;width:100%;height:100%;touch-action:none}button{font:inherit;color:inherit}
+:root{color-scheme:dark;--gold:#d7bd82;--ice:#9ec8d8}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#070b12;color:#eee;font-family:Georgia,serif;touch-action:none}canvas{display:block;width:100%;height:100%;touch-action:none}button{font:inherit;color:inherit}
 #loading{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#070b12;color:var(--gold);font:12px system-ui;letter-spacing:.22em}
 #menu{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 70% 28%,#34566a66,transparent 38%),linear-gradient(135deg,#03070c,#101c28 55%,#080b11);overflow:auto}
 .panel{width:min(900px,100%);padding:clamp(24px,5vw,56px);border:1px solid #8eb6c655;border-radius:14px;background:linear-gradient(145deg,#101b27f2,#080e16f5);box-shadow:0 30px 100px #000c}
@@ -86,7 +86,7 @@ function setObjective(t){$('objective').textContent='OBJECTIVE: '+t}
 function nearDoor(){return Math.hypot(player.x,player.z+16.4)<3.2}
 function interact(){if(!paused&&Math.hypot(player.x+5,player.z-6)<2.2&&!hasKey){hasKey=true;key.visible=false;setObjective('UNLOCK THE MANOR');say('The brass key is cold. Something stirs inside.');return}
 if(!paused&&nearDoor()){if(!hasKey){say('The manor doors are locked. Find the brass key.');return}if(!doorOpen){doorOpen=true;say('The doors groan open. The manor welcomes you.');setObjective('ENTER THE MANOR');return}}}
-function start(){paused=false;$('menu').style.display='none';$('hud').style.display='block';say('Find the brass key near the fountain.');renderer.domElement.requestPointerLock?.()}
+function start(){paused=false;$('menu').style.display='none';$('hud').style.display='block';say('Find the brass key near the fountain.')}
 $('start').addEventListener('click',start);$('settings').addEventListener('click',()=>{$('help').textContent='Move with the round joystick. Drag the open world to look around. RUN increases speed. LIGHT toggles your flashlight. INTERACT collects the key and opens the manor doors. Keyboard: WASD or arrows, Shift, F, E, Esc.'});
 $('pause').addEventListener('click',()=>{paused=true;$('menu').style.display='grid';$('hud').style.display='none';document.exitPointerLock?.()});
 $('run').addEventListener('pointerdown',e=>{e.preventDefault();running=true;$('run').classList.add('active')});for(const ev of ['pointerup','pointercancel','lostpointercapture'])$('run').addEventListener(ev,()=>{running=false;$('run').classList.remove('active')});
@@ -97,9 +97,9 @@ function resetStick(){stickId=null;moveForward=0;moveSide=0;knob.style.transform
 stick.addEventListener('pointerdown',e=>{e.preventDefault();stickId=e.pointerId;stick.setPointerCapture(e.pointerId);moveStick(e)});
 stick.addEventListener('pointermove',e=>{if(e.pointerId===stickId){e.preventDefault();moveStick(e)}});
 stick.addEventListener('pointerup',e=>{if(e.pointerId===stickId)resetStick()});stick.addEventListener('pointercancel',resetStick);
-renderer.domElement.addEventListener('pointerdown',e=>{if(paused||e.pointerType==='mouse')return;lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});
-renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerId!==lookId)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;player.yaw-=dx*.004;player.pitch=Math.max(-1.25,Math.min(1.25,player.pitch-dy*.004))});
-renderer.domElement.addEventListener('pointerup',e=>{if(e.pointerId===lookId)lookId=null});renderer.domElement.addEventListener('pointercancel',()=>lookId=null);
+document.addEventListener('pointerdown',e=>{if(paused||e.pointerType==='mouse'||e.target.closest('#controls,#pause'))return;lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY});
+document.addEventListener('pointermove',e=>{if(e.pointerId!==lookId)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;player.yaw-=dx*.004;player.pitch=Math.max(-1.25,Math.min(1.25,player.pitch-dy*.004))});
+document.addEventListener('pointerup',e=>{if(e.pointerId===lookId)lookId=null});document.addEventListener('pointercancel',e=>{if(e.pointerId===lookId)lookId=null});
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement&&!paused){player.yaw-=e.movementX*.0025;player.pitch=Math.max(-1.25,Math.min(1.25,player.pitch-e.movementY*.0025))}});
 const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE')interact();if(e.code==='KeyF')$('light').click();if(e.code==='Escape'&&!paused)$('pause').click()});addEventListener('keyup',e=>keys[e.code]=false);
 function blocked(x,z){const radius=.34;for(const c of colliders){if(c.door&&doorOpen)continue;if(x+radius>c.minX&&x-radius<c.maxX&&z+radius>c.minZ&&z-radius<c.maxZ)return true}return Math.abs(x)>24||z>34||z< -38}
