@@ -12,6 +12,22 @@
 .panel{width:min(900px,100%);padding:clamp(24px,5vw,56px);border:1px solid #8eb6c655;border-radius:14px;background:linear-gradient(145deg,#101b27f2,#080e16f5);box-shadow:0 30px 100px #000c}
 .eyebrow{font:11px system-ui;letter-spacing:.34em;color:var(--ice);text-align:center}.logo{font-size:clamp(36px,8vw,76px);line-height:.98;text-align:center;letter-spacing:.045em;color:#eee5d2;text-shadow:0 5px 35px #9ac9dc55;margin:20px 0}.tag{text-align:center;color:var(--gold);font-style:italic;font-size:clamp(15px,2.8vw,20px);margin:18px 0 30px}.chapter{text-align:center;font:11px system-ui;letter-spacing:.22em;color:#a7b5bd;margin:0 0 26px}
 .actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.btn{min-width:160px;padding:14px 22px;border:1px solid #c4a96e88;background:linear-gradient(#8c7444,#51432c);border-radius:5px;font:12px system-ui;letter-spacing:.16em;color:#fff4d8;cursor:pointer}.btn.secondary{background:#101c28;border-color:#7ca6b477}.btn:active{transform:translateY(1px)}.hint{text-align:center;color:#9daab2;font:12px system-ui;line-height:1.7;margin:24px auto 0;max-width:580px}
+.settingsPanel{width:min(760px,100%);padding:clamp(20px,4vw,38px)}
+.settingsPanel[hidden]{display:none}
+.settingsTitle{margin:12px 0 4px;text-align:center;font:clamp(30px,5vw,46px) Georgia,serif;letter-spacing:.12em;color:#eee5d2}
+.settingsIntro,.settingsFoot{text-align:center;color:#aab8c0;font:12px system-ui;line-height:1.5}
+.settingsGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px 0}
+.settingCard{display:flex;flex-direction:column;gap:9px;min-width:0;padding:16px;border:1px solid #7897a044;border-radius:8px;background:linear-gradient(145deg,#182633,#0c141d)}
+.settingName{display:flex;justify-content:space-between;gap:8px;color:#e2d1a9;font:11px system-ui;letter-spacing:.13em}
+.settingName output{color:#9ec8d8;letter-spacing:.04em}
+.settingDesc{min-height:30px;color:#9daab2;font:11px/1.45 system-ui}
+.settingCard select{width:100%;padding:11px;border:1px solid #8eb6c677;border-radius:5px;background:#080f17;color:#eee;font:13px system-ui}
+.settingCard input[type=range]{width:100%;accent-color:#c4a96e}
+.toggleLine{display:flex;align-items:center;gap:10px;color:#e6e0d3;font:13px system-ui}
+.toggleLine input{width:19px;height:19px;accent-color:#c4a96e}
+.settingsActions{margin-top:8px}.settingsActions .btn{min-width:170px}
+@media(max-width:560px){#menu{padding:12px}.settingsPanel{padding:17px}.settingsGrid{gap:8px;margin:14px 0}.settingCard{padding:11px;gap:7px}.settingName{font-size:10px}.settingDesc{font-size:10px;min-height:28px}.settingsActions .btn{min-width:135px;padding:12px 14px;font-size:10px}.settingsFoot{margin-bottom:0}}
+
 #hud{position:fixed;inset:0;z-index:5;pointer-events:none;display:none;font:11px system-ui;letter-spacing:.12em}
 #brand{position:absolute;top:calc(12px + env(safe-area-inset-top));left:14px;color:#d9c9a3;text-shadow:0 2px 8px #000}
 #objective{position:absolute;top:calc(38px + env(safe-area-inset-top));left:14px;color:#b8c8cf;letter-spacing:.08em}
@@ -39,7 +55,7 @@
 <body>
 <div id="loading">PREPARING THE ESTATE…</div>
 <div id="scare"><div class="face"><div class="skull"></div><div class="eyes"><i></i><i></i></div><div class="mouth"></div><div class="crack"></div></div></div>
-<div id="menu"><div class="panel"><div class="eyebrow">KAEVORYN STUDIOS PRESENTS</div><h1 class="logo">EXCAPE FROM<br>THE NIGHTMARE FORGE</h1><div class="tag">Run, dreamer, run… the nightmare knows your name.</div><div class="chapter">CHAPTER ONE · THE MANOR GROUNDS</div><div class="actions"><button class="btn" id="start">ENTER THE ESTATE</button><button class="btn secondary" id="settings">HOW TO PLAY</button></div><p class="hint" id="help">Explore the grounds. Find the brass key. Unlock the manor doors. Use the joystick to move and drag across the world to look around.</p></div></div>
+<div id="menu"><div class="panel" id="mainPanel"><div class="eyebrow">KAEVORYN STUDIOS PRESENTS</div><h1 class="logo">EXCAPE FROM<br>THE NIGHTMARE FORGE</h1><div class="tag">Run, dreamer, run… the nightmare knows your name.</div><div class="chapter">CHAPTER ONE · THE MANOR GROUNDS</div><div class="actions"><button class="btn" id="start">ENTER THE ESTATE</button><button class="btn secondary" id="settings">SETTINGS</button></div><p class="hint">Explore the grounds. Find the brass key. Unlock the manor doors. The estate remembers every visitor.</p></div><div class="panel settingsPanel" id="settingsPanel" hidden><div class="eyebrow">KAEVORYN STUDIOS · GAME OPTIONS</div><h2 class="settingsTitle">SETTINGS</h2><p class="settingsIntro">Shape the experience before you enter the manor.</p><div class="settingsGrid"><label class="settingCard"><span class="settingName">GRAPHICS QUALITY</span><span class="settingDesc">Choose performance or visual clarity.</span><select id="qualitySetting"><option value="low">Performance</option><option value="balanced">Balanced</option><option value="high">High detail</option></select></label><label class="settingCard"><span class="settingName">LOOK SENSITIVITY <output id="sensitivityValue">100%</output></span><span class="settingDesc">Adjust how quickly the view turns.</span><input id="sensitivitySetting" type="range" min="50" max="160" step="5" value="100"></label><label class="settingCard"><span class="settingName">JUMP-SCARE VOLUME <output id="volumeValue">70%</output></span><span class="settingDesc">Control the sudden scare sound effects.</span><input id="volumeSetting" type="range" min="0" max="100" step="5" value="70"></label><label class="settingCard"><span class="settingName">LOOK DIRECTION</span><span class="settingDesc">Reverse vertical camera movement.</span><span class="toggleLine"><input id="invertSetting" type="checkbox"><span>Invert vertical look</span></span></label></div><div class="actions settingsActions"><button class="btn secondary" id="resetSettings">RESTORE DEFAULTS</button><button class="btn" id="backSettings">BACK TO MENU</button></div><p class="settingsFoot">Your choices are saved on this device.</p></div></div>
 <div id="hud"><div id="brand">KAEVORYN STUDIOS · CHAPTER ONE</div><div id="objective">OBJECTIVE: FIND THE BRASS KEY</div><button class="control" id="pause">Ⅱ</button><div id="message"></div><div id="crosshair"></div><div id="controls"><div id="stick"><div id="knob"></div></div><div id="buttons"><button class="control" id="run">RUN</button><button class="control" id="light">LIGHT ON</button><button class="control wide" id="use">INTERACT</button></div></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.module.js"}}</script>
 <script type="module">
@@ -47,7 +63,10 @@ import * as THREE from 'three';
 const $=id=>document.getElementById(id);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x080d13);scene.fog=new THREE.FogExp2(0x17202a,.022)
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.08,180);camera.rotation.order='YXZ';
+const savedOptions=(()=>{try{return JSON.parse(localStorage.getItem('nightmareForgeSettings')||'{}')}catch(e){return {}}})();
+const gameOptions={quality:['low','balanced','high'].includes(savedOptions.quality)?savedOptions.quality:'balanced',sensitivity:Math.max(50,Math.min(160,Number(savedOptions.sensitivity)||100)),volume:Math.max(0,Math.min(100,Number.isFinite(Number(savedOptions.volume))?Number(savedOptions.volume):70)),invert:!!savedOptions.invert};
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+function applyGraphics(){const scale=gameOptions.quality==='low'?.85:gameOptions.quality==='high'?1.5:1.15;renderer.setPixelRatio(Math.min(devicePixelRatio,scale));renderer.setSize(innerWidth,innerHeight)}
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xa9b9c3,0x171512,.88));
 const moon=new THREE.DirectionalLight(0xb8c8d4,.98);moon.position.set(-25,38,20);scene.add(moon);
@@ -320,7 +339,17 @@ if(!cryptOpen&&Math.hypot(player.x+12.05,player.z+23.3)<3.1){say('The hidden doo
 if(nearDoor()){if(!hasKey){say('The manor doors are locked. Find the brass key.');return}if(!doorOpen){doorOpen=true;say('The doors groan open. The manor welcomes you.');setObjective('ENTER THE MANOR');return}}
 }
 function start(){paused=false;$('menu').style.display='none';$('hud').style.display='block';say('Find the brass key near the fountain.')}
-$('start').addEventListener('click',start);$('settings').addEventListener('click',()=>{$('help').textContent='Move with the round joystick. Drag the open world to look around. RUN increases speed. LIGHT toggles your flashlight. INTERACT collects the key and opens the manor doors. Keyboard: WASD or arrows, Shift, F, E, Esc.'});
+function saveOptions(){try{localStorage.setItem('nightmareForgeSettings',JSON.stringify(gameOptions))}catch(e){}}
+function syncSettings(){ $('qualitySetting').value=gameOptions.quality;$('sensitivitySetting').value=gameOptions.sensitivity;$('sensitivityValue').textContent=gameOptions.sensitivity+'%';$('volumeSetting').value=gameOptions.volume;$('volumeValue').textContent=gameOptions.volume+'%';$('invertSetting').checked=gameOptions.invert;}
+$('start').addEventListener('click',start);
+$('settings').addEventListener('click',()=>{$('mainPanel').hidden=true;$('settingsPanel').hidden=false;syncSettings()});
+$('backSettings').addEventListener('click',()=>{$('settingsPanel').hidden=true;$('mainPanel').hidden=false});
+$('qualitySetting').addEventListener('change',e=>{gameOptions.quality=e.target.value;applyGraphics();saveOptions()});
+$('sensitivitySetting').addEventListener('input',e=>{gameOptions.sensitivity=Number(e.target.value);$('sensitivityValue').textContent=gameOptions.sensitivity+'%';saveOptions()});
+$('volumeSetting').addEventListener('input',e=>{gameOptions.volume=Number(e.target.value);$('volumeValue').textContent=gameOptions.volume+'%';saveOptions()});
+$('invertSetting').addEventListener('change',e=>{gameOptions.invert=e.target.checked;saveOptions()});
+$('resetSettings').addEventListener('click',()=>{gameOptions.quality='balanced';gameOptions.sensitivity=100;gameOptions.volume=70;gameOptions.invert=false;applyGraphics();syncSettings();saveOptions()});
+syncSettings();applyGraphics();
 $('pause').addEventListener('click',()=>{paused=true;$('menu').style.display='grid';$('hud').style.display='none';document.exitPointerLock?.()});
 $('run').addEventListener('pointerdown',e=>{e.preventDefault();running=true;$('run').classList.add('active')});for(const ev of ['pointerup','pointercancel','lostpointercapture'])$('run').addEventListener(ev,()=>{running=false;$('run').classList.remove('active')});
 $('light').addEventListener('click',()=>{lightOn=!lightOn;flashlight.visible=lightOn;fill.visible=lightOn;beam.visible=lightOn;$('light').textContent=lightOn?'LIGHT ON':'LIGHT OFF';$('light').classList.toggle('active',lightOn)});
@@ -335,13 +364,13 @@ stick.addEventListener('touchmove',e=>{if(paused)return;e.preventDefault();const
 stick.addEventListener('touchend',e=>{e.preventDefault();resetStick()},{passive:false});stick.addEventListener('touchcancel',resetStick);
 
 document.addEventListener('pointerdown',e=>{if(paused||e.pointerType==='mouse'||e.target.closest('#controls,#pause'))return;lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY});
-document.addEventListener('pointermove',e=>{if(e.pointerId!==lookId)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;player.yaw-=dx*.004;player.pitch=Math.max(-1.25,Math.min(1.25,player.pitch-dy*.004))});
+document.addEventListener('pointermove',e=>{if(e.pointerId!==lookId)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;player.yaw-=dx*.004*(gameOptions.sensitivity/100);player.pitch=Math.max(-1.25,Math.min(1.25,player.pitch-dy*.004*(gameOptions.sensitivity/100)*(gameOptions.invert?-1:1))});
 document.addEventListener('pointerup',e=>{if(e.pointerId===lookId)lookId=null});document.addEventListener('pointercancel',e=>{if(e.pointerId===lookId)lookId=null});
 document.addEventListener('touchstart',e=>{if(paused||e.target.closest('#controls,#pause'))return;const t=e.changedTouches[0];lookId='touch';lastX=t.clientX;lastY=t.clientY},{passive:true});
 document.addEventListener('touchmove',e=>{if(lookId!=='touch')return;const t=e.changedTouches[0],dx=t.clientX-lastX,dy=t.clientY-lastY;lastX=t.clientX;lastY=t.clientY;player.yaw-=dx*.004;player.pitch=Math.max(-1.25,Math.min(1.25,player.pitch-dy*.004))},{passive:true});
 document.addEventListener('touchend',()=>{if(lookId==='touch')lookId=null},{passive:true});document.addEventListener('touchcancel',()=>{if(lookId==='touch')lookId=null},{passive:true});
 
-document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement&&!paused){player.yaw-=e.movementX*.0025;player.pitch=Math.max(-1.25,Math.min(1.25,player.pitch-e.movementY*.0025))}});
+document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement&&!paused){player.yaw-=e.movementX*.0025*(gameOptions.sensitivity/100);player.pitch=Math.max(-1.25,Math.min(1.25,player.pitch-e.movementY*.0025*(gameOptions.sensitivity/100)*(gameOptions.invert?-1:1))}});
 const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE')interact();if(e.code==='KeyF')$('light').click();if(e.code==='Escape'&&!paused)$('pause').click()});addEventListener('keyup',e=>keys[e.code]=false);
 function blocked(x,z){const radius=.34;for(const c of colliders){if(c.door&&doorOpen)continue;if(c.cryptDoor&&cryptOpen)continue;if(x+radius>c.minX&&x-radius<c.maxX&&z+radius>c.minZ&&z-radius<c.maxZ)return true}return Math.abs(x)>24||z>34||z< -38}
 let scareCooldown=0,scareActiveUntil=0,scareCount=0,audioCtx=null;
@@ -352,7 +381,7 @@ function triggerJumpScare(spirit,now){
   if(!audioCtx){try{audioCtx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
   if(audioCtx){try{
     const ctx=audioCtx,t=ctx.currentTime;ctx.resume();
-    const master=ctx.createGain();master.gain.setValueAtTime(.0001,t);master.gain.exponentialRampToValueAtTime(.62,t+.025);master.gain.exponentialRampToValueAtTime(.0001,t+1.18);master.connect(ctx.destination);
+    const master=ctx.createGain();master.gain.setValueAtTime(.0001,t);master.gain.exponentialRampToValueAtTime(.62*(gameOptions.volume/100),t+.025);master.gain.exponentialRampToValueAtTime(.0001,t+1.18);master.connect(ctx.destination);
     // A layered sting: sub-bass impact, descending metallic shriek, and a burst of filtered noise.
     const sub=ctx.createOscillator(),subGain=ctx.createGain();sub.type='sine';sub.frequency.setValueAtTime(92,t);sub.frequency.exponentialRampToValueAtTime(28,t+.72);subGain.gain.setValueAtTime(.9,t);subGain.gain.exponentialRampToValueAtTime(.001,t+.82);sub.connect(subGain);subGain.connect(master);sub.start(t);sub.stop(t+.84);
     const shriek=ctx.createOscillator(),shriekGain=ctx.createGain(),filter=ctx.createBiquadFilter();shriek.type='sawtooth';shriek.frequency.setValueAtTime(1180,t+.015);shriek.frequency.exponentialRampToValueAtTime(260,t+.78);filter.type='bandpass';filter.frequency.setValueAtTime(1450,t);filter.Q.value=2.4;shriekGain.gain.setValueAtTime(.001,t);shriekGain.gain.exponentialRampToValueAtTime(.42,t+.045);shriekGain.gain.exponentialRampToValueAtTime(.001,t+.9);shriek.connect(filter);filter.connect(shriekGain);shriekGain.connect(master);shriek.start(t);shriek.stop(t+.92);
