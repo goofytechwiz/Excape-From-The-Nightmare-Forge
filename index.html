@@ -93,7 +93,7 @@ const watcherShoulders=new THREE.Mesh(new THREE.SphereGeometry(.57,12,9),watcher
 const watcherHead=new THREE.Mesh(new THREE.SphereGeometry(.34,14,12),watcherBlack);watcherHead.position.set(0,2.82,0);watcher.add(watcherHead);
 function watcherLimb(a,b,r){const start=new THREE.Vector3(...a),end=new THREE.Vector3(...b),delta=end.clone().sub(start);const limb=new THREE.Mesh(new THREE.CylinderGeometry(r*.72,r,delta.length(),8),watcherBlack);limb.position.copy(start).add(end).multiplyScalar(.5);limb.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());watcher.add(limb)}
 watcherLimb([-.42,2.35,0],[-.7,1.35,.05],.17);watcherLimb([.42,2.35,0],[.7,1.35,.05],.17);
-const watcherEyes=new THREE.MeshBasicMaterial({color:0xdaf6ff,emissive:0x8bc7df,emissiveIntensity:1.8});
+const watcherEyes=new THREE.MeshBasicMaterial({color:0xe8fbff,emissive:0xb4eaff,emissiveIntensity:3.2});
 const watcherEyeMeshes=[];
 for(const x of [-.13,.13]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.052,10,8),watcherEyes);eye.position.set(x,2.86,-.305);watcher.add(eye);watcherEyeMeshes.push(eye)}
 const watcherBacklight=new THREE.PointLight(0x9ab9c9,1.15,7);watcherBacklight.position.set(4.1,2.6,-9.4);scene.add(watcherBacklight);
@@ -262,25 +262,25 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-previous
 const watcherDistance=Math.hypot(player.x-watcher.position.x,player.z-watcher.position.z);
 if(watcherDistance<23)watcherAwake=true;
 if(watcherAwake&&!paused){
-  const behindX=player.x+Math.sin(player.yaw)*6.2;
-  const behindZ=player.z+Math.cos(player.yaw)*6.2;
+  const behindX=player.x+Math.sin(player.yaw)*1.8;
+  const behindZ=player.z+Math.cos(player.yaw)*1.8;
   const toWatcherX=watcher.position.x-player.x,toWatcherZ=watcher.position.z-player.z;
   const len=Math.max(.001,Math.hypot(toWatcherX,toWatcherZ));
   const facing=(-Math.sin(player.yaw)*toWatcherX-Math.cos(player.yaw)*toWatcherZ)/len;
   const watched=facing>.22&&watcherDistance<19;
   if(!watched){
     const target=new THREE.Vector3(behindX,0,behindZ);
-    const glide=1-Math.exp(-dt*.62);
+    const glide=1-Math.exp(-dt*1.15);
     watcher.position.lerp(target,glide);
     watcher.position.y=.025+Math.sin(now*.0021)*.035;
   }
   const dx=player.x-watcher.position.x,dz=player.z-watcher.position.z;
-  watcher.rotation.y=Math.atan2(dx,dz);
+  watcher.rotation.y=Math.atan2(-dx,-dz);
   watcherHead.rotation.z=(watched?-.34:.12)+Math.sin(now*.0011)*.055;
   watcherHead.rotation.x=Math.sin(now*.0017)*.045;
-  watcherBacklight.intensity=watched?.48:1.25+Math.sin(now*.003)*.12;
+  watcherBacklight.intensity=watched?.28:2.1+Math.sin(now*.003)*.35;
   for(const eye of watcherEyeMeshes)eye.visible=Math.sin(now*.0022+(eye.position.x>0?1:0))>-.78;
-  if(watcherDistance<2.15&&!watcherScareDone&&scareCooldown<=0&&scareCount<4){
+  if(watcherDistance<2.5&&!watcherScareDone&&scareCooldown<=0&&scareCount<4){
     watcherScareDone=true;
     triggerJumpScare({group:watcher},now);
     say('THE WATCHER FOUND YOU.');
