@@ -423,7 +423,7 @@ if(cryptAwakened&&!paused){
   const step=Math.min(dt*.62,dist-.9);cryptWarden.position.x+=dx/dist*step;cryptWarden.position.z+=dz/dist*step;
  }
  cryptWarden.rotation.y=Math.atan2(-dx,-dz);
- cryptWarden.position.y=.12+Math.sin(now*.006)*.045;
+ if(cryptWarden.position.y>=.115)cryptWarden.position.y=.12+Math.sin(now*.006)*.045;
  wardenSigil.position.x=cryptWarden.position.x;wardenSigil.position.z=cryptWarden.position.z;
  if(dist<1.7&&!cryptWardenScareDone&&scareCooldown<=0&&scareCount<4){cryptWardenScareDone=true;triggerJumpScare({group:cryptWarden},now);say('THE CRYPT WARDEN HAS AWAKENED.');}
 }
