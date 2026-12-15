@@ -77,8 +77,12 @@ const water=new THREE.Mesh(new THREE.CylinderGeometry(1.35,1.35,.04,16),new THRE
 // Brass key, glowing softly.
 const key=new THREE.Group();key.position.set(-5,.65,6);scene.add(key);const ring=new THREE.Mesh(new THREE.TorusGeometry(.24,.055,8,20),gold);ring.position.x=-.18;key.add(ring);const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.7,8),gold);shaft.rotation.z=Math.PI/2;shaft.position.x=.25;key.add(shaft);const tooth=new THREE.Mesh(new THREE.BoxGeometry(.16,.18,.1),gold);tooth.position.set(.48,-.16,0);key.add(tooth);const keyGlow=new THREE.PointLight(0xe7bd64,1.4,4);keyGlow.position.set(0,.4,0);key.add(keyGlow);
 // Camera-mounted flashlight: all parts are children of the camera and share its exact orientation.
-const flashlight=new THREE.SpotLight(0xe4e0c9,3.1,25,Math.PI/7,.45,1.2);flashlight.position.set(.12,-.08,0);camera.add(flashlight);const beamTarget=new THREE.Object3D();beamTarget.position.set(.12,-.18,-1);camera.add(beamTarget);flashlight.target=beamTarget;
-const fill=new THREE.PointLight(0xd7d4c4,.35,5);fill.position.set(0,0,-.4);camera.add(fill);scene.add(camera);
+const flashlight=new THREE.SpotLight(0xfff0cf,20,34,Math.PI/8,.58,1);flashlight.position.set(.08,-.06,0);camera.add(flashlight);const beamTarget=new THREE.Object3D();beamTarget.position.set(.08,-.12,-1);camera.add(beamTarget);flashlight.target=beamTarget;
+// Visible volumetric-style cone: this makes the flashlight beam readable in the air, not just a lit spot on the ground.
+const beamMaterial=new THREE.MeshBasicMaterial({color:0xffedc8,transparent:true,opacity:.105,depthWrite:false,side:THREE.DoubleSide, blending:THREE.AdditiveBlending});
+const beam=new THREE.Mesh(new THREE.ConeGeometry(3.25,15,40,1,true),beamMaterial);beam.rotation.x=Math.PI/2;beam.position.set(.08,-.12,-7.5);beam.renderOrder=2;camera.add(beam);
+const beamCore=new THREE.Mesh(new THREE.ConeGeometry(1.45,13,32,1,true),new THREE.MeshBasicMaterial({color:0xfff5dc,transparent:true,opacity:.055,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));beamCore.rotation.x=Math.PI/2;beamCore.position.set(.08,-.12,-6.5);beamCore.renderOrder=3;camera.add(beamCore);
+const fill=new THREE.PointLight(0xd7d4c4,.8,7);fill.position.set(0,0,-.4);camera.add(fill);scene.add(camera);
 const player={x:0,y:1.65,z:16,yaw:0,pitch:0};camera.position.set(player.x,player.y,player.z);
 let hasKey=false,doorOpen=false,lightOn=true,running=false,paused=true,moveForward=0,moveSide=0,stickId=null,lookId=null,lastX=0,lastY=0,messageTimer=0;
 function say(t){$('message').textContent=t;$('message').style.opacity='1';messageTimer=3.2}
@@ -90,7 +94,7 @@ function start(){paused=false;$('menu').style.display='none';$('hud').style.disp
 $('start').addEventListener('click',start);$('settings').addEventListener('click',()=>{$('help').textContent='Move with the round joystick. Drag the open world to look around. RUN increases speed. LIGHT toggles your flashlight. INTERACT collects the key and opens the manor doors. Keyboard: WASD or arrows, Shift, F, E, Esc.'});
 $('pause').addEventListener('click',()=>{paused=true;$('menu').style.display='grid';$('hud').style.display='none';document.exitPointerLock?.()});
 $('run').addEventListener('pointerdown',e=>{e.preventDefault();running=true;$('run').classList.add('active')});for(const ev of ['pointerup','pointercancel','lostpointercapture'])$('run').addEventListener(ev,()=>{running=false;$('run').classList.remove('active')});
-$('light').addEventListener('click',()=>{lightOn=!lightOn;flashlight.visible=lightOn;fill.visible=lightOn;$('light').textContent=lightOn?'LIGHT ON':'LIGHT OFF';$('light').classList.toggle('active',lightOn)});
+$('light').addEventListener('click',()=>{lightOn=!lightOn;flashlight.visible=lightOn;fill.visible=lightOn;beam.visible=lightOn;beamCore.visible=lightOn;$('light').textContent=lightOn?'LIGHT ON':'LIGHT OFF';$('light').classList.toggle('active',lightOn)});
 $('use').addEventListener('click',interact);
 const stick=$('stick'),knob=$('knob');function moveStick(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,limit=r.width*.31;let dx=e.clientX-cx,dy=e.clientY-cy,d=Math.hypot(dx,dy);if(d>limit){dx=dx/d*limit;dy=dy/d*limit}moveSide=dx/limit;moveForward=-dy/limit;knob.style.transform='translate('+dx+'px,'+dy+'px)'}
 function resetStick(){stickId=null;moveForward=0;moveSide=0;knob.style.transform='translate(0,0)'}
