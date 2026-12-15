@@ -64,6 +64,7 @@ const loading=$('loading');
 let scene,camera,renderer,clock,player,flashlight,started=false,paused=false,lightOn=true,running=false;
 let yaw=0,pitch=0,moveForward=0,moveSide=0,dragging=false,lastX=0,lastY=0,hasKey=false,doorOpen=false,doorLeft=null,doorRight=null,keyObject=null,encounterStarted=false,encounterComplete=false,encounterAt=0;
 const colliders=[];
+const flashlightDirection=new THREE.Vector3();
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const mat=(color,roughness=.88,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 const M={grass:mat(0x26382c),path:mat(0x68675c),stone:mat(0x77766c),pale:mat(0xaaa18e),dark:mat(0x343b38),roof:mat(0x242d2b),wood:mat(0x38271d),wood2:mat(0x62452d),iron:mat(0x202927,.5,.72),leaf:mat(0x1b3024),leaf2:mat(0x344633),gold:mat(0x9c8050,.4,.65),water:new THREE.MeshStandardMaterial({color:0x294e50,roughness:.15,metalness:.25,transparent:true,opacity:.82}),glass:new THREE.MeshStandardMaterial({color:0x526e77,roughness:.2,metalness:.15,transparent:true,opacity:.55})};
@@ -228,8 +229,9 @@ function animate(rain,fogBanks){requestAnimationFrame(()=>animate(rain,fogBanks)
   if(w.creature&&w.creature.visible){w.creature.position.x=Math.sin(t*.42)*.22;w.creature.rotation.y=Math.sin(t*.3)*.08}
  });
  if(doorOpen){doorLeft.rotation.y=-.95;doorRight.rotation.y=.95}
- camera.position.copy(player);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
- flashlight.position.set(player.x,player.y,player.z);const dir=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));flashlight.target.position.copy(player).add(dir.multiplyScalar(12));
+ camera.position.copy(player);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;camera.updateMatrixWorld(true);
+ // Keep the flashlight attached to the first-person viewpoint and aim it along the camera's true forward direction.
+ flashlight.position.copy(camera.position);camera.getWorldDirection(flashlightDirection);flashlight.target.position.copy(camera.position).addScaledVector(flashlightDirection,12);
  renderer.render(scene,camera);
 }
 const keys=new Set();document.addEventListener('keydown',e=>keys.add(e.code));document.addEventListener('keyup',e=>keys.delete(e.code));
