@@ -326,6 +326,28 @@
 @keyframes threadCreepBack{from{stroke-dashoffset:-500;opacity:.8}to{stroke-dashoffset:500;opacity:1}}
 @keyframes glintSkitter{0%{opacity:.45;transform:translate(0,0)}50%{opacity:1}100%{opacity:.65;transform:translate(12px,-9px)}}
 @media(prefers-reduced-motion:reduce){#menu .crawl-thread,#menu .crawl-thread path:nth-child(even),#menu .crawl-glint{animation:none!important}}
+
+/* HIGH-VISIBILITY CRAWLING EFFECT — force clear contrast on the title screen. */
+#menu .screen-crawl{
+ position:absolute!important;inset:0!important;z-index:30!important;
+ display:block!important;visibility:visible!important;opacity:1!important;
+ pointer-events:none!important;overflow:hidden!important;mix-blend-mode:screen!important;
+}
+#menu .screen-crawl svg{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;display:block!important}
+#menu .crawl-thread{
+ fill:none!important;stroke:#ff1744!important;stroke-width:17px!important;
+ stroke-linecap:round!important;stroke-linejoin:round!important;
+ stroke-dasharray:55 14!important;opacity:1!important;
+ filter:drop-shadow(0 0 5px #ff1744) drop-shadow(0 0 13px #ff003c) drop-shadow(0 0 25px #ff003c)!important;
+ animation:nightmareCrawl 2.8s linear infinite!important;
+}
+#menu .crawl-thread path:nth-child(even){stroke:#ff6a80!important;stroke-width:12px!important;animation:nightmareCrawlReverse 3.7s linear infinite!important}
+#menu .crawl-glint{fill:#fff!important;opacity:1!important;filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 20px #ff1744)!important;animation:nightmareGlints .9s ease-in-out infinite alternate!important}
+@keyframes nightmareCrawl{from{stroke-dashoffset:0}to{stroke-dashoffset:-600}}
+@keyframes nightmareCrawlReverse{from{stroke-dashoffset:-450}to{stroke-dashoffset:450}}
+@keyframes nightmareGlints{from{opacity:.35}to{opacity:1}}
+@media(max-width:560px){#menu .crawl-thread{stroke-width:13px!important}#menu .crawl-thread path:nth-child(even){stroke-width:10px!important}}
+@media(prefers-reduced-motion:reduce){#menu .crawl-thread,#menu .crawl-thread path:nth-child(even),#menu .crawl-glint{animation:none!important}}
 </style>
 </head>
 <body>
