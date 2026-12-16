@@ -687,6 +687,43 @@
  #menu .nightmare-backdrop{opacity:.72}
 }
 
+
+/* MOBILE MENU VISIBILITY FIX: keep the scene visible around and through the menu. */
+#menu{padding:12px!important;overflow:hidden!important}
+#menu .nightmare-menu-panel{
+ width:min(390px,88vw)!important;
+ max-height:82dvh!important;
+ min-height:0!important;
+ overflow-y:auto!important;
+ overscroll-behavior:contain;
+ justify-content:flex-start!important;
+ padding:clamp(16px,3vh,26px) clamp(14px,4vw,22px)!important;
+ background:linear-gradient(180deg,#090509d9 0%,#10070bdc 55%,#050407df 100%)!important;
+ border:1px solid #9c3046cc!important;
+ box-shadow:0 12px 50px #000b,0 0 28px #9f153c35,inset 0 0 28px #6b0c251c!important;
+}
+#menu .nightmare-menu-panel::before{inset:6px!important}
+#menu .nightmare-menu-panel .logo{font-size:clamp(31px,8vw,47px)!important;line-height:.92!important;margin:10px 0 8px!important}
+#menu .nightmare-menu-panel .tag{font-size:13px!important;margin:5px 0 12px!important}
+#menu .nightmare-menu-panel .chapter{margin-bottom:12px!important;padding:8px!important}
+#menu .nightmare-menu-panel .menuActions{gap:7px!important}
+#menu .nightmare-menu-panel .btn{min-height:42px!important}
+#menu .nightmare-menu-panel .hint{font-size:11px!important;margin-top:11px!important}
+#menu .nightmare-menu-panel .menu-bottom-mark{margin-top:10px!important}
+#menu .floating-candles{z-index:13!important;pointer-events:none!important}
+#menu .screen-crawl{z-index:15!important;pointer-events:none!important}
+#menu .eyeball-comedy{z-index:16!important;pointer-events:none!important}
+#menu .nightmare-backdrop{opacity:.88!important}
+@media(max-height:700px){
+ #menu .nightmare-menu-panel{max-height:76dvh!important;padding:12px 14px!important}
+ #menu .nightmare-menu-panel .nightmare-menu-topline{margin-bottom:6px!important}
+ #menu .nightmare-menu-panel .nightmare-title-mark{height:12px!important;margin-bottom:5px!important}
+ #menu .nightmare-menu-panel .logo{font-size:clamp(28px,7vw,40px)!important;margin:6px 0!important}
+ #menu .nightmare-menu-panel .tag{margin:4px 0 8px!important}
+ #menu .nightmare-menu-panel .chapter{margin-bottom:8px!important}
+ #menu .nightmare-menu-panel .hint{margin-top:7px!important}
+}
+
 </style>
 </head>
 <body>
