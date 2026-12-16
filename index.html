@@ -958,6 +958,91 @@
  #menu>.menuPage:not([hidden]):not(#mainPanel) .chapterGrid{grid-template-columns:1fr!important}
  #menu>.menuPage:not([hidden]):not(#mainPanel) .chapterCard{min-height:90px!important}
 }
+
+/* GHOST-FIRST MENU: compact side card; keep the moving apparition visible. */
+#menu{
+  place-items:center start!important;
+  padding:10px!important;
+  background:transparent!important;
+}
+#menu::before,#menu::after{display:none!important}
+#menu .nightmare-menu-panel{
+  justify-self:start!important;
+  width:min(76vw,440px)!important;
+  max-width:440px!important;
+  max-height:92dvh!important;
+  height:auto!important;
+  min-height:0!important;
+  margin:0 0 0 8px!important;
+  padding:clamp(12px,2vw,20px)!important;
+  overflow-y:auto!important;
+  background:rgba(8,5,9,.54)!important;
+  border:1px solid #9c59666b!important;
+  box-shadow:0 10px 38px #0006,inset 0 1px #ffffff12!important;
+  backdrop-filter:none!important;
+}
+#menu .new-menu-top{font-size:8px!important;letter-spacing:.13em!important;margin-bottom:5px!important}
+#menu .new-menu-layout{
+  grid-template-columns:1fr!important;
+  gap:8px!important;
+  padding:4px 1%!important;
+}
+#menu .new-menu-kicker{font-size:7px!important;letter-spacing:.18em!important}
+#menu .new-menu-title{
+  font-size:clamp(28px,6vw,46px)!important;
+  line-height:.86!important;
+  margin:8px 0 6px!important;
+  text-align:left!important;
+}
+#menu .new-menu-tag{font-size:12px!important;line-height:1.35!important;margin:7px 0!important}
+#menu .new-menu-chapter{margin:7px 0!important;padding:7px 8px!important;gap:3px!important}
+#menu .new-menu-chapter span{font-size:7px!important}
+#menu .new-menu-chapter strong{font-size:9px!important}
+#menu .new-menu-chapter b{font-size:12px!important}
+#menu .new-menu-nav{
+  padding:7px!important;
+  gap:5px!important;
+  background:rgba(5,4,7,.24)!important;
+}
+#menu .nav-heading{font-size:7px!important;margin:0 0 2px!important}
+#menu .new-menu-nav .btn{
+  min-height:37px!important;
+  padding:6px 9px!important;
+  font-size:8px!important;
+  background-color:rgba(12,7,11,.72)!important;
+}
+#menu .new-menu-warning{display:none!important}
+#menu .new-menu-footer{
+  display:flex!important;
+  flex-wrap:wrap!important;
+  justify-content:center!important;
+  gap:5px 9px!important;
+  padding-top:6px!important;
+  font-size:6px!important;
+  letter-spacing:.06em!important;
+}
+#menu .menuPage:not(.nightmare-menu-panel){
+  justify-self:start!important;
+  margin-left:8px!important;
+  width:min(82vw,500px)!important;
+  max-height:78dvh!important;
+  background:rgba(8,5,9,.76)!important;
+  backdrop-filter:none!important;
+}
+@media(max-width:560px){
+  #menu{padding:7px!important}
+  #menu .nightmare-menu-panel{
+    width:min(76vw,350px)!important;
+    max-height:92dvh!important;
+    margin-left:4px!important;
+    padding:10px 9px!important;
+  }
+  #menu .new-menu-title{font-size:clamp(25px,7vw,36px)!important}
+  #menu .new-menu-tag{font-size:10px!important}
+  #menu .new-menu-nav .btn{min-height:34px!important;font-size:7px!important}
+  #menu .new-menu-footer span:last-child{display:none!important}
+}
+
 </style>
 </head>
 <body>
