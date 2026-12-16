@@ -757,6 +757,18 @@
 @media(prefers-reduced-motion:reduce){#menu .menu-embers i,#menu .ground-mist i{animation:none!important;opacity:.18}}
 @media(max-width:560px){#menu .ground-mist{height:17vh;opacity:.24}}
 
+
+/* FINAL LAYERING FIX: effects must sit above the menu panel, not behind it. */
+#menu .floating-candles{z-index:12!important;opacity:1!important;visibility:visible!important}
+#menu .menu-embers{z-index:11!important;opacity:1!important;visibility:visible!important}
+#menu .ground-mist{z-index:11!important;opacity:.72!important;visibility:visible!important}
+#menu .menu-candle{opacity:1!important;visibility:visible!important}
+#menu .menu-embers i{opacity:.78;box-shadow:0 0 10px 3px var(--ember)!important}
+@media(max-width:560px){
+ #menu .floating-candles{z-index:12!important}
+ #menu .menu-embers{z-index:11!important}
+ #menu .ground-mist{z-index:11!important;opacity:.62!important}
+}
 </style>
 </head>
 <body>
