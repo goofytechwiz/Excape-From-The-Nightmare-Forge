@@ -1605,7 +1605,7 @@ body.menu-open canvas,body.menu-open #hud{pointer-events:none!important}body.men
 }
 
 </style>
-</head>
+\n<style id="menu-input-shield">#menu{z-index:2000!important;pointer-events:auto!important}body.menu-open #menu{display:grid!important;pointer-events:auto!important}body.menu-open canvas,body.menu-open #hud{pointer-events:none!important}body.menu-open #controls{pointer-events:none!important}</style>\n</head>
 <body class="menu-open">
 <div id="loading">PREPARING THE ESTATE…</div>
 <div id="storyChoice" role="dialog" aria-modal="true" aria-labelledby="choiceTitle"><div class="choicePanel"><div class="choiceEyebrow">THE FORGOTTEN CRYPT · A STORY DECISION</div><h2 id="choiceTitle">WHAT WILL YOU DO?</h2><p>The sarcophagus trembles. A voice beneath the stone whispers your name. Whatever waits inside has not yet seen you.</p><div class="choiceActions"><button class="choiceBtn" id="openSarcophagus"><strong>BREAK THE SEAL</strong>Open the sarcophagus and face whatever is waiting.</button><button class="choiceBtn secondary" id="leaveSarcophagus"><strong>LET IT SLEEP</strong>Leave the lid untouched. Explore the crypt without waking its guardian.</button></div><div class="choiceFoot">YOUR DECISION SHAPES THIS PLAYTHROUGH</div></div></div>
@@ -2028,6 +2028,9 @@ function saveOptions(){try{localStorage.setItem('nightmareForgeSettings',JSON.st
 function syncSettings(){ $('qualitySetting').value=gameOptions.quality;$('sensitivitySetting').value=gameOptions.sensitivity;$('sensitivityValue').textContent=gameOptions.sensitivity+'%';$('volumeSetting').value=gameOptions.volume;$('volumeValue').textContent=gameOptions.volume+'%';$('invertSetting').checked=gameOptions.invert;$('fovSetting').value=gameOptions.fov;$('fovValue').textContent=gameOptions.fov+'°';$('speedSetting').value=String(gameOptions.speed);$('objectiveSetting').checked=gameOptions.objective;$('reticleSetting').checked=gameOptions.reticle;$('threatSetting').value=gameOptions.threat;$('sprintSetting').value=gameOptions.sprintMode;$('flashlightPowerSetting').value=gameOptions.flashlightPower;$('flashlightPowerValue').textContent=gameOptions.flashlightPower+'%';$('scareStyleSetting').value=gameOptions.scareStyle;$('scareFrequencySetting').value=gameOptions.scareFrequency;$('controlLayoutSetting').value=gameOptions.controlLayout;$('hudScaleSetting').value=gameOptions.hudScale;$('messagesSetting').checked=gameOptions.messages;$('contrastSetting').checked=gameOptions.highContrast;$('controls').classList.toggle('left-handed',gameOptions.controlLayout==='left');$('hud').classList.toggle('small',gameOptions.hudScale==='small');$('hud').classList.toggle('large',gameOptions.hudScale==='large');$('menu').classList.toggle('high-contrast',gameOptions.highContrast);$('objective').style.display=gameOptions.objective?'block':'none';$('crosshair').style.display=gameOptions.reticle?'block':'none';camera.fov=gameOptions.fov;camera.updateProjectionMatrix();}
 let settingsReturn='mainPanel';
 function menuIsOpen(){return getComputedStyle($('menu')).display!=='none'}
+// Capture gameplay-directed gestures before they reach the canvas or world controls. Menu buttons remain interactive.
+function blockWorldInputBehindMenu(e){if(menuIsOpen()&&!e.target.closest('#menu')){e.preventDefault();e.stopImmediatePropagation();}}
+for(const type of ['pointerdown','pointermove','touchstart','touchmove'])document.addEventListener(type,blockWorldInputBehindMenu,{capture:true,passive:false});
 function lockGameplayForMenu(){gameplayEnabled=false;paused=true;document.body.classList.add('menu-open');resetStick();running=false;lookId=null;for(const code in keys)keys[code]=false;$('run').classList.remove('active');$('hud').style.display='none';$('menu').style.display='grid';document.exitPointerLock?.();}
 function showMenuPage(id){lockGameplayForMenu();for(const page of ['mainPanel','chapterPanel','settingsPanel','creditsPanel','pausePanel'])$(page).hidden=page!==id;}
 
@@ -2044,7 +2047,7 @@ $('credits').addEventListener('click',()=>showMenuPage('creditsPanel'));
 $('backCredits').addEventListener('click',()=>showMenuPage('mainPanel'));
 $('resumeGame').addEventListener('click',()=>{gameplayEnabled=true;paused=false;document.body.classList.remove('menu-open');$('menu').style.display='none';$('hud').style.display='block'});
 $('pauseSettings').addEventListener('click',()=>showSettings('pausePanel'));
-$('returnTitle').addEventListener('click',()=>{paused=true;resetStick();running=false;$('run').classList.remove('active');$('start').textContent='CONTINUE THE NIGHTMARE';showMenuPage('mainPanel');$('menu').style.display='grid';$('hud').style.display='none';document.exitPointerLock?.()});
+$('returnTitle').addEventListener('click',()=>{$('start').textContent='CONTINUE THE NIGHTMARE';showMenuPage('mainPanel')});
 $('qualitySetting').addEventListener('change',e=>{gameOptions.quality=e.target.value;applyGraphics();saveOptions()});
 $('sensitivitySetting').addEventListener('input',e=>{gameOptions.sensitivity=Number(e.target.value);$('sensitivityValue').textContent=gameOptions.sensitivity+'%';saveOptions()});
 $('volumeSetting').addEventListener('input',e=>{gameOptions.volume=Number(e.target.value);$('volumeValue').textContent=gameOptions.volume+'%';saveOptions()});
@@ -2067,7 +2070,7 @@ document.querySelectorAll('.settingCard[data-category]').forEach(card=>card.hidd
 
 $('resetSettings').addEventListener('click',()=>{gameOptions.quality='balanced';gameOptions.sensitivity=100;gameOptions.volume=70;gameOptions.invert=false;gameOptions.fov=72;gameOptions.speed=1;gameOptions.objective=true;gameOptions.reticle=true;gameOptions.threat='stalker';gameOptions.sprintMode='hold';gameOptions.flashlightPower=100;gameOptions.scareStyle='standard';gameOptions.scareFrequency='normal';gameOptions.controlLayout='right';gameOptions.hudScale='normal';gameOptions.messages=true;gameOptions.highContrast=false;flashlight.intensity=20;fill.intensity=.8;beamMaterial.opacity=.11;running=false;$('run').classList.remove('active');applyGraphics();syncSettings();saveOptions()});
 syncSettings();applyGraphics();flashlight.intensity=20*gameOptions.flashlightPower/100;fill.intensity=.8*gameOptions.flashlightPower/100;beamMaterial.opacity=.11*gameOptions.flashlightPower/100;
-$('pause').addEventListener('click',()=>{paused=true;resetStick();running=false;$('run').classList.remove('active');showMenuPage('pausePanel');$('menu').style.display='grid';$('hud').style.display='none';document.exitPointerLock?.()});
+$('pause').addEventListener('click',()=>showMenuPage('pausePanel'));
 $('run').addEventListener('pointerdown',e=>{if(paused||menuIsOpen())return;e.preventDefault();if(gameOptions.sprintMode==='toggle'){running=!running;$('run').classList.toggle('active',running)}else{running=true;$('run').classList.add('active')}});
 for(const ev of ['pointerup','pointercancel','lostpointercapture'])$('run').addEventListener(ev,()=>{if(gameOptions.sprintMode==='hold'){running=false;$('run').classList.remove('active')}});
 $('light').addEventListener('click',()=>{if(paused||menuIsOpen())return;lightOn=!lightOn;flashlight.visible=lightOn;fill.visible=lightOn;beam.visible=lightOn;$('light').textContent=lightOn?'LIGHT ON':'LIGHT OFF';$('light').classList.toggle('active',lightOn)});
