@@ -183,13 +183,88 @@
 #scare .mouth{position:absolute;left:36%;top:56%;width:28%;height:27%;border-radius:48%;background:radial-gradient(ellipse,#000 0 60%,#4b1118 72%,#b6a5a0 76%);box-shadow:0 0 24px #000;transform:scaleY(1.2)}
 #scare .crack{position:absolute;left:48%;top:10%;height:35%;width:3px;background:#241d20;transform:rotate(18deg);box-shadow:0 0 4px #000}
 @keyframes faceLunge{0%{transform:translate(-50%,-50%) scale(.04) rotate(-12deg);opacity:0}18%{opacity:1}48%{transform:translate(-50%,-50%) scale(1.32) rotate(5deg)}72%{transform:translate(-50%,-50%) scale(1.08) rotate(-2deg)}100%{transform:translate(-50%,-50%) scale(1.16);opacity:1}}
-@keyframes scareFlash{0%{opacity:0}8%{opacity:1}16%{opacity:.28}25%{opacity:1}39%{opacity:.62}52%{opacity:1}100%{opacity:1}}</style>
+@keyframes scareFlash{0%{opacity:0}8%{opacity:1}16%{opacity:.28}25%{opacity:1}39%{opacity:.62}52%{opacity:1}100%{opacity:1}}
+/* THE NIGHTMARE MENU — blood-red, crawling silhouettes, and living glow */
+#menu{
+ background:
+  radial-gradient(ellipse at 50% 48%,#a20b20 0%,#690713 27%,#27030a 62%,#070205 100%)!important;
+ isolation:isolate; overflow:hidden;
+}
+#menu::before{
+ inset:-20%!important;z-index:0!important;
+ background:
+  radial-gradient(ellipse at 18% 76%,#ff163522 0,transparent 32%),
+  radial-gradient(ellipse at 78% 20%,#b4001d66 0,transparent 34%),
+  radial-gradient(ellipse at 52% 55%,#ed092522 0,transparent 48%),
+  conic-gradient(from 30deg at 50% 50%,transparent,#4b000c55,transparent,#19000888,transparent);
+ filter:blur(28px)!important;animation=bloodPulse 5.5s ease-in-out infinite alternate!important;
+}
+#menu::after{z-index:2!important;opacity:.72!important;background:
+ radial-gradient(ellipse at center,transparent 20%,#0008 100%),
+ repeating-linear-gradient(0deg,#05000318 0 1px,transparent 1px 4px),
+ linear-gradient(180deg,#07000355,transparent 24%,transparent 70%,#050003aa)!important}
+@keyframes bloodPulse{0%{transform:scale(.98);opacity:.62}100%{transform:scale(1.12);opacity:1}}
+.menu-creatures{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden;opacity:.95}
+.menu-creatures svg{width:100%;height:100%;display:block}
+.crawler{transform-box:fill-box;transform-origin:center;animation:crawl 7s ease-in-out infinite alternate}
+.crawler-right{animation-delay:-3.5s;animation-duration:8.5s}
+@keyframes crawl{0%{translate:-12px 9px;scale:.94 1}50%{translate:22px -5px;scale:1.02 .98}100%{translate:45px 4px;scale:1.06 1}}
+.wall-eyes{animation:eyesBlink 4.8s steps(1,end) infinite;opacity:.95}
+@keyframes eyesBlink{0%,42%,46%,100%{opacity:.95}43%,45%{opacity:.08}72%{opacity:.25}74%{opacity:1}}
+.panel{z-index:4!important;position:relative!important;
+ background:linear-gradient(180deg,#7d0718eF,#4a0611f2 52%,#22040af2)!important;
+ border:1px solid #d52a43a8!important;border-radius:2px!important;
+ box-shadow:0 24px 100px #000f,0 0 35px #e0002b35,inset 0 0 55px #ff15331a!important;
+ backdrop-filter:blur(3px) saturate(.8)!important;
+}
+.panel::before{border-color:#ee304255!important}
+#mainPanel{background:linear-gradient(180deg,#8b0a1ceF,#5c0715f2 55%,#30050cf5)!important}
+#mainPanel::after{color:#080104!important;text-shadow:0 0 8px #ff425a88!important}
+.eyebrow{color:#080104!important;text-shadow:0 0 9px #ff334b88!important;font-weight:900!important}
+.logo{color:#080104!important;-webkit-text-stroke:.6px #a92a3a;text-shadow:0 2px 0 #e12b43,0 0 15px #ff173b88,0 8px 24px #170006!important}
+.tag{color:#170208!important;text-shadow:0 1px 0 #f03a4b55!important;font-weight:700}
+.chapter{color:#120207!important;border-color:#ed2a4655!important;font-weight:900}
+.btn{background:linear-gradient(180deg,#c41631,#670817 72%,#30040c)!important;color:#080104!important;
+ border:1px solid #ed4a5c!important;box-shadow:inset 0 1px #ff9aa055,0 7px 24px #000c,0 0 16px #ff173b44!important;
+ text-shadow:0 1px #ff536555!important;font-weight:900!important}
+.btn.secondary{background:linear-gradient(180deg,#600918,#26030a)!important;color:#080104!important;border-color:#a92339!important}
+.btn:hover{border-color:#ff7180!important;box-shadow:0 0 28px #ff173b99!important;filter:brightness(1.25)}
+.hint{color:#170208!important;text-shadow:0 1px #f04a5b44!important;font-weight:700}
+.chapterCard,.settingCard{background:linear-gradient(145deg,#5a0815,#190309)!important;border-color:#a82a3d!important}
+.chapterCard strong,.settingName{color:#f0c6c8!important}
+.settingsTab{background:#23040b!important;color:#e8bfc3!important;border-color:#8d1b2e!important}
+.settingsTab.active{background:#b10e27!important;color:#080104!important;border-color:#fa5066!important}
+@media(max-width:560px){.menu-creatures{opacity:.72}.crawler{animation-duration:9s}#mainPanel{background:linear-gradient(180deg,#85091beF,#510612f5)!important}}
+@media(prefers-reduced-motion:reduce){.crawler,.wall-eyes,#menu::before{animation:none!important}}
+
+</style>
 </head>
 <body>
 <div id="loading">PREPARING THE ESTATE…</div>
 <div id="storyChoice" role="dialog" aria-modal="true" aria-labelledby="choiceTitle"><div class="choicePanel"><div class="choiceEyebrow">THE FORGOTTEN CRYPT · A STORY DECISION</div><h2 id="choiceTitle">WHAT WILL YOU DO?</h2><p>The sarcophagus trembles. A voice beneath the stone whispers your name. Whatever waits inside has not yet seen you.</p><div class="choiceActions"><button class="choiceBtn" id="openSarcophagus"><strong>BREAK THE SEAL</strong>Open the sarcophagus and face whatever is waiting.</button><button class="choiceBtn secondary" id="leaveSarcophagus"><strong>LET IT SLEEP</strong>Leave the lid untouched. Explore the crypt without waking its guardian.</button></div><div class="choiceFoot">YOUR DECISION SHAPES THIS PLAYTHROUGH</div></div></div>
 <div id="scare"><div class="face"><div class="skull"></div><div class="eyes"><i></i><i></i></div><div class="mouth"></div><div class="crack"></div></div></div>
-<div id="menu"><div class="panel menuPage" id="mainPanel"><div class="eyebrow">KAEVORYN STUDIOS PRESENTS</div><h1 class="logo">EXCAPE FROM<br>THE NIGHTMARE FORGE</h1><div class="tag">Run, dreamer, run… the nightmare knows your name.</div><div class="chapter">CHAPTER ONE · THE MANOR GROUNDS</div><div class="actions menuActions"><button class="btn" id="start">ENTER THE ESTATE</button><button class="btn secondary" id="chapterSelect">CHAPTER SELECT</button><button class="btn secondary" id="settings">SETTINGS</button><button class="btn secondary" id="credits">CREDITS</button></div><p class="hint">The gates are open. The manor is waiting. Step into a world where every path leads somewhere it would rather you did not go.</p></div><div class="panel menuPage" id="chapterPanel" hidden><div class="eyebrow">THE NIGHTMARE UNFOLDS</div><h2 class="settingsTitle">CHAPTER SELECT</h2><p class="settingsIntro">Choose where your story begins.</p><div class="chapterGrid"><button class="chapterCard selected" id="chapterOne"><span class="chapterNumber">CHAPTER ONE</span><strong>THE MANOR GROUNDS</strong><span>Available now · Explore the estate and uncover the Forgotten Crypt.</span><em>PLAY CHAPTER</em></button><div class="chapterCard locked"><span class="chapterNumber">CHAPTER TWO</span><strong>THE LIVING FOREST</strong><span>The trees are listening. This chapter is still being forged.</span><em>COMING SOON</em></div></div><div class="actions"><button class="btn secondary" id="backChapters">BACK</button></div></div><div class="panel menuPage settingsPanel" id="settingsPanel" hidden><div class="eyebrow">KAEVORYN STUDIOS · GAME OPTIONS</div><h2 class="settingsTitle">SETTINGS</h2><p class="settingsIntro">Shape the experience before you enter the manor.</p><div class="settingsTabs" role="tablist"><button class="settingsTab active" data-tab="visual">VISUAL</button><button class="settingsTab" data-tab="audio">AUDIO</button><button class="settingsTab" data-tab="controls">CONTROLS</button><button class="settingsTab" data-tab="gameplay">GAMEPLAY</button><button class="settingsTab" data-tab="interface">INTERFACE</button>
+<div id="menu"><div class="menu-creatures" aria-hidden="true">
+<svg viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <filter id="redGlow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <radialGradient id="flesh"><stop stop-color="#3a1018"/><stop offset=".62" stop-color="#10070b"/><stop offset="1" stop-color="#020103"/></radialGradient>
+</defs>
+<g class="crawler crawler-left" fill="url(#flesh)" stroke="#6e1724" stroke-width="3" stroke-linejoin="round">
+ <path d="M-80 640 Q-35 575 40 590 L95 548 148 566 185 532 236 560 270 615 235 670 170 690 95 676 40 704Z"/>
+ <path d="M55 616 Q5 560 -20 520 M75 630 Q28 650 -10 690 M155 630 Q205 585 245 560 M165 655 Q220 680 258 720" fill="none" stroke-width="15" stroke-linecap="round"/>
+ <path d="M55 590 Q25 550 42 520 Q72 492 105 528 L126 570Z"/>
+ <path d="M74 548 L90 536 M111 548 L125 560" fill="none" stroke="#ff3348" stroke-width="8" filter="url(#redGlow)"/>
+ <path d="M80 560 L91 582 104 560" fill="#010103"/>
+</g>
+<g class="crawler crawler-right" fill="url(#flesh)" stroke="#761927" stroke-width="3" stroke-linejoin="round">
+ <path d="M1280 660 Q1220 590 1150 600 L1100 555 1050 575 1010 540 965 570 930 625 965 680 1030 700 1110 680 1170 710Z"/>
+ <path d="M1140 625 Q1195 570 1225 525 M1125 642 Q1175 665 1215 710 M1040 635 Q990 590 950 565 M1035 660 Q980 690 945 730" fill="none" stroke-width="15" stroke-linecap="round"/>
+ <path d="M1140 595 Q1170 550 1150 520 Q1120 492 1088 530 L1070 575Z"/>
+ <path d="M1124 548 L1110 538 M1087 550 L1074 562" fill="none" stroke="#ff3348" stroke-width="8" filter="url(#redGlow)"/>
+ <path d="M1117 562 L1105 584 1092 562" fill="#010103"/>
+</g>
+<g class="wall-eyes" filter="url(#redGlow)" fill="#ff243c"><ellipse cx="300" cy="300" rx="5" ry="10"/><ellipse cx="325" cy="300" rx="5" ry="10"/><ellipse cx="875" cy="245" rx="5" ry="10"/><ellipse cx="900" cy="245" rx="5" ry="10"/></g>
+</svg></div><div class="panel menuPage" id="mainPanel"><div class="eyebrow">KAEVORYN STUDIOS PRESENTS</div><h1 class="logo">EXCAPE FROM<br>THE NIGHTMARE FORGE</h1><div class="tag">Run, dreamer, run… the nightmare knows your name.</div><div class="chapter">CHAPTER ONE · THE MANOR GROUNDS</div><div class="actions menuActions"><button class="btn" id="start">ENTER THE ESTATE</button><button class="btn secondary" id="chapterSelect">CHAPTER SELECT</button><button class="btn secondary" id="settings">SETTINGS</button><button class="btn secondary" id="credits">CREDITS</button></div><p class="hint">The gates are open. The manor is waiting. Step into a world where every path leads somewhere it would rather you did not go.</p></div><div class="panel menuPage" id="chapterPanel" hidden><div class="eyebrow">THE NIGHTMARE UNFOLDS</div><h2 class="settingsTitle">CHAPTER SELECT</h2><p class="settingsIntro">Choose where your story begins.</p><div class="chapterGrid"><button class="chapterCard selected" id="chapterOne"><span class="chapterNumber">CHAPTER ONE</span><strong>THE MANOR GROUNDS</strong><span>Available now · Explore the estate and uncover the Forgotten Crypt.</span><em>PLAY CHAPTER</em></button><div class="chapterCard locked"><span class="chapterNumber">CHAPTER TWO</span><strong>THE LIVING FOREST</strong><span>The trees are listening. This chapter is still being forged.</span><em>COMING SOON</em></div></div><div class="actions"><button class="btn secondary" id="backChapters">BACK</button></div></div><div class="panel menuPage settingsPanel" id="settingsPanel" hidden><div class="eyebrow">KAEVORYN STUDIOS · GAME OPTIONS</div><h2 class="settingsTitle">SETTINGS</h2><p class="settingsIntro">Shape the experience before you enter the manor.</p><div class="settingsTabs" role="tablist"><button class="settingsTab active" data-tab="visual">VISUAL</button><button class="settingsTab" data-tab="audio">AUDIO</button><button class="settingsTab" data-tab="controls">CONTROLS</button><button class="settingsTab" data-tab="gameplay">GAMEPLAY</button><button class="settingsTab" data-tab="interface">INTERFACE</button>
 <label class="settingCard" data-category="visual"><span class="settingName">FLASHLIGHT POWER <output id="flashlightPowerValue">100%</output></span><span class="settingDesc">Tune the beam strength for darker or brighter exploration.</span><input id="flashlightPowerSetting" type="range" min="60" max="140" step="5" value="100"></label>
 <label class="settingCard" data-category="audio"><span class="settingName">SCARE PRESENTATION</span><span class="settingDesc">Choose how intense sudden visual and sound effects feel.</span><select id="scareStyleSetting"><option value="reduced">Reduced</option><option value="standard">Standard</option><option value="intense">Intense</option></select></label>
 <label class="settingCard" data-category="gameplay"><span class="settingName">SCARE FREQUENCY</span><span class="settingDesc">Choose how close apparitions must get before a scare.</span><select id="scareFrequencySetting"><option value="low">Less frequent</option><option value="normal">Normal</option><option value="high">More frequent</option></select></label>
