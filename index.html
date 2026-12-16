@@ -26,6 +26,26 @@ h1 span{display:block;color:#c6a66b;font-style:italic;font-size:.9em}
 .action small{font-size:10px;opacity:.7}
 .warning{text-align:center;color:#a5a8a6;font:9px Arial,sans-serif;letter-spacing:.18em;margin:24px 0 0}
 .subpanel{display:none}.subpanel.active{display:block}
+#creditsPanel{text-align:center;padding:1px 0 0}
+.credits-mark{width:48px;height:48px;margin:0 auto 9px;border:1px solid #c7a66a88;transform:rotate(45deg);display:grid;place-items:center;box-shadow:0 0 28px #c7a66a22}
+.credits-mark span{transform:rotate(-45deg);font-size:25px;color:#e1c58d;text-shadow:0 0 16px #d9b775}
+.credits-overline{font:9px Arial,sans-serif;letter-spacing:.28em;color:#c7a66a;margin:15px 0 8px}
+#creditsPanel .credits-title{font:400 clamp(22px,4vw,29px) Georgia,serif;letter-spacing:.2em;margin:0 0 8px;color:#eee5d2}
+.credits-intro{font:italic 14px Georgia,serif;color:#aeb7b7;margin:0 0 14px}
+.credits-rule{display:flex;align-items:center;gap:12px;color:#c7a66a;font-size:12px;margin:0 auto 14px;max-width:250px}
+.credits-rule:before,.credits-rule:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#a88d5d)}
+.credits-rule:after{transform:scaleX(-1)}
+.credits-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.credit-entry{min-height:82px;padding:12px 8px 10px;border:1px solid #c7a66a38;background:linear-gradient(145deg,#c7a66a12,#10182055);display:flex;flex-direction:column;justify-content:center;gap:5px}
+.credit-role{font:8px Arial,sans-serif;letter-spacing:.2em;color:#c7a66a}
+.credit-name{font:600 12px Georgia,serif;letter-spacing:.08em;color:#eee4d0}
+.credit-note{font:10px/1.35 Arial,sans-serif;color:#aeb7b7}
+.credits-signature{font:italic 13px/1.45 Georgia,serif;color:#d5bd91;margin:15px auto 8px;max-width:370px}
+.credits-copyright{font:8px Arial,sans-serif;letter-spacing:.16em;color:#7f898b;margin:0 0 13px}
+.credits-actions{margin-top:0}
+.credits-actions .action{min-height:44px;justify-content:center;gap:12px;font-size:10px}
+@media(max-height:700px){.credits-mark{width:36px;height:36px;margin-bottom:5px}.credits-mark span{font-size:20px}.credits-overline{margin:9px 0 5px}.credits-intro{margin-bottom:9px}.credits-rule{margin-bottom:9px}.credit-entry{min-height:69px;padding:7px 6px}.credits-signature{margin:9px auto 5px}.credits-copyright{margin-bottom:8px}.credits-actions .action{min-height:38px}}
+
 .subpanel h2{text-align:center;font-weight:400;letter-spacing:.16em;font-size:22px;margin:4px 0 22px}
 .setting{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:13px 0;border-bottom:1px solid #ffffff16;font:12px Arial,sans-serif;color:#d7d9d6}
 .setting input{accent-color:#c7a66a}.setting input[type=range]{width:clamp(88px,25vw,145px)}.setting input[type=checkbox]{width:18px;height:18px}.setting select{background:#151b20;color:#eee;border:1px solid #69747a;padding:7px;max-width:120px}.setting output{min-width:38px;text-align:right;color:var(--gold);font-size:10px}.setting-heading{padding:9px 0 2px;color:var(--gold);font:9px Arial,sans-serif;letter-spacing:.22em}.settings-actions{grid-template-columns:1fr 1fr;margin-top:13px}.settings-actions .action{min-height:42px;padding:0 10px;font-size:10px}.subpanel#settingsPanel h2{margin-bottom:8px}#settingsPanel .setting{padding:8px 0;font-size:11px}.setting-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 0 8px}.setting-tab{min-height:32px;padding:5px 3px;background:#111820;border:1px solid #56616a;color:#bfc8ca;font:9px Arial,sans-serif;letter-spacing:.08em}.setting-tab.active{border-color:var(--gold);background:#9c794733;color:#f1d9a8}.setting-page{display:none}.setting-page.active{display:block}.setting-page .setting{padding:7px 0}.setting-page .setting-heading{padding-top:5px}.setting-page .action{min-height:38px;margin-top:7px;padding:0 10px;font-size:10px}#heartbeatOverlay{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 38%,rgba(110,12,18,.22) 100%)}
@@ -216,9 +236,20 @@ h1 span{display:block;color:#c6a66b;font-style:italic;font-size:.9em}
    <div class="actions settings-actions"><button class="action" id="resetSettings"><span>RESET DEFAULTS</span><small>↺</small></button><button class="action" id="backSettings"><span>BACK</span><small>←</small></button></div>
   </div>
   <div id="creditsPanel" class="subpanel">
-   <h2>THE FORGE</h2><p class="tagline">A nightmare imagined by Kaevoryn Studios.</p>
-   <p class="chapter">CREATE THE IMPOSSIBLE</p>
-   <div class="actions"><button class="action" id="backCredits"><span>BACK</span><small>←</small></button></div>
+   <div class="credits-mark" aria-hidden="true"><span>✧</span></div>
+   <p class="credits-overline">THE NIGHTMARE FORGE · CHAPTER ONE</p>
+   <h2 class="credits-title">THE CREDITS</h2>
+   <p class="credits-intro">Every nightmare begins with a dream.</p>
+   <div class="credits-rule"><span>✦</span></div>
+   <div class="credits-grid">
+    <div class="credit-entry"><span class="credit-role">CREATED BY</span><strong class="credit-name">KAEVORYN STUDIOS</strong><span class="credit-note">Dream the impossible. Make it real.</span></div>
+    <div class="credit-entry"><span class="credit-role">STORY & WORLD</span><strong class="credit-name">THE NIGHTMARE FORGE</strong><span class="credit-note">An original horror world by Kaevoryn Studios.</span></div>
+    <div class="credit-entry"><span class="credit-role">3D EXPERIENCE</span><strong class="credit-name">THREE.JS</strong><span class="credit-note">Powered by Three.js and web technology.</span></div>
+    <div class="credit-entry"><span class="credit-role">SPECIAL THANKS</span><strong class="credit-name">YOU, DREAMER</strong><span class="credit-note">For stepping beyond the garden gates.</span></div>
+   </div>
+   <p class="credits-signature">“Run, dreamer, run… the nightmare knows your name.”</p>
+   <p class="credits-copyright">© 2026 KAEVORYN STUDIOS · ALL RIGHTS RESERVED</p>
+   <div class="actions credits-actions"><button class="action" id="backCredits"><span>RETURN TO THE MENU</span><small>←</small></button></div>
   </div>
   <div id="pausePanel" class="subpanel">
    <h2>THE NIGHTMARE WAITS</h2>
