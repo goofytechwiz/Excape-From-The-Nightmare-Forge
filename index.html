@@ -1326,6 +1326,39 @@
  #menu>.eyeball-comedy,#menu .googly-eye::after{animation:none!important}
 }
 
+
+/* THE LITTLE WATCHERS HAVE LEARNED TO BLINK, GLANCE, AND STARE BACK. */
+#menu .googly-eye{
+ transform-origin:50% 50%;
+ animation:eyeballBlink 5.7s infinite!important;
+}
+#menu .googly-eye:nth-of-type(4){animation-delay:1.35s!important}
+#menu .googly-eye::after{
+ animation:eyeballGaze 6.2s ease-in-out infinite!important;
+}
+#menu .googly-eye:nth-of-type(4)::after{animation-delay:-2.1s!important}
+#menu .eyeball-brow.left{animation:browPeek 5.7s ease-in-out infinite}
+#menu .eyeball-brow.right{animation:browPeek 6.2s ease-in-out infinite reverse}
+@keyframes eyeballBlink{
+ 0%,39%,42%,76%,79%,100%{scale:1 1}
+ 40%,41%,77%,78%{scale:1 .07}
+}
+@keyframes eyeballGaze{
+ 0%,12%{transform:translate(0,0)}
+ 18%,29%{transform:translate(8px,2px)}
+ 36%,49%{transform:translate(-5px,1px)}
+ 56%,72%{transform:translate(1px,-2px)}
+ 78%,91%{transform:translate(0,0)}
+ 96%,100%{transform:translate(0,0)}
+}
+@keyframes browPeek{
+ 0%,34%,48%,100%{translate:0 0;rotate:0deg}
+ 39%,43%{translate:0 -3px;rotate:-5deg}
+}
+@media(prefers-reduced-motion:reduce){
+ #menu .googly-eye,#menu .googly-eye::after,#menu .eyeball-brow{animation:none!important}
+}
+
 </style>
 </head>
 <body>
