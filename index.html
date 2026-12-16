@@ -315,19 +315,16 @@
 @media(max-width:560px){#menu .crawler{filter:drop-shadow(0 0 16px #9b142e)!important}}
 @media(prefers-reduced-motion:reduce){#menu .crawler{animation:none!important}}
 
-/* Visible screen-crawling crimson filaments — deliberately not creature shapes. */
+/* Foreground crawling filaments: deliberately visible over the menu layers. */
 #menu .menu-creatures{display:none!important}
-#menu .screen-crawl{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden;opacity:1}
-#menu .screen-crawl svg{width:100%;height:100%;display:block}
-#menu .crawl-thread{fill:none;stroke:#a20b2b;stroke-width:14;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px #ff1744) drop-shadow(0 0 12px #d00035) drop-shadow(0 0 22px #85001f);stroke-dasharray:42 15;animation:threadCreep 5.5s linear infinite}
-#menu .crawl-thread path:nth-child(even){stroke:#e0183d;stroke-width:10;animation:threadCreepBack 7s linear infinite}
-#menu .crawl-glint{fill:#ff3155;filter:drop-shadow(0 0 8px #ff1744) drop-shadow(0 0 18px #ff1744);animation:glintSkitter 2.4s ease-in-out infinite alternate}
-#menu .crawl-glint circle{r:5px}
-@keyframes threadCreep{from{stroke-dashoffset:0;opacity:.72}to{stroke-dashoffset:-700;opacity:1}}
-@keyframes threadCreepBack{from{stroke-dashoffset:-420;opacity:.65}to{stroke-dashoffset:420;opacity:1}}
-@keyframes glintSkitter{0%{opacity:.35;transform:translate(0,0)}45%{opacity:1}100%{opacity:.55;transform:translate(10px,-8px)}}
-#menu .panel{position:relative;z-index:4}
-@media(max-width:560px){#menu .screen-crawl{opacity:1}#menu .crawl-thread{stroke-width:12}#menu .crawl-thread path:nth-child(even){stroke-width:9}}
+#menu .screen-crawl{position:fixed!important;inset:0!important;z-index:30!important;display:block!important;pointer-events:none!important;overflow:hidden!important;opacity:1!important;mix-blend-mode:screen}
+#menu .screen-crawl svg{position:absolute;inset:0;width:100%!important;height:100%!important;display:block!important;overflow:visible}
+#menu .crawl-thread{animation:threadCreep 4s linear infinite}
+#menu .crawl-thread path:nth-child(even){animation:threadCreepBack 5s linear infinite}
+#menu .crawl-glint{animation:glintSkitter 1.8s ease-in-out infinite alternate}
+@keyframes threadCreep{from{stroke-dashoffset:0;opacity:.85}to{stroke-dashoffset:-850;opacity:1}}
+@keyframes threadCreepBack{from{stroke-dashoffset:-500;opacity:.8}to{stroke-dashoffset:500;opacity:1}}
+@keyframes glintSkitter{0%{opacity:.45;transform:translate(0,0)}50%{opacity:1}100%{opacity:.65;transform:translate(12px,-9px)}}
 @media(prefers-reduced-motion:reduce){#menu .crawl-thread,#menu .crawl-thread path:nth-child(even),#menu .crawl-glint{animation:none!important}}
 </style>
 </head>
@@ -337,7 +334,7 @@
 <div id="scare"><div class="face"><div class="skull"></div><div class="eyes"><i></i><i></i></div><div class="mouth"></div><div class="crack"></div></div></div>
 <div id="menu"><div class="screen-crawl" aria-hidden="true">
 <svg viewBox="0 0 1200 760" preserveAspectRatio="none">
- <g class="crawl-thread">
+ <g class="crawl-thread" style="fill:none;stroke:#ff1744;stroke-width:16;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 8px #ff1744) drop-shadow(0 0 20px #e00035);stroke-dasharray:42 15">
   <path d="M-20 610 C90 580 75 510 150 485 S205 410 275 430 S350 390 385 325 S455 300 470 245"/>
   <path d="M1220 555 C1110 540 1135 470 1060 450 S1015 380 940 400 S865 350 845 285 S780 260 760 205"/>
   <path d="M0 185 C95 210 110 260 170 250 S230 290 250 335"/>
@@ -345,10 +342,10 @@
   <path d="M410 780 C430 700 485 690 500 630 S550 580 575 540"/>
   <path d="M800 780 C775 700 730 680 720 620 S675 570 650 525"/>
  </g>
- <g class="crawl-glint">
-  <circle cx="150" cy="485" r="3"/><circle cx="275" cy="430" r="2.5"/><circle cx="1060" cy="450" r="3"/>
-  <circle cx="940" cy="400" r="2.5"/><circle cx="250" cy="335" r="2"/><circle cx="950" cy="330" r="2"/>
-  <circle cx="575" cy="540" r="2.5"/><circle cx="650" cy="525" r="2.5"/>
+ <g class="crawl-glint" style="fill:#fff0f3;filter:drop-shadow(0 0 10px #ff1744) drop-shadow(0 0 22px #ff1744)">
+  <circle cx="150" cy="485" r="6"/><circle cx="275" cy="430" r="5"/><circle cx="1060" cy="450" r="6"/>
+  <circle cx="940" cy="400" r="5"/><circle cx="250" cy="335" r="5"/><circle cx="950" cy="330" r="5"/>
+  <circle cx="575" cy="540" r="6"/><circle cx="650" cy="525" r="6"/>
  </g>
 </svg></div><div class="panel menuPage" id="mainPanel"><div class="eyebrow">KAEVORYN STUDIOS PRESENTS</div><h1 class="logo">EXCAPE FROM<br>THE NIGHTMARE FORGE</h1><div class="tag">Run, dreamer, run… the nightmare knows your name.</div><div class="chapter">CHAPTER ONE · THE MANOR GROUNDS</div><div class="actions menuActions"><button class="btn" id="start">ENTER THE ESTATE</button><button class="btn secondary" id="chapterSelect">CHAPTER SELECT</button><button class="btn secondary" id="settings">SETTINGS</button><button class="btn secondary" id="credits">CREDITS</button></div><p class="hint">The gates are open. The manor is waiting. Step into a world where every path leads somewhere it would rather you did not go.</p></div><div class="panel menuPage" id="chapterPanel" hidden><div class="eyebrow">THE NIGHTMARE UNFOLDS</div><h2 class="settingsTitle">CHAPTER SELECT</h2><p class="settingsIntro">Choose where your story begins.</p><div class="chapterGrid"><button class="chapterCard selected" id="chapterOne"><span class="chapterNumber">CHAPTER ONE</span><strong>THE MANOR GROUNDS</strong><span>Available now · Explore the estate and uncover the Forgotten Crypt.</span><em>PLAY CHAPTER</em></button><div class="chapterCard locked"><span class="chapterNumber">CHAPTER TWO</span><strong>THE LIVING FOREST</strong><span>The trees are listening. This chapter is still being forged.</span><em>COMING SOON</em></div></div><div class="actions"><button class="btn secondary" id="backChapters">BACK</button></div></div><div class="panel menuPage settingsPanel" id="settingsPanel" hidden><div class="eyebrow">KAEVORYN STUDIOS · GAME OPTIONS</div><h2 class="settingsTitle">SETTINGS</h2><p class="settingsIntro">Shape the experience before you enter the manor.</p><div class="settingsTabs" role="tablist"><button class="settingsTab active" data-tab="visual">VISUAL</button><button class="settingsTab" data-tab="audio">AUDIO</button><button class="settingsTab" data-tab="controls">CONTROLS</button><button class="settingsTab" data-tab="gameplay">GAMEPLAY</button><button class="settingsTab" data-tab="interface">INTERFACE</button>
 <label class="settingCard" data-category="visual"><span class="settingName">FLASHLIGHT POWER <output id="flashlightPowerValue">100%</output></span><span class="settingDesc">Tune the beam strength for darker or brighter exploration.</span><input id="flashlightPowerSetting" type="range" min="60" max="140" step="5" value="100"></label>
