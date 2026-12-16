@@ -348,13 +348,49 @@
 @keyframes nightmareGlints{from{opacity:.35}to{opacity:1}}
 @media(max-width:560px){#menu .crawl-thread{stroke-width:13px!important}#menu .crawl-thread path:nth-child(even){stroke-width:10px!important}}
 @media(prefers-reduced-motion:reduce){#menu .crawl-thread,#menu .crawl-thread path:nth-child(even),#menu .crawl-glint{animation:none!important}}
+
+/* THE NIGHTMARE'S UNINVITED GOOGLY EYEBALLS */
+#menu .eyeball-comedy{
+ position:absolute;z-index:31;left:clamp(14px,5vw,70px);bottom:clamp(18px,6vh,58px);
+ display:flex;align-items:flex-end;gap:9px;padding:12px 15px 7px;
+ pointer-events:none;filter:drop-shadow(0 0 12px #d21d36aa);
+ animation:eyeballBob 3.8s ease-in-out infinite;
+}
+#menu .googly-eye{
+ position:relative;width:clamp(30px,4vw,43px);height:clamp(38px,5vw,52px);
+ border-radius:50%;background:radial-gradient(ellipse at 38% 30%,#fff 0 35%,#e6dfd8 68%,#9b9290 100%);
+ border:2px solid #24171b;box-shadow:inset 0 -5px 7px #51474a66,0 3px 7px #000b;
+ overflow:hidden;
+}
+#menu .googly-eye::after{
+ content:"";position:absolute;width:13px;height:16px;left:11px;top:15px;border-radius:50%;
+ background:radial-gradient(circle at 35% 30%,#777 0 10%,#17151b 35%,#020205 72%);
+ box-shadow:2px 1px 0 #fff8;animation:eyeLook 4.6s ease-in-out infinite alternate;
+}
+#menu .googly-eye:nth-child(2){height:clamp(34px,4.5vw,47px);transform:rotate(7deg)}
+#menu .googly-eye:nth-child(2)::after{animation-delay:-1.7s}
+#menu .eyeball-brow{
+ position:absolute;z-index:2;top:0;width:37px;height:10px;border-top:6px solid #24151a;
+ border-radius:60% 60% 0 0;filter:drop-shadow(0 2px 1px #000);
+}
+#menu .eyeball-brow.left{left:11px;transform:rotate(-13deg)}
+#menu .eyeball-brow.right{left:58px;top:-3px;width:34px;transform:rotate(12deg)}
+@keyframes eyeballBob{0%,100%{translate:0 0;rotate:-2deg}50%{translate:4px -8px;rotate:2deg}}
+@keyframes eyeLook{0%,25%{transform:translate(0,0)}45%,65%{transform:translate(8px,2px)}82%,100%{transform:translate(-3px,-2px)}}
+@media(max-width:560px){
+ #menu .eyeball-comedy{left:8px;bottom:8px;gap:6px;padding:10px 10px 5px}
+ #menu .eyeball-brow.left{left:7px}
+ #menu .eyeball-brow.right{left:47px}
+ #menu .googly-eye::after{left:8px;top:12px;width:11px;height:14px}
+}
+@media(prefers-reduced-motion:reduce){#menu .eyeball-comedy,#menu .googly-eye::after{animation:none!important}}
 </style>
 </head>
 <body>
 <div id="loading">PREPARING THE ESTATE…</div>
 <div id="storyChoice" role="dialog" aria-modal="true" aria-labelledby="choiceTitle"><div class="choicePanel"><div class="choiceEyebrow">THE FORGOTTEN CRYPT · A STORY DECISION</div><h2 id="choiceTitle">WHAT WILL YOU DO?</h2><p>The sarcophagus trembles. A voice beneath the stone whispers your name. Whatever waits inside has not yet seen you.</p><div class="choiceActions"><button class="choiceBtn" id="openSarcophagus"><strong>BREAK THE SEAL</strong>Open the sarcophagus and face whatever is waiting.</button><button class="choiceBtn secondary" id="leaveSarcophagus"><strong>LET IT SLEEP</strong>Leave the lid untouched. Explore the crypt without waking its guardian.</button></div><div class="choiceFoot">YOUR DECISION SHAPES THIS PLAYTHROUGH</div></div></div>
 <div id="scare"><div class="face"><div class="skull"></div><div class="eyes"><i></i><i></i></div><div class="mouth"></div><div class="crack"></div></div></div>
-<div id="menu"><div class="screen-crawl" aria-hidden="true">
+<div id="menu"><div class="eyeball-comedy" aria-hidden="true"><span class="eyeball-brow left"></span><span class="eyeball-brow right"></span><span class="googly-eye"></span><span class="googly-eye"></span></div><div class="screen-crawl" aria-hidden="true">
 <svg viewBox="0 0 1200 760" preserveAspectRatio="none">
  <g class="crawl-thread" style="fill:none;stroke:#ff1744;stroke-width:16;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 8px #ff1744) drop-shadow(0 0 20px #e00035);stroke-dasharray:42 15">
   <path d="M-20 610 C90 580 75 510 150 485 S205 410 275 430 S350 390 385 325 S455 300 470 245"/>
