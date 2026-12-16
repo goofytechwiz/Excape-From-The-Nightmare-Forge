@@ -304,10 +304,8 @@ doorPrompt.addEventListener('click',toggleManorDoor);
 // The entrance hall continues beyond the threshold
 const hallFloor=new THREE.Mesh(new THREE.PlaneGeometry(6,22),mat(0x242321));hallFloor.rotation.x=-Math.PI/2;hallFloor.position.set(0,-.035,-41);scene.add(hallFloor);
 // Hall walls leave one real doorway into the west study.
-for(const z of [-34.65,-42.75,-49.1]){
- const len=z===-34.65?9.3:z===-42.75?3.9:5.8;
- addBox(-3.15,2.4,z,.35,4.8,len,dark);
-}
+addBox(-3.15,2.4,-35.005,.35,4.8,10.01,dark);
+addBox(-3.15,2.4,-45.295,.35,4.8,13.41,dark);
 addBox(3.15,2.4,-41,.35,4.8,22,dark);
 // The west study: a walk-in room beyond the portrait gallery.
 const studyFloor=new THREE.Mesh(new THREE.PlaneGeometry(5.1,6.4),mat(0x211d19));
