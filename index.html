@@ -1274,6 +1274,58 @@
 @media(prefers-reduced-motion:reduce){
  #menu .menu-candle i,#menu .menu-candle b,#menu .candle-atmosphere{animation:none!important}
 }
+
+/* THE MANOR'S NOSY LITTLE WATCHERS — make the googly eyes unmistakably visible. */
+#menu>.eyeball-comedy{
+ display:flex!important;
+ position:fixed!important;
+ z-index:20!important;
+ left:clamp(14px,3vw,42px)!important;
+ bottom:clamp(14px,2.5vh,28px)!important;
+ align-items:flex-end!important;
+ gap:12px!important;
+ padding:18px 14px 8px!important;
+ visibility:visible!important;
+ opacity:1!important;
+ pointer-events:none!important;
+ filter:drop-shadow(0 0 12px #d21d36cc)!important;
+ animation:eyeballBob 3.1s ease-in-out infinite!important;
+}
+#menu .googly-eye{
+ display:block!important;
+ width:clamp(38px,4.5vw,54px)!important;
+ height:clamp(47px,5.4vw,62px)!important;
+ border:3px solid #241116!important;
+ background:radial-gradient(ellipse at 38% 26%,#fff 0 34%,#e8e2dc 67%,#aaa09c 100%)!important;
+ box-shadow:inset 0 -6px 8px #51474a66,0 4px 10px #000d,0 0 15px #f2d5c855!important;
+ overflow:hidden!important;
+}
+#menu .googly-eye::after{
+ width:15px!important;height:19px!important;left:12px!important;top:16px!important;
+ background:radial-gradient(circle at 35% 30%,#777 0 8%,#17151b 34%,#020205 72%)!important;
+ animation:eyeLook 2.8s ease-in-out infinite alternate!important;
+}
+#menu .googly-eye:nth-of-type(4){height:clamp(42px,5vw,56px)!important;transform:rotate(8deg)!important}
+#menu .eyeball-brow{
+ display:block!important;z-index:3!important;top:1px!important;
+ width:43px!important;height:13px!important;
+ border-top:8px solid #211015!important;
+ border-radius:65% 65% 0 0!important;
+ filter:drop-shadow(0 2px 2px #000)!important;
+}
+#menu .eyeball-brow.left{left:8px!important;transform:rotate(-17deg)!important}
+#menu .eyeball-brow.right{left:65px!important;top:-2px!important;width:40px!important;transform:rotate(17deg)!important}
+@media(max-width:560px){
+ #menu>.eyeball-comedy{left:7px!important;bottom:7px!important;gap:7px!important;padding:15px 8px 5px!important}
+ #menu .googly-eye{width:34px!important;height:43px!important;border-width:2px!important}
+ #menu .googly-eye::after{width:11px!important;height:14px!important;left:10px!important;top:13px!important}
+ #menu .eyeball-brow.left{left:5px!important;width:32px!important;border-top-width:6px!important}
+ #menu .eyeball-brow.right{left:43px!important;width:31px!important;border-top-width:6px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #menu>.eyeball-comedy,#menu .googly-eye::after{animation:none!important}
+}
+
 </style>
 </head>
 <body>
