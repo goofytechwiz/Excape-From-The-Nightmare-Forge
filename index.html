@@ -1538,6 +1538,25 @@
   #menu .googly-eye::after{transition:none!important}
 }
 
+
+/* Visibility correction: watcher markup sits inside the menu backdrop wrapper,
+   so target it by descendant rather than assuming it is a direct child. */
+#menu .eyeball-comedy{
+ display:flex!important;
+ visibility:visible!important;
+ opacity:1!important;
+ position:fixed!important;
+ z-index:100!important;
+ left:clamp(12px,3vw,42px)!important;
+ bottom:clamp(12px,2.5vh,28px)!important;
+ pointer-events:none!important;
+}
+#menu .eyeball-comedy .googly-eye{
+ display:block!important;
+ visibility:visible!important;
+ opacity:1!important;
+}
+
 </style>
 </head>
 <body>
