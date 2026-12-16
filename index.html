@@ -384,13 +384,43 @@
  #menu .googly-eye::after{left:8px;top:12px;width:11px;height:14px}
 }
 @media(prefers-reduced-motion:reduce){#menu .eyeball-comedy,#menu .googly-eye::after{animation:none!important}}
+
+/* HAUNTED MANOR MENU ATMOSPHERE: floating candles and living light. */
+#menu .floating-candles{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+#menu .menu-candle{position:absolute;width:13px;height:clamp(34px,5vh,49px);border-radius:3px 3px 2px 2px;
+ background:linear-gradient(90deg,#625044 0%,#e4d2ad 23%,#fff0cf 48%,#8e7460 100%);
+ box-shadow:inset 0 2px 3px #fff9,0 7px 16px #000b,0 0 22px #ffbd6255;
+ animation:candleDrift 7s ease-in-out infinite}
+#menu .menu-candle::before{content:"";position:absolute;left:2px;right:2px;top:-3px;height:6px;border-radius:50%;background:#f8e7c5;box-shadow:0 0 9px #ffd68a}
+#menu .menu-candle i{position:absolute;left:50%;top:-19px;width:9px;height:21px;transform:translateX(-50%);
+ background:radial-gradient(ellipse at 50% 75%,#fffbd7 0 13%,#ffe49a 30%,#ff9d42 58%,#e64c25 76%,transparent 100%);
+ border-radius:50% 50% 45% 45%;filter:drop-shadow(0 0 7px #ffb84d) drop-shadow(0 0 18px #ff8a32);
+ transform-origin:50% 90%;animation:flameDance .19s steps(2,end) infinite alternate}
+#menu .menu-candle b{position:absolute;left:50%;top:-34px;width:42px;height:42px;transform:translateX(-50%);border-radius:50%;
+ background:radial-gradient(circle,#ffcf7540 0 10%,#ff9c3020 38%,transparent 72%);filter:blur(5px);animation:glowFlutter .23s ease-in-out infinite alternate}
+#menu .c1{left:8%;top:19%;animation-delay:-1s}.c2{left:23%;top:68%;transform:scale(.78);animation-delay:-4s}
+#menu .c3{right:10%;top:22%;animation-delay:-2.5s}.c4{right:25%;top:70%;transform:scale(.82);animation-delay:-5s}
+#menu .c5{left:49%;top:8%;transform:scale(.72);animation-delay:-3s}.c6{right:45%;bottom:8%;transform:scale(.68);animation-delay:-1.8s}
+#menu .candle-atmosphere{position:fixed;inset:0;z-index:3;pointer-events:none;
+ background:radial-gradient(ellipse at 8% 22%,#ffb34b12,transparent 22%),radial-gradient(ellipse at 91% 24%,#ffb34b10,transparent 24%);
+ animation:manorFlicker 3.7s steps(1,end) infinite}
+@keyframes candleDrift{0%,100%{margin-top:0}50%{margin-top:-17px}}
+@keyframes flameDance{0%{scale:1 .9;rotate:-4deg;opacity:.88}100%{scale:.82 1.12;rotate:5deg;opacity:1}}
+@keyframes glowFlutter{from{opacity:.48;scale:.85}to{opacity:.95;scale:1.16}}
+@keyframes manorFlicker{0%,17%,21%,49%,53%,78%,100%{opacity:.55}19%,51%,80%{opacity:1}20%,52%{opacity:.3}}
+@media(max-width:560px){#menu .menu-candle{width:10px}#menu .c1{left:5%;top:14%}#menu .c2{left:7%;top:72%}#menu .c3{right:5%;top:14%}#menu .c4{right:7%;top:72%}#menu .c5{left:47%;top:5%}#menu .c6{right:44%;bottom:5%}}
+@media(prefers-reduced-motion:reduce){#menu .menu-candle,#menu .menu-candle i,#menu .menu-candle b,#menu .candle-atmosphere{animation:none!important}}
 </style>
 </head>
 <body>
 <div id="loading">PREPARING THE ESTATE…</div>
 <div id="storyChoice" role="dialog" aria-modal="true" aria-labelledby="choiceTitle"><div class="choicePanel"><div class="choiceEyebrow">THE FORGOTTEN CRYPT · A STORY DECISION</div><h2 id="choiceTitle">WHAT WILL YOU DO?</h2><p>The sarcophagus trembles. A voice beneath the stone whispers your name. Whatever waits inside has not yet seen you.</p><div class="choiceActions"><button class="choiceBtn" id="openSarcophagus"><strong>BREAK THE SEAL</strong>Open the sarcophagus and face whatever is waiting.</button><button class="choiceBtn secondary" id="leaveSarcophagus"><strong>LET IT SLEEP</strong>Leave the lid untouched. Explore the crypt without waking its guardian.</button></div><div class="choiceFoot">YOUR DECISION SHAPES THIS PLAYTHROUGH</div></div></div>
 <div id="scare"><div class="face"><div class="skull"></div><div class="eyes"><i></i><i></i></div><div class="mouth"></div><div class="crack"></div></div></div>
-<div id="menu"><div class="eyeball-comedy" aria-hidden="true"><span class="eyeball-brow left"></span><span class="eyeball-brow right"></span><span class="googly-eye"></span><span class="googly-eye"></span></div><div class="screen-crawl" aria-hidden="true">
+<div id="menu"><div class="floating-candles" aria-hidden="true">
+ <div class="menu-candle c1"><i></i><b></b></div><div class="menu-candle c2"><i></i><b></b></div>
+ <div class="menu-candle c3"><i></i><b></b></div><div class="menu-candle c4"><i></i><b></b></div>
+ <div class="menu-candle c5"><i></i><b></b></div><div class="menu-candle c6"><i></i><b></b></div>
+</div><div class="candle-atmosphere" aria-hidden="true"></div><div class="eyeball-comedy" aria-hidden="true"><span class="eyeball-brow left"></span><span class="eyeball-brow right"></span><span class="googly-eye"></span><span class="googly-eye"></span></div><div class="screen-crawl" aria-hidden="true">
 <svg viewBox="0 0 1200 760" preserveAspectRatio="none">
  <g class="crawl-thread" style="fill:none;stroke:#ff1744;stroke-width:16;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 8px #ff1744) drop-shadow(0 0 20px #e00035);stroke-dasharray:42 15">
   <path d="M-20 610 C90 580 75 510 150 485 S205 410 275 430 S350 390 385 325 S455 300 470 245"/>
