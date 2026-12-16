@@ -1725,9 +1725,24 @@ const watcherShoulders=new THREE.Mesh(new THREE.SphereGeometry(.57,12,9),watcher
 const watcherHead=new THREE.Mesh(new THREE.SphereGeometry(.34,14,12),watcherBlack);watcherHead.position.set(0,2.82,0);watcher.add(watcherHead);
 function watcherLimb(a,b,r){const start=new THREE.Vector3(...a),end=new THREE.Vector3(...b),delta=end.clone().sub(start);const limb=new THREE.Mesh(new THREE.CylinderGeometry(r*.72,r,delta.length(),8),watcherBlack);limb.position.copy(start).add(end).multiplyScalar(.5);limb.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());watcher.add(limb)}
 watcherLimb([-.42,2.35,0],[-.7,1.35,.05],.17);watcherLimb([.42,2.35,0],[.7,1.35,.05],.17);
-const watcherEyes=new THREE.MeshBasicMaterial({color:0xe8fbff,emissive:0xb4eaff,emissiveIntensity:3.2});
-const watcherEyeMeshes=[];
-for(const x of [-.13,.13]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.052,10,8),watcherEyes);eye.position.set(x,2.86,-.305);watcher.add(eye);watcherEyeMeshes.push(eye)}
+// Deep-set eyes: damp ivory sclera, ember-amber irises, narrow pupils and wet highlights.
+const watcherSclera=new THREE.MeshStandardMaterial({color:0xd8d0c5,roughness:.28,emissive:0x24100c,emissiveIntensity:.22});
+const watcherSocket=new THREE.MeshStandardMaterial({color:0x020305,roughness:1});
+const watcherIrisMat=new THREE.MeshStandardMaterial({color:0x9b4b18,roughness:.24,metalness:.08,emissive:0x4b1707,emissiveIntensity:1.15});
+const watcherPupilMat=new THREE.MeshBasicMaterial({color:0x020103});
+const watcherGlintMat=new THREE.MeshBasicMaterial({color:0xfff1d5});
+const watcherEyeMeshes=[],watcherGazeGroups=[];
+for(const x of [-.13,.13]){
+ const eyeGroup=new THREE.Group();eyeGroup.position.set(x,2.86,-.31);watcher.add(eyeGroup);
+ const socket=new THREE.Mesh(new THREE.SphereGeometry(.087,14,10),watcherSocket);socket.scale.set(1,.78,.55);socket.position.z=.012;eyeGroup.add(socket);
+ const eye=new THREE.Mesh(new THREE.SphereGeometry(.071,16,12),watcherSclera);eye.scale.set(1,.82,.72);eyeGroup.add(eye);watcherEyeMeshes.push(eyeGroup);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(.071,.012,7,20),watcherBlack);rim.scale.set(1,.82,1);rim.position.z=-.027;eyeGroup.add(rim);
+ const gaze=new THREE.Group();gaze.position.set(0,0,-.049);eyeGroup.add(gaze);
+ const iris=new THREE.Mesh(new THREE.SphereGeometry(.039,14,10),watcherIrisMat);iris.scale.set(1,1,.42);iris.position.z=-.004;gaze.add(iris);
+ const pupil=new THREE.Mesh(new THREE.SphereGeometry(.019,12,10),watcherPupilMat);pupil.scale.set(.78,1,.5);pupil.position.z=-.019;gaze.add(pupil);
+ const glint=new THREE.Mesh(new THREE.SphereGeometry(.008,8,8),watcherGlintMat);glint.position.set(-.012,.014,-.03);gaze.add(glint);
+ watcherGazeGroups.push({gaze,phase:x*13});
+}
 const watcherBacklight=new THREE.PointLight(0x9ab9c9,1.15,7);watcherBacklight.position.set(4.1,2.6,-9.4);scene.add(watcherBacklight);
 const watcherHome=new THREE.Vector3(4.1,0,-8.5);
 let watcherAwake=false,watcherScareDone=false;
@@ -2074,7 +2089,9 @@ if(watcherAwake&&!paused&&gameOptions.threat!=='observer'){
   watcherHead.rotation.z=(watched?-.34:.12)+Math.sin(now*.0011)*.055;
   watcherHead.rotation.x=Math.sin(now*.0017)*.045;
   watcherBacklight.intensity=watched?.28:2.1+Math.sin(now*.003)*.35;
-  for(const eye of watcherEyeMeshes)eye.visible=Math.sin(now*.0022+(eye.position.x>0?1:0))>-.78;
+  for(let i=0;i<watcherEyeMeshes.length;i++)watcherEyeMeshes[i].visible=Math.sin(now*.0022+i)>-.78;
+   // Irises make tiny searching movements while the hood keeps its attention on the player.
+   for(const item of watcherGazeGroups){item.gaze.position.x=Math.sin(now*.00115+item.phase)*.009;item.gaze.position.y=Math.sin(now*.0017+item.phase)*.006;}
   const scareRange=(gameOptions.threat==='hunter'?3.1:2.5)*(gameOptions.scareFrequency==='low'?.7:gameOptions.scareFrequency==='high'?1.25:1);
   if(watcherDistance<scareRange&&!watcherScareDone&&scareCooldown<=0&&scareCount<4){
     watcherScareDone=true;
