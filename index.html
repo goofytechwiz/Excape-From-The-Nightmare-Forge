@@ -386,7 +386,7 @@
 @media(prefers-reduced-motion:reduce){#menu .eyeball-comedy,#menu .googly-eye::after{animation:none!important}}
 
 /* HAUNTED MANOR MENU ATMOSPHERE: floating candles and living light. */
-#menu .floating-candles{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+#menu .floating-candles{position:fixed;inset:0;z-index:8!important;pointer-events:none;overflow:hidden}
 #menu .menu-candle{position:absolute;width:13px;height:clamp(34px,5vh,49px);border-radius:3px 3px 2px 2px;
  background:linear-gradient(90deg,#625044 0%,#e4d2ad 23%,#fff0cf 48%,#8e7460 100%);
  box-shadow:inset 0 2px 3px #fff9,0 7px 16px #000b,0 0 22px #ffbd6255;
@@ -726,7 +726,7 @@
 
 
 /* NEW MENU ATMOSPHERE: drifting ash and low ground mist, kept behind the title panel. */
-#menu .menu-embers{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+#menu .menu-embers{position:fixed;inset:0;z-index:8!important;pointer-events:none;overflow:hidden}
 #menu .menu-embers i{position:absolute;left:var(--x);top:110%;width:var(--size);height:var(--size);border-radius:50%;background:var(--ember);box-shadow:0 0 7px 2px var(--ember);opacity:0;animation:ashRise var(--duration) linear var(--delay) infinite}
 #menu .menu-embers i:nth-child(1){--x:5%;--size:3px;--ember:#c76b43;--duration:13s;--delay:-8s}
 #menu .menu-embers i:nth-child(2){--x:12%;--size:2px;--ember:#d4b17a;--duration:17s;--delay:-3s}
@@ -747,7 +747,7 @@
 #menu .menu-embers i:nth-child(17){--x:72%;--size:2px;--ember:#b84742;--duration:23s;--delay:-19s}
 #menu .menu-embers i:nth-child(18){--x:91%;--size:2px;--ember:#d3a56f;--duration:20s;--delay:-17s}
 @keyframes ashRise{0%{transform:translate3d(0,0,0) scale(.5);opacity:0}12%{opacity:.72}55%{transform:translate3d(22px,-55vh,0) scale(1);opacity:.48}100%{transform:translate3d(-16px,-115vh,0) scale(.35);opacity:0}}
-#menu .ground-mist{position:fixed;left:-10%;right:-10%;bottom:-4%;height:24vh;z-index:3;pointer-events:none;overflow:hidden;filter:blur(15px);opacity:.34}
+#menu .ground-mist{position:fixed;left:-10%;right:-10%;bottom:-4%;height:24vh;z-index:8!important;pointer-events:none;overflow:hidden;filter:blur(15px);opacity:.48}
 #menu .ground-mist i{position:absolute;bottom:0;width:62vw;height:65%;border-radius:50%;background:radial-gradient(ellipse,#b7a4a333 0, #88727b18 42%,transparent 72%);animation:mistSlide 19s ease-in-out infinite alternate}
 #menu .ground-mist i:nth-child(1){left:-8%;animation-delay:-7s}
 #menu .ground-mist i:nth-child(2){left:34%;width:72vw;animation-duration:24s}
