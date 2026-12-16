@@ -352,7 +352,7 @@ function syncSettings(){ $('qualitySetting').value=gameOptions.quality;$('sensit
 let settingsReturn='mainPanel';
 function showMenuPage(id){for(const page of ['mainPanel','chapterPanel','settingsPanel','creditsPanel','pausePanel'])$(page).hidden=page!==id;}
 function showSettings(from){settingsReturn=from;showMenuPage('settingsPanel');syncSettings();$('menu').style.display='grid';$('hud').style.display='none';}
-function start(){paused=false;$('menu').style.display='none';$('hud').style.display='block';say('Find the brass key near the fountain.')}
+
 $('start').addEventListener('click',start);
 $('chapterSelect').addEventListener('click',()=>showMenuPage('chapterPanel'));
 $('chapterOne').addEventListener('click',start);
