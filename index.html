@@ -70,7 +70,7 @@ h1 span{display:block;color:#c6a66b;font-style:italic;font-size:.9em}
   <div id="settingsPanel" class="subpanel">
    <h2>SETTINGS</h2>
    <div class="setting-tabs" role="group" aria-label="Settings categories">
-    <button class="setting-tab active" data-page="controlsPage">CONTROLS</button><button class="setting-tab" data-page="displayPage">DISPLAY</button><button class="setting-tab" data-page="atmospherePage">ATMOSPHERE</button><button class="setting-tab" data-page="gameplayPage">GAMEPLAY</button><button class="setting-tab" data-page="accessPage">ACCESSIBILITY</button><button class="setting-tab" data-page="playerPage">PLAYER</button><button class="setting-tab" data-page="effectsPage">EFFECTS</button>
+    <button class="setting-tab active" data-page="controlsPage">CONTROLS</button><button class="setting-tab" data-page="displayPage">DISPLAY</button><button class="setting-tab" data-page="atmospherePage">ATMOSPHERE</button><button class="setting-tab" data-page="gameplayPage">GAMEPLAY</button><button class="setting-tab" data-page="accessPage">ACCESSIBILITY</button><button class="setting-tab" data-page="playerPage">PLAYER</button><button class="setting-tab" data-page="effectsPage">EFFECTS</button><button class="setting-tab" data-page="cameraPage">CAMERA</button><button class="setting-tab" data-page="interfacePage">INTERFACE</button><button class="setting-tab" data-page="worldPage">WORLD</button>
    </div>
    <div class="setting-page active" id="controlsPage">
     <div class="setting-heading">MOVEMENT & LOOK</div>
@@ -121,6 +121,31 @@ h1 span{display:block;color:#c6a66b;font-style:italic;font-size:.9em}
     <label class="setting">Night color <select id="nightColor"><option value="default" selected>Midnight blue</option><option value="green">Haunted green</option><option value="red">Blood moon</option><option value="black">Near black</option></select></label>
     <label class="setting">Lantern flicker <input id="flickerSetting" type="checkbox" checked></label>
     <p class="setting-note">Effects can be reduced for smoother performance on mobile devices.</p>
+   </div>
+   <div class="setting-page" id="cameraPage">
+    <div class="setting-heading">FIRST-PERSON VIEW</div>
+    <label class="setting">Player eye height <input id="eyeHeight" type="range" min="140" max="200" value="170"><output id="eyeHeightValue">170 cm</output></label>
+    <label class="setting">Look sensitivity <input id="cameraSensitivity" type="range" min="40" max="200" value="100"><output id="cameraSensitivityValue">100%</output></label>
+    <label class="setting">Camera bob <input id="cameraBob" type="checkbox" checked></label>
+    <label class="setting">Camera bob strength <input id="bobStrength" type="range" min="0" max="100" value="35"><output id="bobStrengthValue">35%</output></label>
+    <p class="setting-note">Adjust your first-person view and movement feel.</p>
+   </div>
+   <div class="setting-page" id="interfacePage">
+    <div class="setting-heading">ON-SCREEN DISPLAY</div>
+    <label class="setting">HUD opacity <input id="hudOpacity" type="range" min="25" max="100" value="100"><output id="hudOpacityValue">100%</output></label>
+    <label class="setting">Crosshair size <input id="crosshairSize" type="range" min="2" max="14" value="5"><output id="crosshairSizeValue">5 px</output></label>
+    <label class="setting">Touch look hint <input id="touchHint" type="checkbox" checked></label>
+    <label class="setting">Torch button <input id="torchButtonVisible" type="checkbox" checked></label>
+    <label class="setting">Pause button <input id="pauseButtonVisible" type="checkbox" checked></label>
+    <p class="setting-note">Choose how much information appears while exploring.</p>
+   </div>
+   <div class="setting-page" id="worldPage">
+    <div class="setting-heading">WORLD BEHAVIOUR</div>
+    <label class="setting">Apparition drift speed <input id="ghostSpeed" type="range" min="0" max="200" value="100"><output id="ghostSpeedValue">100%</output></label>
+    <label class="setting">Fog color <select id="fogColor"><option value="blue" selected>Cold blue</option><option value="green">Moss green</option><option value="grey">Ash grey</option><option value="black">Deep black</option></select></label>
+    <label class="setting">Fog thickness <input id="worldFog" type="range" min="0" max="50" value="21"><output id="worldFogValue">21</output></label>
+    <label class="setting">Moon visibility <input id="moonVisible" type="checkbox" checked></label>
+    <p class="setting-note">Shape the atmosphere and the way the grounds feel at night.</p>
    </div>
    <div class="setting-page" id="accessPage">
     <div class="setting-heading">MAKE THE NIGHT YOURS</div>
@@ -231,6 +256,18 @@ $('vignetteAmount').addEventListener('input',e=>{$('vignetteValue').textContent=
 $('flashlightEnabled').addEventListener('change',e=>{flashlightOn=e.target.checked;flashlight.visible=flashlightOn;$('flashlightButton').textContent='TORCH: '+(flashlightOn?'ON':'OFF')});
 $('flashlightPower').addEventListener('input',e=>{flashlight.intensity=2.8*Number(e.target.value)/140;$('flashlightValue').textContent=e.target.value+'%'});
 $('cameraBob').addEventListener('change',e=>{camera.userData.bob=e.target.checked});
+$('eyeHeight').addEventListener('input',e=>{player.y=Number(e.target.value)/100;$('eyeHeightValue').textContent=e.target.value+' cm'});
+$('cameraSensitivity').addEventListener('input',e=>{$('sensitivity').value=e.target.value;$('sensitivityValue').textContent=e.target.value+'%';$('cameraSensitivityValue').textContent=e.target.value+'%'});
+$('bobStrength').addEventListener('input',e=>$('bobStrengthValue').textContent=e.target.value+'%');
+$('hudOpacity').addEventListener('input',e=>{$('hud').style.opacity=Number(e.target.value)/100;$('hudOpacityValue').textContent=e.target.value+'%'});
+$('crosshairSize').addEventListener('input',e=>{const v=Number(e.target.value);$('crosshair').style.width=v+'px';$('crosshair').style.height=v+'px';$('crosshairSizeValue').textContent=v+' px'});
+$('touchHint').addEventListener('change',e=>{$('lookHint').style.display=e.target.checked?'block':'none'});
+$('torchButtonVisible').addEventListener('change',e=>{$('flashlightButton').style.display=e.target.checked?'block':'none'});
+$('pauseButtonVisible').addEventListener('change',e=>{$('pause').style.display=e.target.checked?'block':'none'});
+$('ghostSpeed').addEventListener('input',e=>$('ghostSpeedValue').textContent=e.target.value+'%');
+$('fogColor').addEventListener('change',e=>{const colors={blue:0x111923,green:0x121b14,grey:0x191b1c,black:0x050608};scene.fog.color.setHex(colors[e.target.value])});
+$('worldFog').addEventListener('input',e=>{scene.fog.density=Number(e.target.value)/1000;$('worldFogValue').textContent=e.target.value});
+$('moonVisible').addEventListener('change',e=>{moonBall.visible=e.target.checked;moon.visible=e.target.checked});
 $('reducedMotion').addEventListener('change',e=>{document.body.dataset.reduced=e.target.checked?'true':'false'});
 $('largeText').addEventListener('change',e=>{$('menu').classList.toggle('large-text',e.target.checked)});
 $('highContrast').addEventListener('change',e=>{$('menu').classList.toggle('high-contrast',e.target.checked)});
@@ -238,9 +275,9 @@ function toggleFlashlight(){flashlightOn=!flashlightOn;flashlight.visible=flashl
 $('flashlightButton').onclick=toggleFlashlight;
 document.addEventListener('keydown',e=>{if(e.code==='KeyF'&&state==='playing')toggleFlashlight()});
 document.getElementById('resetSettings').onclick=()=>{
- const defaults={sensitivity:100,speed:'4.5',invertLook:false,stickSize:'normal',lookArea:'right',fov:72,quality:'high',crosshairSetting:true,objectiveSetting:true,brightness:100,fogAmount:21,lanternGlow:100,moonlight:100,ghostVisible:true,vignetteAmount:32,flashlightEnabled:true,flashlightPower:140,cameraBob:true,reducedMotion:false,largeText:false,highContrast:false,sprintEnabled:true,sprintBoost:'1.35',crouchEnabled:true,crouchSpeed:50,deadZone:8,bobStrength:35,flashlightDistance:32,ghostOpacity:42,shadowSetting:true,nightColor:'default',flickerSetting:true};
+ const defaults={sensitivity:100,speed:'4.5',invertLook:false,stickSize:'normal',lookArea:'right',fov:72,quality:'high',crosshairSetting:true,objectiveSetting:true,brightness:100,fogAmount:21,lanternGlow:100,moonlight:100,ghostVisible:true,vignetteAmount:32,flashlightEnabled:true,flashlightPower:140,cameraBob:true,reducedMotion:false,largeText:false,highContrast:false,sprintEnabled:true,sprintBoost:'1.35',crouchEnabled:true,crouchSpeed:50,deadZone:8,bobStrength:35,flashlightDistance:32,ghostOpacity:42,shadowSetting:true,nightColor:'default',flickerSetting:true,eyeHeight:170,cameraSensitivity:100,hudOpacity:100,crosshairSize:5,touchHint:true,torchButtonVisible:true,pauseButtonVisible:true,ghostSpeed:100,fogColor:'blue',worldFog:21,moonVisible:true};
  Object.entries(defaults).forEach(([id,v])=>{const el=$(id);if(el.type==='checkbox')el.checked=v;else el.value=v;el.dispatchEvent(new Event(el.type==='checkbox'?'change':'input',{bubbles:true}))});
- $('sensitivityValue').textContent='100%';$('fovValue').textContent='72°';$('fogValue').textContent='21';$('brightnessValue').textContent='100%';$('lanternValue').textContent='100%';$('moonValue').textContent='100%';$('vignetteValue').textContent='32%';$('flashlightValue').textContent='140%';$('crouchSpeedValue').textContent='50%';$('deadZoneValue').textContent='8%';$('bobStrengthValue').textContent='35%';$('flashlightDistanceValue').textContent='32m';$('ghostOpacityValue').textContent='42%';lanterns.forEach(l=>{l.userData.base=1;l.userData.flicker=true});veil.material.opacity=.25;head.material.opacity=.42;ghost.visible=true;scene.background.setHex(0x080d16);scene.fog.color.setHex(0x111923);flashlight.distance=32;moon.intensity=1.25;flashlight.intensity=2.8;renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.setSize(innerWidth,innerHeight);sprintToggled=false;setCrouch(false);$('sprintButton').classList.remove('active');$('crouchButton').style.display='block';
+ $('sensitivityValue').textContent='100%';$('fovValue').textContent='72°';$('fogValue').textContent='21';$('brightnessValue').textContent='100%';$('lanternValue').textContent='100%';$('moonValue').textContent='100%';$('vignetteValue').textContent='32%';$('flashlightValue').textContent='140%';$('eyeHeightValue').textContent='170 cm';$('cameraSensitivityValue').textContent='100%';$('hudOpacityValue').textContent='100%';$('crosshairSizeValue').textContent='5 px';$('ghostSpeedValue').textContent='100%';$('worldFogValue').textContent='21';$('hud').style.opacity='1';$('crosshair').style.width='5px';$('crosshair').style.height='5px';$('lookHint').style.display='block';$('flashlightButton').style.display='block';$('pause').style.display='block';player.y=1.7;$('crouchSpeedValue').textContent='50%';$('deadZoneValue').textContent='8%';$('bobStrengthValue').textContent='35%';$('flashlightDistanceValue').textContent='32m';$('ghostOpacityValue').textContent='42%';lanterns.forEach(l=>{l.userData.base=1;l.userData.flicker=true});veil.material.opacity=.25;head.material.opacity=.42;ghost.visible=true;scene.background.setHex(0x080d16);scene.fog.color.setHex(0x111923);flashlight.distance=32;moon.intensity=1.25;flashlight.intensity=2.8;renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.setSize(innerWidth,innerHeight);sprintToggled=false;setCrouch(false);$('sprintButton').classList.remove('active');$('crouchButton').style.display='block';
 };
 document.getElementById('pause').onclick=pauseGame;document.getElementById('resume').onclick=()=>{state='playing';menu.classList.add('hidden');hud.classList.add('active');touch.classList.add('active');clearInput()};document.getElementById('title').onclick=showTitle;
 document.getElementById('stick').addEventListener('pointerdown',e=>{if(state!=='playing')return;e.preventDefault();document.getElementById('stick').setPointerCapture(e.pointerId);moveStick(e)});
@@ -259,7 +296,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/10
   const bob=$('cameraBob').checked&&len>0?Math.sin(now*.012)*(Number($('bobStrength').value)/100)*.055:0;camera.position.set(player.x,player.y-(crouching?.55:0)+bob,player.z);camera.rotation.set(player.pitch,player.yaw,0,'YXZ');
  }
  lanterns.forEach((l,i)=>l.intensity=(l.userData.flicker===false?1.8:1.8+Math.sin(now*.003+i*2)*.22)*(l.userData.base??1));
- if(!$('reducedMotion').checked){ghost.position.x=7+Math.sin(now*.00045)*1.7;ghost.position.y=.2+Math.sin(now*.0015)*.22;ghost.rotation.y=Math.sin(now*.0003)*.4}
+ if(!$('reducedMotion').checked){ghost.position.x=7+Math.sin(now*.00045*Number($('ghostSpeed').value)/100)*1.7;ghost.position.y=.2+Math.sin(now*.0015*Number($('ghostSpeed').value)/100)*.22;ghost.rotation.y=Math.sin(now*.0003*Number($('ghostSpeed').value)/100)*.4}
  renderer.render(scene,camera);
 }
 window.__nightmareEngineReady=true;
