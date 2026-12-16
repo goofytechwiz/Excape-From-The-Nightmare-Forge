@@ -1218,6 +1218,26 @@
 #menu .w3::after{animation-delay:-7s!important}#menu .w4::after{animation-delay:-14s!important}
 @media(max-width:560px){#menu .ground-mist{height:19vh!important;opacity:.24!important}#menu .candle-atmosphere{opacity:.28}}
 @media(prefers-reduced-motion:reduce){#menu .ground-mist i,#menu .menu-candle,#menu .menu-candle i,#menu .menu-candle b,#menu .candle-atmosphere{animation:none!important}}
+
+/* ATMOSPHERE VISIBILITY FIX: effects sit above the 3D scene and beneath the glass menu. */
+#menu{isolation:isolate!important}
+#menu .nightmare-backdrop{z-index:0!important}
+#menu .distant-manor-windows{z-index:1!important;opacity:1!important}
+#menu .menu-embers{position:fixed!important;inset:0!important;z-index:4!important;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:none!important}
+#menu .menu-embers i{display:block!important;visibility:visible!important;opacity:.85!important;box-shadow:0 0 9px 2px var(--ember)!important}
+#menu .ground-mist{z-index:4!important;display:block!important;visibility:visible!important;opacity:.48!important;pointer-events:none!important}
+#menu .ground-mist i{display:block!important;visibility:visible!important;opacity:.85!important}
+#menu .floating-candles{z-index:4!important;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:none!important}
+#menu .menu-candle{display:block!important;visibility:visible!important;opacity:1!important}
+#menu .menu-candle i,#menu .menu-candle b{display:block!important;visibility:visible!important;opacity:1!important}
+#menu .candle-atmosphere{z-index:3!important;display:block!important;visibility:visible!important;opacity:.55!important;pointer-events:none!important}
+#menu #mainPanel.nightmare-menu-panel{position:relative!important;z-index:5!important;background:linear-gradient(115deg,#08070bc0 0%,#09080a80 48%,#08070bc0 100%)!important}
+@media(max-width:560px){
+ #menu .menu-embers{z-index:4!important}
+ #menu .ground-mist{z-index:4!important;opacity:.34!important}
+ #menu .floating-candles{z-index:4!important}
+ #menu #mainPanel.nightmare-menu-panel{z-index:5!important}
+}
 </style>
 </head>
 <body>
