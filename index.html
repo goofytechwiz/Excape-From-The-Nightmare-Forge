@@ -346,6 +346,7 @@ const moon=new THREE.DirectionalLight(0x9eb9d1,1.25);moon.position.set(-18,30,12
 const fill=new THREE.AmbientLight(0x9aa4b0,.18);scene.add(fill);
 const flashlight=new THREE.SpotLight(0xd8e8f0,2.8,32,Math.PI/7,.42,1.2);flashlight.position.set(0,0,0);flashlight.target.position.set(0,0,-1);camera.add(flashlight);camera.add(flashlight.target);let flashlightOn=true;
 const mat=(color,rough=.9)=>new THREE.MeshStandardMaterial({color,roughness:rough});
+const portraitShadow=mat(0x050709);
 const groundMat=mat(0x202923),stone=mat(0x34383a),dark=mat(0x171b20),roof=mat(0x17191e),wood=mat(0x30241e),gold=mat(0x9c7947),glass=new THREE.MeshStandardMaterial({color:0x8eafbb,emissive:0x315565,emissiveIntensity:.9});
 function addBox(x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(150,150),groundMat);floor.rotation.x=-Math.PI/2;floor.position.y=-.08;floor.receiveShadow=true;scene.add(floor);
@@ -497,7 +498,7 @@ for(const z of [-34,-40,-46])for(const x of [-2.65,2.65]){
  const flame=new THREE.Mesh(new THREE.SphereGeometry(.09,8,8),new THREE.MeshBasicMaterial({color:0xe3c58a}));flame.position.copy(sconce.position);scene.add(flame);
 }
 // Grand staircase, portrait gallery, and sealed side-room doors
-const stairWood=mat(0x241b18),stairEdge=mat(0x80613b),portraitCanvas=mat(0x11171a),portraitShadow=mat(0x050709);
+const stairWood=mat(0x241b18),stairEdge=mat(0x80613b),portraitCanvas=mat(0x11171a);
 for(let i=0;i<10;i++){
  const z=-48.8+i*1.05,y=.16+i*.285;
  const step=addBox(-1.72,y,z,1.72,.32,1.12,stairWood);
