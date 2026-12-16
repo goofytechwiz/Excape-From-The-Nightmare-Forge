@@ -1043,6 +1043,91 @@
   #menu .new-menu-footer span:last-child{display:none!important}
 }
 
+/* MENU RESET: stop treating the title screen as a full-screen poster.
+   The 3D manor and apparitions remain the hero; controls float in a small card. */
+#menu{
+  background:transparent!important;
+  padding:0!important;
+  display:block!important;
+  overflow:hidden!important;
+  pointer-events:none!important;
+}
+#menu > .nightmare-backdrop,
+#menu > .distant-manor-windows,
+#menu > .menu-embers,
+#menu > .ground-mist,
+#menu > .floating-candles,
+#menu > .candle-atmosphere,
+#menu > .eyeball-comedy,
+#menu > .screen-crawl{pointer-events:none!important}
+#menu #mainPanel.nightmare-menu-panel{
+  position:absolute!important;
+  left:14px!important;
+  top:50%!important;
+  transform:translateY(-50%)!important;
+  margin:0!important;
+  width:min(300px,calc(100vw - 34px))!important;
+  max-width:300px!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:82dvh!important;
+  overflow-y:auto!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  gap:0!important;
+  padding:16px 14px!important;
+  text-align:left!important;
+  border:1px solid #a94b5b99!important;
+  background:linear-gradient(145deg,rgba(12,7,10,.78),rgba(5,4,7,.64))!important;
+  box-shadow:0 12px 38px #0008,inset 0 0 24px #8d1c3020!important;
+  backdrop-filter:blur(2px)!important;
+  pointer-events:auto!important;
+}
+#menu #mainPanel.nightmare-menu-panel::before{inset:6px!important;border-color:#b96a7540!important}
+#menu #mainPanel .new-menu-top{font-size:7px!important;letter-spacing:.12em!important;gap:6px!important}
+#menu #mainPanel .warning-mark{font-size:6px!important;letter-spacing:.1em!important}
+#menu #mainPanel .new-menu-layout{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  gap:10px!important;padding:10px 0!important;flex:none!important;
+}
+#menu #mainPanel .new-menu-kicker{font-size:7px!important;letter-spacing:.13em!important;gap:6px!important}
+#menu #mainPanel .new-menu-kicker span{width:13px!important}
+#menu #mainPanel .new-menu-title{
+  font-size:clamp(27px,7vw,34px)!important;
+  line-height:.88!important;letter-spacing:0!important;
+  margin:9px 0 7px!important;
+}
+#menu #mainPanel .new-menu-title small{font-size:.28em!important}
+#menu #mainPanel .new-menu-tag{font-size:11px!important;line-height:1.35!important;margin:7px 0 9px!important}
+#menu #mainPanel .new-menu-chapter{margin:0!important;padding:8px 9px!important;gap:4px!important}
+#menu #mainPanel .new-menu-chapter span{font-size:7px!important}
+#menu #mainPanel .new-menu-chapter strong{font-size:8px!important}
+#menu #mainPanel .new-menu-chapter b{font-size:12px!important}
+#menu #mainPanel .new-menu-nav{
+  width:100%!important;max-width:none!important;padding:9px!important;gap:6px!important;
+  background:rgba(9,6,9,.45)!important;box-shadow:none!important;
+}
+#menu #mainPanel .nav-heading{font-size:7px!important;margin:0 0 2px!important}
+#menu #mainPanel .new-menu-nav .btn{
+  min-height:39px!important;padding:8px 9px!important;
+  grid-template-columns:23px 1fr 14px!important;
+  font-size:8px!important;letter-spacing:.12em!important;
+}
+#menu #mainPanel .new-menu-warning{display:none!important}
+#menu #mainPanel .new-menu-footer{font-size:6px!important;letter-spacing:.08em!important;padding-top:7px!important;margin-top:2px!important}
+#menu #mainPanel .new-menu-footer span:nth-child(2){display:none!important}
+@media(max-width:560px){
+  #menu #mainPanel.nightmare-menu-panel{
+    left:10px!important;top:50%!important;
+    width:min(290px,calc(100vw - 26px))!important;
+    max-width:290px!important;max-height:76dvh!important;
+    padding:13px 11px!important;
+  }
+  #menu #mainPanel .new-menu-title{font-size:clamp(25px,7vw,31px)!important}
+  #menu #mainPanel .new-menu-nav .btn{min-height:36px!important}
+}
 </style>
 </head>
 <body>
@@ -1603,90 +1688,3 @@ requestAnimationFrame(frame);
 </script>
 </body>
 </html>
-
-
-/* MENU RESET: stop treating the title screen as a full-screen poster.
-   The 3D manor and apparitions remain the hero; controls float in a small card. */
-#menu{
-  background:transparent!important;
-  padding:0!important;
-  display:block!important;
-  overflow:hidden!important;
-  pointer-events:none!important;
-}
-#menu > .nightmare-backdrop,
-#menu > .distant-manor-windows,
-#menu > .menu-embers,
-#menu > .ground-mist,
-#menu > .floating-candles,
-#menu > .candle-atmosphere,
-#menu > .eyeball-comedy,
-#menu > .screen-crawl{pointer-events:none!important}
-#menu #mainPanel.nightmare-menu-panel{
-  position:absolute!important;
-  left:14px!important;
-  top:50%!important;
-  transform:translateY(-50%)!important;
-  margin:0!important;
-  width:min(300px,calc(100vw - 34px))!important;
-  max-width:300px!important;
-  height:auto!important;
-  min-height:0!important;
-  max-height:82dvh!important;
-  overflow-y:auto!important;
-  display:flex!important;
-  flex-direction:column!important;
-  align-items:stretch!important;
-  justify-content:flex-start!important;
-  gap:0!important;
-  padding:16px 14px!important;
-  text-align:left!important;
-  border:1px solid #a94b5b99!important;
-  background:linear-gradient(145deg,rgba(12,7,10,.78),rgba(5,4,7,.64))!important;
-  box-shadow:0 12px 38px #0008,inset 0 0 24px #8d1c3020!important;
-  backdrop-filter:blur(2px)!important;
-  pointer-events:auto!important;
-}
-#menu #mainPanel.nightmare-menu-panel::before{inset:6px!important;border-color:#b96a7540!important}
-#menu #mainPanel .new-menu-top{font-size:7px!important;letter-spacing:.12em!important;gap:6px!important}
-#menu #mainPanel .warning-mark{font-size:6px!important;letter-spacing:.1em!important}
-#menu #mainPanel .new-menu-layout{
-  display:flex!important;flex-direction:column!important;align-items:stretch!important;
-  gap:10px!important;padding:10px 0!important;flex:none!important;
-}
-#menu #mainPanel .new-menu-kicker{font-size:7px!important;letter-spacing:.13em!important;gap:6px!important}
-#menu #mainPanel .new-menu-kicker span{width:13px!important}
-#menu #mainPanel .new-menu-title{
-  font-size:clamp(27px,7vw,34px)!important;
-  line-height:.88!important;letter-spacing:0!important;
-  margin:9px 0 7px!important;
-}
-#menu #mainPanel .new-menu-title small{font-size:.28em!important}
-#menu #mainPanel .new-menu-tag{font-size:11px!important;line-height:1.35!important;margin:7px 0 9px!important}
-#menu #mainPanel .new-menu-chapter{margin:0!important;padding:8px 9px!important;gap:4px!important}
-#menu #mainPanel .new-menu-chapter span{font-size:7px!important}
-#menu #mainPanel .new-menu-chapter strong{font-size:8px!important}
-#menu #mainPanel .new-menu-chapter b{font-size:12px!important}
-#menu #mainPanel .new-menu-nav{
-  width:100%!important;max-width:none!important;padding:9px!important;gap:6px!important;
-  background:rgba(9,6,9,.45)!important;box-shadow:none!important;
-}
-#menu #mainPanel .nav-heading{font-size:7px!important;margin:0 0 2px!important}
-#menu #mainPanel .new-menu-nav .btn{
-  min-height:39px!important;padding:8px 9px!important;
-  grid-template-columns:23px 1fr 14px!important;
-  font-size:8px!important;letter-spacing:.12em!important;
-}
-#menu #mainPanel .new-menu-warning{display:none!important}
-#menu #mainPanel .new-menu-footer{font-size:6px!important;letter-spacing:.08em!important;padding-top:7px!important;margin-top:2px!important}
-#menu #mainPanel .new-menu-footer span:nth-child(2){display:none!important}
-@media(max-width:560px){
-  #menu #mainPanel.nightmare-menu-panel{
-    left:10px!important;top:50%!important;
-    width:min(290px,calc(100vw - 26px))!important;
-    max-width:290px!important;max-height:76dvh!important;
-    padding:13px 11px!important;
-  }
-  #menu #mainPanel .new-menu-title{font-size:clamp(25px,7vw,31px)!important}
-  #menu #mainPanel .new-menu-nav .btn{min-height:36px!important}
-}
