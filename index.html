@@ -769,6 +769,77 @@
  #menu .menu-embers{z-index:11!important}
  #menu .ground-mist{z-index:11!important;opacity:.62!important}
 }
+
+/* NEW TITLE SCREEN — THE BLACK GATE / cinematic split composition */
+#menu{background:linear-gradient(90deg,#030204b9,#09040788 48%,#020204c7)!important;padding:clamp(10px,2vw,24px)!important;overflow:hidden!important}
+#menu .nightmare-backdrop{position:fixed!important;inset:0!important;z-index:0!important;display:block!important;opacity:.94!important;pointer-events:none!important}
+#menu .nightmare-backdrop svg{width:100%;height:100%;display:block}
+#menu .distant-manor-windows{z-index:1!important}
+#menu .menu-embers,#menu .ground-mist,#menu .candle-atmosphere{z-index:2!important}
+#menu .floating-candles{z-index:3!important}
+#menu .screen-crawl{z-index:4!important;opacity:.5!important}
+#menu .eyeball-comedy{z-index:7!important}
+#menu .nightmare-menu-panel{
+ position:relative!important;z-index:6!important;width:min(1120px,100%)!important;
+ height:min(690px,calc(100dvh - 28px))!important;min-height:0!important;
+ max-width:1120px!important;margin:auto!important;padding:clamp(22px,4vw,54px)!important;
+ display:flex!important;flex-direction:column!important;justify-content:space-between!important;
+ overflow:hidden!important;border:1px solid #a78a716b!important;
+ background:linear-gradient(110deg,#090609e8 0%,#0b080bd9 48%,#090609b8 100%)!important;
+ box-shadow:0 25px 100px #000e,inset 0 0 90px #6e17201b!important;
+ backdrop-filter:blur(3px)!important;
+}
+#menu .nightmare-menu-panel:before{inset:12px!important;border:1px solid #9a6b5944!important;content:""!important;pointer-events:none!important}
+#menu .new-menu-top,#menu .new-menu-footer{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;font:9px system-ui;letter-spacing:.22em;color:#c7aaa0}
+#menu .studio-mark{color:#e5d4c5}
+#menu .studio-mark i{color:#a42a3c;font-style:normal;padding:0 5px}
+#menu .warning-mark{color:#b44b53}
+#menu .new-menu-layout{position:relative;z-index:2;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:clamp(24px,6vw,86px);flex:1;min-height:0;padding:20px 2.5%}
+#menu .new-menu-story{min-width:0}
+#menu .new-menu-kicker{display:flex;align-items:center;gap:10px;color:#b88e86;font:9px system-ui;letter-spacing:.3em}
+#menu .new-menu-kicker span{width:25px;height:1px;background:#9e3542;box-shadow:0 0 9px #d02b42}
+#menu .new-menu-title{margin:22px 0 14px;color:#eee2d5;font:clamp(48px,7.6vw,94px)/.83 Georgia,serif;letter-spacing:.015em;text-shadow:0 4px 20px #000,0 0 35px #8e1b2b55}
+#menu .new-menu-title small{font: .36em/1.5 system-ui;letter-spacing:.42em;color:#b99c91}
+#menu .new-menu-title em{font-style:normal;color:#a83b49;text-shadow:0 0 28px #8f1028aa,0 3px 12px #000}
+#menu .new-menu-tag{max-width:420px;margin:22px 0;color:#d1b8aa;font:italic clamp(14px,2vw,18px)/1.5 Georgia,serif}
+#menu .new-menu-chapter{display:grid;gap:5px;margin-top:30px;padding:13px 16px;border-left:2px solid #a52e40;background:linear-gradient(90deg,#4a111e55,transparent);font-family:system-ui}
+#menu .new-menu-chapter span{font-size:8px;letter-spacing:.28em;color:#a98d87}
+#menu .new-menu-chapter strong{font-size:11px;letter-spacing:.2em;color:#c98c83}
+#menu .new-menu-chapter b{font:16px Georgia,serif;letter-spacing:.08em;color:#e9d9c9}
+#menu .new-menu-nav{display:grid;gap:10px;align-content:center;min-width:0;padding:clamp(16px,3vw,30px);border:1px solid #79545a66;background:linear-gradient(145deg,#130b10d9,#070609e8);box-shadow:0 18px 50px #000b,inset 0 0 35px #8b18201a}
+#menu .nav-heading{display:flex;justify-content:space-between;margin-bottom:9px;color:#c2a39a;font:9px system-ui;letter-spacing:.28em}
+#menu .nav-heading span{color:#b33a49}
+#menu .new-menu-nav .btn{width:100%!important;min-width:0!important;min-height:55px!important;display:grid!important;grid-template-columns:34px 1fr 20px!important;align-items:center!important;gap:8px!important;padding:12px 15px!important;text-align:left!important;font:10px system-ui!important;letter-spacing:.18em!important;border:1px solid #76575a!important;background:linear-gradient(100deg,#28151b,#0c090d 75%)!important}
+#menu .new-menu-nav .nightmare-enter{border-color:#b05a5d!important;background:linear-gradient(100deg,#68202b,#211016 78%)!important;color:#fff0e5!important;box-shadow:0 0 24px #9c172b33,inset 0 1px #fff2!important}
+#menu .nav-index{color:#a76a6b;font-size:9px}
+#menu .nav-arrow{justify-self:end;color:#c58c83;font-size:18px}
+#menu .new-menu-warning{margin:13px 0 0;text-align:center;color:#8c6c70;font:9px/1.8 system-ui;letter-spacing:.22em}
+#menu .new-menu-footer{padding-top:13px;border-top:1px solid #80515a55;color:#987b79;font-size:8px;letter-spacing:.17em}
+@media(max-width:650px){
+ #menu .nightmare-menu-panel{height:calc(100dvh - 20px)!important;padding:22px 17px!important}
+ #menu .new-menu-top{font-size:7px;letter-spacing:.12em}
+ #menu .warning-mark{max-width:100px;text-align:right}
+ #menu .new-menu-layout{grid-template-columns:1fr;gap:10px;padding:8px 2px;align-content:center}
+ #menu .new-menu-kicker{font-size:7px;letter-spacing:.2em}
+ #menu .new-menu-title{font-size:clamp(42px,12vw,64px);margin:12px 0 8px;line-height:.82}
+ #menu .new-menu-title small{font-size:.3em}
+ #menu .new-menu-tag{font-size:13px;margin:12px 0}
+ #menu .new-menu-chapter{margin-top:13px;padding:9px 12px}
+ #menu .new-menu-chapter b{font-size:14px}
+ #menu .new-menu-nav{gap:7px;padding:12px}
+ #menu .nav-heading{margin-bottom:2px;font-size:8px}
+ #menu .new-menu-nav .btn{min-height:44px!important;padding:9px 12px!important;font-size:9px!important}
+ #menu .new-menu-warning{display:none}
+ #menu .new-menu-footer{font-size:6px;letter-spacing:.08em;padding-top:8px}
+}
+@media(max-height:700px) and (min-width:651px){
+ #menu .nightmare-menu-panel{height:calc(100dvh - 18px)!important;padding:18px 30px!important}
+ #menu .new-menu-title{font-size:clamp(43px,6vw,70px);margin:12px 0}
+ #menu .new-menu-chapter{margin-top:12px}
+ #menu .new-menu-nav .btn{min-height:46px!important}
+}
+@media(prefers-reduced-motion:reduce){#menu .new-menu-nav .btn{transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -805,20 +876,24 @@
   <circle cx="575" cy="540" r="6"/><circle cx="650" cy="525" r="6"/>
  </g>
 </svg></div><div class="panel menuPage nightmare-menu-panel" id="mainPanel">
- <div class="nightmare-menu-topline"><span>✦ KAEVORYN STUDIOS PRESENTS ✦</span><span class="menu-warning">DO NOT LOOK BEHIND YOU</span></div>
- <div class="nightmare-title-mark" aria-hidden="true"><span></span><i></i><span></span></div>
- <div class="eyebrow">A NIGHTMARE FORGED IN THE DARK</div>
- <h1 class="logo">EXCAPE FROM<br><em>THE NIGHTMARE</em><br>FORGE</h1>
- <div class="tag">Run, dreamer, run… the nightmare knows your name.</div>
- <div class="chapter"><span>CHAPTER ONE</span><b>THE MANOR GROUNDS</b></div>
- <div class="actions menuActions">
-  <button class="btn nightmare-enter" id="start"><span class="button-rune">✧</span><span>ENTER THE ESTATE</span><span class="button-rune">✧</span></button>
-  <button class="btn secondary" id="chapterSelect">CHAPTER SELECT</button>
-  <button class="btn secondary" id="settings">SETTINGS</button>
-  <button class="btn secondary" id="credits">CREDITS</button>
+ <div class="new-menu-top"><span class="studio-mark">KAEVORYN STUDIOS <i>·</i> PRESENTS</span><span class="warning-mark">THE HOUSE IS AWAKE</span></div>
+ <div class="new-menu-layout">
+  <section class="new-menu-story">
+   <div class="new-menu-kicker"><span></span> A FIRST-PERSON NIGHTMARE <span></span></div>
+   <h1 class="new-menu-title">EXCAPE<br><small>FROM THE</small><br><em>NIGHTMARE</em><br>FORGE</h1>
+   <p class="new-menu-tag">Run, dreamer, run… the nightmare knows your name.</p>
+   <div class="new-menu-chapter"><span>NOW ENTERING</span><strong>CHAPTER ONE</strong><b>THE MANOR GROUNDS</b></div>
+  </section>
+  <nav class="new-menu-nav" aria-label="Main menu">
+   <div class="nav-heading">CHOOSE YOUR FATE <span>✦</span></div>
+   <button class="btn nightmare-enter" id="start"><span class="nav-index">01</span><span>ENTER THE ESTATE</span><span class="nav-arrow">↗</span></button>
+   <button class="btn secondary" id="chapterSelect"><span class="nav-index">02</span><span>CHAPTER SELECT</span><span class="nav-arrow">›</span></button>
+   <button class="btn secondary" id="settings"><span class="nav-index">03</span><span>SETTINGS</span><span class="nav-arrow">›</span></button>
+   <button class="btn secondary" id="credits"><span class="nav-index">04</span><span>CREDITS</span><span class="nav-arrow">›</span></button>
+   <p class="new-menu-warning">IF YOU HEAR YOUR NAME,<br>DO NOT TURN AROUND.</p>
+  </nav>
  </div>
- <p class="hint">The gates are open. The manor is waiting. Every candle marks a path. Every shadow hides something that remembers you.</p>
- <div class="menu-bottom-mark">✦ THE NIGHTMARE IS AWAKE ✦</div>
+ <div class="new-menu-footer"><span>✦ THE MANOR GROUNDS ✦</span><span>EVERY DOOR HAS A MEMORY</span><span>AN IMMERSIVE HORROR EXPERIENCE</span></div>
 </div><div class="panel menuPage" id="chapterPanel" hidden><div class="eyebrow">THE NIGHTMARE UNFOLDS</div><h2 class="settingsTitle">CHAPTER SELECT</h2><p class="settingsIntro">Choose where your story begins.</p><div class="chapterGrid"><button class="chapterCard selected" id="chapterOne"><span class="chapterNumber">CHAPTER ONE</span><strong>THE MANOR GROUNDS</strong><span>Available now · Explore the estate and uncover the Forgotten Crypt.</span><em>PLAY CHAPTER</em></button><div class="chapterCard locked"><span class="chapterNumber">CHAPTER TWO</span><strong>THE LIVING FOREST</strong><span>The trees are listening. This chapter is still being forged.</span><em>COMING SOON</em></div></div><div class="actions"><button class="btn secondary" id="backChapters">BACK</button></div></div><div class="panel menuPage settingsPanel" id="settingsPanel" hidden><div class="eyebrow">KAEVORYN STUDIOS · GAME OPTIONS</div><h2 class="settingsTitle">SETTINGS</h2><p class="settingsIntro">Shape the experience before you enter the manor.</p><div class="settingsTabs" role="tablist"><button class="settingsTab active" data-tab="visual">VISUAL</button><button class="settingsTab" data-tab="audio">AUDIO</button><button class="settingsTab" data-tab="controls">CONTROLS</button><button class="settingsTab" data-tab="gameplay">GAMEPLAY</button><button class="settingsTab" data-tab="interface">INTERFACE</button>
 <label class="settingCard" data-category="visual"><span class="settingName">FLASHLIGHT POWER <output id="flashlightPowerValue">100%</output></span><span class="settingDesc">Tune the beam strength for darker or brighter exploration.</span><input id="flashlightPowerSetting" type="range" min="60" max="140" step="5" value="100"></label>
 <label class="settingCard" data-category="audio"><span class="settingName">SCARE PRESENTATION</span><span class="settingDesc">Choose how intense sudden visual and sound effects feel.</span><select id="scareStyleSetting"><option value="reduced">Reduced</option><option value="standard">Standard</option><option value="intense">Intense</option></select></label>
