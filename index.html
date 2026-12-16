@@ -88,6 +88,68 @@
 .settingsActions{margin-top:8px}.settingsActions .btn{min-width:170px}
 @media(max-width:560px){#menu{padding:12px}.settingsPanel{padding:17px}.settingsGrid{gap:8px;margin:14px 0}.settingCard{padding:11px;gap:7px}.settingName{font-size:10px}.settingDesc{font-size:10px;min-height:28px}.settingsActions .btn{min-width:135px;padding:12px 14px;font-size:10px}.settingsFoot{margin-bottom:0}}
 
+
+/* NIGHTMARE TITLE SCREEN: reveal the actual manor world behind the menu. */
+#menu{
+ background:
+  radial-gradient(ellipse at 50% 42%,transparent 0 20%,#08030755 56%,#020205e8 100%),
+  linear-gradient(90deg,#030206b8,#09050ac2 48%,#030206c9);
+}
+#menu::before{
+ content:"";position:fixed;inset:-8%;z-index:-1;pointer-events:none;
+ background:
+  radial-gradient(ellipse at 51% 12%,#7d101c55 0,transparent 34%),
+  radial-gradient(ellipse at 12% 72%,#16081288 0,transparent 42%),
+  radial-gradient(ellipse at 88% 78%,#17070b88 0,transparent 40%);
+ filter:blur(22px);animation:hauntedBreath 8s ease-in-out infinite alternate;
+}
+#menu::after{
+ content:"";position:fixed;inset:0;z-index:1;pointer-events:none;
+ background:
+  repeating-linear-gradient(97deg,transparent 0 31px,#d9c9c008 32px,transparent 34px 71px),
+  radial-gradient(ellipse at center,transparent 30%,#000b 100%),
+  linear-gradient(180deg,#0008,transparent 24%,transparent 70%,#000b);
+ opacity:.9;
+}
+@keyframes hauntedBreath{from{transform:scale(1);opacity:.55}to{transform:scale(1.12);opacity:1}}
+.panel{
+ background:linear-gradient(180deg,#09060be8,#050409eF 55%,#080509e8)!important;
+ border:1px solid #806b665e!important;border-radius:0!important;
+ box-shadow:0 28px 100px #000f,0 0 0 1px #1d1018,inset 0 0 70px #4d10151c!important;
+ backdrop-filter:blur(5px) saturate(.55)!important;
+ clip-path:none!important;
+}
+.panel::before{inset:9px!important;border:1px solid #9c777044!important}
+#mainPanel{min-height:min(620px,calc(100dvh - 34px));max-width:780px;background:linear-gradient(180deg,#10080de8,#050408f2 58%,#0a0609e8)!important}
+#mainPanel::after{content:"DO NOT ANSWER THE KNOCKING";color:#b34b4b99;letter-spacing:.32em}
+.eyebrow{color:#b8a6a0!important;text-shadow:0 0 18px #8c171744!important}
+.logo{
+ color:#e7ded8!important;font-family:Georgia,serif!important;
+ text-shadow:0 2px 0 #17070a,0 5px 22px #000,0 0 34px #8b152633!important;
+ letter-spacing:.035em!important;
+}
+.tag{color:#b99b91!important;text-shadow:0 2px 14px #000!important}
+.chapter{color:#b7a5a1!important;border-color:#6c333b66!important}
+.actions{gap:10px!important}
+.btn{
+ border:1px solid #806a64!important;border-radius:0!important;
+ background:linear-gradient(180deg,#302127,#100b10 70%)!important;
+ color:#e4d9d2!important;box-shadow:inset 0 1px #ffffff12,0 8px 22px #000c!important;
+ letter-spacing:.22em!important;
+}
+.btn.secondary{background:linear-gradient(180deg,#17151a,#08070b 80%)!important;border-color:#51464b!important;color:#b9b0b1!important}
+.btn:hover{border-color:#b35b5f!important;box-shadow:0 0 24px #8d182a55!important;filter:brightness(1.15)}
+.hint{color:#a99b9c!important}
+.chapterCard,.settingCard{border-radius:0!important;background:linear-gradient(145deg,#171015,#08070b)!important;border-color:#6c454b!important}
+.settingsTab{border-radius:0!important}
+@media(max-width:560px){
+ #mainPanel{min-height:calc(100dvh - 24px);padding:26px 18px}
+ #mainPanel::after{font-size:7px;letter-spacing:.2em}
+ .logo{font-size:clamp(35px,9vw,60px)!important}
+ .btn{min-height:48px}
+}
+@media(prefers-reduced-motion:reduce){#menu::before{animation:none}}
+
 #hud{position:fixed;inset:0;z-index:5;pointer-events:none;display:none;font:11px system-ui;letter-spacing:.12em}
 #brand{position:absolute;top:calc(12px + env(safe-area-inset-top));left:14px;color:#d9c9a3;text-shadow:0 2px 8px #000}
 #objective{position:absolute;top:calc(38px + env(safe-area-inset-top));left:14px;color:#b8c8cf;letter-spacing:.08em}
@@ -625,7 +687,7 @@ for(const mote of spiritMotes){
 // Quiet environmental motion: restrained lantern flutter and rare window glow.
 for(const item of lanternLights){const wave=Math.sin(now*.0011+item.phase)*.035+Math.sin(now*.0037+item.phase*2)*.018;item.light.intensity=item.base+wave}
 for(const item of windowLights){const pulse=Math.max(0,Math.sin(now*.00019+item.phase)-.82)/.18;item.light.intensity=item.base*pulse}
-if(!paused){for(const m of groundMists){m.mesh.position.x+=m.speed*dt;if(m.mesh.position.x>20)m.mesh.position.x=-20;m.mesh.position.z=m.baseZ+Math.sin(now*.00012+m.phase)*.35;}renderer.render(scene,camera)}
+for(const m of groundMists){m.mesh.position.x+=m.speed*dt;if(m.mesh.position.x>20)m.mesh.position.x=-20;m.mesh.position.z=m.baseZ+Math.sin(now*.00012+m.phase)*.35;}renderer.render(scene,camera);
 }
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();applyGraphics()});
 $('loading').style.display='none';
