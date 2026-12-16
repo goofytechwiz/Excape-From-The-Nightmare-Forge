@@ -1986,7 +1986,7 @@ function showMenuPage(id){lockGameplayForMenu();for(const page of ['mainPanel','
 // Menu input isolation: keep menu taps out of the gameplay look/movement listeners.
 $('menu').addEventListener('pointerdown',e=>{lockGameplayForMenu();e.stopPropagation();},true);
 $('menu').addEventListener('touchstart',e=>{lockGameplayForMenu();e.stopPropagation();},{capture:true,passive:true});
-$('menu').addEventListener('click',e=>{e.stopPropagation();},true);
+// Do not intercept menu clicks: buttons must receive their own click handlers.
 function showSettings(from){lockGameplayForMenu();settingsReturn=from;showMenuPage('settingsPanel');syncSettings();$('menu').style.display='grid';$('hud').style.display='none';}
 
 $('start').addEventListener('click',start);
