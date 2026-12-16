@@ -88,15 +88,13 @@ h1 span{display:block;color:#c6a66b;font-style:italic;font-size:.9em}
 <div id="hud"><div id="objective">OBJECTIVE · EXPLORE THE MANOR GROUNDS</div><div id="crosshair"></div><button id="pause">PAUSE</button><div id="message"></div></div>
 <div id="touch"><div id="stick"><div id="knob"></div></div><div id="lookHint">DRAG TO LOOK</div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.min.js"></script>
-<script>
-if(!window.THREE){document.write('<script src="https://unpkg.com/three@0.166.1/build/three.min.js"><\\/script>')}
-</script>
+<script src="https://unpkg.com/three@0.166.1/build/three.min.js"></script>
 <script>
 (()=>{
 'use strict';
-let __engineReady=false;
+window.__nightmareEngineReady=false;
 document.addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b||__engineReady)return;
+ const b=e.target.closest('button');if(!b||window.__nightmareEngineReady)return;
  const id=b.id,panels=['mainPanel','chapterPanel','settingsPanel','creditsPanel','pausePanel'];
  const show=p=>{panels.forEach(x=>document.getElementById(x)?.classList.toggle('active',x===p));document.getElementById('menu').classList.remove('hidden')};
  const nav={chapters:'chapterPanel',settings:'settingsPanel',credits:'creditsPanel',backChapters:'mainPanel',backSettings:'mainPanel',backCredits:'mainPanel'};
@@ -172,7 +170,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/10
  ghost.position.x=7+Math.sin(now*.00045)*1.7;ghost.position.y=.2+Math.sin(now*.0015)*.22;ghost.rotation.y=Math.sin(now*.0003)*.4;
  renderer.render(scene,camera);
 }
-__engineReady=true;
+window.__nightmareEngineReady=true;
 requestAnimationFrame(frame);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight)});
 })();
