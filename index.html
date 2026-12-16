@@ -28,7 +28,7 @@ h1 span{display:block;color:#c6a66b;font-style:italic;font-size:.9em}
 .subpanel{display:none}.subpanel.active{display:block}
 .subpanel h2{text-align:center;font-weight:400;letter-spacing:.16em;font-size:22px;margin:4px 0 22px}
 .setting{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:13px 0;border-bottom:1px solid #ffffff16;font:12px Arial,sans-serif;color:#d7d9d6}
-.setting input{accent-color:#c7a66a}.setting input[type=range]{width:clamp(88px,25vw,145px)}.setting input[type=checkbox]{width:18px;height:18px}.setting select{background:#151b20;color:#eee;border:1px solid #69747a;padding:7px;max-width:120px}.setting output{min-width:38px;text-align:right;color:var(--gold);font-size:10px}.setting-heading{padding:9px 0 2px;color:var(--gold);font:9px Arial,sans-serif;letter-spacing:.22em}.settings-actions{grid-template-columns:1fr 1fr;margin-top:13px}.settings-actions .action{min-height:42px;padding:0 10px;font-size:10px}.subpanel#settingsPanel h2{margin-bottom:8px}#settingsPanel .setting{padding:8px 0;font-size:11px}
+.setting input{accent-color:#c7a66a}.setting input[type=range]{width:clamp(88px,25vw,145px)}.setting input[type=checkbox]{width:18px;height:18px}.setting select{background:#151b20;color:#eee;border:1px solid #69747a;padding:7px;max-width:120px}.setting output{min-width:38px;text-align:right;color:var(--gold);font-size:10px}.setting-heading{padding:9px 0 2px;color:var(--gold);font:9px Arial,sans-serif;letter-spacing:.22em}.settings-actions{grid-template-columns:1fr 1fr;margin-top:13px}.settings-actions .action{min-height:42px;padding:0 10px;font-size:10px}.subpanel#settingsPanel h2{margin-bottom:8px}#settingsPanel .setting{padding:8px 0;font-size:11px}.setting-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:0 0 8px}.setting-tab{min-height:32px;padding:5px 3px;background:#111820;border:1px solid #56616a;color:#bfc8ca;font:9px Arial,sans-serif;letter-spacing:.08em}.setting-tab.active{border-color:var(--gold);background:#9c794733;color:#f1d9a8}.setting-page{display:none}.setting-page.active{display:block}.setting-page .setting{padding:7px 0}.setting-page .setting-heading{padding-top:5px}.setting-note{font:10px/1.5 Arial,sans-serif;color:#aab5b8;margin:8px 0 2px}.setting select{max-width:130px}#menu.large-text .action,#menu.large-text .setting{font-size:14px}#menu.high-contrast .action{border-width:2px;color:#fff}#menu.high-contrast .setting{color:#fff}@media(max-height:760px){#settingsPanel .setting{padding:5px 0}.setting-tabs{margin-bottom:5px}.setting-tab{min-height:28px}.settings-actions{margin-top:7px}}
 #hud{position:fixed;inset:0;z-index:5;pointer-events:none;display:none;font:11px Arial,sans-serif;letter-spacing:.13em}
 #hud.active{display:block}
 #objective{position:absolute;top:calc(env(safe-area-inset-top) + 18px);left:50%;transform:translateX(-50%);color:#e7dfcd;text-shadow:0 2px 8px #000;text-align:center;white-space:nowrap}
@@ -69,15 +69,48 @@ h1 span{display:block;color:#c6a66b;font-style:italic;font-size:.9em}
   </div>
   <div id="settingsPanel" class="subpanel">
    <h2>SETTINGS</h2>
-   <div class="setting-heading">CONTROLS</div>
-   <label class="setting">Look sensitivity <input id="sensitivity" type="range" min="40" max="180" value="100"><output id="sensitivityValue">100%</output></label>
-   <label class="setting">Movement speed <select id="speed"><option value="3.2">Slow</option><option value="4.5" selected>Normal</option><option value="6">Fast</option></select></label>
-   <label class="setting">Invert vertical look <input id="invertLook" type="checkbox"></label>
-   <div class="setting-heading">DISPLAY & ATMOSPHERE</div>
-   <label class="setting">Field of view <input id="fov" type="range" min="60" max="90" value="72"><output id="fovValue">72°</output></label>
-   <label class="setting">Fog density <input id="fogAmount" type="range" min="8" max="30" value="21"><output id="fogValue">21</output></label>
-   <label class="setting">Night brightness <input id="brightness" type="range" min="50" max="150" value="100"><output id="brightnessValue">100%</output></label>
-   <label class="setting">Graphics quality <select id="quality"><option value="high" selected>High</option><option value="low">Performance</option></select></label>
+   <div class="setting-tabs" role="group" aria-label="Settings categories">
+    <button class="setting-tab active" data-page="controlsPage">CONTROLS</button><button class="setting-tab" data-page="displayPage">DISPLAY</button><button class="setting-tab" data-page="atmospherePage">ATMOSPHERE</button><button class="setting-tab" data-page="gameplayPage">GAMEPLAY</button><button class="setting-tab" data-page="accessPage">ACCESSIBILITY</button>
+   </div>
+   <div class="setting-page active" id="controlsPage">
+    <div class="setting-heading">MOVEMENT & LOOK</div>
+    <label class="setting">Look sensitivity <input id="sensitivity" type="range" min="40" max="200" value="100"><output id="sensitivityValue">100%</output></label>
+    <label class="setting">Movement speed <select id="speed"><option value="3.2">Slow</option><option value="4.5" selected>Normal</option><option value="6">Fast</option><option value="7.5">Very fast</option></select></label>
+    <label class="setting">Invert vertical look <input id="invertLook" type="checkbox"></label>
+    <label class="setting">Joystick size <select id="stickSize"><option value="small">Small</option><option value="normal" selected>Normal</option><option value="large">Large</option></select></label>
+    <label class="setting">Touch look area <select id="lookArea"><option value="right" selected>Right side</option><option value="full">Full screen</option></select></label>
+   </div>
+   <div class="setting-page" id="displayPage">
+    <div class="setting-heading">CAMERA & PERFORMANCE</div>
+    <label class="setting">Field of view <input id="fov" type="range" min="60" max="100" value="72"><output id="fovValue">72°</output></label>
+    <label class="setting">Graphics quality <select id="quality"><option value="high" selected>High</option><option value="medium">Balanced</option><option value="low">Performance</option></select></label>
+    <label class="setting">Show crosshair <input id="crosshairSetting" type="checkbox" checked></label>
+    <label class="setting">Show objective text <input id="objectiveSetting" type="checkbox" checked></label>
+    <label class="setting">Screen brightness <input id="brightness" type="range" min="50" max="160" value="100"><output id="brightnessValue">100%</output></label>
+   </div>
+   <div class="setting-page" id="atmospherePage">
+    <div class="setting-heading">THE MANOR AFTER DARK</div>
+    <label class="setting">Fog density <input id="fogAmount" type="range" min="0" max="40" value="21"><output id="fogValue">21</output></label>
+    <label class="setting">Lantern glow <input id="lanternGlow" type="range" min="0" max="200" value="100"><output id="lanternValue">100%</output></label>
+    <label class="setting">Moonlight strength <input id="moonlight" type="range" min="30" max="180" value="100"><output id="moonValue">100%</output></label>
+    <label class="setting">Distant apparition <input id="ghostVisible" type="checkbox" checked></label>
+    <label class="setting">Vignette darkness <input id="vignetteAmount" type="range" min="0" max="80" value="32"><output id="vignetteValue">32%</output></label>
+   </div>
+   <div class="setting-page" id="gameplayPage">
+    <div class="setting-heading">SURVIVAL OPTIONS</div>
+    <label class="setting">Flashlight <input id="flashlightEnabled" type="checkbox" checked></label>
+    <label class="setting">Flashlight power <input id="flashlightPower" type="range" min="50" max="250" value="140"><output id="flashlightValue">140%</output></label>
+    <label class="setting">Sprint boost <select id="sprintBoost"><option value="1.15">Subtle</option><option value="1.35" selected>Normal</option><option value="1.65">Strong</option></select></label>
+    <label class="setting">Camera movement <input id="cameraBob" type="checkbox" checked></label>
+    <p class="setting-note">Flashlight toggle: tap the torch button or press F.</p>
+   </div>
+   <div class="setting-page" id="accessPage">
+    <div class="setting-heading">MAKE THE NIGHT YOURS</div>
+    <label class="setting">Reduced motion <input id="reducedMotion" type="checkbox"></label>
+    <label class="setting">Larger menu text <input id="largeText" type="checkbox"></label>
+    <label class="setting">High contrast controls <input id="highContrast" type="checkbox"></label>
+    <p class="setting-note">These options change the interface and visual effects without changing your progress.</p>
+   </div>
    <div class="actions settings-actions"><button class="action" id="resetSettings"><span>RESET DEFAULTS</span><small>↺</small></button><button class="action" id="backSettings"><span>BACK</span><small>←</small></button></div>
   </div>
   <div id="creditsPanel" class="subpanel">
@@ -91,7 +124,7 @@ h1 span{display:block;color:#c6a66b;font-style:italic;font-size:.9em}
   </div>
  </section>
 </div>
-<div id="hud"><div id="objective">OBJECTIVE · EXPLORE THE MANOR GROUNDS</div><div id="crosshair"></div><button id="pause">PAUSE</button><div id="message"></div></div>
+<div id="hud"><div id="objective">OBJECTIVE · EXPLORE THE MANOR GROUNDS</div><div id="crosshair"></div><button id="pause">PAUSE</button><button id="flashlightButton" style="position:absolute;right:16px;bottom:22px;pointer-events:auto;border:1px solid #c7a66a88;background:#090d12bb;padding:12px 14px;font:10px Arial,sans-serif;letter-spacing:.12em">TORCH: ON</button><div id="message"></div></div>
 <div id="touch"><div id="stick"><div id="knob"></div></div><div id="lookHint">DRAG TO LOOK</div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.min.js"></script>
 <script src="https://unpkg.com/three@0.166.1/build/three.min.js"></script>
@@ -120,7 +153,7 @@ const scene=new THREE.Scene();scene.background=new THREE.Color(0x080d16);scene.f
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,180);camera.rotation.order='YXZ';scene.add(camera);
 scene.add(new THREE.HemisphereLight(0x8b9eaf,0x17130f,.7));
 const moon=new THREE.DirectionalLight(0x9eb9d1,1.25);moon.position.set(-18,30,12);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);scene.add(moon);
-const fill=new THREE.AmbientLight(0x9aa4b0,.18);scene.add(fill);
+const fill=new THREE.AmbientLight(0x9aa4b0,.18);scene.add(fill);\nconst flashlight=new THREE.SpotLight(0xd8e8f0,2.8,32,Math.PI/7,.42,1.2);flashlight.position.set(0,0,0);flashlight.target.position.set(0,0,-1);camera.add(flashlight);camera.add(flashlight.target);let flashlightOn=true;
 const mat=(color,rough=.9)=>new THREE.MeshStandardMaterial({color,roughness:rough});
 const groundMat=mat(0x202923),stone=mat(0x34383a),dark=mat(0x171b20),roof=mat(0x17191e),wood=mat(0x30241e),gold=mat(0x9c7947),glass=new THREE.MeshStandardMaterial({color:0x8eafbb,emissive:0x315565,emissiveIntensity:.9});
 function addBox(x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
@@ -148,7 +181,7 @@ const ghost=new THREE.Group();const veil=new THREE.Mesh(new THREE.ConeGeometry(.
 let state='menu',player={x:0,y:1.7,z:13,yaw:0,pitch:0},moveF=0,moveS=0,running=false,keys={},last=performance.now(),lookPointer=null,lastX=0,lastY=0;
 const menu=document.getElementById('menu'),hud=document.getElementById('hud'),touch=document.getElementById('touch');
 const panels=['mainPanel','chapterPanel','settingsPanel','creditsPanel','pausePanel'];
-function showPanel(id){for(const p of panels)document.getElementById(p).classList.toggle('active',p===id);menu.classList.remove('hidden')}
+function showPanel(id){for(const p of panels)document.getElementById(p).classList.toggle('active',p===id);menu.classList.remove('hidden');if(id==='settingsPanel')showSettingPage('controlsPage')}\nfunction showSettingPage(id){document.querySelectorAll('.setting-page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.setting-tab').forEach(b=>b.classList.toggle('active',b.dataset.page===id))}
 function clearInput(){moveF=0;moveS=0;running=false;lookPointer=null;keys={};document.getElementById('knob').style.transform='translate(0,0)'}
 function showTitle(){state='menu';clearInput();hud.classList.remove('active');touch.classList.remove('active');showPanel('mainPanel')}
 function startGame(){state='playing';clearInput();menu.classList.add('hidden');hud.classList.add('active');touch.classList.add('active');player={x:0,y:1.7,z:13,yaw:0,pitch:0};camera.position.set(player.x,player.y,player.z);camera.rotation.set(0,0,0);document.getElementById('message').textContent='The gates are open. The manor is waiting.';document.getElementById('message').style.opacity=1;setTimeout(()=>{if(state==='playing')document.getElementById('message').style.opacity=0},3200)}
@@ -156,30 +189,53 @@ function pauseGame(){if(state!=='playing')return;state='paused';clearInput();hud
 document.getElementById('enter').onclick=startGame;document.getElementById('chapterOne').onclick=startGame;
 document.getElementById('chapters').onclick=()=>showPanel('chapterPanel');document.getElementById('settings').onclick=()=>showPanel('settingsPanel');document.getElementById('credits').onclick=()=>showPanel('creditsPanel');
 document.getElementById('backChapters').onclick=()=>showPanel('mainPanel');document.getElementById('backSettings').onclick=()=>showPanel('mainPanel');document.getElementById('backCredits').onclick=()=>showPanel('mainPanel');
-document.getElementById('sensitivity').addEventListener('input',e=>document.getElementById('sensitivityValue').textContent=e.target.value+'%');
-document.getElementById('fov').addEventListener('input',e=>{camera.fov=Number(e.target.value);camera.updateProjectionMatrix();document.getElementById('fovValue').textContent=e.target.value+'°'});
-document.getElementById('fogAmount').addEventListener('input',e=>{scene.fog.density=Number(e.target.value)/1000;document.getElementById('fogValue').textContent=e.target.value});
-document.getElementById('brightness').addEventListener('input',e=>{const v=Number(e.target.value)/100;fill.intensity=.18*v;scene.children.find(o=>o.isHemisphereLight).intensity=.7*v;document.getElementById('brightnessValue').textContent=e.target.value+'%'});
-document.getElementById('quality').addEventListener('change',e=>{const high=e.target.value==='high';renderer.setPixelRatio(Math.min(devicePixelRatio,high?1.7:1));renderer.shadowMap.enabled=high;renderer.setSize(innerWidth,innerHeight)});
-document.getElementById('resetSettings').onclick=()=>{document.getElementById('sensitivity').value=100;document.getElementById('sensitivityValue').textContent='100%';document.getElementById('speed').value='4.5';document.getElementById('invertLook').checked=false;document.getElementById('fov').value=72;camera.fov=72;camera.updateProjectionMatrix();document.getElementById('fovValue').textContent='72°';document.getElementById('fogAmount').value=21;scene.fog.density=.021;document.getElementById('fogValue').textContent='21';document.getElementById('brightness').value=100;fill.intensity=.18;scene.children.find(o=>o.isHemisphereLight).intensity=.7;document.getElementById('brightnessValue').textContent='100%';document.getElementById('quality').value='high';renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.setSize(innerWidth,innerHeight)};
+const $=id=>document.getElementById(id);
+document.querySelectorAll('.setting-tab').forEach(b=>b.addEventListener('click',()=>showSettingPage(b.dataset.page)));
+$('sensitivity').addEventListener('input',e=>$('sensitivityValue').textContent=e.target.value+'%');
+$('fov').addEventListener('input',e=>{camera.fov=Number(e.target.value);camera.updateProjectionMatrix();$('fovValue').textContent=e.target.value+'°'});
+$('fogAmount').addEventListener('input',e=>{scene.fog.density=Number(e.target.value)/1000;$('fogValue').textContent=e.target.value});
+$('brightness').addEventListener('input',e=>{const v=Number(e.target.value)/100;fill.intensity=.18*v;scene.children.find(o=>o.isHemisphereLight).intensity=.7*v;$('brightnessValue').textContent=e.target.value+'%'});
+$('quality').addEventListener('change',e=>{const q=e.target.value,ratio=q==='high'?1.7:q==='medium'?1.3:1;renderer.setPixelRatio(Math.min(devicePixelRatio,ratio));renderer.shadowMap.enabled=q==='high';renderer.setSize(innerWidth,innerHeight)});
+$('stickSize').addEventListener('change',e=>{const w=e.target.value==='small'?92:e.target.value==='large'?142:116;$('stick').style.width=w+'px';$('stick').style.height=w+'px';$('knob').style.width=w*.4+'px';$('knob').style.height=w*.4+'px';$('knob').style.left=w*.3+'px';$('knob').style.top=w*.3+'px'});
+$('lookArea').addEventListener('change',e=>{$('lookHint').textContent=e.target.value==='full'?'DRAG ANYWHERE TO LOOK':'DRAG RIGHT SIDE TO LOOK'});
+$('crosshairSetting').addEventListener('change',e=>{$('crosshair').style.display=e.target.checked?'block':'none'});
+$('objectiveSetting').addEventListener('change',e=>{$('objective').style.display=e.target.checked?'block':'none'});
+$('lanternGlow').addEventListener('input',e=>{$('lanternValue').textContent=e.target.value+'%';lanterns.forEach(l=>l.userData.base=Number(e.target.value)/100)});
+$('moonlight').addEventListener('input',e=>{const v=Number(e.target.value)/100;moon.intensity=1.25*v;$('moonValue').textContent=e.target.value+'%'});
+$('ghostVisible').addEventListener('change',e=>{ghost.visible=e.target.checked});
+$('vignetteAmount').addEventListener('input',e=>{$('vignetteValue').textContent=e.target.value+'%';$('vignette').style.background='radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,'+(Number(e.target.value)/100)+') 100%)'});
+$('flashlightEnabled').addEventListener('change',e=>{flashlightOn=e.target.checked;flashlight.visible=flashlightOn;$('flashlightButton').textContent='TORCH: '+(flashlightOn?'ON':'OFF')});
+$('flashlightPower').addEventListener('input',e=>{flashlight.intensity=2.8*Number(e.target.value)/140;$('flashlightValue').textContent=e.target.value+'%'});
+$('cameraBob').addEventListener('change',e=>{camera.userData.bob=e.target.checked});
+$('reducedMotion').addEventListener('change',e=>{document.body.dataset.reduced=e.target.checked?'true':'false'});
+$('largeText').addEventListener('change',e=>{$('menu').classList.toggle('large-text',e.target.checked)});
+$('highContrast').addEventListener('change',e=>{$('menu').classList.toggle('high-contrast',e.target.checked)});
+function toggleFlashlight(){flashlightOn=!flashlightOn;flashlight.visible=flashlightOn;$('flashlightEnabled').checked=flashlightOn;$('flashlightButton').textContent='TORCH: '+(flashlightOn?'ON':'OFF')}
+$('flashlightButton').onclick=toggleFlashlight;
+document.addEventListener('keydown',e=>{if(e.code==='KeyF'&&state==='playing')toggleFlashlight()});
+document.getElementById('resetSettings').onclick=()=>{
+ const defaults={sensitivity:100,speed:'4.5',invertLook:false,stickSize:'normal',lookArea:'right',fov:72,quality:'high',crosshairSetting:true,objectiveSetting:true,brightness:100,fogAmount:21,lanternGlow:100,moonlight:100,ghostVisible:true,vignetteAmount:32,flashlightEnabled:true,flashlightPower:140,sprintBoost:'1.35',cameraBob:true,reducedMotion:false,largeText:false,highContrast:false};
+ Object.entries(defaults).forEach(([id,v])=>{const el=$(id);if(el.type==='checkbox')el.checked=v;else el.value=v;el.dispatchEvent(new Event(el.type==='checkbox'?'change':'input',{bubbles:true}))});
+ $('sensitivityValue').textContent='100%';$('fovValue').textContent='72°';$('fogValue').textContent='21';$('brightnessValue').textContent='100%';$('lanternValue').textContent='100%';$('moonValue').textContent='100%';$('vignetteValue').textContent='32%';$('flashlightValue').textContent='140%';lanterns.forEach(l=>l.userData.base=1);moon.intensity=1.25;flashlight.intensity=2.8;renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.setSize(innerWidth,innerHeight);
+};
 document.getElementById('pause').onclick=pauseGame;document.getElementById('resume').onclick=()=>{state='playing';menu.classList.add('hidden');hud.classList.add('active');touch.classList.add('active');clearInput()};document.getElementById('title').onclick=showTitle;
 document.getElementById('stick').addEventListener('pointerdown',e=>{if(state!=='playing')return;e.preventDefault();document.getElementById('stick').setPointerCapture(e.pointerId);moveStick(e)});
 function moveStick(e){if(state!=='playing')return;const el=document.getElementById('stick'),r=el.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,lim=r.width*.32,d=Math.hypot(dx,dy),x=d>lim?dx/d*lim:dx,y=d>lim?dy/d*lim:dy;moveS=x/lim;moveF=-y/lim;document.getElementById('knob').style.transform='translate('+x+'px,'+y+'px)'}
 document.getElementById('stick').addEventListener('pointermove',e=>{if(e.buttons)moveStick(e)});document.getElementById('stick').addEventListener('pointerup',clearInput);document.getElementById('stick').addEventListener('pointercancel',clearInput);
-canvas.addEventListener('pointerdown',e=>{if(state!=='playing'||e.pointerType==='mouse')return;lookPointer=e.pointerId;lastX=e.clientX;lastY=e.clientY});
-canvas.addEventListener('pointermove',e=>{if(state!=='playing'||lookPointer!==e.pointerId)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;const sens=Number(document.getElementById('sensitivity').value)/100;player.yaw-=dx*.004*sens;player.pitch=Math.max(-1.15,Math.min(1.15,player.pitch-dy*.003*sens*(document.getElementById('invertLook').checked?-1:1)))});
+canvas.addEventListener('pointerdown',e=>{if(state!=='playing'||e.pointerType==='mouse')return;if($('lookArea').value==='right'&&e.clientX<innerWidth*.48)return;lookPointer=e.pointerId;lastX=e.clientX;lastY=e.clientY});
+canvas.addEventListener('pointermove',e=>{if(state!=='playing'||lookPointer!==e.pointerId)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;const sens=Number(document.getElementById('sensitivity').value)/100;player.yaw-=dx*.004*sens;player.pitch=Math.max(-1.15,Math.min(1.15,player.pitch-dy*.003*sens*($('invertLook').checked?-1:1)))});
 canvas.addEventListener('pointerup',()=>lookPointer=null);canvas.addEventListener('pointercancel',()=>lookPointer=null);
 addEventListener('keydown',e=>{if(state!=='playing')return;keys[e.code]=true;if(e.code==='Escape')pauseGame()});addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',clearInput);
 function blocked(x,z){if(Math.abs(x)>48||z>43||z< -38)return true;for(const c of colliders){if(Math.hypot(x-c.x,z-c.z)<c.r)return true}return false}
 function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;
  if(state==='playing'){
   let f=moveF,s=moveS;if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||keys.ArrowDown)f-=1;if(keys.KeyD||keys.ArrowRight)s+=1;if(keys.KeyA||keys.ArrowLeft)s-=1;const len=Math.hypot(f,s);if(len>1){f/=len;s/=len}
-  const speed=Number(document.getElementById('speed').value)*(keys.ShiftLeft?1.35:1)*dt,fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw),rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw),nx=player.x+(fx*f+rx*s)*speed,nz=player.z+(fz*f+rz*s)*speed;
+  const speed=Number(document.getElementById('speed').value)*(keys.ShiftLeft?Number($('sprintBoost').value):1)*dt,fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw),rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw),nx=player.x+(fx*f+rx*s)*speed,nz=player.z+(fz*f+rz*s)*speed;
   if(!blocked(nx,player.z))player.x=nx;if(!blocked(player.x,nz))player.z=nz;
   camera.position.set(player.x,player.y,player.z);camera.rotation.set(player.pitch,player.yaw,0,'YXZ');
  }
- lanterns.forEach((l,i)=>l.intensity=1.8+Math.sin(now*.003+i*2)*.22);
- ghost.position.x=7+Math.sin(now*.00045)*1.7;ghost.position.y=.2+Math.sin(now*.0015)*.22;ghost.rotation.y=Math.sin(now*.0003)*.4;
+ lanterns.forEach((l,i)=>l.intensity=(1.8+Math.sin(now*.003+i*2)*.22)*(l.userData.base??1));
+ if(!$('reducedMotion').checked){ghost.position.x=7+Math.sin(now*.00045)*1.7;ghost.position.y=.2+Math.sin(now*.0015)*.22;ghost.rotation.y=Math.sin(now*.0003)*.4}
  renderer.render(scene,camera);
 }
 window.__nightmareEngineReady=true;
