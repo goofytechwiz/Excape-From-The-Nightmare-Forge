@@ -724,13 +724,46 @@
  #menu .nightmare-menu-panel .hint{margin-top:7px!important}
 }
 
+
+/* NEW MENU ATMOSPHERE: drifting ash and low ground mist, kept behind the title panel. */
+#menu .menu-embers{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+#menu .menu-embers i{position:absolute;left:var(--x);top:110%;width:var(--size);height:var(--size);border-radius:50%;background:var(--ember);box-shadow:0 0 7px 2px var(--ember);opacity:0;animation:ashRise var(--duration) linear var(--delay) infinite}
+#menu .menu-embers i:nth-child(1){--x:5%;--size:3px;--ember:#c76b43;--duration:13s;--delay:-8s}
+#menu .menu-embers i:nth-child(2){--x:12%;--size:2px;--ember:#d4b17a;--duration:17s;--delay:-3s}
+#menu .menu-embers i:nth-child(3){--x:19%;--size:3px;--ember:#9d3941;--duration:15s;--delay:-12s}
+#menu .menu-embers i:nth-child(4){--x:26%;--size:2px;--ember:#d7a16b;--duration:19s;--delay:-5s}
+#menu .menu-embers i:nth-child(5){--x:33%;--size:3px;--ember:#b94c3e;--duration:14s;--delay:-9s}
+#menu .menu-embers i:nth-child(6){--x:40%;--size:2px;--ember:#d8c09a;--duration:18s;--delay:-14s}
+#menu .menu-embers i:nth-child(7){--x:47%;--size:3px;--ember:#b44a36;--duration:16s;--delay:-6s}
+#menu .menu-embers i:nth-child(8){--x:54%;--size:2px;--ember:#d2a66d;--duration:20s;--delay:-11s}
+#menu .menu-embers i:nth-child(9){--x:61%;--size:3px;--ember:#a83a42;--duration:14s;--delay:-2s}
+#menu .menu-embers i:nth-child(10){--x:68%;--size:2px;--ember:#d6b47e;--duration:17s;--delay:-13s}
+#menu .menu-embers i:nth-child(11){--x:75%;--size:3px;--ember:#c35b3b;--duration:15s;--delay:-7s}
+#menu .menu-embers i:nth-child(12){--x:82%;--size:2px;--ember:#d4ae7b;--duration:19s;--delay:-16s}
+#menu .menu-embers i:nth-child(13){--x:89%;--size:3px;--ember:#a63843;--duration:13s;--delay:-4s}
+#menu .menu-embers i:nth-child(14){--x:96%;--size:2px;--ember:#d8b681;--duration:18s;--delay:-10s}
+#menu .menu-embers i:nth-child(15){--x:23%;--size:2px;--ember:#bd6042;--duration:22s;--delay:-18s}
+#menu .menu-embers i:nth-child(16){--x:38%;--size:2px;--ember:#d8bd91;--duration:21s;--delay:-15s}
+#menu .menu-embers i:nth-child(17){--x:72%;--size:2px;--ember:#b84742;--duration:23s;--delay:-19s}
+#menu .menu-embers i:nth-child(18){--x:91%;--size:2px;--ember:#d3a56f;--duration:20s;--delay:-17s}
+@keyframes ashRise{0%{transform:translate3d(0,0,0) scale(.5);opacity:0}12%{opacity:.72}55%{transform:translate3d(22px,-55vh,0) scale(1);opacity:.48}100%{transform:translate3d(-16px,-115vh,0) scale(.35);opacity:0}}
+#menu .ground-mist{position:fixed;left:-10%;right:-10%;bottom:-4%;height:24vh;z-index:3;pointer-events:none;overflow:hidden;filter:blur(15px);opacity:.34}
+#menu .ground-mist i{position:absolute;bottom:0;width:62vw;height:65%;border-radius:50%;background:radial-gradient(ellipse,#b7a4a333 0, #88727b18 42%,transparent 72%);animation:mistSlide 19s ease-in-out infinite alternate}
+#menu .ground-mist i:nth-child(1){left:-8%;animation-delay:-7s}
+#menu .ground-mist i:nth-child(2){left:34%;width:72vw;animation-duration:24s}
+#menu .ground-mist i:nth-child(3){right:-12%;animation-delay:-12s;animation-duration:21s}
+@keyframes mistSlide{from{transform:translateX(-8%) scaleX(.9)}to{transform:translateX(12%) scaleX(1.18)}}
+#menu .nightmare-menu-panel{z-index:5}
+@media(prefers-reduced-motion:reduce){#menu .menu-embers i,#menu .ground-mist i{animation:none!important;opacity:.18}}
+@media(max-width:560px){#menu .ground-mist{height:17vh;opacity:.24}}
+
 </style>
 </head>
 <body>
 <div id="loading">PREPARING THE ESTATE…</div>
 <div id="storyChoice" role="dialog" aria-modal="true" aria-labelledby="choiceTitle"><div class="choicePanel"><div class="choiceEyebrow">THE FORGOTTEN CRYPT · A STORY DECISION</div><h2 id="choiceTitle">WHAT WILL YOU DO?</h2><p>The sarcophagus trembles. A voice beneath the stone whispers your name. Whatever waits inside has not yet seen you.</p><div class="choiceActions"><button class="choiceBtn" id="openSarcophagus"><strong>BREAK THE SEAL</strong>Open the sarcophagus and face whatever is waiting.</button><button class="choiceBtn secondary" id="leaveSarcophagus"><strong>LET IT SLEEP</strong>Leave the lid untouched. Explore the crypt without waking its guardian.</button></div><div class="choiceFoot">YOUR DECISION SHAPES THIS PLAYTHROUGH</div></div></div>
 <div id="scare"><div class="face"><div class="skull"></div><div class="eyes"><i></i><i></i></div><div class="mouth"></div><div class="crack"></div></div></div>
-<div id="menu"><div class="distant-manor-windows" aria-hidden="true"><span class="manor-window w1"></span><span class="manor-window w2"></span><span class="manor-window w3"></span><span class="manor-window w4"></span></div><div class="floating-candles" aria-hidden="true">
+<div id="menu"><div class="distant-manor-windows" aria-hidden="true"><span class="manor-window w1"></span><span class="manor-window w2"></span><span class="manor-window w3"></span><span class="manor-window w4"></span></div><div class="menu-embers" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="ground-mist" aria-hidden="true"><i></i><i></i><i></i></div><div class="floating-candles" aria-hidden="true">
  <div class="menu-candle c1"><i></i><b></b></div><div class="menu-candle c2"><i></i><b></b></div>
  <div class="menu-candle c3"><i></i><b></b></div><div class="menu-candle c4"><i></i><b></b></div>
  <div class="menu-candle c5"><i></i><b></b></div><div class="menu-candle c6"><i></i><b></b></div>
