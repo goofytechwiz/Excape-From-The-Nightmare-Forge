@@ -881,6 +881,45 @@
  #menu .warning-mark{max-width:90px!important}
 }
 
+
+/* SUBMENU VISIBILITY FIX — keep the manor visible and constrain option panels */
+#menu{
+ background:transparent!important;
+}
+#menu::before{opacity:.18!important}
+#menu::after{opacity:.16!important}
+#menu .menuPage:not(.nightmare-menu-panel){
+ width:min(92vw,760px)!important;
+ max-width:760px!important;
+ max-height:min(78dvh,720px)!important;
+ min-height:0!important;
+ margin:auto!important;
+ padding:clamp(16px,2.5vw,28px)!important;
+ overflow-y:auto!important;
+ overscroll-behavior:contain;
+ background:linear-gradient(145deg,#09070bd9,#100a0ed1 58%,#08070bcf)!important;
+ border:1px solid #a94a596e!important;
+ box-shadow:0 14px 48px #0009,0 0 0 1px #d9b77a20,inset 0 1px #fff2!important;
+ backdrop-filter:blur(8px);
+}
+#menu .menuPage:not(.nightmare-menu-panel) .settingsTitle{font-size:clamp(23px,4vw,36px)!important;margin:7px 0!important}
+#menu .menuPage:not(.nightmare-menu-panel) .settingsIntro{margin:6px 0 14px!important}
+#menu .menuPage:not(.nightmare-menu-panel) .chapterGrid{margin:14px 0!important}
+#menu .settingsPanel{max-height:min(78dvh,720px)!important}
+#menu .settingsTabs{position:sticky;top:0;z-index:3;padding:5px 0;background:#09070bf2;flex-wrap:wrap}
+#menu .settingCard{margin:7px 0!important}
+#menu .menuPage:not(.nightmare-menu-panel) .actions{position:sticky;bottom:-1px;padding-top:10px;background:linear-gradient(transparent,#09070bf5 30%)}
+@media(max-width:650px){
+ #menu .menuPage:not(.nightmare-menu-panel){
+  width:min(94vw,520px)!important;
+  max-height:74dvh!important;
+  padding:14px!important;
+ }
+ #menu .menuPage:not(.nightmare-menu-panel) .chapterGrid{grid-template-columns:1fr!important}
+ #menu .menuPage:not(.nightmare-menu-panel) .chapterCard{min-height:130px!important}
+ #menu .settingsTabs{gap:5px!important}
+ #menu .settingsTab{padding:8px 10px!important;font-size:9px!important}
+}
 </style>
 </head>
 <body>
