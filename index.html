@@ -1327,6 +1327,30 @@
 }
 
 
+
+/* KEEP BOTH EYES LEVEL — no accidental wandering/lazy-eye look. */
+#menu>.eyeball-comedy{align-items:center!important;gap:10px!important}
+#menu .googly-eye,
+#menu .googly-eye:nth-of-type(4){
+ height:clamp(47px,5.4vw,62px)!important;
+ transform:none!important;
+}
+#menu .googly-eye::after,
+#menu .googly-eye:nth-of-type(4)::after{
+ animation:eyeballGazeTogether 6.2s ease-in-out infinite!important;
+}
+#menu .googly-eye:nth-of-type(4)::after{animation-delay:0s!important}
+@keyframes eyeballGazeTogether{
+ 0%,12%{transform:translate(0,0)}
+ 18%,29%{transform:translate(5px,1px)}
+ 36%,49%{transform:translate(-4px,1px)}
+ 56%,72%{transform:translate(0,-2px)}
+ 78%,100%{transform:translate(0,0)}
+}
+@media(max-width:560px){
+ #menu .googly-eye,#menu .googly-eye:nth-of-type(4){height:43px!important}
+}
+
 /* THE LITTLE WATCHERS HAVE LEARNED TO BLINK, GLANCE, AND STARE BACK. */
 #menu .googly-eye{
  transform-origin:50% 50%;
