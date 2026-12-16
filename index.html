@@ -8,7 +8,7 @@
 <style>
 :root{color-scheme:dark;--gold:#d7bd82;--ice:#9ec8d8}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#070b12;color:#eee;font-family:Georgia,serif;touch-action:none}canvas{display:block;width:100%;height:100%;touch-action:none}button{font:inherit;color:inherit}
 #loading{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#070b12;color:var(--gold);font:12px system-ui;letter-spacing:.22em}
-#menu{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:clamp(12px,3vw,34px);background:radial-gradient(ellipse at 50% 16%,#9b384c66,transparent 27%),radial-gradient(ellipse at 12% 85%,#287c8b66,transparent 34%),radial-gradient(ellipse at 90% 70%,#8c663d44,transparent 30%),linear-gradient(160deg,#030509 0%,#111923 48%,#05070c 100%);overflow:auto;isolation:isolate}
+#menu{position:fixed;inset:0;z-index:1000;pointer-events:auto;display:grid;place-items:center;padding:clamp(12px,3vw,34px);background:radial-gradient(ellipse at 50% 16%,#9b384c66,transparent 27%),radial-gradient(ellipse at 12% 85%,#287c8b66,transparent 34%),radial-gradient(ellipse at 90% 70%,#8c663d44,transparent 30%),linear-gradient(160deg,#030509 0%,#111923 48%,#05070c 100%);overflow:auto;isolation:isolate}
 #menu::before,#menu::after{content:"";position:fixed;inset:-18%;pointer-events:none;z-index:-1}
 #menu::before{background:radial-gradient(ellipse at 18% 76%,#9cd4dc35,transparent 30%),radial-gradient(ellipse at 78% 20%,#c44b5b35,transparent 27%),radial-gradient(ellipse at 52% 55%,#c5a16b18,transparent 42%);filter:blur(28px);animation:nightDrift 13s ease-in-out infinite alternate}
 #menu::after{inset:0;background:linear-gradient(90deg,#0009,transparent 18%,transparent 82%,#0009),repeating-linear-gradient(115deg,transparent 0 7px,#d8e5e80c 8px,transparent 9px 17px);opacity:.6;mask-image:linear-gradient(transparent,#000 12%,#000 90%,transparent)}
@@ -150,7 +150,7 @@
 }
 @media(prefers-reduced-motion:reduce){#menu::before{animation:none}}
 
-#hud{position:fixed;inset:0;z-index:5;pointer-events:none;display:none;font:11px system-ui;letter-spacing:.12em}
+body.menu-open canvas,body.menu-open #hud{pointer-events:none!important}body.menu-open canvas{touch-action:none}#hud{position:fixed;inset:0;z-index:5;pointer-events:none;display:none;font:11px system-ui;letter-spacing:.12em}
 #brand{position:absolute;top:calc(12px + env(safe-area-inset-top));left:14px;color:#d9c9a3;text-shadow:0 2px 8px #000}
 #objective{position:absolute;top:calc(38px + env(safe-area-inset-top));left:14px;color:#b8c8cf;letter-spacing:.08em}
 #message{position:absolute;left:50%;top:18%;transform:translateX(-50%);max-width:86%;text-align:center;color:#e7d7b2;text-shadow:0 2px 12px #000;font:italic 17px Georgia;opacity:0;transition:opacity .25s}
@@ -1606,7 +1606,7 @@
 
 </style>
 </head>
-<body>
+<body class="menu-open">
 <div id="loading">PREPARING THE ESTATE…</div>
 <div id="storyChoice" role="dialog" aria-modal="true" aria-labelledby="choiceTitle"><div class="choicePanel"><div class="choiceEyebrow">THE FORGOTTEN CRYPT · A STORY DECISION</div><h2 id="choiceTitle">WHAT WILL YOU DO?</h2><p>The sarcophagus trembles. A voice beneath the stone whispers your name. Whatever waits inside has not yet seen you.</p><div class="choiceActions"><button class="choiceBtn" id="openSarcophagus"><strong>BREAK THE SEAL</strong>Open the sarcophagus and face whatever is waiting.</button><button class="choiceBtn secondary" id="leaveSarcophagus"><strong>LET IT SLEEP</strong>Leave the lid untouched. Explore the crypt without waking its guardian.</button></div><div class="choiceFoot">YOUR DECISION SHAPES THIS PLAYTHROUGH</div></div></div>
 <div id="scare"><div class="face"><div class="skull"></div><div class="eyes"><i></i><i></i></div><div class="mouth"></div><div class="crack"></div></div></div>
@@ -1982,7 +1982,7 @@ const beam=new THREE.Mesh(new THREE.ConeGeometry(1.55,16,48,1,true),beamMaterial
 beam.rotation.x=Math.PI/2;beam.position.set(.08,-.12,-8);beam.renderOrder=2;camera.add(beam);
 const fill=new THREE.PointLight(0xd7d4c4,.8,7);fill.position.set(0,0,-.4);camera.add(fill);scene.add(camera);
 const player={x:0,y:1.65,z:16,yaw:0,pitch:0};camera.position.set(player.x,player.y,player.z);
-let hasKey=false,doorOpen=false,runeProgress=0,cryptHintRead=false,cryptOpen=false,cryptAwakened=false,cryptChoiceMade=false,cryptSealed=false,cryptWardenScareDone=false,lightOn=true,running=false,paused=true,moveForward=0,moveSide=0,stickId=null,lookId=null,lastX=0,lastY=0,messageTimer=0;
+let hasKey=false,doorOpen=false,runeProgress=0,cryptHintRead=false,cryptOpen=false,cryptAwakened=false,cryptChoiceMade=false,cryptSealed=false,cryptWardenScareDone=false,lightOn=true,running=false,paused=true,gameplayEnabled=false,moveForward=0,moveSide=0,stickId=null,lookId=null,lastX=0,lastY=0,messageTimer=0;
 function say(t){if(!gameOptions.messages)return;$('message').textContent=t;$('message').style.opacity='1';messageTimer=3.2}
 function setObjective(t){$('objective').textContent='OBJECTIVE: '+t;$('objective').style.display=gameOptions.objective?'block':'none'}
 function nearDoor(){return Math.hypot(player.x,player.z+16.4)<3.2}
@@ -2023,12 +2023,12 @@ function chooseCryptFate(openIt){
 }
 $('openSarcophagus').addEventListener('click',()=>chooseCryptFate(true));
 $('leaveSarcophagus').addEventListener('click',()=>chooseCryptFate(false));
-function start(){paused=false;$('menu').style.display='none';$('hud').style.display='block';const next=cryptAwakened?'The Crypt Warden is awake. Escape the Forgotten Crypt.':cryptSealed?'You left the Crypt Warden sleeping. Search the chamber carefully.':cryptOpen?'The Forgotten Crypt is open. Investigate the sarcophagus.':hasKey?'The brass key is yours. Seek the three runes along the western wall.':'Find the brass key near the fountain.';say(next)}
+function start(){gameplayEnabled=true;paused=false;document.body.classList.remove('menu-open');$('menu').style.display='none';$('hud').style.display='block';const next=cryptAwakened?'The Crypt Warden is awake. Escape the Forgotten Crypt.':cryptSealed?'You left the Crypt Warden sleeping. Search the chamber carefully.':cryptOpen?'The Forgotten Crypt is open. Investigate the sarcophagus.':hasKey?'The brass key is yours. Seek the three runes along the western wall.':'Find the brass key near the fountain.';say(next)}
 function saveOptions(){try{localStorage.setItem('nightmareForgeSettings',JSON.stringify(gameOptions))}catch(e){}}
 function syncSettings(){ $('qualitySetting').value=gameOptions.quality;$('sensitivitySetting').value=gameOptions.sensitivity;$('sensitivityValue').textContent=gameOptions.sensitivity+'%';$('volumeSetting').value=gameOptions.volume;$('volumeValue').textContent=gameOptions.volume+'%';$('invertSetting').checked=gameOptions.invert;$('fovSetting').value=gameOptions.fov;$('fovValue').textContent=gameOptions.fov+'°';$('speedSetting').value=String(gameOptions.speed);$('objectiveSetting').checked=gameOptions.objective;$('reticleSetting').checked=gameOptions.reticle;$('threatSetting').value=gameOptions.threat;$('sprintSetting').value=gameOptions.sprintMode;$('flashlightPowerSetting').value=gameOptions.flashlightPower;$('flashlightPowerValue').textContent=gameOptions.flashlightPower+'%';$('scareStyleSetting').value=gameOptions.scareStyle;$('scareFrequencySetting').value=gameOptions.scareFrequency;$('controlLayoutSetting').value=gameOptions.controlLayout;$('hudScaleSetting').value=gameOptions.hudScale;$('messagesSetting').checked=gameOptions.messages;$('contrastSetting').checked=gameOptions.highContrast;$('controls').classList.toggle('left-handed',gameOptions.controlLayout==='left');$('hud').classList.toggle('small',gameOptions.hudScale==='small');$('hud').classList.toggle('large',gameOptions.hudScale==='large');$('menu').classList.toggle('high-contrast',gameOptions.highContrast);$('objective').style.display=gameOptions.objective?'block':'none';$('crosshair').style.display=gameOptions.reticle?'block':'none';camera.fov=gameOptions.fov;camera.updateProjectionMatrix();}
 let settingsReturn='mainPanel';
 function menuIsOpen(){return getComputedStyle($('menu')).display!=='none'}
-function lockGameplayForMenu(){paused=true;resetStick();running=false;lookId=null;for(const code in keys)keys[code]=false;$('run').classList.remove('active');$('hud').style.display='none';$('menu').style.display='grid';document.exitPointerLock?.();}
+function lockGameplayForMenu(){gameplayEnabled=false;paused=true;document.body.classList.add('menu-open');resetStick();running=false;lookId=null;for(const code in keys)keys[code]=false;$('run').classList.remove('active');$('hud').style.display='none';$('menu').style.display='grid';document.exitPointerLock?.();}
 function showMenuPage(id){lockGameplayForMenu();for(const page of ['mainPanel','chapterPanel','settingsPanel','creditsPanel','pausePanel'])$(page).hidden=page!==id;}
 
 // The menu is a true modal layer: it receives menu taps, never gameplay input.
@@ -2042,7 +2042,7 @@ $('settings').addEventListener('click',()=>showSettings('mainPanel'));
 $('backSettings').addEventListener('click',()=>showMenuPage(settingsReturn));
 $('credits').addEventListener('click',()=>showMenuPage('creditsPanel'));
 $('backCredits').addEventListener('click',()=>showMenuPage('mainPanel'));
-$('resumeGame').addEventListener('click',()=>{paused=false;$('menu').style.display='none';$('hud').style.display='block'});
+$('resumeGame').addEventListener('click',()=>{gameplayEnabled=true;paused=false;document.body.classList.remove('menu-open');$('menu').style.display='none';$('hud').style.display='block'});
 $('pauseSettings').addEventListener('click',()=>showSettings('pausePanel'));
 $('returnTitle').addEventListener('click',()=>{paused=true;resetStick();running=false;$('run').classList.remove('active');$('start').textContent='CONTINUE THE NIGHTMARE';showMenuPage('mainPanel');$('menu').style.display='grid';$('hud').style.display='none';document.exitPointerLock?.()});
 $('qualitySetting').addEventListener('change',e=>{gameOptions.quality=e.target.value;applyGraphics();saveOptions()});
@@ -2110,9 +2110,9 @@ function triggerJumpScare(spirit,now){
   spirit.group.rotation.y=player.yaw+Math.PI;
 }
 let previous=performance.now();const clock=new THREE.Clock();
-function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-previous)/1000,.04);previous=now;if(!paused&&$('menu').style.display==='none'){if(scareCooldown>0)scareCooldown-=dt*1000;if(scareActiveUntil&&now>scareActiveUntil){$('scare').classList.remove('active');scareActiveUntil=0}let f=moveForward,s=moveSide;if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||keys.ArrowDown)f-=1;if(keys.KeyD||keys.ArrowRight)s+=1;if(keys.KeyA||keys.ArrowLeft)s-=1;const len=Math.hypot(f,s);if(len>1){f/=len;s/=len}const speed=(running||keys.ShiftLeft?6.4:3.6)*gameOptions.speed*dt;const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw),rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw);const nx=player.x+(fx*f+rx*s)*speed,nz=player.z+(fz*f+rz*s)*speed;if(!blocked(nx,player.z))player.x=nx;if(!blocked(player.x,nz))player.z=nz;camera.position.set(player.x,player.y,player.z);camera.rotation.set(player.pitch,player.yaw,0,'YXZ');if(doorOpen){doorL.rotation.y=-1.25;doorR.rotation.y=1.25}if(cryptOpen)cryptDoor.rotation.y=-1.35;key.rotation.y+=dt*1.2;key.position.y=.65+Math.sin(now*.002)*.12;if(messageTimer>0){messageTimer-=dt;if(messageTimer<=0)$('message').style.opacity='0'}if(hasKey&&doorOpen&&nearDoor())setObjective('STEP INSIDE THE MANOR');}
+function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-previous)/1000,.04);previous=now;if(gameplayEnabled&&!paused&&$('menu').style.display==='none'){if(scareCooldown>0)scareCooldown-=dt*1000;if(scareActiveUntil&&now>scareActiveUntil){$('scare').classList.remove('active');scareActiveUntil=0}let f=moveForward,s=moveSide;if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||keys.ArrowDown)f-=1;if(keys.KeyD||keys.ArrowRight)s+=1;if(keys.KeyA||keys.ArrowLeft)s-=1;const len=Math.hypot(f,s);if(len>1){f/=len;s/=len}const speed=(running||keys.ShiftLeft?6.4:3.6)*gameOptions.speed*dt;const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw),rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw);const nx=player.x+(fx*f+rx*s)*speed,nz=player.z+(fz*f+rz*s)*speed;if(!blocked(nx,player.z))player.x=nx;if(!blocked(player.x,nz))player.z=nz;camera.position.set(player.x,player.y,player.z);camera.rotation.set(player.pitch,player.yaw,0,'YXZ');if(doorOpen){doorL.rotation.y=-1.25;doorR.rotation.y=1.25}if(cryptOpen)cryptDoor.rotation.y=-1.35;key.rotation.y+=dt*1.2;key.position.y=.65+Math.sin(now*.002)*.12;if(messageTimer>0){messageTimer-=dt;if(messageTimer<=0)$('message').style.opacity='0'}if(hasKey&&doorOpen&&nearDoor())setObjective('STEP INSIDE THE MANOR');}
 // Freeze every gameplay-world animation while any menu is open.
-if(!paused&&$('menu').style.display==='none'){
+if(gameplayEnabled&&!paused&&$('menu').style.display==='none'){
 // THE WATCHER: it advances only while outside the player's view, then freezes when noticed.
 const watcherDistance=Math.hypot(player.x-watcher.position.x,player.z-watcher.position.z);
 const threatWakeRange=gameOptions.threat==='hunter'?30:gameOptions.threat==='observer'?0:23;
