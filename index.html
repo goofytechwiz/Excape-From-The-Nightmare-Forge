@@ -237,6 +237,59 @@
 @media(max-width:560px){.menu-creatures{opacity:.72}.crawler{animation-duration:9s}#mainPanel{background:linear-gradient(180deg,#85091beF,#510612f5)!important}}
 @media(prefers-reduced-motion:reduce){.crawler,.wall-eyes,#menu::before{animation:none!important}}
 
+
+/* HIGH-CONTRAST NIGHTMARE CONTROLS — readable at a glance on phones. */
+.btn,.btn.secondary,.settingsTab,.chapterCard,.choiceBtn,.control,#pause{
+  color:#fff!important;
+  text-shadow:0 1px 2px #000,0 0 8px #0009!important;
+  font-weight:800!important;
+  border-width:2px!important;
+  border-color:#e7b0b4!important;
+  box-shadow:inset 0 1px 0 #ffffff38,0 5px 18px #000e,0 0 15px #a91d35a8!important;
+}
+.btn{
+  background:linear-gradient(180deg,#a82d43 0%,#751326 55%,#3a0a17 100%)!important;
+  color:#fff!important;
+}
+.btn.secondary{
+  background:linear-gradient(180deg,#39434c 0%,#202832 60%,#10151c 100%)!important;
+  border-color:#c5d2dc!important;color:#fff!important;
+}
+.btn:focus-visible,.settingsTab:focus-visible,.choiceBtn:focus-visible,.control:focus-visible,#pause:focus-visible{
+  outline:3px solid #fff!important;outline-offset:3px;
+}
+.btn:hover,.btn:active,.btn.secondary:hover{
+  filter:brightness(1.3)!important;border-color:#fff!important;
+  box-shadow:inset 0 1px 0 #ffffff55,0 7px 24px #000f,0 0 24px #ff334f!important;
+}
+.settingsTab{
+  background:linear-gradient(180deg,#3c2930,#171117)!important;
+  border-color:#c17b86!important;color:#fff!important;
+}
+.settingsTab.active{
+  background:linear-gradient(180deg,#c23b50,#74172a)!important;
+  border-color:#ffe0df!important;color:#fff!important;
+  box-shadow:0 0 0 1px #fff5,0 0 20px #f33b59aa!important;
+}
+.chapterCard,.settingCard{
+  border-color:#bd7b85!important;
+}
+.chapterCard strong,.chapterCard span,.chapterCard em{color:#fff!important;text-shadow:0 1px 3px #000!important}
+.choiceBtn{
+  background:linear-gradient(180deg,#a82d43,#4b101e)!important;
+  border-color:#f0b7be!important;color:#fff!important;
+}
+.choiceBtn.secondary{
+  background:linear-gradient(180deg,#39434c,#151c24)!important;
+  border-color:#c5d2dc!important;color:#fff!important;
+}
+.control,#pause{
+  background:linear-gradient(180deg,#7e2637,#2a0c15)!important;
+  border-color:#f0b7be!important;color:#fff!important;
+  text-shadow:0 1px 3px #000!important;
+}
+.control.active{background:linear-gradient(180deg,#e24a5f,#86172b)!important;border-color:#fff!important}
+
 </style>
 </head>
 <body>
