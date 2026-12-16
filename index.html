@@ -840,6 +840,47 @@
 }
 @media(prefers-reduced-motion:reduce){#menu .new-menu-nav .btn{transition:none!important}}
 
+
+/* COMPACT FLOATING MENU — reveal the manor around the panel */
+#menu{background:radial-gradient(ellipse at center,#07040738 0%,#03020455 75%,#02020388 100%)!important;padding:12px!important}
+#menu .nightmare-menu-panel{
+ width:min(94vw,1050px)!important;height:auto!important;max-height:84dvh!important;
+ min-height:0!important;padding:clamp(16px,2.4vw,30px)!important;
+ background:linear-gradient(110deg,#090609c9 0%,#0b080bbf 52%,#090609a8 100%)!important;
+}
+#menu .new-menu-layout{padding:8px 2%!important;gap:clamp(14px,3vw,40px)!important}
+#menu .new-menu-title{font-size:clamp(42px,6.5vw,76px)!important;margin:12px 0 8px!important}
+#menu .new-menu-tag{margin:12px 0!important}
+#menu .new-menu-chapter{margin-top:14px!important}
+#menu .new-menu-nav{padding:clamp(12px,2vw,20px)!important;gap:7px!important}
+#menu .new-menu-nav .btn{min-height:46px!important;padding:9px 12px!important}
+#menu .new-menu-footer{padding-top:8px!important}
+@media(max-width:650px){
+ #menu{padding:10px!important}
+ #menu .nightmare-menu-panel{
+  width:min(91vw,500px)!important;height:auto!important;max-height:78dvh!important;
+  padding:15px 14px!important;margin:auto!important;
+  background:linear-gradient(145deg,#090609c4,#090609a8)!important;
+  box-shadow:0 12px 48px #0009,inset 0 0 30px #6e17201b!important;
+ }
+ #menu .new-menu-top{font-size:6px!important;letter-spacing:.09em!important;gap:6px!important}
+ #menu .new-menu-layout{grid-template-columns:1fr!important;gap:8px!important;padding:7px 1%!important;flex:initial!important}
+ #menu .new-menu-kicker{font-size:6px!important;letter-spacing:.16em!important}
+ #menu .new-menu-title{font-size:clamp(34px,9vw,48px)!important;line-height:.82!important;margin:9px 0 6px!important}
+ #menu .new-menu-title small{font-size:.28em!important}
+ #menu .new-menu-tag{font-size:11px!important;margin:8px 0!important}
+ #menu .new-menu-chapter{margin-top:8px!important;padding:7px 10px!important;gap:3px!important}
+ #menu .new-menu-chapter span{font-size:7px!important}
+ #menu .new-menu-chapter strong{font-size:9px!important}
+ #menu .new-menu-chapter b{font-size:12px!important}
+ #menu .new-menu-nav{padding:9px!important;gap:5px!important}
+ #menu .nav-heading{font-size:7px!important;margin-bottom:0!important}
+ #menu .new-menu-nav .btn{min-height:37px!important;padding:7px 9px!important;font-size:8px!important}
+ #menu .new-menu-warning{display:none!important}
+ #menu .new-menu-footer{font-size:5px!important;letter-spacing:.04em!important;padding-top:6px!important;gap:4px!important}
+ #menu .warning-mark{max-width:90px!important}
+}
+
 </style>
 </head>
 <body>
