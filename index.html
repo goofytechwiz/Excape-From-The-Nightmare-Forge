@@ -298,6 +298,7 @@ h1 span{display:block;color:#c6a66b;font-style:italic;font-size:.9em}
 
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.module.js';
+window.THREE=THREE;
 (()=> {
 'use strict';
 window.__nightmareEngineReady=false;
@@ -332,7 +333,7 @@ document.addEventListener('change',e=>{
 });
 })();
 </script>
-<script>
+<script type="module">
 (()=>{
 'use strict';
 const canvas=document.getElementById('world');
