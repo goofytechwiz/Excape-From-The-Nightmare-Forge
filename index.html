@@ -310,6 +310,53 @@ for(const z of [-34,-40,-46])for(const x of [-2.65,2.65]){
  const sconce=new THREE.PointLight(0xb4c5bd,.48,7);sconce.position.set(x*.82,3.1,z);scene.add(sconce);
  const flame=new THREE.Mesh(new THREE.SphereGeometry(.09,8,8),new THREE.MeshBasicMaterial({color:0xe3c58a}));flame.position.copy(sconce.position);scene.add(flame);
 }
+// Grand staircase, portrait gallery, and sealed side-room doors
+const stairWood=mat(0x241b18),stairEdge=mat(0x80613b),portraitCanvas=mat(0x11171a),portraitShadow=mat(0x050709);
+for(let i=0;i<10;i++){
+ const z=-48.8+i*1.05,y=.16+i*.285;
+ const step=addBox(-1.72,y,z,1.72,.32,1.12,stairWood);
+ step.receiveShadow=true;
+ addBox(-1.72,y+.17,z-.48,1.82,.09,.08,stairEdge);
+}
+for(const side of [-1,1]){
+ const rail=addBox(-1.72+side*.98,1.62,-43.55,.14,.18,10.2,stairEdge);
+ rail.rotation.x=-.27;
+ for(let i=0;i<6;i++){
+  const post=addBox(-1.72+side*.98,.45+i*.43,-48.15+i*1.68,.12,.9,.12,stairEdge);
+  post.rotation.x=-.27;
+ }
+}
+// Portraits look down the hall; their faces are deliberately indistinct.
+for(const side of [-1,1]){
+ for(const z of [-36.7,-42.4,-47.4]){
+  const frame=addBox(side*2.91,2.85,z,.12,1.48,1.08,stairEdge);
+  const canvas=addBox(side*2.83,2.85,z,.055,1.27,.88,portraitCanvas);
+  const face=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),new THREE.MeshStandardMaterial({color:0x34383a,roughness:1,emissive:0x111416}));
+  face.position.set(side*2.78,2.93,z);scene.add(face);
+  const eyes=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),new THREE.MeshBasicMaterial({color:0x9d8c70}));
+  const eye2=eyes.clone();eyes.position.set(side*2.74,3.02,z-.09);eye2.position.set(side*2.74,3.02,z+.09);scene.add(eyes,eye2);
+  const portraitLight=new THREE.PointLight(0x9aabb0,.16,2.4);portraitLight.position.set(side*2.45,3.45,z);scene.add(portraitLight);
+ }
+}
+// Ornate side-room doorways are visible, but remain locked for a later interaction pass.
+for(const side of [-1,1]){
+ for(const z of [-39.3,-46.2]){
+  addBox(side*2.91,1.55,z,.13,2.9,1.42,stairEdge);
+  addBox(side*2.82,1.55,z,.08,2.62,1.15,wood);
+  addBox(side*2.76,1.55,z,.05,2.35,.88,dark);
+  const knob=new THREE.Mesh(new THREE.SphereGeometry(.065,8,8),gold);
+  knob.position.set(side*2.7,1.45,z+.34);scene.add(knob);
+ }
+}
+const chandelier=new THREE.Group();chandelier.position.set(0,4.45,-40);scene.add(chandelier);
+const chain=addBox(0,.2,0,.045,.65,.045,gold);chandelier.add(chain);scene.remove(chain);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(.72,.055,8,20),gold);ring.rotation.x=Math.PI/2;ring.position.y=-.18;chandelier.add(ring);
+for(let i=0;i<6;i++){
+ const a=i*Math.PI/3;
+ const bulb=new THREE.Mesh(new THREE.SphereGeometry(.075,8,8),new THREE.MeshBasicMaterial({color:0xe5c58b}));
+ bulb.position.set(Math.cos(a)*.72,-.25,Math.sin(a)*.72);chandelier.add(bulb);
+ const glow=new THREE.PointLight(0xc6a77a,.2,3);glow.position.copy(bulb.position);chandelier.add(glow);
+}
 addBox(0,1.5,-51,5.8,3,.3,wood);addBox(0,3.05,-51,6.1,.18,.5,gold);
 for(const x of [-8,-4.5,4.5,8]){addBox(x,3.8,-29.82,1.15,2.3,.16,glass);addBox(x,3.8,-29.7,1.35,.12,.22,gold);addBox(x,3.8,-29.7,.12,2.5,.22,gold)}
 for(const x of [-10.8,-7.2,7.2,10.8]){addBox(x,2.7,-19.7,.22,5.4,.22,stone)}
