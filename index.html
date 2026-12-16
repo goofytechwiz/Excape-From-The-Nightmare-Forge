@@ -2066,6 +2066,8 @@ function triggerJumpScare(spirit,now){
 }
 let previous=performance.now();const clock=new THREE.Clock();
 function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-previous)/1000,.04);previous=now;if(!paused){if(scareCooldown>0)scareCooldown-=dt*1000;if(scareActiveUntil&&now>scareActiveUntil){$('scare').classList.remove('active');scareActiveUntil=0}let f=moveForward,s=moveSide;if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||keys.ArrowDown)f-=1;if(keys.KeyD||keys.ArrowRight)s+=1;if(keys.KeyA||keys.ArrowLeft)s-=1;const len=Math.hypot(f,s);if(len>1){f/=len;s/=len}const speed=(running||keys.ShiftLeft?6.4:3.6)*gameOptions.speed*dt;const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw),rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw);const nx=player.x+(fx*f+rx*s)*speed,nz=player.z+(fz*f+rz*s)*speed;if(!blocked(nx,player.z))player.x=nx;if(!blocked(player.x,nz))player.z=nz;camera.position.set(player.x,player.y,player.z);camera.rotation.set(player.pitch,player.yaw,0,'YXZ');if(doorOpen){doorL.rotation.y=-1.25;doorR.rotation.y=1.25}if(cryptOpen)cryptDoor.rotation.y=-1.35;key.rotation.y+=dt*1.2;key.position.y=.65+Math.sin(now*.002)*.12;if(messageTimer>0){messageTimer-=dt;if(messageTimer<=0)$('message').style.opacity='0'}if(hasKey&&doorOpen&&nearDoor())setObjective('STEP INSIDE THE MANOR');}
+// Freeze every gameplay-world animation while any menu is open.
+if(!paused){
 // THE WATCHER: it advances only while outside the player's view, then freezes when noticed.
 const watcherDistance=Math.hypot(player.x-watcher.position.x,player.z-watcher.position.z);
 const threatWakeRange=gameOptions.threat==='hunter'?30:gameOptions.threat==='observer'?0:23;
@@ -2164,7 +2166,8 @@ for(const mote of spiritMotes){
 // Quiet environmental motion: restrained lantern flutter and rare window glow.
 for(const item of lanternLights){const wave=Math.sin(now*.0011+item.phase)*.035+Math.sin(now*.0037+item.phase*2)*.018;item.light.intensity=item.base+wave}
 for(const item of windowLights){const pulse=Math.max(0,Math.sin(now*.00019+item.phase)-.82)/.18;item.light.intensity=item.base*pulse}
-for(const m of groundMists){m.mesh.position.x+=m.speed*dt;if(m.mesh.position.x>20)m.mesh.position.x=-20;m.mesh.position.z=m.baseZ+Math.sin(now*.00012+m.phase)*.35;}renderer.render(scene,camera);
+for(const m of groundMists){m.mesh.position.x+=m.speed*dt;if(m.mesh.position.x>20)m.mesh.position.x=-20;m.mesh.position.z=m.baseZ+Math.sin(now*.00012+m.phase)*.35;}}
+renderer.render(scene,camera);
 }
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();applyGraphics()});
 $('loading').style.display='none';
