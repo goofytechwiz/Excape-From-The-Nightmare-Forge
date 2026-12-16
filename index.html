@@ -1426,6 +1426,88 @@
   }
 }
 
+
+
+/* NIGHTMARE WATCHER — replace toy-like googly eyes with organic, wet, bloodshot eyes. */
+#menu>.eyeball-comedy{
+  align-items:center!important;
+  gap:12px!important;
+  padding:22px 15px 10px!important;
+  filter:drop-shadow(0 5px 9px #000)!important;
+  animation:watcherBreath 5.8s ease-in-out infinite!important;
+}
+#menu .googly-eye,
+#menu .googly-eye:nth-of-type(4){
+  position:relative!important;
+  display:block!important;
+  box-sizing:border-box!important;
+  width:62px!important;
+  height:43px!important;
+  min-width:62px!important;
+  flex:0 0 62px!important;
+  overflow:hidden!important;
+  border:4px solid #351316!important;
+  border-radius:52% 48% 45% 55% / 58% 55% 45% 42%!important;
+  background:
+    radial-gradient(ellipse at 49% 52%, transparent 0 39%, #b85b5b22 40% 43%, transparent 45%),
+    linear-gradient(105deg, transparent 0 18%, #bd777766 19%, transparent 22% 72%, #a94b4b55 74%, transparent 78%),
+    radial-gradient(ellipse at 38% 28%,#fffefa 0 18%,#eee7df 48%,#c9b9b2 78%,#77615f 100%)!important;
+  box-shadow:
+    inset 0 5px 7px #4b2020aa,
+    inset 0 -7px 9px #4b222277,
+    0 0 0 3px #16090bd9,
+    0 5px 13px #000e!important;
+}
+#menu .googly-eye::after,
+#menu .googly-eye:nth-of-type(4)::after{
+  content:""!important;
+  position:absolute!important;
+  left:50%!important;
+  top:50%!important;
+  width:25px!important;
+  height:27px!important;
+  border-radius:50%!important;
+  transform:translate(-50%,-50%)!important;
+  background:
+    radial-gradient(circle at 36% 29%,#fff 0 7%,#ffffffcc 8% 12%,transparent 13%),
+    radial-gradient(circle at 66% 72%,#e5c18b 0 4%,transparent 5%),
+    radial-gradient(circle at 50% 50%,#050507 0 22%,#20130f 23% 29%,#b47a42 31% 42%,#4d2b20 45% 52%,#171012 59% 100%)!important;
+  box-shadow:0 0 0 1px #2a1714,0 0 7px #8d4c37aa!important;
+  animation:watcherIris 7s ease-in-out infinite!important;
+}
+#menu .eyeball-brow{
+  height:17px!important;
+  border:0!important;
+  border-radius:70% 35% 20% 15%!important;
+  background:linear-gradient(180deg,#10090b 0%,#321316 55%,#754044 78%,transparent 100%)!important;
+  box-shadow:0 3px 4px #000c!important;
+  filter:blur(.25px)!important;
+}
+#menu .eyeball-brow.left{width:48px!important;left:5px!important;top:0!important;transform:rotate(-9deg)!important}
+#menu .eyeball-brow.right{width:47px!important;left:68px!important;top:0!important;transform:rotate(8deg)!important}
+@keyframes watcherIris{
+  0%,15%,82%,100%{transform:translate(-50%,-50%)}
+  23%,33%{transform:translate(calc(-50% + 5px),calc(-50% + 1px))}
+  43%,53%{transform:translate(calc(-50% - 4px),calc(-50% + 1px))}
+  64%,74%{transform:translate(-50%,calc(-50% - 2px))}
+}
+@keyframes watcherBreath{
+  0%,100%{translate:0 0}
+  50%{translate:0 -1px}
+}
+@media(max-width:560px){
+  #menu>.eyeball-comedy{gap:8px!important;padding:20px 8px 8px!important}
+  #menu .googly-eye,#menu .googly-eye:nth-of-type(4){
+    width:53px!important;height:37px!important;min-width:53px!important;flex-basis:53px!important;border-width:3px!important;
+  }
+  #menu .googly-eye::after,#menu .googly-eye:nth-of-type(4)::after{width:21px!important;height:23px!important}
+  #menu .eyeball-brow.left{width:40px!important;left:4px!important}
+  #menu .eyeball-brow.right{width:40px!important;left:57px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #menu>.eyeball-comedy,#menu .googly-eye::after{animation:none!important}
+}
+
 </style>
 </head>
 <body>
