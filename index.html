@@ -41,6 +41,17 @@
 .control.wide{grid-column:span 2;width:100%}.control.active{background:#675333}
 #pause{position:absolute;right:14px;top:calc(12px + env(safe-area-inset-top));pointer-events:auto;width:42px;height:38px}
 @media(max-width:430px){#stick{width:118px;height:118px}#knob{width:50px;height:50px;margin:-25px}#buttons{grid-template-columns:repeat(2,58px);gap:8px}.control{width:58px;height:54px}}
+#storyChoice{position:fixed;inset:0;z-index:25;display:none;place-items:center;padding:18px;background:#03070deF;backdrop-filter:blur(9px);font-family:system-ui}
+#storyChoice.active{display:grid}
+#storyChoice .choicePanel{width:min(560px,100%);padding:clamp(22px,5vw,38px);border:1px solid #b99b6488;border-radius:12px;background:linear-gradient(145deg,#172532,#080e16);box-shadow:0 25px 90px #000}
+#storyChoice .choiceEyebrow{text-align:center;color:#a9c9d4;font-size:10px;letter-spacing:.28em}
+#storyChoice h2{text-align:center;color:#eee2c4;font:clamp(23px,5vw,34px) Georgia;margin:18px 0 12px}
+#storyChoice p{text-align:center;color:#b6c0c5;font:13px/1.65 system-ui;margin:0 0 22px}
+#storyChoice .choiceActions{display:grid;gap:11px}
+#storyChoice .choiceBtn{width:100%;padding:16px;border:1px solid #b99b6488;border-radius:6px;background:linear-gradient(145deg,#65502f,#302719);color:#fff1d3;text-align:left;font:12px/1.5 system-ui;letter-spacing:.04em}
+#storyChoice .choiceBtn.secondary{background:#101b25;border-color:#83a9b477}
+#storyChoice .choiceBtn strong{display:block;margin-bottom:3px;letter-spacing:.12em}
+#storyChoice .choiceFoot{text-align:center;color:#788992;font:10px system-ui;margin-top:16px}
 #scare{position:fixed;inset:0;z-index:40;display:none;pointer-events:none;background:radial-gradient(ellipse at center,#090609 0 24%,#4a0710 54%,#000 100%);overflow:hidden}
 #scare.active{display:block;animation:scareFlash 1.08s steps(2,end) both}
 #scare .face{position:absolute;left:50%;top:50%;width:min(88vw,620px);height:min(94vh,700px);transform:translate(-50%,-50%) scale(.15);filter:drop-shadow(0 0 28px #f2d9d966);animation:faceLunge 1.08s cubic-bezier(.12,.78,.2,1) both}
@@ -54,6 +65,7 @@
 </head>
 <body>
 <div id="loading">PREPARING THE ESTATE…</div>
+<div id="storyChoice" role="dialog" aria-modal="true" aria-labelledby="choiceTitle"><div class="choicePanel"><div class="choiceEyebrow">THE FORGOTTEN CRYPT · A STORY DECISION</div><h2 id="choiceTitle">WHAT WILL YOU DO?</h2><p>The sarcophagus trembles. A voice beneath the stone whispers your name. Whatever waits inside has not yet seen you.</p><div class="choiceActions"><button class="choiceBtn" id="openSarcophagus"><strong>BREAK THE SEAL</strong>Open the sarcophagus and face whatever is waiting.</button><button class="choiceBtn secondary" id="leaveSarcophagus"><strong>LET IT SLEEP</strong>Leave the lid untouched. Explore the crypt without waking its guardian.</button></div><div class="choiceFoot">YOUR DECISION SHAPES THIS PLAYTHROUGH</div></div></div>
 <div id="scare"><div class="face"><div class="skull"></div><div class="eyes"><i></i><i></i></div><div class="mouth"></div><div class="crack"></div></div></div>
 <div id="menu"><div class="panel menuPage" id="mainPanel"><div class="eyebrow">KAEVORYN STUDIOS PRESENTS</div><h1 class="logo">EXCAPE FROM<br>THE NIGHTMARE FORGE</h1><div class="tag">Run, dreamer, run… the nightmare knows your name.</div><div class="chapter">CHAPTER ONE · THE MANOR GROUNDS</div><div class="actions menuActions"><button class="btn" id="start">ENTER THE ESTATE</button><button class="btn secondary" id="chapterSelect">CHAPTER SELECT</button><button class="btn secondary" id="settings">SETTINGS</button><button class="btn secondary" id="credits">CREDITS</button></div><p class="hint">The gates are open. The manor is waiting. Step into a world where every path leads somewhere it would rather you did not go.</p></div><div class="panel menuPage" id="chapterPanel" hidden><div class="eyebrow">THE NIGHTMARE UNFOLDS</div><h2 class="settingsTitle">CHAPTER SELECT</h2><p class="settingsIntro">Choose where your story begins.</p><div class="chapterGrid"><button class="chapterCard selected" id="chapterOne"><span class="chapterNumber">CHAPTER ONE</span><strong>THE MANOR GROUNDS</strong><span>Available now · Explore the estate and uncover the Forgotten Crypt.</span><em>PLAY CHAPTER</em></button><div class="chapterCard locked"><span class="chapterNumber">CHAPTER TWO</span><strong>THE LIVING FOREST</strong><span>The trees are listening. This chapter is still being forged.</span><em>COMING SOON</em></div></div><div class="actions"><button class="btn secondary" id="backChapters">BACK</button></div></div><div class="panel menuPage settingsPanel" id="settingsPanel" hidden><div class="eyebrow">KAEVORYN STUDIOS · GAME OPTIONS</div><h2 class="settingsTitle">SETTINGS</h2><p class="settingsIntro">Shape the experience before you enter the manor.</p><div class="settingsGrid"><label class="settingCard"><span class="settingName">GRAPHICS QUALITY</span><span class="settingDesc">Choose performance or visual clarity.</span><select id="qualitySetting"><option value="low">Performance</option><option value="balanced">Balanced</option><option value="high">High detail</option></select></label><label class="settingCard"><span class="settingName">LOOK SENSITIVITY <output id="sensitivityValue">100%</output></span><span class="settingDesc">Adjust how quickly the view turns.</span><input id="sensitivitySetting" type="range" min="50" max="160" step="5" value="100"></label><label class="settingCard"><span class="settingName">JUMP-SCARE VOLUME <output id="volumeValue">70%</output></span><span class="settingDesc">Control the sudden scare sound effects.</span><input id="volumeSetting" type="range" min="0" max="100" step="5" value="70"></label><label class="settingCard"><span class="settingName">LOOK DIRECTION</span><span class="settingDesc">Reverse vertical camera movement.</span><span class="toggleLine"><input id="invertSetting" type="checkbox"><span>Invert vertical look</span></span></label>
 <label class="settingCard"><span class="settingName">FIELD OF VIEW <output id="fovValue">72°</output></span><span class="settingDesc">Widen or narrow your view of the manor.</span><input id="fovSetting" type="range" min="60" max="90" step="2" value="72"></label>
@@ -328,7 +340,7 @@ const beam=new THREE.Mesh(new THREE.ConeGeometry(1.55,16,48,1,true),beamMaterial
 beam.rotation.x=Math.PI/2;beam.position.set(.08,-.12,-8);beam.renderOrder=2;camera.add(beam);
 const fill=new THREE.PointLight(0xd7d4c4,.8,7);fill.position.set(0,0,-.4);camera.add(fill);scene.add(camera);
 const player={x:0,y:1.65,z:16,yaw:0,pitch:0};camera.position.set(player.x,player.y,player.z);
-let hasKey=false,doorOpen=false,runeProgress=0,cryptHintRead=false,cryptOpen=false,cryptAwakened=false,cryptWardenScareDone=false,lightOn=true,running=false,paused=true,moveForward=0,moveSide=0,stickId=null,lookId=null,lastX=0,lastY=0,messageTimer=0;
+let hasKey=false,doorOpen=false,runeProgress=0,cryptHintRead=false,cryptOpen=false,cryptAwakened=false,cryptChoiceMade=false,cryptSealed=false,cryptWardenScareDone=false,lightOn=true,running=false,paused=true,moveForward=0,moveSide=0,stickId=null,lookId=null,lastX=0,lastY=0,messageTimer=0;
 function say(t){$('message').textContent=t;$('message').style.opacity='1';messageTimer=3.2}
 function setObjective(t){$('objective').textContent='OBJECTIVE: '+t;$('objective').style.display=gameOptions.objective?'block':'none'}
 function nearDoor(){return Math.hypot(player.x,player.z+16.4)<3.2}
@@ -347,12 +359,29 @@ for(let i=0;i<runePedestals.length;i++){
   return;
  }
 }
-if(cryptOpen&&!cryptAwakened&&Math.hypot(player.x+16,player.z+23)<4.15){cryptAwakened=true;sarcLid.userData.opening=true;setObjective('SURVIVE WHAT YOU WOKE');say('The lid shifts. Something beneath it is breathing.');return}
+if(cryptOpen&&!cryptChoiceMade&&Math.hypot(player.x+16,player.z+23)<4.15){paused=true;$('storyChoice').classList.add('active');return}
+if(cryptSealed&&Math.hypot(player.x+16,player.z+23)<4.15){say('The sarcophagus remains sealed. Something beneath it is still breathing.');return}
 if(Math.hypot(player.x+12.05,player.z+23.3)<3.1&&!cryptOpen){say('Three rune stones bind this door. Find them along the western wall.');return}
 if(!cryptOpen&&Math.hypot(player.x+12.05,player.z+23.3)<3.1){say('The hidden door stands open.');return}
 if(nearDoor()){if(!hasKey){say('The manor doors are locked. Find the brass key.');return}if(!doorOpen){doorOpen=true;say('The doors groan open. The manor welcomes you.');setObjective('ENTER THE MANOR');return}}
 }
-function start(){paused=false;$('menu').style.display='none';$('hud').style.display='block';const next=cryptAwakened?'The Crypt Warden is awake. Escape the Forgotten Crypt.':cryptOpen?'The Forgotten Crypt is open. Investigate the sarcophagus.':hasKey?'The brass key is yours. Seek the three runes along the western wall.':'Find the brass key near the fountain.';say(next)}
+function chooseCryptFate(openIt){
+ cryptChoiceMade=true;
+ $('storyChoice').classList.remove('active');
+ paused=false;
+ if(openIt){
+  cryptAwakened=true;sarcLid.userData.opening=true;
+  setObjective('SURVIVE WHAT YOU WOKE');
+  say('You break the seal. Stone grinds against stone. Two red eyes open beneath the lid.');
+ }else{
+  cryptSealed=true;
+  setObjective('SEARCH THE CRYPT · LEAVE THE GUARDIAN UNDISTURBED');
+  say('You step away. The lid settles. For now, the thing below remains asleep.');
+ }
+}
+$('openSarcophagus').addEventListener('click',()=>chooseCryptFate(true));
+$('leaveSarcophagus').addEventListener('click',()=>chooseCryptFate(false));
+function start(){paused=false;$('menu').style.display='none';$('hud').style.display='block';const next=cryptAwakened?'The Crypt Warden is awake. Escape the Forgotten Crypt.':cryptSealed?'You left the Crypt Warden sleeping. Search the chamber carefully.':cryptOpen?'The Forgotten Crypt is open. Investigate the sarcophagus.':hasKey?'The brass key is yours. Seek the three runes along the western wall.':'Find the brass key near the fountain.';say(next)}
 function saveOptions(){try{localStorage.setItem('nightmareForgeSettings',JSON.stringify(gameOptions))}catch(e){}}
 function syncSettings(){ $('qualitySetting').value=gameOptions.quality;$('sensitivitySetting').value=gameOptions.sensitivity;$('sensitivityValue').textContent=gameOptions.sensitivity+'%';$('volumeSetting').value=gameOptions.volume;$('volumeValue').textContent=gameOptions.volume+'%';$('invertSetting').checked=gameOptions.invert;$('fovSetting').value=gameOptions.fov;$('fovValue').textContent=gameOptions.fov+'°';$('speedSetting').value=String(gameOptions.speed);$('objectiveSetting').checked=gameOptions.objective;$('reticleSetting').checked=gameOptions.reticle;$('threatSetting').value=gameOptions.threat;$('sprintSetting').value=gameOptions.sprintMode;$('objective').style.display=gameOptions.objective?'block':'none';$('crosshair').style.display=gameOptions.reticle?'block':'none';camera.fov=gameOptions.fov;camera.updateProjectionMatrix();}
 let settingsReturn='mainPanel';
