@@ -1508,6 +1508,36 @@
   #menu>.eyeball-comedy,#menu .googly-eye::after{animation:none!important}
 }
 
+
+/* Subtle organic expression: gaze follows the visitor, lids blink, brows react. */
+#menu .googly-eye::after,
+#menu .googly-eye:nth-of-type(4)::after{
+  transform:translate(calc(-50% + var(--look-x,0px)),calc(-50% + var(--look-y,0px)))!important;
+  animation:none!important;
+  transition:transform .18s ease-out!important;
+}
+#menu .googly-eye,
+#menu .googly-eye:nth-of-type(4){
+  animation:watcherSlowBlink 8.4s infinite!important;
+  transform-origin:50% 50%!important;
+}
+#menu .googly-eye:nth-of-type(4){animation-delay:-3.1s!important}
+#menu .eyeball-brow.left{animation:watcherBrowTwitch 9s ease-in-out infinite!important}
+#menu .eyeball-brow.right{animation:watcherBrowTwitch 10s ease-in-out infinite reverse!important}
+@keyframes watcherSlowBlink{
+  0%,43%,46%,100%{scale:1 1}
+  44%,45%{scale:1 .055}
+}
+@keyframes watcherBrowTwitch{
+  0%,36%,41%,100%{translate:0 0;rotate:0deg}
+  38%{translate:0 -2px;rotate:-2deg}
+  40%{translate:0 1px;rotate:1deg}
+}
+@media(prefers-reduced-motion:reduce){
+  #menu .googly-eye,#menu .eyeball-brow{animation:none!important}
+  #menu .googly-eye::after{transition:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -1581,6 +1611,33 @@
 <script>
 window.addEventListener('error',e=>{const panel=document.getElementById('loading');if(panel){panel.style.display='grid';panel.style.zIndex='100';panel.style.padding='28px';panel.style.textAlign='center';panel.style.lineHeight='1.7';panel.textContent='THE ESTATE HIT A STARTUP ERROR: '+(e.message||'unknown error')+'. Please reload the game.'}});
 window.addEventListener('unhandledrejection',e=>{const panel=document.getElementById('loading');if(panel){panel.style.display='grid';panel.style.zIndex='100';panel.style.padding='28px';panel.style.textAlign='center';panel.style.lineHeight='1.7';panel.textContent='THE ESTATE COULD NOT LOAD: '+(e.reason?.message||String(e.reason)||'connection error')+'. Please reload the game.'}});
+
+/* The manor watcher tracks the visitor's gaze on mouse, touch and pen. */
+(()=>{
+ const watcher=document.querySelector('#menu .eyeball-comedy');
+ if(!watcher)return;
+ const eyes=[...watcher.querySelectorAll('.googly-eye')];
+ const track=(event)=>{
+  const rect=watcher.getBoundingClientRect();
+  const cx=rect.left+rect.width*.5,cy=rect.top+rect.height*.58;
+  const dx=Math.max(-1,Math.min(1,(event.clientX-cx)/(innerWidth*.42)));
+  const dy=Math.max(-1,Math.min(1,(event.clientY-cy)/(innerHeight*.42)));
+  eyes.forEach((eye,index)=>{
+   const lag=index===0?.88:1;
+   eye.style.setProperty('--look-x',(dx*5.5*lag).toFixed(2)+'px');
+   eye.style.setProperty('--look-y',(dy*3.2*lag).toFixed(2)+'px');
+  });
+ };
+ document.addEventListener('pointermove',event=>{
+  if(event.pointerType==='mouse'||event.pointerType==='pen')track(event);
+ },{passive:true});
+ document.addEventListener('pointerdown',track,{passive:true});
+ document.addEventListener('pointerup',track,{passive:true});
+ window.addEventListener('blur',()=>{
+  eyes.forEach(eye=>{eye.style.setProperty('--look-x','0px');eye.style.setProperty('--look-y','0px')});
+ });
+})();
+
 </script>
 <script type="module">
 const $=id=>document.getElementById(id);
