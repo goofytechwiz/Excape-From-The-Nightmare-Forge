@@ -315,6 +315,20 @@
 @media(max-width:560px){#menu .crawler{filter:drop-shadow(0 0 16px #9b142e)!important}}
 @media(prefers-reduced-motion:reduce){#menu .crawler{animation:none!important}}
 
+/* Visible screen-crawling crimson filaments — deliberately not creature shapes. */
+#menu .menu-creatures{display:none!important}
+#menu .screen-crawl{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden;opacity:1}
+#menu .screen-crawl svg{width:100%;height:100%;display:block}
+#menu .crawl-thread{fill:none;stroke:#a20b2b;stroke-width:14;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px #ff1744) drop-shadow(0 0 12px #d00035) drop-shadow(0 0 22px #85001f);stroke-dasharray:42 15;animation:threadCreep 5.5s linear infinite}
+#menu .crawl-thread path:nth-child(even){stroke:#e0183d;stroke-width:10;animation:threadCreepBack 7s linear infinite}
+#menu .crawl-glint{fill:#ff3155;filter:drop-shadow(0 0 8px #ff1744) drop-shadow(0 0 18px #ff1744);animation:glintSkitter 2.4s ease-in-out infinite alternate}
+#menu .crawl-glint circle{r:5px}
+@keyframes threadCreep{from{stroke-dashoffset:0;opacity:.72}to{stroke-dashoffset:-700;opacity:1}}
+@keyframes threadCreepBack{from{stroke-dashoffset:-420;opacity:.65}to{stroke-dashoffset:420;opacity:1}}
+@keyframes glintSkitter{0%{opacity:.35;transform:translate(0,0)}45%{opacity:1}100%{opacity:.55;transform:translate(10px,-8px)}}
+#menu .panel{position:relative;z-index:4}
+@media(max-width:560px){#menu .screen-crawl{opacity:1}#menu .crawl-thread{stroke-width:12}#menu .crawl-thread path:nth-child(even){stroke-width:9}}
+@media(prefers-reduced-motion:reduce){#menu .crawl-thread,#menu .crawl-thread path:nth-child(even),#menu .crawl-glint{animation:none!important}}
 </style>
 </head>
 <body>
@@ -842,18 +856,3 @@ requestAnimationFrame(frame);
 </script>
 </body>
 </html>
-<style>
-/* Screen-crawling shadow filaments: no creature bodies or faces. */
-#menu .menu-creatures{display:none!important}
-#menu .screen-crawl{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden;opacity:.92}
-#menu .screen-crawl svg{width:100%;height:100%;display:block}
-#menu .crawl-thread{fill:none;stroke:#050205;stroke-width:8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px #a10d25);stroke-dasharray:34 18;animation:threadCreep 8s linear infinite}
-#menu .crawl-thread path:nth-child(even){animation:threadCreepBack 10s linear infinite}
-#menu .crawl-glint{fill:#e51b39;filter:drop-shadow(0 0 7px #ff173b);animation:glintSkitter 3.8s ease-in-out infinite alternate}
-@keyframes threadCreep{from{stroke-dashoffset:0;opacity:.35}to{stroke-dashoffset:-520;opacity:.9}}
-@keyframes threadCreepBack{from{stroke-dashoffset:-320;opacity:.25}to{stroke-dashoffset:260;opacity:.8}}
-@keyframes glintSkitter{0%{opacity:.12;transform:translate(0,0)}45%{opacity:.95}100%{opacity:.28;transform:translate(7px,-5px)}}
-#menu .panel{position:relative;z-index:4}
-@media(max-width:560px){#menu .screen-crawl{opacity:.78}#menu .crawl-thread{stroke-width:10}}
-@media(prefers-reduced-motion:reduce){#menu .crawl-thread,#menu .crawl-thread path:nth-child(even),#menu .crawl-glint{animation:none!important}}
-</style>
