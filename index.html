@@ -98,8 +98,8 @@ h1 span{display:block;color:#c6a66b;font-style:italic;font-size:.9em}
     <div><span>02 · THE PATH</span><strong>Footsteps behind the trees</strong><p>Every trail leads back to the same crooked marker.</p></div>
     <div><span>03 · THE MARK</span><strong>ELIAS VANE</strong><p>His name is carved into the roots. The forest has been waiting for him.</p></div>
    </div>
-   <p class="forest-status">THE NEXT NIGHTMARE IS IN DEVELOPMENT</p>
-   <div class="actions"><button class="action" id="backToChapterSelect"><span>RETURN TO CHAPTER SELECT</span><small>←</small></button></div>
+   <p class="forest-status">A PLAYABLE FOREST PROLOGUE · THE FIRST TRAIL AWAITS</p>
+   <div class="actions"><button class="action primary" id="enterForest"><span>ENTER THE LIVING FOREST</span><small>PLAY ↗</small></button><button class="action" id="backToChapterSelect"><span>RETURN TO CHAPTER SELECT</span><small>←</small></button></div>
   </div>
   <div id="settingsPanel" class="subpanel">
    <h2>SETTINGS</h2>
@@ -526,6 +526,25 @@ for(const x of [-10.8,-7.2,7.2,10.8]){addBox(x,2.7,-19.7,.22,5.4,.22,stone)}
 for(const x of [-9,0,9]){const g=new THREE.ConeGeometry(5.1,4.5,4);const p=new THREE.Mesh(g,roof);p.position.set(x,10.3,-30);p.rotation.y=Math.PI/4;p.castShadow=true;scene.add(p)}
 // Forecourt, grave markers and trees
 const colliders=[{x:-9,z:-25,r:4},{x:9,z:-25,r:4}];
+let forestMode=false,forestClueFound=false;
+const forestGroup=new THREE.Group();scene.add(forestGroup);forestGroup.visible=false;
+const forestGround=new THREE.Mesh(new THREE.PlaneGeometry(58,88),mat(0x18231c));forestGround.rotation.x=-Math.PI/2;forestGround.position.set(100,-.075,0);forestGround.receiveShadow=true;forestGroup.add(forestGround);
+const forestPath=new THREE.Mesh(new THREE.PlaneGeometry(5.2,70),mat(0x282a22));forestPath.rotation.x=-Math.PI/2;forestPath.position.set(100,-.035,1);forestGroup.add(forestPath);
+const forestBark=mat(0x211e19),forestLeaf=mat(0x101d17),forestLeaf2=mat(0x1b3022),forestStone=mat(0x45483d),forestRune=mat(0x9d7650);
+const forestColliders=[];
+function forestTree(x,z,h=9){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.24,.48,h*.48,8),forestBark);trunk.position.set(x,h*.24,z);trunk.castShadow=true;trunk.receiveShadow=true;forestGroup.add(trunk);for(let j=0;j<3;j++){const crown=new THREE.Mesh(new THREE.ConeGeometry(2.1-j*.28,h*.34,8),j===1?forestLeaf2:forestLeaf);crown.position.set(x,h*.42+j*h*.19,z);crown.castShadow=true;forestGroup.add(crown)}forestColliders.push({x,z,r:.82})}
+for(let i=0;i<42;i++){const side=i%2?1:-1,row=Math.floor(i/2),z=34-row*3.45,x=100+side*(7.5+(row%4)*2.5);forestTree(x,z,7+(row%5)*1.1)}
+for(let i=0;i<16;i++){const side=i%2?1:-1,row=Math.floor(i/2),z=29-row*7.2,x=100+side*(22+(row%3)*2.2);forestTree(x,z,9+(row%3)*1.4)}
+for(let i=0;i<18;i++){const a=i/18*Math.PI*2,x=100+Math.cos(a)*3.2,z=-18+Math.sin(a)*3.2;const root=new THREE.Mesh(new THREE.CylinderGeometry(.09,.18,2.5,6),forestBark);root.position.set(x,1.05,z);root.rotation.z=Math.cos(a)*.42;root.rotation.x=Math.sin(a)*.42;root.castShadow=true;forestGroup.add(root)}
+const markerBase=new THREE.Mesh(new THREE.CylinderGeometry(.8,1.1,.5,7),forestStone);markerBase.position.set(100,.25,-18);markerBase.castShadow=true;forestGroup.add(markerBase);
+const marker=new THREE.Mesh(new THREE.BoxGeometry(.48,2.4,.38),forestStone);marker.position.set(100,1.65,-18);marker.rotation.z=-.13;marker.castShadow=true;forestGroup.add(marker);
+const markerRune=new THREE.Mesh(new THREE.BoxGeometry(.07,.72,.045),forestRune);markerRune.position.set(100,1.7,-17.78);forestGroup.add(markerRune);
+const markerGlow=new THREE.PointLight(0x9b7651,1.1,9);markerGlow.position.set(100,2.1,-18);forestGroup.add(markerGlow);
+for(const side of [-1,1])for(let i=0;i<5;i++){const lamp=new THREE.PointLight(0x9a7954,.42,7);lamp.position.set(100+side*(4.8+i*.35),1.5,22-i*8);forestGroup.add(lamp);const orb=new THREE.Mesh(new THREE.SphereGeometry(.11,8,8),new THREE.MeshBasicMaterial({color:0xc4a16a}));orb.position.copy(lamp.position);forestGroup.add(orb)}
+const forestPrompt=document.createElement('button');forestPrompt.id='forestPrompt';forestPrompt.textContent='EXAMINE THE ROOTBOUND MARKER';forestPrompt.style.cssText='position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 216px);transform:translateX(-50%);display:none;pointer-events:auto;border:1px solid #b4c28d;background:#101a14ed;color:#e8edda;padding:14px 20px;font:11px Arial,sans-serif;letter-spacing:.12em;max-width:90%;white-space:nowrap';$('hud').appendChild(forestPrompt);
+function examineForestMarker(){if(state!=='playing'||!forestMode||forestClueFound)return;forestClueFound=true;markerRune.material=new THREE.MeshBasicMaterial({color:0xd9a86b});markerGlow.color.setHex(0xd9a86b);markerGlow.intensity=2.8;$('message').textContent='ELIAS VANE. The same name from the manor. Something answers from deep between the trees.';$('message').style.opacity=1;$('objective').textContent='OBJECTIVE · FOLLOW THE WHISPER INTO THE FOREST';forestPrompt.style.display='none'}
+forestPrompt.addEventListener('click',examineForestMarker);
+
 function tree(x,z,h=8){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.32,h*.36,7),mat(0x28231d));trunk.position.set(x,h*.18,z);trunk.castShadow=true;scene.add(trunk);for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(1.6-i*.22,h*.36,7),mat(0x17231f));c.position.set(x,h*.42+i*h*.19,z);c.castShadow=true;scene.add(c)}}
 for(let i=0;i<34;i++){const side=i%2?1:-1;const z=-4-Math.floor(i/2)*3.3;tree(side*(9+(i%3)*3),z,6+(i%4)*1.3)}
 for(let i=0;i<10;i++){const x=(i-4.5)*3.1;const grav=addBox(x,.55,-10-(i%3)*2,.72,1.1,.22,stone);grav.rotation.z=(i%2?-.08:.08);addBox(x,.83,-10-(i%3)*2,.82,.1,.28,gold)}
@@ -574,10 +593,19 @@ function showPanel(id){for(const p of panels)document.getElementById(p).classLis
 function showSettingPage(id){document.querySelectorAll('.setting-page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.setting-tab').forEach(b=>b.classList.toggle('active',b.dataset.page===id))}
 function clearInput(){moveF=0;moveS=0;running=false;lookPointer=null;keys={};document.getElementById('knob').style.transform='translate(0,0)'}
 function showTitle(){state='menu';clearInput();hud.classList.remove('active');touch.classList.remove('active');showPanel('mainPanel')}
-function startGame(){ $('chapterFinale').classList.remove('show');state='playing';clearInput();doorsOpen=false;doorTarget=0;doorAngle=0;leftDoor.rotation.y=0;rightDoor.rotation.y=0;cryptKeyFound=false;chestOpened=false;cryptLidAngle=0;journalUnlocked=false;portraitFound=false;chestLid.rotation.x=0;portraitPrompt.style.display='none';journalButton.textContent='JOURNAL · 1';altarKey.visible=true;cryptPrompt.style.display='none';journalButton.style.display='none';journalPanel.style.display='none';doorPrompt.style.display='none';$('objective').textContent='OBJECTIVE · EXPLORE THE MANOR GROUNDS';menu.classList.add('hidden');hud.classList.add('active');touch.classList.add('active');player={x:0,y:1.7,z:13,yaw:0,pitch:0};camera.position.set(player.x,player.y,player.z);camera.rotation.set(0,0,0);document.getElementById('message').textContent='The gates are open. The manor is waiting.';document.getElementById('message').style.opacity=1;setTimeout(()=>{if(state==='playing')document.getElementById('message').style.opacity=0},3200)}
+function startGame(){forestMode=false;forestGroup.visible=false;forestClueFound=false;forestPrompt.style.display='none';scene.fog.color.setHex(0x111923);scene.fog.density=.021;$('chapterFinale').classList.remove('show');state='playing';clearInput();doorsOpen=false;doorTarget=0;doorAngle=0;leftDoor.rotation.y=0;rightDoor.rotation.y=0;cryptKeyFound=false;chestOpened=false;cryptLidAngle=0;journalUnlocked=false;portraitFound=false;chestLid.rotation.x=0;portraitPrompt.style.display='none';journalButton.textContent='JOURNAL · 1';altarKey.visible=true;cryptPrompt.style.display='none';journalButton.style.display='none';journalPanel.style.display='none';doorPrompt.style.display='none';$('objective').textContent='OBJECTIVE · EXPLORE THE MANOR GROUNDS';menu.classList.add('hidden');hud.classList.add('active');touch.classList.add('active');player={x:0,y:1.7,z:13,yaw:0,pitch:0};camera.position.set(player.x,player.y,player.z);camera.rotation.set(0,0,0);document.getElementById('message').textContent='The gates are open. The manor is waiting.';document.getElementById('message').style.opacity=1;setTimeout(()=>{if(state==='playing')document.getElementById('message').style.opacity=0},3200)}
+function startForestChapter(){
+ $('chapterFinale').classList.remove('show');forestMode=true;forestClueFound=false;forestGroup.visible=true;
+ scene.fog.color.setHex(0x17231c);scene.fog.density=.032;scene.background.setHex(0x070e0a);
+ state='playing';clearInput();menu.classList.add('hidden');hud.classList.add('active');touch.classList.add('active');
+ player={x:100,y:1.7,z:31,yaw:0,pitch:0};camera.position.set(player.x,player.y,player.z);camera.rotation.set(0,0,0);
+ $('objective').textContent='OBJECTIVE · FOLLOW THE LANTERNS INTO THE LIVING FOREST';
+ $('message').textContent='The manor disappears behind the trees. A voice whispers your name.';$('message').style.opacity=1;
+ setTimeout(()=>{if(state==='playing'&&forestMode)$('message').style.opacity=0},3600);
+}
 function pauseGame(){if(state!=='playing')return;state='paused';clearInput();hud.classList.remove('active');touch.classList.remove('active');showPanel('pausePanel')}
 document.getElementById('enter').onclick=startGame;document.getElementById('chapterOne').onclick=startGame;
-document.getElementById('chapterTwoPreview').onclick=()=>showPanel('chapterTwoPanel');document.getElementById('backToChapterSelect').onclick=()=>showPanel('chapterPanel');
+document.getElementById('chapterTwoPreview').onclick=()=>showPanel('chapterTwoPanel');document.getElementById('enterForest').onclick=startForestChapter;document.getElementById('backToChapterSelect').onclick=()=>showPanel('chapterPanel');
 document.getElementById('finaleNextChapter').onclick=()=>{$('chapterFinale').classList.remove('show');showPanel('chapterTwoPanel');};
 document.getElementById('chapters').onclick=()=>showPanel('chapterPanel');document.getElementById('settings').onclick=()=>showPanel('settingsPanel');document.getElementById('credits').onclick=()=>showPanel('creditsPanel');
 document.getElementById('backChapters').onclick=()=>showPanel('mainPanel');document.getElementById('backSettings').onclick=()=>showPanel('mainPanel');document.getElementById('backCredits').onclick=()=>showPanel('mainPanel');
@@ -635,13 +663,19 @@ document.getElementById('stick').addEventListener('pointermove',e=>{if(e.buttons
 canvas.addEventListener('pointerdown',e=>{if(state!=='playing'||e.pointerType==='mouse')return;if($('lookArea').value==='right'&&e.clientX<innerWidth*.48)return;lookPointer=e.pointerId;lastX=e.clientX;lastY=e.clientY});
 canvas.addEventListener('pointermove',e=>{if(state!=='playing'||lookPointer!==e.pointerId)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;const sens=Number(document.getElementById('sensitivity').value)/100;player.yaw-=dx*.004*sens;player.pitch=Math.max(-1.15,Math.min(1.15,player.pitch-dy*.003*sens*($('invertLook').checked?-1:1)))});
 canvas.addEventListener('pointerup',()=>lookPointer=null);canvas.addEventListener('pointercancel',()=>lookPointer=null);
-addEventListener('keydown',e=>{if(state!=='playing')return;keys[e.code]=true;if(e.code==='Escape')pauseGame();if(e.code==='KeyJ'&&journalUnlocked)toggleJournal();if(e.code==='KeyE'){if(journalUnlocked&&!portraitFound&&Math.hypot(player.x-1.95,player.z+36.7)<1.75)findForgottenPortrait();else if(Math.hypot(player.x,player.z+29.7)<3.5)toggleManorDoor();else if(Math.hypot(player.x+3.1,player.z+39.3)<2.2)toggleStudyDoor();else if(Math.hypot(player.x+5.75,player.z+41.7)<2.4)toggleSecretDoor();else cryptInteract()}});addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',clearInput);
-function blocked(x,z){if(Math.abs(x)>48||z>43||z< -53)return true;if(!doorsOpen&&Math.abs(x)<1.78&&z< -28.9&&z> -30.55)return true;for(const c of colliders){if(Math.hypot(x-c.x,z-c.z)<c.r)return true}if(z< -32&&Math.abs(x)>2.85&&Math.abs(x)<3.55){const studyGap=studyOpen&&x< -2.85&&z> -40.05&&z< -38.55;if(!studyGap)return true}if(x< -3.5&&x> -8.15&&z> -42.35&&z< -36.25){if(x< -7.95||z< -42.35||z> -36.25)return true}
+addEventListener('keydown',e=>{if(state!=='playing')return;keys[e.code]=true;if(e.code==='Escape')pauseGame();if(e.code==='KeyJ'&&journalUnlocked)toggleJournal();if(e.code==='KeyE'){if(forestMode){if(!forestClueFound&&Math.hypot(player.x-100,player.z+18)<3.1)examineForestMarker()}else if(journalUnlocked&&!portraitFound&&Math.hypot(player.x-1.95,player.z+36.7)<1.75)findForgottenPortrait();else if(Math.hypot(player.x,player.z+29.7)<3.5)toggleManorDoor();else if(Math.hypot(player.x+3.1,player.z+39.3)<2.2)toggleStudyDoor();else if(Math.hypot(player.x+5.75,player.z+41.7)<2.4)toggleSecretDoor();else cryptInteract()}});addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',clearInput);
+function blocked(x,z){if(forestMode){if(x<71||x>129||z< -42||z>42)return true;for(const c of forestColliders){if(Math.hypot(x-c.x,z-c.z)<c.r)return true}return false}if(Math.abs(x)>48||z>43||z< -53)return true;if(!doorsOpen&&Math.abs(x)<1.78&&z< -28.9&&z> -30.55)return true;for(const c of colliders){if(Math.hypot(x-c.x,z-c.z)<c.r)return true}if(z< -32&&Math.abs(x)>2.85&&Math.abs(x)<3.55){const studyGap=studyOpen&&x< -2.85&&z> -40.05&&z< -38.55;if(!studyGap)return true}if(x< -3.5&&x> -8.15&&z> -42.35&&z< -36.25){if(x< -7.95||z< -42.35||z> -36.25)return true}
  if(z< -42.55&&z> -52.15&&x> -8.18&&x< -3.32){if(!secretOpen&&z< -42.4&&z> -43.2&&x> -6.95&&x< -4.55)return true;if(x< -8.25||x> -3.25)return true}
  if(z< -52.05&&x> -8.25&&x< -3.25)return true;
  return false}
 function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;
  if(state==='playing'){
+  if(forestMode){
+   const nearMarker=Math.hypot(player.x-100,player.z+18)<3.1;
+   forestPrompt.style.display=nearMarker&&!forestClueFound&&$('interactionHints').checked?'block':'none';
+   if(forestClueFound)$('objective').textContent='OBJECTIVE · FOLLOW THE WHISPER INTO THE FOREST';
+  }else{
+  forestPrompt.style.display='none';
   const nearDoor=Math.hypot(player.x,player.z+29.7)<3.5;
   doorPrompt.style.display=nearDoor?'block':'none';
   if(nearDoor&&$('interactionHints').checked)doorPrompt.textContent=doorsOpen?'CLOSE THE MANOR':'OPEN THE MANOR';
@@ -677,9 +711,11 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/10
    else $('objective').textContent='OBJECTIVE · SEARCH THE CRYPT ALTAR';
   }else if(cryptKeyFound&&!chestOpened)$('objective').textContent='OBJECTIVE · UNLOCK THE ANCIENT CHEST';
   else $('objective').textContent='OBJECTIVE · READ THE FIRST FRAGMENT';
+  }
  }
  lanterns.forEach((l,i)=>l.intensity=(l.userData.flicker===false?1.8:1.8+Math.sin(now*.003+i*2)*.22)*(l.userData.base??1));
  const wind=Number($('windStrength').value)/100;
+ if(forestMode)markerGlow.intensity=forestClueFound?2.4:1.05+Math.sin(now*.002)*.22;
  for(let i=0;i<rainCount;i++){const p=i*3;rainPositions[p+1]-=dt*(9+wind*12);rainPositions[p]+=dt*wind*2.2;if(rainPositions[p+1]<0){rainPositions[p+1]=24;rainPositions[p]=(Math.random()-.5)*70;rainPositions[p+2]=(Math.random()-.5)*70}}
  rainGeometry.attributes.position.needsUpdate=true;
  if($('movingFog').checked&&$('weatherType').value!=='clear')scene.fog.density=Math.max(0,scene.fog.density+Math.sin(now*.00022)*dt*.00035);
