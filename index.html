@@ -169,21 +169,40 @@ h1 span{display:block;color:#c6a66b;font-style:italic;font-size:.9em}
 <div id="hud"><div id="objective">OBJECTIVE · EXPLORE THE MANOR GROUNDS</div><div id="crosshair"></div><button id="pause">PAUSE</button><button id="flashlightButton" style="position:absolute;right:16px;bottom:22px;pointer-events:auto;border:1px solid #c7a66a88;background:#090d12bb;padding:12px 14px;font:10px Arial,sans-serif;letter-spacing:.12em">TORCH: ON</button><div id="message"></div></div>
 <div id="touch"><div id="stick"><div id="knob"></div></div><div id="lookHint">DRAG TO LOOK</div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.min.js"></script>
-<script src="https://unpkg.com/three@0.166.1/build/three.min.js"></script>
 <script>
-(()=>{
+(()=> {
 'use strict';
 window.__nightmareEngineReady=false;
+const $=id=>document.getElementById(id);
+const panels=['mainPanel','chapterPanel','settingsPanel','creditsPanel','pausePanel'];
+function showPanel(id){panels.forEach(x=>$(x)?.classList.toggle('active',x===id));$('menu')?.classList.remove('hidden')}
+function showSettingPage(id){document.querySelectorAll('.setting-page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.setting-tab').forEach(b=>b.classList.toggle('active',b.dataset.page===id))}
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||window.__nightmareEngineReady)return;
- const id=b.id,panels=['mainPanel','chapterPanel','settingsPanel','creditsPanel','pausePanel'];
- const show=p=>{panels.forEach(x=>document.getElementById(x)?.classList.toggle('active',x===p));document.getElementById('menu').classList.remove('hidden')};
+ if(b.dataset.page){e.preventDefault();e.stopImmediatePropagation();showSettingPage(b.dataset.page);return}
+ const id=b.id;
  const nav={chapters:'chapterPanel',settings:'settingsPanel',credits:'creditsPanel',backChapters:'mainPanel',backSettings:'mainPanel',backCredits:'mainPanel'};
- if(nav[id]){e.preventDefault();e.stopImmediatePropagation();show(nav[id]);return}
- if(id==='enter'||id==='chapterOne'){e.preventDefault();e.stopImmediatePropagation();const w=document.getElementById('startupNotice');if(w)w.textContent='THE 3D WORLD IS STILL LOADING. PLEASE REFRESH IN A MOMENT.';return}
- if(id==='resume'||id==='pause'||id==='title'){e.preventDefault();e.stopImmediatePropagation();const w=document.getElementById('startupNotice');if(w)w.textContent='THE GAME ENGINE DID NOT FINISH STARTING. REFRESH TO TRY AGAIN.';return}
+ if(nav[id]){e.preventDefault();e.stopImmediatePropagation();showPanel(nav[id]);if(id==='settings')showSettingPage('controlsPage');return}
+ if(id==='resetSettings'){
+  e.preventDefault();e.stopImmediatePropagation();
+  const defaults={sensitivity:100,speed:'4.5',invertLook:false,stickSize:'normal',lookArea:'right',fov:72,quality:'high',crosshairSetting:true,objectiveSetting:true,brightness:100,fogAmount:21,lanternGlow:100,moonlight:100,ghostVisible:true,vignetteAmount:32,flashlightEnabled:true,flashlightPower:140,cameraBob:true,sprintEnabled:true,sprintBoost:'1.35',crouchEnabled:true,crouchSpeed:50,deadZone:8,bobStrength:35,flashlightDistance:32,ghostOpacity:42,shadowSetting:true,nightColor:'default',flickerSetting:true,eyeHeight:170,cameraSensitivity:100,hudOpacity:100,crosshairSize:5,touchHint:true,torchButtonVisible:true,pauseButtonVisible:true,ghostSpeed:100,fogColor:'blue',worldFog:21,moonVisible:true,reducedMotion:false,largeText:false,highContrast:false};
+  Object.entries(defaults).forEach(([id,v])=>{const el=$(id);if(!el)return;if(el.type==='checkbox')el.checked=v;else el.value=v;el.dispatchEvent(new Event(el.type==='checkbox'?'change':'input',{bubbles:true}))});
+  return;
+ }
+ if(['enter','chapterOne','resume','pause','title'].includes(id)){e.preventDefault();e.stopImmediatePropagation();const n=$('startupNotice');if(n)n.textContent='THE 3D WORLD COULD NOT START. MENU SETTINGS ARE AVAILABLE; PLEASE RELOAD TO RETRY THE GAME.';return}
 },true);
-})(); 
+document.addEventListener('input',e=>{
+ const el=e.target;if(!el.matches('input[type=range]'))return;
+ const out=$(el.id+'Value');if(out){const suffix=({fov:'°',brightness:'%',sensitivity:'%',lanternGlow:'%',moonlight:'%',vignetteAmount:'%',flashlightPower:'%',crouchSpeed:'%',deadZone:'%',bobStrength:'%',flashlightDistance:'m',ghostOpacity:'%',eyeHeight:' cm',cameraSensitivity:'%',hudOpacity:'%',crosshairSize:' px',ghostSpeed:'%',worldFog:''})[el.id]??'';out.textContent=el.value+suffix}
+});
+document.addEventListener('change',e=>{
+ if(!window.__nightmareEngineReady&&e.target.matches('.setting-page input[type=checkbox]')){
+  const id=e.target.id;
+  if(id==='largeText')$('menu').classList.toggle('large-text',e.target.checked);
+  if(id==='highContrast')$('menu').classList.toggle('high-contrast',e.target.checked);
+ }
+});
+})();
 </script>
 <script>
 (()=>{
