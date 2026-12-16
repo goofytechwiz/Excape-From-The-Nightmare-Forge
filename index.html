@@ -1383,6 +1383,49 @@
  #menu .googly-eye,#menu .googly-eye::after,#menu .eyeball-brow{animation:none!important}
 }
 
+
+/* FINAL EYE ALIGNMENT OVERRIDE: identical eye geometry and centered pupils. */
+#menu>.eyeball-comedy{
+  align-items:center!important;
+  gap:10px!important;
+}
+#menu .googly-eye,
+#menu .googly-eye:nth-of-type(4){
+  position:relative!important;
+  display:block!important;
+  box-sizing:border-box!important;
+  width:48px!important;
+  height:48px!important;
+  min-width:48px!important;
+  flex:0 0 48px!important;
+  transform:none!important;
+  animation:eyeballBlink 5.7s infinite!important;
+  animation-delay:0s!important;
+}
+#menu .googly-eye::after,
+#menu .googly-eye:nth-of-type(4)::after{
+  position:absolute!important;
+  left:50%!important;
+  top:50%!important;
+  width:15px!important;
+  height:19px!important;
+  transform:translate(-50%,-50%)!important;
+  animation:eyeballGazeCentered 6.2s ease-in-out infinite!important;
+  animation-delay:0s!important;
+}
+@keyframes eyeballGazeCentered{
+  0%,12%,78%,100%{transform:translate(-50%,-50%)}
+  18%,29%{transform:translate(calc(-50% + 5px),calc(-50% + 1px))}
+  36%,49%{transform:translate(calc(-50% - 4px),calc(-50% + 1px))}
+  56%,72%{transform:translate(-50%,calc(-50% - 2px))}
+}
+@media(max-width:560px){
+  #menu .googly-eye,
+  #menu .googly-eye:nth-of-type(4){
+    width:43px!important;height:43px!important;min-width:43px!important;flex-basis:43px!important;
+  }
+}
+
 </style>
 </head>
 <body>
