@@ -311,7 +311,10 @@ addBox(3.15,2.4,-41,.35,4.8,22,dark);
 const studyFloor=new THREE.Mesh(new THREE.PlaneGeometry(5.1,6.4),mat(0x211d19));
 studyFloor.rotation.x=-Math.PI/2;studyFloor.position.set(-5.75,-.035,-39.3);scene.add(studyFloor);
 addBox(-8.25,2.25,-39.3,.28,4.5,6.6,dark);
-addBox(-5.75,2.25,-42.55,5.25,4.5,.28,dark);
+// A portrait conceals a narrow doorway into the old service passage.
+addBox(-7.65,2.25,-42.55,1.45,4.5,.28,dark);
+addBox(-3.85,2.25,-42.55,1.45,4.5,.28,dark);
+addBox(-5.75,4.12,-42.55,2.35,.75,.28,dark);
 addBox(-5.75,2.25,-36.05,5.25,4.5,.28,dark);
 addBox(-5.75,4.55,-39.3,5.25,.25,6.6,roof);
 // Study furniture and a disturbing focal point.
@@ -329,6 +332,27 @@ const studyCandle=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,.34,8),mat(0
 const studyGlow=new THREE.PointLight(0xffbd72,.38,3);studyGlow.position.set(-5.55,2,-37.05);scene.add(studyGlow);
 const strangeBook=addBox(-5.55,1.58,-37.05,.52,.08,.38,mat(0x401b20));
 const studyPortrait=addBox(-5.55,3.05,-42.36,1.15,1.55,.08,portraitShadow);
+const secretDoor=new THREE.Group();secretDoor.position.set(-6.5,0,-42.55);scene.add(secretDoor);
+const secretPanel=addBox(.75,1.45,0,1.5,2.9,.16,wood);secretDoor.add(secretPanel);scene.remove(secretPanel);
+const secretInlay=addBox(.75,1.45,.09,1.18,2.55,.035,dark);secretDoor.add(secretInlay);scene.remove(secretInlay);
+const secretFrame=addBox(.75,1.45,.12,.08,2.65,.05,gold);secretDoor.add(secretFrame);scene.remove(secretFrame);
+const secretKnob=new THREE.Mesh(new THREE.SphereGeometry(.07,8,8),gold);secretKnob.position.set(1.28,1.35,.16);secretDoor.add(secretKnob);
+let secretOpen=false,secretAngle=0;
+const secretPrompt=document.createElement('button');secretPrompt.id='secretPrompt';secretPrompt.textContent='REVEAL THE PASSAGE';secretPrompt.style.cssText='position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 216px);transform:translateX(-50%);display:none;pointer-events:auto;border:1px solid #d7bd83;background:#111820ed;color:#f3e6c9;padding:14px 22px;font:11px Arial,sans-serif;letter-spacing:.16em;box-shadow:0 5px 24px #0009';document.getElementById('hud').appendChild(secretPrompt);
+function toggleSecretDoor(){if(state!=='playing')return;secretOpen=!secretOpen;document.getElementById('message').textContent=secretOpen?'Behind the portrait, something has been waiting.':'The hidden passage seals itself again.';document.getElementById('message').style.opacity=1;setTimeout(()=>{if(state==='playing')document.getElementById('message').style.opacity=0},2400)}
+secretPrompt.addEventListener('click',toggleSecretDoor);
+// A narrow, cold service passage leads to a forgotten crypt.
+const passageFloor=new THREE.Mesh(new THREE.PlaneGeometry(4.8,4.6),mat(0x171b1b));passageFloor.rotation.x=-Math.PI/2;passageFloor.position.set(-5.75,-.04,-45.95);scene.add(passageFloor);
+addBox(-8.18,1.8,-45.95,.22,3.6,4.8,dark);addBox(-3.32,1.8,-45.95,.22,3.6,4.8,dark);addBox(-5.75,3.65,-45.95,4.9,.2,4.8,roof);
+for(let i=0;i<3;i++){const niche=addBox(-5.75,1.8,-44.45-i*1.35,3.8,2.4,.12,stone);niche.material=dark;const nicheLight=new THREE.PointLight(0x78949a,.16,2.8);nicheLight.position.set(-5.75,2.2,-44.45-i*1.35);scene.add(nicheLight)}
+// The crypt chamber contains an old sealed chest and a cold altar.
+const cryptFloor=new THREE.Mesh(new THREE.PlaneGeometry(5,3.9),mat(0x1c1d1d));cryptFloor.rotation.x=-Math.PI/2;cryptFloor.position.set(-5.75,-.04,-50.05);scene.add(cryptFloor);
+addBox(-8.25,1.9,-50.05,.22,3.8,4.1,dark);addBox(-3.25,1.9,-50.05,.22,3.8,4.1,dark);addBox(-5.75,1.9,-52.05,5.2,3.8,.22,dark);addBox(-5.75,3.8,-50.05,5.2,.2,4.2,roof);
+addBox(-5.75,.58,-50.85,1.65,1.05,.92,wood);addBox(-5.75,1.12,-50.85,1.78,.12,1.02,gold);
+for(const x of [-6.32,-5.18])addBox(x,.62,-50.85,.08,1.05,1.02,gold);
+addBox(-5.75,1.25,-48.65,1.9,.18,.9,stone);addBox(-5.75,1.82,-48.65,.14,1.05,.14,gold);
+const cryptGlow=new THREE.PointLight(0x789da0,.42,6);cryptGlow.position.set(-5.75,2.7,-49.3);scene.add(cryptGlow);
+const cryptSeal=new THREE.Mesh(new THREE.TorusGeometry(.38,.035,8,24),new THREE.MeshBasicMaterial({color:0x91b5b8}));cryptSeal.position.set(-5.75,1.83,-48.58);scene.add(cryptSeal);
 const studyFace=new THREE.Mesh(new THREE.SphereGeometry(.27,12,10),new THREE.MeshStandardMaterial({color:0x353638,roughness:1}));studyFace.position.set(-5.55,3.05,-42.25);scene.add(studyFace);
 const studyDoor=new THREE.Group();studyDoor.position.set(-3.12,0,-39.85);scene.add(studyDoor);
 const studyDoorPanel=addBox(0,1.45,.55,.14,2.65,1.1,wood);studyDoor.add(studyDoorPanel);scene.remove(studyDoorPanel);
@@ -505,8 +529,11 @@ document.getElementById('stick').addEventListener('pointermove',e=>{if(e.buttons
 canvas.addEventListener('pointerdown',e=>{if(state!=='playing'||e.pointerType==='mouse')return;if($('lookArea').value==='right'&&e.clientX<innerWidth*.48)return;lookPointer=e.pointerId;lastX=e.clientX;lastY=e.clientY});
 canvas.addEventListener('pointermove',e=>{if(state!=='playing'||lookPointer!==e.pointerId)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;const sens=Number(document.getElementById('sensitivity').value)/100;player.yaw-=dx*.004*sens;player.pitch=Math.max(-1.15,Math.min(1.15,player.pitch-dy*.003*sens*($('invertLook').checked?-1:1)))});
 canvas.addEventListener('pointerup',()=>lookPointer=null);canvas.addEventListener('pointercancel',()=>lookPointer=null);
-addEventListener('keydown',e=>{if(state!=='playing')return;keys[e.code]=true;if(e.code==='Escape')pauseGame();if(e.code==='KeyE'){if(Math.hypot(player.x,player.z+29.7)<3.5)toggleManorDoor();else if(Math.hypot(player.x+3.1,player.z+39.3)<2.2)toggleStudyDoor()}});addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',clearInput);
-function blocked(x,z){if(Math.abs(x)>48||z>43||z< -53)return true;if(!doorsOpen&&Math.abs(x)<1.78&&z< -28.9&&z> -30.55)return true;for(const c of colliders){if(Math.hypot(x-c.x,z-c.z)<c.r)return true}if(z< -32&&Math.abs(x)>2.85&&Math.abs(x)<3.55){const studyGap=studyOpen&&x< -2.85&&z> -40.05&&z< -38.55;if(!studyGap)return true}if(x< -3.5&&x> -8.15&&z> -42.35&&z< -36.25){if(x< -7.95||z< -42.35||z> -36.25)return true}return false}
+addEventListener('keydown',e=>{if(state!=='playing')return;keys[e.code]=true;if(e.code==='Escape')pauseGame();if(e.code==='KeyE'){if(Math.hypot(player.x,player.z+29.7)<3.5)toggleManorDoor();else if(Math.hypot(player.x+3.1,player.z+39.3)<2.2)toggleStudyDoor();else if(Math.hypot(player.x+5.75,player.z+41.7)<2.4)toggleSecretDoor()}});addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',clearInput);
+function blocked(x,z){if(Math.abs(x)>48||z>43||z< -53)return true;if(!doorsOpen&&Math.abs(x)<1.78&&z< -28.9&&z> -30.55)return true;for(const c of colliders){if(Math.hypot(x-c.x,z-c.z)<c.r)return true}if(z< -32&&Math.abs(x)>2.85&&Math.abs(x)<3.55){const studyGap=studyOpen&&x< -2.85&&z> -40.05&&z< -38.55;if(!studyGap)return true}if(x< -3.5&&x> -8.15&&z> -42.35&&z< -36.25){if(x< -7.95||z< -42.35||z> -36.25)return true}
+ if(z< -42.55&&z> -52.15&&x> -8.18&&x< -3.32){if(!secretOpen&&z< -42.4&&z> -43.2&&x> -6.55&&x< -4.95)return true;if(x< -8.25||x> -3.25)return true}
+ if(z< -52.05&&x> -8.25&&x< -3.25)return true;
+ return false}
 function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;
  if(state==='playing'){
   const nearDoor=Math.hypot(player.x,player.z+29.7)<3.5;
@@ -517,6 +544,11 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/10
   if(nearStudy&&$('interactionHints').checked)studyPrompt.textContent=studyOpen?'CLOSE THE STUDY':'OPEN THE STUDY';
   studyAngle+=( (studyOpen?1.35:0)-studyAngle)*Math.min(1,dt*2.1);
   studyDoor.rotation.y=-studyAngle;
+  const nearSecret=Math.hypot(player.x+5.75,player.z+41.7)<2.4;
+  secretPrompt.style.display=nearSecret?'block':'none';
+  if(nearSecret&&$('interactionHints').checked)secretPrompt.textContent=secretOpen?'SEAL THE PASSAGE':'REVEAL THE PASSAGE';
+  secretAngle+=( (secretOpen?1.48:0)-secretAngle)*Math.min(1,dt*1.8);
+  secretDoor.rotation.y=-secretAngle;
   const doorStep=Math.min(1,dt*1.8);doorAngle+=(doorTarget-doorAngle)*doorStep;
   leftDoor.rotation.y=-doorAngle;rightDoor.rotation.y=doorAngle;
   let f=moveF,s=moveS;if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||keys.ArrowDown)f-=1;if(keys.KeyD||keys.ArrowRight)s+=1;if(keys.KeyA||keys.ArrowLeft)s-=1;const len=Math.hypot(f,s);if(len>1){f/=len;s/=len}
