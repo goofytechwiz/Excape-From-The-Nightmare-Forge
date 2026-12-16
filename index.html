@@ -1718,7 +1718,7 @@ for(const x of [-6.7,6.7])for(const y of [2.8,5.6]){const glow=new THREE.PointLi
 function tree(x,z,s=1){const trunk=cylinder(x,1.5*s,z,.22*s,.35*s,3*s,mat(0x30251d),7);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.6*s,1),mat(0x17231f));crown.position.set(x,3.6*s,z);scene.add(crown);colliders.push({minX:x-.5*s,maxX:x+.5*s,minZ:z-.5*s,maxZ:z+.5*s})}
 for(const p of [[-14,-4,1.2],[14,-6,1.4],[-15,10,1.5],[15,12,1.4],[-11,22,1],[11,23,1]])tree(...p);
 // A plainly visible watcher stands at the edge of the path. It is a real 3D figure, not a tiny lighting effect.
-const watcher=new THREE.Group();watcher.position.set(4.1,0,-8.5);scene.add(watcher);
+const watcher=new THREE.Group();watcher.position.set(2.6,0,8.5);scene.add(watcher);
 const watcherBlack=new THREE.MeshStandardMaterial({color:0x080b0e,roughness:1,emissive:0x05090d,emissiveIntensity:.8});
 const watcherRobe=new THREE.Mesh(new THREE.ConeGeometry(.78,2.35,9,1),watcherBlack);watcherRobe.position.y=1.42;watcherRobe.scale.set(1,.95,.72);watcher.add(watcherRobe);
 const watcherShoulders=new THREE.Mesh(new THREE.SphereGeometry(.57,12,9),watcherBlack);watcherShoulders.position.set(0,2.25,0);watcherShoulders.scale.set(1,.48,.7);watcher.add(watcherShoulders);
@@ -1743,10 +1743,10 @@ for(const x of [-.13,.13]){
  const glint=new THREE.Mesh(new THREE.SphereGeometry(.008,8,8),watcherGlintMat);glint.position.set(-.012,.014,-.03);gaze.add(glint);
  watcherGazeGroups.push({gaze,phase:x*13});
 }
-const watcherBacklight=new THREE.PointLight(0x9ab9c9,1.15,7);watcherBacklight.position.set(4.1,2.6,-9.4);scene.add(watcherBacklight);
-const watcherHome=new THREE.Vector3(4.1,0,-8.5);
+const watcherBacklight=new THREE.PointLight(0x9ab9c9,1.8,9);watcherBacklight.position.set(2.6,2.6,7.7);scene.add(watcherBacklight);
+const watcherHome=new THREE.Vector3(2.6,0,8.5);
 let watcherAwake=false,watcherScareDone=false;
-const watcherShadow=new THREE.Mesh(new THREE.CircleGeometry(.8,16),new THREE.MeshBasicMaterial({color:0x030608,transparent:true,opacity:.75}));watcherShadow.rotation.x=-Math.PI/2;watcherShadow.position.set(4.1,.012,-8.5);scene.add(watcherShadow);
+const watcherShadow=new THREE.Mesh(new THREE.CircleGeometry(.8,16),new THREE.MeshBasicMaterial({color:0x030608,transparent:true,opacity:.75}));watcherShadow.rotation.x=-Math.PI/2;watcherShadow.position.set(2.6,.012,8.5);scene.add(watcherShadow);
 // Apparitions haunt the paths: translucent figures drift through the grounds, then thin away.
 const apparitions=[];
 function makeApparition(x,z,phase,scale=1,role='lost'){
@@ -2099,9 +2099,13 @@ if(watcherAwake&&!paused&&gameOptions.threat!=='observer'){
     say('THE WATCHER FOUND YOU.');
   }
 }else{
-  watcher.rotation.y=Math.sin(now*.00055)*.18;
+  const faceX=player.x-watcher.position.x,faceZ=player.z-watcher.position.z;
+  watcher.rotation.y=Math.atan2(-faceX,-faceZ)+Math.sin(now*.00055)*.035;
   watcherHead.rotation.z=Math.sin(now*.0008)*.08;
+  watcherBacklight.position.set(watcher.position.x,2.6+watcher.position.y,watcher.position.z-.9);
 }
+watcherShadow.position.x=watcher.position.x;watcherShadow.position.z=watcher.position.z;
+if(watcherAwake){watcherBacklight.position.set(watcher.position.x,2.6+watcher.position.y,watcher.position.z-.9);}
 for(const spirit of apparitions){
   const wave=Math.sin(now*.0011+spirit.phase);
   const drift=now*.00055+spirit.phase;
