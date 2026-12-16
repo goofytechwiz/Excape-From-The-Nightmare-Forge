@@ -331,12 +331,14 @@ const studyLamp=new THREE.PointLight(0xc59b62,.72,8);studyLamp.position.set(-5.5
 const studyCandle=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,.34,8),mat(0xb8a27d));studyCandle.position.set(-5.55,1.68,-37.05);scene.add(studyCandle);
 const studyGlow=new THREE.PointLight(0xffbd72,.38,3);studyGlow.position.set(-5.55,2,-37.05);scene.add(studyGlow);
 const strangeBook=addBox(-5.55,1.58,-37.05,.52,.08,.38,mat(0x401b20));
-const studyPortrait=addBox(-5.55,3.05,-42.36,1.15,1.55,.08,portraitShadow);
-const secretDoor=new THREE.Group();secretDoor.position.set(-6.5,0,-42.55);scene.add(secretDoor);
-const secretPanel=addBox(.75,1.45,0,1.5,2.9,.16,wood);secretDoor.add(secretPanel);scene.remove(secretPanel);
-const secretInlay=addBox(.75,1.45,.09,1.18,2.55,.035,dark);secretDoor.add(secretInlay);scene.remove(secretInlay);
-const secretFrame=addBox(.75,1.45,.12,.08,2.65,.05,gold);secretDoor.add(secretFrame);scene.remove(secretFrame);
-const secretKnob=new THREE.Mesh(new THREE.SphereGeometry(.07,8,8),gold);secretKnob.position.set(1.28,1.35,.16);secretDoor.add(secretKnob);
+const secretDoor=new THREE.Group();secretDoor.position.set(-6.9,0,-42.55);scene.add(secretDoor);
+const secretPanel=addBox(1.15,1.45,0,2.3,2.9,.16,wood);secretDoor.add(secretPanel);scene.remove(secretPanel);
+const secretInlay=addBox(1.15,1.45,.09,1.98,2.55,.035,dark);secretDoor.add(secretInlay);scene.remove(secretInlay);
+const secretFrame=addBox(2.22,1.45,.12,.08,2.65,.05,gold);secretDoor.add(secretFrame);scene.remove(secretFrame);
+const studyPortrait=addBox(1.15,2.95,.13,1.18,1.35,.06,portraitShadow);secretDoor.add(studyPortrait);scene.remove(studyPortrait);
+const portraitFace=new THREE.Mesh(new THREE.SphereGeometry(.25,12,10),new THREE.MeshStandardMaterial({color:0x3b4142,roughness:1,emissive:0x101416}));portraitFace.position.set(1.15,2.95,.18);secretDoor.add(portraitFace);
+const portraitEyes=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),new THREE.MeshBasicMaterial({color:0xc6b38b}));const portraitEye2=portraitEyes.clone();portraitEyes.position.set(1.07,3.02,.235);portraitEye2.position.set(1.23,3.02,.235);secretDoor.add(portraitEyes,portraitEye2);
+const secretKnob=new THREE.Mesh(new THREE.SphereGeometry(.07,8,8),gold);secretKnob.position.set(2.05,1.35,.16);secretDoor.add(secretKnob);
 let secretOpen=false,secretAngle=0;
 const secretPrompt=document.createElement('button');secretPrompt.id='secretPrompt';secretPrompt.textContent='REVEAL THE PASSAGE';secretPrompt.style.cssText='position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 216px);transform:translateX(-50%);display:none;pointer-events:auto;border:1px solid #d7bd83;background:#111820ed;color:#f3e6c9;padding:14px 22px;font:11px Arial,sans-serif;letter-spacing:.16em;box-shadow:0 5px 24px #0009';document.getElementById('hud').appendChild(secretPrompt);
 function toggleSecretDoor(){if(state!=='playing')return;secretOpen=!secretOpen;document.getElementById('message').textContent=secretOpen?'Behind the portrait, something has been waiting.':'The hidden passage seals itself again.';document.getElementById('message').style.opacity=1;setTimeout(()=>{if(state==='playing')document.getElementById('message').style.opacity=0},2400)}
@@ -531,7 +533,7 @@ canvas.addEventListener('pointermove',e=>{if(state!=='playing'||lookPointer!==e.
 canvas.addEventListener('pointerup',()=>lookPointer=null);canvas.addEventListener('pointercancel',()=>lookPointer=null);
 addEventListener('keydown',e=>{if(state!=='playing')return;keys[e.code]=true;if(e.code==='Escape')pauseGame();if(e.code==='KeyE'){if(Math.hypot(player.x,player.z+29.7)<3.5)toggleManorDoor();else if(Math.hypot(player.x+3.1,player.z+39.3)<2.2)toggleStudyDoor();else if(Math.hypot(player.x+5.75,player.z+41.7)<2.4)toggleSecretDoor()}});addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',clearInput);
 function blocked(x,z){if(Math.abs(x)>48||z>43||z< -53)return true;if(!doorsOpen&&Math.abs(x)<1.78&&z< -28.9&&z> -30.55)return true;for(const c of colliders){if(Math.hypot(x-c.x,z-c.z)<c.r)return true}if(z< -32&&Math.abs(x)>2.85&&Math.abs(x)<3.55){const studyGap=studyOpen&&x< -2.85&&z> -40.05&&z< -38.55;if(!studyGap)return true}if(x< -3.5&&x> -8.15&&z> -42.35&&z< -36.25){if(x< -7.95||z< -42.35||z> -36.25)return true}
- if(z< -42.55&&z> -52.15&&x> -8.18&&x< -3.32){if(!secretOpen&&z< -42.4&&z> -43.2&&x> -6.55&&x< -4.95)return true;if(x< -8.25||x> -3.25)return true}
+ if(z< -42.55&&z> -52.15&&x> -8.18&&x< -3.32){if(!secretOpen&&z< -42.4&&z> -43.2&&x> -6.95&&x< -4.55)return true;if(x< -8.25||x> -3.25)return true}
  if(z< -52.05&&x> -8.25&&x< -3.25)return true;
  return false}
 function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;
