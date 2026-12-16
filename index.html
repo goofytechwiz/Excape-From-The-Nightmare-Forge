@@ -305,6 +305,16 @@
 @media(max-width:560px){#menu .menu-creatures{opacity:1!important}#menu .crawler{filter:drop-shadow(0 0 15px #ff173b)!important}}
 @media(prefers-reduced-motion:reduce){#menu .crawler,#menu .wall-eyes{animation:none!important}}
 
+
+/* ORGANIC CREATURE DETAIL: mottled skin, anatomical shadows and slow uneven movement. */
+#menu .crawler{transform-box:fill-box;transform-origin:center;animation:crawlOrganic 6.2s ease-in-out infinite!important;filter:drop-shadow(0 0 13px #6d1026)!important}
+#menu .crawler-right{animation-delay:-3.1s!important;animation-duration:7.4s!important}
+@keyframes crawlOrganic{0%{translate:-5px 7px;scale:.98 1;rotate:-.6deg}32%{translate:5px -2px;scale:1.015 .99;rotate:.3deg}68%{translate:13px 3px;scale:1.025 1.01;rotate:-.4deg}100%{translate:19px -1px;scale:1.01 .99;rotate:.5deg}}
+#menu .crawler path{vector-effect:non-scaling-stroke}
+#menu .wall-eyes{opacity:.88!important}
+@media(max-width:560px){#menu .crawler{filter:drop-shadow(0 0 16px #9b142e)!important}}
+@media(prefers-reduced-motion:reduce){#menu .crawler{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -314,22 +324,68 @@
 <div id="menu"><div class="menu-creatures" aria-hidden="true">
 <svg viewBox="0 0 1200 760" preserveAspectRatio="none">
 <defs>
+ <radialGradient id="flesh" cx="42%" cy="32%" r="75%"><stop stop-color="#4b3030"/><stop offset=".28" stop-color="#241317"/><stop offset=".68" stop-color="#090609"/><stop offset="1" stop-color="#010103"/></radialGradient>
+ <linearGradient id="wetSkin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#785052"/><stop offset=".18" stop-color="#351b24"/><stop offset=".55" stop-color="#10080e"/><stop offset="1" stop-color="#020204"/></linearGradient>
+ <radialGradient id="eyeWet"><stop stop-color="#fff7e9"/><stop offset=".16" stop-color="#ffb1a5"/><stop offset=".34" stop-color="#ff173b"/><stop offset=".62" stop-color="#7b001c"/><stop offset="1" stop-color="#080106"/></radialGradient>
  <filter id="redGlow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
- <radialGradient id="flesh"><stop stop-color="#3a1018"/><stop offset=".62" stop-color="#10070b"/><stop offset="1" stop-color="#020103"/></radialGradient>
+ <filter id="skinTexture" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".055" numOctaves="3" seed="12" result="noise"/><feColorMatrix in="noise" type="saturate" values="0" result="mono"/><feComponentTransfer in="mono" result="grain"><feFuncA type="table" tableValues="0 .22"/></feComponentTransfer><feBlend in="SourceGraphic" in2="grain" mode="soft-light"/></filter>
+ <filter id="softShadow"><feGaussianBlur stdDeviation="8"/></filter>
 </defs>
-<g class="crawler crawler-left" fill="url(#flesh)" stroke="#6e1724" stroke-width="3" stroke-linejoin="round">
- <path d="M-80 640 Q-35 575 40 590 L95 548 148 566 185 532 236 560 270 615 235 670 170 690 95 676 40 704Z"/>
- <path d="M55 616 Q5 560 -20 520 M75 630 Q28 650 -10 690 M155 630 Q205 585 245 560 M165 655 Q220 680 258 720" fill="none" stroke-width="15" stroke-linecap="round"/>
- <path d="M55 590 Q25 550 42 520 Q72 492 105 528 L126 570Z"/>
- <path d="M74 548 L90 536 M111 548 L125 560" fill="none" stroke="#ff3348" stroke-width="8" filter="url(#redGlow)"/>
- <path d="M80 560 L91 582 104 560" fill="#010103"/>
+<!-- A pair of malformed, low-crawling things. Their anatomy is layered rather than a flat silhouette. -->
+<g class="crawler crawler-left" filter="url(#skinTexture)">
+ <ellipse cx="178" cy="681" rx="210" ry="32" fill="#000" opacity=".8" filter="url(#softShadow)"/>
+ <!-- trailing limbs, knuckles and hooked claws -->
+ <g fill="none" stroke="#10090e" stroke-width="25" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M115 605 Q55 592 28 640 L7 690 M100 625 Q55 665 35 720 M220 615 Q270 600 302 646 L338 700 M230 641 Q290 671 310 728"/>
+ </g>
+ <g fill="none" stroke="url(#wetSkin)" stroke-width="17" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M115 605 Q55 592 28 640 L7 690 M100 625 Q55 665 35 720 M220 615 Q270 600 302 646 L338 700 M230 641 Q290 671 310 728"/>
+  <path d="M7 690 l-18 20 m18-20 1 25 m-1-25 17 17 M35 720 l-17 22 m17-22 3 25 M338 700 l22 18 m-22-18 4 27 M310 728 l21 18 m-21-18-2 25" stroke="#080509" stroke-width="7"/>
+ </g>
+ <!-- hunched ribbed torso -->
+ <path d="M62 622 Q54 580 95 552 Q126 523 178 535 Q236 535 269 577 Q286 610 251 650 Q208 681 128 668 Q83 659 62 622Z" fill="url(#flesh)" stroke="#60323b" stroke-width="4"/>
+ <path d="M102 572 Q137 550 167 563 M94 590 Q135 571 170 584 M91 611 Q132 593 169 605 M103 633 Q139 616 174 625" fill="none" stroke="#9a6267" stroke-width="5" opacity=".38"/>
+ <path d="M185 548 Q206 571 204 635 M205 552 Q229 575 225 626 M228 566 Q247 590 242 613" fill="none" stroke="#020205" stroke-width="8" opacity=".8"/>
+ <path d="M80 601 Q118 622 147 658 M246 587 Q224 626 195 656" fill="none" stroke="#b06a70" stroke-width="3" opacity=".3"/>
+ <!-- neck and skull, dragged forward -->
+ <path d="M198 577 Q220 546 247 535 L275 548 300 577 277 604 243 612 216 600Z" fill="url(#wetSkin)" stroke="#77434a" stroke-width="4"/>
+ <path d="M243 548 Q257 511 291 504 Q329 501 350 531 L340 568 309 589 278 578Z" fill="url(#flesh)" stroke="#8d5158" stroke-width="4"/>
+ <path d="M282 514 Q304 499 329 517 L348 538 327 545 307 536 286 545Z" fill="#080509"/>
+ <!-- deep sockets and living eyes -->
+ <path d="M286 532 Q301 518 316 530 L311 548 Q296 555 284 544Z M322 529 Q337 520 346 535 L339 551 323 546Z" fill="#020104"/>
+ <ellipse cx="301" cy="538" rx="8" ry="6" fill="url(#eyeWet)" filter="url(#redGlow)"/>
+ <ellipse cx="334" cy="538" rx="7" ry="5" fill="url(#eyeWet)" filter="url(#redGlow)"/>
+ <path d="M286 557 Q309 569 338 555 L329 576 Q307 590 291 573Z" fill="#010103" stroke="#4c2029" stroke-width="3"/>
+ <path d="M296 561 l5 12 5-10 7 12 5-12 7 8 5-12" fill="#c9b9ad" stroke="#5a3138" stroke-width="1"/>
+ <path d="M277 521 Q302 492 335 510" fill="none" stroke="#bd7d7d" stroke-width="3" opacity=".45"/>
+ <!-- long arm reaching toward the menu -->
+ <path d="M230 586 Q281 598 324 623 Q353 638 376 626" fill="none" stroke="#080509" stroke-width="28" stroke-linecap="round"/>
+ <path d="M230 586 Q281 598 324 623 Q353 638 376 626" fill="none" stroke="url(#wetSkin)" stroke-width="18" stroke-linecap="round"/>
+ <path d="M370 625 Q390 619 399 600 M373 628 Q397 637 408 653 M372 630 Q378 650 370 666 M377 624 Q394 608 402 590" fill="none" stroke="#211017" stroke-width="9" stroke-linecap="round"/>
+ <path d="M399 600 l12-17 M408 653 l15 13 M370 666 l-3 20 M402 590 l8-19" stroke="#b8a0a0" stroke-width="3" stroke-linecap="round"/>
+ <!-- torn skin folds and tendons -->
+ <path d="M112 552 Q130 540 145 547 M128 663 Q149 650 165 665 M249 578 Q267 592 269 609 M260 548 Q278 539 289 546" fill="none" stroke="#c17c7c" stroke-width="3" opacity=".45"/>
 </g>
-<g class="crawler crawler-right" fill="url(#flesh)" stroke="#761927" stroke-width="3" stroke-linejoin="round">
- <path d="M1280 660 Q1220 590 1150 600 L1100 555 1050 575 1010 540 965 570 930 625 965 680 1030 700 1110 680 1170 710Z"/>
- <path d="M1140 625 Q1195 570 1225 525 M1125 642 Q1175 665 1215 710 M1040 635 Q990 590 950 565 M1035 660 Q980 690 945 730" fill="none" stroke-width="15" stroke-linecap="round"/>
- <path d="M1140 595 Q1170 550 1150 520 Q1120 492 1088 530 L1070 575Z"/>
- <path d="M1124 548 L1110 538 M1087 550 L1074 562" fill="none" stroke="#ff3348" stroke-width="8" filter="url(#redGlow)"/>
- <path d="M1117 562 L1105 584 1092 562" fill="#010103"/>
+<g class="crawler crawler-right" transform="translate(1200 0) scale(-1 1)">
+ <ellipse cx="178" cy="681" rx="210" ry="32" fill="#000" opacity=".8" filter="url(#softShadow)"/>
+ <g fill="none" stroke="#10090e" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"><path d="M115 605 Q55 592 28 640 L7 690 M100 625 Q55 665 35 720 M220 615 Q270 600 302 646 L338 700 M230 641 Q290 671 310 728"/></g>
+ <g fill="none" stroke="url(#wetSkin)" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"><path d="M115 605 Q55 592 28 640 L7 690 M100 625 Q55 665 35 720 M220 615 Q270 600 302 646 L338 700 M230 641 Q290 671 310 728"/><path d="M7 690 l-18 20 m18-20 1 25 m-1-25 17 17 M35 720 l-17 22 m17-22 3 25 M338 700 l22 18 m-22-18 4 27 M310 728 l21 18 m-21-18-2 25" stroke="#080509" stroke-width="7"/></g>
+ <path d="M62 622 Q54 580 95 552 Q126 523 178 535 Q236 535 269 577 Q286 610 251 650 Q208 681 128 668 Q83 659 62 622Z" fill="url(#flesh)" stroke="#60323b" stroke-width="4"/>
+ <path d="M102 572 Q137 550 167 563 M94 590 Q135 571 170 584 M91 611 Q132 593 169 605 M103 633 Q139 616 174 625" fill="none" stroke="#9a6267" stroke-width="5" opacity=".38"/>
+ <path d="M185 548 Q206 571 204 635 M205 552 Q229 575 225 626 M228 566 Q247 590 242 613" fill="none" stroke="#020205" stroke-width="8" opacity=".8"/>
+ <path d="M80 601 Q118 622 147 658 M246 587 Q224 626 195 656" fill="none" stroke="#b06a70" stroke-width="3" opacity=".3"/>
+ <path d="M198 577 Q220 546 247 535 L275 548 300 577 277 604 243 612 216 600Z" fill="url(#wetSkin)" stroke="#77434a" stroke-width="4"/>
+ <path d="M243 548 Q257 511 291 504 Q329 501 350 531 L340 568 309 589 278 578Z" fill="url(#flesh)" stroke="#8d5158" stroke-width="4"/>
+ <path d="M282 514 Q304 499 329 517 L348 538 327 545 307 536 286 545Z" fill="#080509"/>
+ <path d="M286 532 Q301 518 316 530 L311 548 Q296 555 284 544Z M322 529 Q337 520 346 535 L339 551 323 546Z" fill="#020104"/>
+ <ellipse cx="301" cy="538" rx="8" ry="6" fill="url(#eyeWet)" filter="url(#redGlow)"/><ellipse cx="334" cy="538" rx="7" ry="5" fill="url(#eyeWet)" filter="url(#redGlow)"/>
+ <path d="M286 557 Q309 569 338 555 L329 576 Q307 590 291 573Z" fill="#010103" stroke="#4c2029" stroke-width="3"/>
+ <path d="M296 561 l5 12 5-10 7 12 5-12 7 8 5-12" fill="#c9b9ad" stroke="#5a3138" stroke-width="1"/>
+ <path d="M277 521 Q302 492 335 510" fill="none" stroke="#bd7d7d" stroke-width="3" opacity=".45"/>
+ <path d="M230 586 Q281 598 324 623 Q353 638 376 626" fill="none" stroke="#080509" stroke-width="28" stroke-linecap="round"/><path d="M230 586 Q281 598 324 623 Q353 638 376 626" fill="none" stroke="url(#wetSkin)" stroke-width="18" stroke-linecap="round"/>
+ <path d="M370 625 Q390 619 399 600 M373 628 Q397 637 408 653 M372 630 Q378 650 370 666 M377 624 Q394 608 402 590" fill="none" stroke="#211017" stroke-width="9" stroke-linecap="round"/>
+ <path d="M399 600 l12-17 M408 653 l15 13 M370 666 l-3 20 M402 590 l8-19" stroke="#b8a0a0" stroke-width="3" stroke-linecap="round"/>
+ <path d="M112 552 Q130 540 145 547 M128 663 Q149 650 165 665 M249 578 Q267 592 269 609 M260 548 Q278 539 289 546" fill="none" stroke="#c17c7c" stroke-width="3" opacity=".45"/>
 </g>
 <g class="wall-eyes" filter="url(#redGlow)" fill="#ff243c"><ellipse cx="300" cy="300" rx="5" ry="10"/><ellipse cx="325" cy="300" rx="5" ry="10"/><ellipse cx="875" cy="245" rx="5" ry="10"/><ellipse cx="900" cy="245" rx="5" ry="10"/></g>
 <g class="wall-eyes extra-eyes" filter="url(#redGlow)" fill="#ff1738"><ellipse cx="165" cy="180" rx="12" ry="20"/><ellipse cx="205" cy="180" rx="12" ry="20"/><ellipse cx="995" cy="155" rx="12" ry="20"/><ellipse cx="1035" cy="155" rx="12" ry="20"/><ellipse cx="165" cy="180" rx="5" ry="9" fill="#fff0d8"/><ellipse cx="205" cy="180" rx="5" ry="9" fill="#fff0d8"/><ellipse cx="995" cy="155" rx="5" ry="9" fill="#fff0d8"/><ellipse cx="1035" cy="155" rx="5" ry="9" fill="#fff0d8"/></g>
