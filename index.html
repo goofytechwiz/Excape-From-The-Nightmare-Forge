@@ -554,6 +554,91 @@
   #menu::before,#menu .candle-atmosphere{animation:none!important}
 }
 
+
+/* NIGHTMARE MENU REBUILD — gothic, blood-dark, candlelit. */
+#menu{
+ background:
+  radial-gradient(ellipse at 50% 48%,#50101b55 0%,transparent 42%),
+  radial-gradient(ellipse at 8% 92%,#26050b 0%,transparent 38%),
+  radial-gradient(ellipse at 94% 12%,#310812 0%,transparent 36%),
+  linear-gradient(180deg,#030204 0%,#090407 48%,#020203 100%)!important;
+ color:#f3e9e4;isolation:isolate;
+}
+#menu::before{
+ inset:0!important;z-index:0!important;filter:none!important;
+ background:
+  radial-gradient(ellipse at 50% 54%,transparent 0 25%,#0009 72%),
+  linear-gradient(90deg,#000c,transparent 23%,transparent 77%,#000c),
+  repeating-linear-gradient(90deg,transparent 0 11%,#4a0b1712 11.2% 11.5%,transparent 12% 22%),
+  radial-gradient(ellipse at 50% 0%,#3b101b 0%,transparent 55%)!important;
+ animation:hauntedBreath 9s ease-in-out infinite alternate!important;
+}
+#menu::after{
+ z-index:4!important;opacity:.42!important;
+ background:radial-gradient(ellipse at 50% 45%,transparent 25%,#000c 100%),linear-gradient(0deg,#000a,transparent 28%,transparent 75%,#0009)!important;
+ animation:menuLightFlicker 6.5s steps(1,end) infinite!important;
+}
+@keyframes hauntedBreath{from{transform:scale(1);opacity:.78}to{transform:scale(1.07);opacity:1}}
+@keyframes menuLightFlicker{0%,17%,19%,51%,54%,100%{opacity:.42}18%,52%{opacity:.13}53%{opacity:.6}}
+#menu .distant-manor-windows{z-index:1!important;opacity:.9}
+#menu .floating-candles{z-index:3!important}
+#menu .screen-crawl{z-index:6!important;mix-blend-mode:screen!important;opacity:.8!important}
+#menu .panel{
+ z-index:10!important;width:min(680px,100%)!important;
+ padding:clamp(27px,5vw,54px)!important;
+ border:1px solid #8d263b!important;border-radius:2px!important;
+ background:linear-gradient(155deg,#10090def 0%,#080507f5 54%,#19080ef2 100%)!important;
+ box-shadow:0 28px 100px #000,0 0 0 1px #3a0b17,0 0 55px #9b102b38,inset 0 0 45px #3d071522!important;
+ clip-path:polygon(0 16px,16px 0,calc(100% - 16px) 0,100% 16px,100% calc(100% - 16px),calc(100% - 16px) 100%,16px 100%,0 calc(100% - 16px))!important;
+ backdrop-filter:blur(8px)!important;
+}
+#menu .panel::before{inset:9px!important;border:1px solid #a64b5944!important}
+#menu #mainPanel{min-height:0!important;display:flex!important;gap:0!important;justify-content:center!important;
+ background:radial-gradient(ellipse at 50% 0%,#74112630,transparent 55%),linear-gradient(155deg,#10090def,#080507f7 58%,#16070cf5)!important}
+#menu #mainPanel::after{content:"THE MANOR IS WATCHING";color:#c35b6b99;letter-spacing:.32em;font-size:9px}
+#menu .eyebrow{color:#c05b6d!important;letter-spacing:.48em!important;text-shadow:0 0 18px #b51a3b77!important}
+#menu .logo{
+ font-family:Georgia,serif!important;font-weight:900!important;
+ color:#f3e8e5!important;letter-spacing:.045em!important;
+ text-shadow:0 2px #4b101b,0 7px 25px #000,0 0 26px #9d183b88!important;
+ margin:24px 0 18px!important;
+}
+#menu .tag{color:#d8a6a3!important;text-shadow:0 0 16px #a3133477!important;font-family:Georgia,serif}
+#menu .chapter{color:#c16a76!important;border-color:#78213799!important;letter-spacing:.25em!important}
+#menu .menuActions{display:grid!important;grid-template-columns:1fr!important;gap:11px!important;width:min(390px,100%)!important;margin:0 auto!important}
+#menu .menuActions .btn{
+ width:100%!important;min-height:54px!important;padding:15px 18px!important;
+ border:1px solid #9d3047!important;border-radius:1px!important;
+ background:linear-gradient(100deg,#270812,#5b1023 48%,#210710)!important;
+ color:#fff0ed!important;font-size:12px!important;font-weight:800!important;
+ letter-spacing:.22em!important;text-shadow:0 2px 5px #000!important;
+ box-shadow:inset 0 1px #ffffff20,0 7px 22px #000b,0 0 17px #9e153333!important;
+ transition:filter .2s,box-shadow .2s,transform .2s!important;
+}
+#menu .menuActions .btn.secondary{background:linear-gradient(100deg,#0d090c,#241017 50%,#0b0709)!important;border-color:#69404a!important;color:#e8dadd!important}
+#menu .menuActions .btn:hover,#menu .menuActions .btn:focus-visible{filter:brightness(1.35)!important;box-shadow:0 0 24px #d11d4b66!important;transform:translateY(-1px)}
+#menu .hint{margin:25px auto 0!important;max-width:510px!important;color:#b9a6a9!important;text-align:center!important;font:italic 13px/1.8 Georgia,serif!important}
+#menu .eyeball-comedy{z-index:12!important;filter:drop-shadow(0 0 14px #d51a46)!important}
+#menu .eyeball-brow{background:#100609!important;box-shadow:0 2px 7px #ffb4bd55!important}
+#menu .googly-eye{border-color:#e2d6d3!important;box-shadow:0 0 15px #f5dfe055,0 4px 12px #000!important}
+#menu .chapterCard,#menu .settingCard,#menu .settingsTab{background:linear-gradient(145deg,#210b13,#0a070a 75%,#1b080e)!important;border-color:#793044!important;color:#f0e2e3!important}
+#menu .settingsTitle,#menu .settingName{color:#f2dadd!important}
+#menu .settingsIntro,#menu .settingDesc{color:#c4aeb3!important}
+#menu .settingsTab.active{background:linear-gradient(135deg,#7b1830,#2c0a14)!important;border-color:#d56b7e!important}
+@media(max-width:560px){
+ #menu{padding:12px!important}
+ #menu .panel{padding:34px 20px!important;width:100%!important}
+ #menu #mainPanel{min-height:0!important}
+ #menu .logo{font-size:clamp(36px,10vw,58px)!important;line-height:1.02!important}
+ #menu .menuActions{width:min(330px,100%)!important}
+ #menu .menuActions .btn{min-height:51px!important;font-size:11px!important}
+ #menu .eyeball-comedy{z-index:12!important;transform:scale(.88);transform-origin:left bottom}
+ #menu .hint{font-size:11px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #menu::before,#menu::after{animation:none!important}
+}
+
 </style>
 </head>
 <body>
