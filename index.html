@@ -28,7 +28,7 @@ h1 span{display:block;color:#c6a66b;font-style:italic;font-size:.9em}
 .subpanel{display:none}.subpanel.active{display:block}
 .subpanel h2{text-align:center;font-weight:400;letter-spacing:.16em;font-size:22px;margin:4px 0 22px}
 .setting{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:13px 0;border-bottom:1px solid #ffffff16;font:12px Arial,sans-serif;color:#d7d9d6}
-.setting input{accent-color:#c7a66a}.setting input[type=range]{width:clamp(88px,25vw,145px)}.setting input[type=checkbox]{width:18px;height:18px}.setting select{background:#151b20;color:#eee;border:1px solid #69747a;padding:7px;max-width:120px}.setting output{min-width:38px;text-align:right;color:var(--gold);font-size:10px}.setting-heading{padding:9px 0 2px;color:var(--gold);font:9px Arial,sans-serif;letter-spacing:.22em}.settings-actions{grid-template-columns:1fr 1fr;margin-top:13px}.settings-actions .action{min-height:42px;padding:0 10px;font-size:10px}.subpanel#settingsPanel h2{margin-bottom:8px}#settingsPanel .setting{padding:8px 0;font-size:11px}.setting-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:0 0 8px}.setting-tab{min-height:32px;padding:5px 3px;background:#111820;border:1px solid #56616a;color:#bfc8ca;font:9px Arial,sans-serif;letter-spacing:.08em}.setting-tab.active{border-color:var(--gold);background:#9c794733;color:#f1d9a8}.setting-page{display:none}.setting-page.active{display:block}.setting-page .setting{padding:7px 0}.setting-page .setting-heading{padding-top:5px}.setting-note{font:10px/1.5 Arial,sans-serif;color:#aab5b8;margin:8px 0 2px}.setting select{max-width:130px}#menu.large-text .action,#menu.large-text .setting{font-size:14px}#menu.high-contrast .action{border-width:2px;color:#fff}#menu.high-contrast .setting{color:#fff}@media(max-height:760px){#settingsPanel .setting{padding:5px 0}.setting-tabs{margin-bottom:5px}.setting-tab{min-height:28px}.settings-actions{margin-top:7px}}
+.setting input{accent-color:#c7a66a}.setting input[type=range]{width:clamp(88px,25vw,145px)}.setting input[type=checkbox]{width:18px;height:18px}.setting select{background:#151b20;color:#eee;border:1px solid #69747a;padding:7px;max-width:120px}.setting output{min-width:38px;text-align:right;color:var(--gold);font-size:10px}.setting-heading{padding:9px 0 2px;color:var(--gold);font:9px Arial,sans-serif;letter-spacing:.22em}.settings-actions{grid-template-columns:1fr 1fr;margin-top:13px}.settings-actions .action{min-height:42px;padding:0 10px;font-size:10px}.subpanel#settingsPanel h2{margin-bottom:8px}#settingsPanel .setting{padding:8px 0;font-size:11px}.setting-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 0 8px}.setting-tab{min-height:32px;padding:5px 3px;background:#111820;border:1px solid #56616a;color:#bfc8ca;font:9px Arial,sans-serif;letter-spacing:.08em}.setting-tab.active{border-color:var(--gold);background:#9c794733;color:#f1d9a8}.setting-page{display:none}.setting-page.active{display:block}.setting-page .setting{padding:7px 0}.setting-page .setting-heading{padding-top:5px}.setting-page .action{min-height:38px;margin-top:7px;padding:0 10px;font-size:10px}#menu.letterbox:after{content:"";position:fixed;inset:0;pointer-events:none;border-top:7vh solid #000;border-bottom:7vh solid #000;z-index:12}.setting-note{font:10px/1.5 Arial,sans-serif;color:#aab5b8;margin:8px 0 2px}.setting select{max-width:130px}#menu.large-text .action,#menu.large-text .setting{font-size:14px}#menu.high-contrast .action{border-width:2px;color:#fff}#menu.high-contrast .setting{color:#fff}@media(max-height:760px){#settingsPanel .setting{padding:5px 0}.setting-tabs{margin-bottom:5px}.setting-tab{min-height:28px}.settings-actions{margin-top:7px}}
 #hud{position:fixed;inset:0;z-index:5;pointer-events:none;display:none;font:11px Arial,sans-serif;letter-spacing:.13em}
 #hud.active{display:block}
 #objective{position:absolute;top:calc(env(safe-area-inset-top) + 18px);left:50%;transform:translateX(-50%);color:#e7dfcd;text-shadow:0 2px 8px #000;text-align:center;white-space:nowrap}
@@ -70,7 +70,7 @@ h1 span{display:block;color:#c6a66b;font-style:italic;font-size:.9em}
   <div id="settingsPanel" class="subpanel">
    <h2>SETTINGS</h2>
    <div class="setting-tabs" role="group" aria-label="Settings categories">
-    <button class="setting-tab active" data-page="controlsPage">CONTROLS</button><button class="setting-tab" data-page="displayPage">DISPLAY</button><button class="setting-tab" data-page="atmospherePage">ATMOSPHERE</button><button class="setting-tab" data-page="gameplayPage">GAMEPLAY</button><button class="setting-tab" data-page="accessPage">ACCESSIBILITY</button><button class="setting-tab" data-page="playerPage">PLAYER</button><button class="setting-tab" data-page="effectsPage">EFFECTS</button><button class="setting-tab" data-page="cameraPage">CAMERA</button><button class="setting-tab" data-page="interfacePage">INTERFACE</button><button class="setting-tab" data-page="worldPage">WORLD</button>
+    <button class="setting-tab active" data-page="controlsPage">CONTROLS</button><button class="setting-tab" data-page="displayPage">DISPLAY</button><button class="setting-tab" data-page="atmospherePage">ATMOSPHERE</button><button class="setting-tab" data-page="gameplayPage">GAMEPLAY</button><button class="setting-tab" data-page="accessPage">ACCESSIBILITY</button><button class="setting-tab" data-page="playerPage">PLAYER</button><button class="setting-tab" data-page="effectsPage">EFFECTS</button><button class="setting-tab" data-page="cameraPage">CAMERA</button><button class="setting-tab" data-page="interfacePage">INTERFACE</button><button class="setting-tab" data-page="worldPage">WORLD</button><button class="setting-tab" data-page="horrorPage">HORROR</button><button class="setting-tab" data-page="weatherPage">WEATHER</button><button class="setting-tab" data-page="creaturePage">CREATURES</button><button class="setting-tab" data-page="immersionPage">IMMERSION</button><button class="setting-tab" data-page="audioPage">AUDIO</button><button class="setting-tab" data-page="savePage">SAVES</button><button class="setting-tab" data-page="nightmarePage">NIGHTMARE</button>
    </div>
    <div class="setting-page active" id="controlsPage">
     <div class="setting-heading">MOVEMENT & LOOK</div>
@@ -153,6 +153,65 @@ h1 span{display:block;color:#c6a66b;font-style:italic;font-size:.9em}
     <label class="setting">High contrast controls <input id="highContrast" type="checkbox"></label>
     <p class="setting-note">These options change the interface and visual effects without changing your progress.</p>
    </div>
+   <div class="setting-page" id="horrorPage">
+    <div class="setting-heading">FEAR & DIFFICULTY</div>
+    <label class="setting">Nightmare intensity <input id="fearIntensity" type="range" min="0" max="100" value="55"><output id="fearIntensityValue">55%</output></label>
+    <label class="setting">Jump-scare frequency <select id="scareFrequency"><option value="0">Off</option><option value="1">Rare</option><option value="2" selected>Occasional</option><option value="3">Frequent</option></select></label>
+    <label class="setting">Exploration mode <input id="explorationMode" type="checkbox"></label>
+    <label class="setting">Screen shake <input id="screenShake" type="checkbox" checked></label>
+    <label class="setting">Visual distortion <input id="distortion" type="range" min="0" max="100" value="15"><output id="distortionValue">15%</output></label>
+    <p class="setting-note">Tune the atmosphere from quiet exploration to a more intense nightmare.</p>
+   </div>
+   <div class="setting-page" id="weatherPage">
+    <div class="setting-heading">WEATHER & GROUNDS</div>
+    <label class="setting">Weather <select id="weatherType"><option value="clear">Still night</option><option value="mist" selected>Rolling mist</option><option value="rain">Rain</option><option value="storm">Storm ambience</option></select></label>
+    <label class="setting">Rain intensity <input id="rainIntensity" type="range" min="0" max="100" value="35"><output id="rainIntensityValue">35%</output></label>
+    <label class="setting">Wind strength <input id="windStrength" type="range" min="0" max="100" value="20"><output id="windStrengthValue">20%</output></label>
+    <label class="setting">Fog movement <input id="movingFog" type="checkbox" checked></label>
+    <p class="setting-note">Weather choices adjust the world atmosphere. Storm ambience is visual only for now.</p>
+   </div>
+   <div class="setting-page" id="creaturePage">
+    <div class="setting-heading">APPARITION BEHAVIOUR</div>
+    <label class="setting">Creature activity <select id="creatureActivity"><option value="0">Dormant</option><option value="1" selected>Wandering</option><option value="2">Stalking</option><option value="3">Aggressive</option></select></label>
+    <label class="setting">Movement speed <input id="creatureSpeed" type="range" min="0" max="200" value="100"><output id="creatureSpeedValue">100%</output></label>
+    <label class="setting">Appearance distance <input id="creatureDistance" type="range" min="5" max="100" value="45"><output id="creatureDistanceValue">45m</output></label>
+    <label class="setting">Allow random appearances <input id="randomAppearances" type="checkbox" checked></label>
+    <p class="setting-note">Controls the distant apparition already roaming the manor grounds.</p>
+   </div>
+   <div class="setting-page" id="immersionPage">
+    <div class="setting-heading">FIRST-PERSON IMMERSION</div>
+    <label class="setting">Footstep camera sway <input id="footstepSway" type="checkbox" checked></label>
+    <label class="setting">Heartbeat overlay <input id="heartbeatEffect" type="checkbox"></label>
+    <label class="setting">Breathing vignette <input id="breathingEffect" type="checkbox"></label>
+    <label class="setting">Interaction hints <input id="interactionHints" type="checkbox" checked></label>
+    <label class="setting">Cinematic letterbox <input id="letterbox" type="checkbox"></label>
+    <p class="setting-note">Optional visual immersion effects. Audio-based heartbeat and breathing are not enabled yet.</p>
+   </div>
+   <div class="setting-page" id="audioPage">
+    <div class="setting-heading">SOUND MIXER</div>
+    <label class="setting">Master volume <input id="masterVolume" type="range" min="0" max="100" value="80"><output id="masterVolumeValue">80%</output></label>
+    <label class="setting">Music volume <input id="musicVolume" type="range" min="0" max="100" value="55"><output id="musicVolumeValue">55%</output></label>
+    <label class="setting">Ambience volume <input id="ambienceVolume" type="range" min="0" max="100" value="75"><output id="ambienceVolumeValue">75%</output></label>
+    <label class="setting">Effects volume <input id="effectsVolume" type="range" min="0" max="100" value="85"><output id="effectsVolumeValue">85%</output></label>
+    <label class="setting">Mute all sound <input id="muteAll" type="checkbox"></label>
+    <p class="setting-note">Mixer preferences are saved. Audio channels will take effect as sound systems are added.</p>
+   </div>
+   <div class="setting-page" id="savePage">
+    <div class="setting-heading">YOUR PREFERENCES</div>
+    <label class="setting">Settings profile <select id="settingsProfile"><option value="custom">Custom</option><option value="cinematic">Cinematic</option><option value="performance">Mobile performance</option><option value="terrifying">Maximum nightmare</option><option value="calm">Quiet exploration</option></select></label>
+    <label class="setting">Auto-save settings <input id="autoSaveSettings" type="checkbox" checked></label>
+    <button class="action" id="saveSettingsNow"><span>SAVE SETTINGS NOW</span><small>✓</small></button>
+    <button class="action" id="loadSettingsNow"><span>LOAD SAVED SETTINGS</span><small>↻</small></button>
+    <p class="setting-note" id="saveStatus">Your preferences can be kept on this device between visits.</p>
+   </div>
+   <div class="setting-page" id="nightmarePage">
+    <div class="setting-heading">ADVANCED NIGHTMARE CONFIGURATION</div>
+    <label class="setting">Nightmare preset <select id="nightmarePreset"><option value="balanced">Balanced</option><option value="haunted">Haunted grounds</option><option value="relentless">Relentless</option><option value="dreamlike">Dreamlike</option></select></label>
+    <label class="setting">Random world events <input id="worldEvents" type="checkbox" checked></label>
+    <label class="setting">Ghost can approach <input id="ghostApproach" type="checkbox"></label>
+    <label class="setting">Hide tutorial hints <input id="hideHints" type="checkbox"></label>
+    <p class="setting-note">Advanced options change the atmosphere and apparition behaviour without altering chapter progress.</p>
+   </div>
    <div class="actions settings-actions"><button class="action" id="resetSettings"><span>RESET DEFAULTS</span><small>↺</small></button><button class="action" id="backSettings"><span>BACK</span><small>←</small></button></div>
   </div>
   <div id="creditsPanel" class="subpanel">
@@ -185,7 +244,7 @@ document.addEventListener('click',e=>{
  if(nav[id]){e.preventDefault();e.stopImmediatePropagation();showPanel(nav[id]);if(id==='settings')showSettingPage('controlsPage');return}
  if(id==='resetSettings'){
   e.preventDefault();e.stopImmediatePropagation();
-  const defaults={sensitivity:100,speed:'4.5',invertLook:false,stickSize:'normal',lookArea:'right',fov:72,quality:'high',crosshairSetting:true,objectiveSetting:true,brightness:100,fogAmount:21,lanternGlow:100,moonlight:100,ghostVisible:true,vignetteAmount:32,flashlightEnabled:true,flashlightPower:140,cameraBob:true,sprintEnabled:true,sprintBoost:'1.35',crouchEnabled:true,crouchSpeed:50,deadZone:8,bobStrength:35,flashlightDistance:32,ghostOpacity:42,shadowSetting:true,nightColor:'default',flickerSetting:true,eyeHeight:170,cameraSensitivity:100,hudOpacity:100,crosshairSize:5,touchHint:true,torchButtonVisible:true,pauseButtonVisible:true,ghostSpeed:100,fogColor:'blue',worldFog:21,moonVisible:true,reducedMotion:false,largeText:false,highContrast:false};
+  const defaults={fearIntensity:55,scareFrequency:'2',explorationMode:false,screenShake:true,distortion:15,weatherType:'mist',rainIntensity:35,windStrength:20,movingFog:true,creatureActivity:'1',creatureSpeed:100,creatureDistance:45,randomAppearances:true,footstepSway:true,heartbeatEffect:false,breathingEffect:false,interactionHints:true,letterbox:false,masterVolume:80,musicVolume:55,ambienceVolume:75,effectsVolume:85,muteAll:false,settingsProfile:'custom',autoSaveSettings:true,nightmarePreset:'balanced',worldEvents:true,ghostApproach:false,hideHints:false,sensitivity:100,speed:'4.5',invertLook:false,stickSize:'normal',lookArea:'right',fov:72,quality:'high',crosshairSetting:true,objectiveSetting:true,brightness:100,fogAmount:21,lanternGlow:100,moonlight:100,ghostVisible:true,vignetteAmount:32,flashlightEnabled:true,flashlightPower:140,cameraBob:true,sprintEnabled:true,sprintBoost:'1.35',crouchEnabled:true,crouchSpeed:50,deadZone:8,bobStrength:35,flashlightDistance:32,ghostOpacity:42,shadowSetting:true,nightColor:'default',flickerSetting:true,eyeHeight:170,cameraSensitivity:100,hudOpacity:100,crosshairSize:5,touchHint:true,torchButtonVisible:true,pauseButtonVisible:true,ghostSpeed:100,fogColor:'blue',worldFog:21,moonVisible:true,reducedMotion:false,largeText:false,highContrast:false};
   Object.entries(defaults).forEach(([id,v])=>{const el=$(id);if(!el)return;if(el.type==='checkbox')el.checked=v;else el.value=v;el.dispatchEvent(new Event(el.type==='checkbox'?'change':'input',{bubbles:true}))});
   return;
  }
@@ -319,6 +378,39 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/10
  if(!$('reducedMotion').checked){ghost.position.x=7+Math.sin(now*.00045*Number($('ghostSpeed').value)/100)*1.7;ghost.position.y=.2+Math.sin(now*.0015*Number($('ghostSpeed').value)/100)*.22;ghost.rotation.y=Math.sin(now*.0003*Number($('ghostSpeed').value)/100)*.4}
  renderer.render(scene,camera);
 }
+// Expanded settings: connect the new controls to the live world.
+const rainGeometry=new THREE.BufferGeometry(),rainCount=650,rainPositions=new Float32Array(rainCount*3);
+for(let i=0;i<rainCount;i++){rainPositions[i*3]=(Math.random()-.5)*70;rainPositions[i*3+1]=Math.random()*24;rainPositions[i*3+2]=(Math.random()-.5)*70;}
+rainGeometry.setAttribute('position',new THREE.BufferAttribute(rainPositions,3));
+const rainField=new THREE.Points(rainGeometry,new THREE.PointsMaterial({color:0xa9c5d6,size:.055,transparent:true,opacity:.55}));
+scene.add(rainField);rainField.visible=false;
+const setText=(id,value)=>{const el=$(id+'Value');if(el)el.textContent=value};
+$('fearIntensity').addEventListener('input',e=>{const v=Number(e.target.value);setText('fearIntensity',v+'%');scene.fog.density=(Number($('fogAmount').value)/1000)*(0.75+v/200);});
+$('distortion').addEventListener('input',e=>{setText('distortion',e.target.value+'%');$('vignette').style.filter='blur('+(Number(e.target.value)/35)+'px)'});
+$('weatherType').addEventListener('change',e=>{rainField.visible=e.target.value==='rain'||e.target.value==='storm';scene.fog.density=e.target.value==='clear'?0:e.target.value==='mist'?.018:e.target.value==='rain'?.024:.03;});
+$('rainIntensity').addEventListener('input',e=>{setText('rainIntensity',e.target.value+'%');rainField.material.opacity=Number(e.target.value)/100*.65});
+$('windStrength').addEventListener('input',e=>setText('windStrength',e.target.value+'%'));
+$('creatureSpeed').addEventListener('input',e=>{setText('creatureSpeed',e.target.value+'%');$('ghostSpeed').value=e.target.value;$('ghostSpeed').dispatchEvent(new Event('input'))});
+$('creatureDistance').addEventListener('input',e=>{setText('creatureDistance',e.target.value+'m');ghost.visible=Number(e.target.value)>0&&$('randomAppearances').checked});
+$('creatureActivity').addEventListener('change',e=>{const v=Number(e.target.value);$('ghostSpeed').value=[0,65,120,175][v];$('ghostSpeed').dispatchEvent(new Event('input'));if(v===0)ghost.visible=false;else ghost.visible=$('randomAppearances').checked});
+$('randomAppearances').addEventListener('change',e=>ghost.visible=e.target.checked&&Number($('creatureActivity').value)>0);
+$('explorationMode').addEventListener('change',e=>{if(e.target.checked){$('scareFrequency').value='0';$('creatureActivity').value='0';ghost.visible=false}});
+$('screenShake').addEventListener('change',e=>camera.userData.shake=e.target.checked);
+$('footstepSway').addEventListener('change',e=>$('cameraBob').checked=e.target.checked);
+$('letterbox').addEventListener('change',e=>menu.classList.toggle('letterbox',e.target.checked));
+$('hideHints').addEventListener('change',e=>{$('lookHint').style.display=e.target.checked?'none':($('touchHint').checked?'block':'none')});
+$('interactionHints').addEventListener('change',e=>{if(!e.target.checked)$('message').style.opacity=0});
+$('muteAll').addEventListener('change',e=>{['masterVolume','musicVolume','ambienceVolume','effectsVolume'].forEach(id=>$(id).disabled=e.target.checked)});
+['masterVolume','musicVolume','ambienceVolume','effectsVolume'].forEach(id=>$(id).addEventListener('input',e=>setText(id,e.target.value+'%')));
+$('nightmarePreset').addEventListener('change',e=>{const presets={balanced:[55,2,1],haunted:[75,3,2],relentless:[100,3,3],dreamlike:[25,0,0]},v=presets[e.target.value];$('fearIntensity').value=v[0];$('fearIntensity').dispatchEvent(new Event('input'));$('scareFrequency').value=String(v[1]);$('creatureActivity').value=String(v[2]);$('creatureActivity').dispatchEvent(new Event('change'))});
+$('settingsProfile').addEventListener('change',e=>{const p=e.target.value;if(p==='performance'){$('quality').value='low';$('shadowSetting').checked=false;$('shadowSetting').dispatchEvent(new Event('change'))}if(p==='cinematic'){$('quality').value='high';$('shadowSetting').checked=true;$('shadowSetting').dispatchEvent(new Event('change'))}if(p==='terrifying'){$('nightmarePreset').value='relentless';$('nightmarePreset').dispatchEvent(new Event('change'))}if(p==='calm'){$('explorationMode').checked=true;$('explorationMode').dispatchEvent(new Event('change'))}});
+const preferenceIds=[...document.querySelectorAll('#settingsPanel input,#settingsPanel select')].map(e=>e.id).filter(Boolean);
+function savePreferences(){try{const data={};preferenceIds.forEach(id=>{const el=$(id);data[id]=el.type==='checkbox'?el.checked:el.value});localStorage.setItem('nightmareForgeSettings',JSON.stringify(data));$('saveStatus').textContent='Settings saved on this device.';return true}catch(e){$('saveStatus').textContent='This browser could not save settings.';return false}}
+function loadPreferences(){try{const data=JSON.parse(localStorage.getItem('nightmareForgeSettings')||'null');if(!data)return false;Object.entries(data).forEach(([id,value])=>{const el=$(id);if(!el)return;if(el.type==='checkbox')el.checked=!!value;else el.value=value;el.dispatchEvent(new Event(el.type==='checkbox'?'change':'input',{bubbles:true}));});$('saveStatus').textContent='Saved preferences loaded.';return true}catch(e){$('saveStatus').textContent='No saved settings were found.';return false}}
+$('saveSettingsNow').addEventListener('click',savePreferences);$('loadSettingsNow').addEventListener('click',()=>{if(!loadPreferences())$('saveStatus').textContent='No saved settings found on this device yet.'});
+document.querySelectorAll('#settingsPanel input,#settingsPanel select').forEach(el=>el.addEventListener('change',()=>{if($('autoSaveSettings').checked)savePreferences()}));
+document.querySelectorAll('#settingsPanel input[type=range]').forEach(el=>el.addEventListener('input',()=>{if($('autoSaveSettings').checked)savePreferences()}));
+
 window.__nightmareEngineReady=true;
 requestAnimationFrame(frame);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight)});
