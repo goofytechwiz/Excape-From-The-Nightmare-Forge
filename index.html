@@ -295,8 +295,9 @@ h1 span{display:block;color:#c6a66b;font-style:italic;font-size:.9em}
 <div id="chapterFinale" aria-live="polite"><section class="finale-card"><div class="finale-mark">✧</div><div class="finale-kicker">KAEVORYN STUDIOS · CHAPTER ONE</div><h2 class="finale-title">THE HOUSE<br>REMEMBERS<span>CHAPTER ONE COMPLETE</span></h2><p class="finale-copy">Beneath the manor, the seal breaks. Elias Vane was never laid to rest. Somewhere inside these walls, something has been waiting for you to remember.</p><div class="finale-reveal">THE MANOR GROUNDS · THE FORGOTTEN KEEPER<br>ONE NIGHTMARE ENDS. ANOTHER AWAKENS.</div><p class="finale-signature">“Run, dreamer, run… the nightmare knows your name.”</p><div class="actions" style="justify-content:center"><button class="finale-return" id="finaleNextChapter">DISCOVER CHAPTER TWO</button><button class="finale-return" id="finaleReturn">RETURN TO THE TITLE</button></div></section></div>
 <div id="hud"><div id="objective">OBJECTIVE · EXPLORE THE MANOR GROUNDS</div><div id="crosshair"></div><button id="pause">PAUSE</button><button id="flashlightButton" style="position:absolute;right:16px;bottom:22px;pointer-events:auto;border:1px solid #c7a66a88;background:#090d12bb;padding:12px 14px;font:10px Arial,sans-serif;letter-spacing:.12em">TORCH: ON</button><div id="message"></div></div>
 <div id="touch"><div id="stick"><div id="knob"></div></div><div id="lookHint">DRAG TO LOOK</div></div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.min.js"></script>
-<script>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.module.js';
 (()=> {
 'use strict';
 window.__nightmareEngineReady=false;
