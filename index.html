@@ -290,6 +290,21 @@
 }
 .control.active{background:linear-gradient(180deg,#e24a5f,#86172b)!important;border-color:#fff!important}
 
+
+/* VISIBILITY FIX: keep the nightmare creatures in front of the menu panel. */
+#menu .menu-creatures{position:fixed!important;inset:0!important;z-index:6!important;opacity:1!important;visibility:visible!important;display:block!important}
+#menu .menu-creatures svg{width:100%!important;height:100%!important;display:block!important}
+#menu .crawler{opacity:1!important;filter:drop-shadow(0 0 12px #ff173b)!important;stroke:#ff334f!important;stroke-width:5!important}
+#menu .crawler path:first-child{fill:#090207!important;stroke:#ff263f!important}
+#menu .crawler path:nth-child(2){stroke:#ff173b!important;stroke-width:19!important}
+#menu .crawler path:nth-child(3){fill:#100208!important;stroke:#ff3c55!important}
+#menu .crawler path:nth-child(4){stroke:#ff5366!important;stroke-width:10!important}
+#menu .wall-eyes{opacity:1!important;filter:url(#redGlow) drop-shadow(0 0 16px #ff102f)!important;animation:eyesBlink 2.8s steps(1,end) infinite!important}
+#menu .extra-eyes{animation:eyePulse 1.8s ease-in-out infinite alternate!important}
+@keyframes eyePulse{from{opacity:.55}to{opacity:1}}
+@media(max-width:560px){#menu .menu-creatures{opacity:1!important}#menu .crawler{filter:drop-shadow(0 0 15px #ff173b)!important}}
+@media(prefers-reduced-motion:reduce){#menu .crawler,#menu .wall-eyes{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -297,7 +312,7 @@
 <div id="storyChoice" role="dialog" aria-modal="true" aria-labelledby="choiceTitle"><div class="choicePanel"><div class="choiceEyebrow">THE FORGOTTEN CRYPT · A STORY DECISION</div><h2 id="choiceTitle">WHAT WILL YOU DO?</h2><p>The sarcophagus trembles. A voice beneath the stone whispers your name. Whatever waits inside has not yet seen you.</p><div class="choiceActions"><button class="choiceBtn" id="openSarcophagus"><strong>BREAK THE SEAL</strong>Open the sarcophagus and face whatever is waiting.</button><button class="choiceBtn secondary" id="leaveSarcophagus"><strong>LET IT SLEEP</strong>Leave the lid untouched. Explore the crypt without waking its guardian.</button></div><div class="choiceFoot">YOUR DECISION SHAPES THIS PLAYTHROUGH</div></div></div>
 <div id="scare"><div class="face"><div class="skull"></div><div class="eyes"><i></i><i></i></div><div class="mouth"></div><div class="crack"></div></div></div>
 <div id="menu"><div class="menu-creatures" aria-hidden="true">
-<svg viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid slice">
+<svg viewBox="0 0 1200 760" preserveAspectRatio="none">
 <defs>
  <filter id="redGlow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
  <radialGradient id="flesh"><stop stop-color="#3a1018"/><stop offset=".62" stop-color="#10070b"/><stop offset="1" stop-color="#020103"/></radialGradient>
@@ -317,6 +332,7 @@
  <path d="M1117 562 L1105 584 1092 562" fill="#010103"/>
 </g>
 <g class="wall-eyes" filter="url(#redGlow)" fill="#ff243c"><ellipse cx="300" cy="300" rx="5" ry="10"/><ellipse cx="325" cy="300" rx="5" ry="10"/><ellipse cx="875" cy="245" rx="5" ry="10"/><ellipse cx="900" cy="245" rx="5" ry="10"/></g>
+<g class="wall-eyes extra-eyes" filter="url(#redGlow)" fill="#ff1738"><ellipse cx="165" cy="180" rx="12" ry="20"/><ellipse cx="205" cy="180" rx="12" ry="20"/><ellipse cx="995" cy="155" rx="12" ry="20"/><ellipse cx="1035" cy="155" rx="12" ry="20"/><ellipse cx="165" cy="180" rx="5" ry="9" fill="#fff0d8"/><ellipse cx="205" cy="180" rx="5" ry="9" fill="#fff0d8"/><ellipse cx="995" cy="155" rx="5" ry="9" fill="#fff0d8"/><ellipse cx="1035" cy="155" rx="5" ry="9" fill="#fff0d8"/></g>
 </svg></div><div class="panel menuPage" id="mainPanel"><div class="eyebrow">KAEVORYN STUDIOS PRESENTS</div><h1 class="logo">EXCAPE FROM<br>THE NIGHTMARE FORGE</h1><div class="tag">Run, dreamer, run… the nightmare knows your name.</div><div class="chapter">CHAPTER ONE · THE MANOR GROUNDS</div><div class="actions menuActions"><button class="btn" id="start">ENTER THE ESTATE</button><button class="btn secondary" id="chapterSelect">CHAPTER SELECT</button><button class="btn secondary" id="settings">SETTINGS</button><button class="btn secondary" id="credits">CREDITS</button></div><p class="hint">The gates are open. The manor is waiting. Step into a world where every path leads somewhere it would rather you did not go.</p></div><div class="panel menuPage" id="chapterPanel" hidden><div class="eyebrow">THE NIGHTMARE UNFOLDS</div><h2 class="settingsTitle">CHAPTER SELECT</h2><p class="settingsIntro">Choose where your story begins.</p><div class="chapterGrid"><button class="chapterCard selected" id="chapterOne"><span class="chapterNumber">CHAPTER ONE</span><strong>THE MANOR GROUNDS</strong><span>Available now · Explore the estate and uncover the Forgotten Crypt.</span><em>PLAY CHAPTER</em></button><div class="chapterCard locked"><span class="chapterNumber">CHAPTER TWO</span><strong>THE LIVING FOREST</strong><span>The trees are listening. This chapter is still being forged.</span><em>COMING SOON</em></div></div><div class="actions"><button class="btn secondary" id="backChapters">BACK</button></div></div><div class="panel menuPage settingsPanel" id="settingsPanel" hidden><div class="eyebrow">KAEVORYN STUDIOS · GAME OPTIONS</div><h2 class="settingsTitle">SETTINGS</h2><p class="settingsIntro">Shape the experience before you enter the manor.</p><div class="settingsTabs" role="tablist"><button class="settingsTab active" data-tab="visual">VISUAL</button><button class="settingsTab" data-tab="audio">AUDIO</button><button class="settingsTab" data-tab="controls">CONTROLS</button><button class="settingsTab" data-tab="gameplay">GAMEPLAY</button><button class="settingsTab" data-tab="interface">INTERFACE</button>
 <label class="settingCard" data-category="visual"><span class="settingName">FLASHLIGHT POWER <output id="flashlightPowerValue">100%</output></span><span class="settingDesc">Tune the beam strength for darker or brighter exploration.</span><input id="flashlightPowerSetting" type="range" min="60" max="140" step="5" value="100"></label>
 <label class="settingCard" data-category="audio"><span class="settingName">SCARE PRESENTATION</span><span class="settingDesc">Choose how intense sudden visual and sound effects feel.</span><select id="scareStyleSetting"><option value="reduced">Reduced</option><option value="standard">Standard</option><option value="intense">Intense</option></select></label>
