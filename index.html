@@ -321,73 +321,21 @@
 <div id="loading">PREPARING THE ESTATE…</div>
 <div id="storyChoice" role="dialog" aria-modal="true" aria-labelledby="choiceTitle"><div class="choicePanel"><div class="choiceEyebrow">THE FORGOTTEN CRYPT · A STORY DECISION</div><h2 id="choiceTitle">WHAT WILL YOU DO?</h2><p>The sarcophagus trembles. A voice beneath the stone whispers your name. Whatever waits inside has not yet seen you.</p><div class="choiceActions"><button class="choiceBtn" id="openSarcophagus"><strong>BREAK THE SEAL</strong>Open the sarcophagus and face whatever is waiting.</button><button class="choiceBtn secondary" id="leaveSarcophagus"><strong>LET IT SLEEP</strong>Leave the lid untouched. Explore the crypt without waking its guardian.</button></div><div class="choiceFoot">YOUR DECISION SHAPES THIS PLAYTHROUGH</div></div></div>
 <div id="scare"><div class="face"><div class="skull"></div><div class="eyes"><i></i><i></i></div><div class="mouth"></div><div class="crack"></div></div></div>
-<div id="menu"><div class="menu-creatures" aria-hidden="true">
+<div id="menu"><div class="screen-crawl" aria-hidden="true">
 <svg viewBox="0 0 1200 760" preserveAspectRatio="none">
-<defs>
- <radialGradient id="flesh" cx="42%" cy="32%" r="75%"><stop stop-color="#4b3030"/><stop offset=".28" stop-color="#241317"/><stop offset=".68" stop-color="#090609"/><stop offset="1" stop-color="#010103"/></radialGradient>
- <linearGradient id="wetSkin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#785052"/><stop offset=".18" stop-color="#351b24"/><stop offset=".55" stop-color="#10080e"/><stop offset="1" stop-color="#020204"/></linearGradient>
- <radialGradient id="eyeWet"><stop stop-color="#fff7e9"/><stop offset=".16" stop-color="#ffb1a5"/><stop offset=".34" stop-color="#ff173b"/><stop offset=".62" stop-color="#7b001c"/><stop offset="1" stop-color="#080106"/></radialGradient>
- <filter id="redGlow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
- <filter id="skinTexture" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".055" numOctaves="3" seed="12" result="noise"/><feColorMatrix in="noise" type="saturate" values="0" result="mono"/><feComponentTransfer in="mono" result="grain"><feFuncA type="table" tableValues="0 .22"/></feComponentTransfer><feBlend in="SourceGraphic" in2="grain" mode="soft-light"/></filter>
- <filter id="softShadow"><feGaussianBlur stdDeviation="8"/></filter>
-</defs>
-<!-- A single unmistakably humanoid presence, half-emerging from the darkness. -->
-<g class="crawler crawler-left" filter="url(#skinTexture)">
- <ellipse cx="210" cy="724" rx="220" ry="24" fill="#000" opacity=".9" filter="url(#softShadow)"/>
- <!-- rear leg: one bent human-like limb -->
- <path d="M180 590 Q135 628 105 661 Q75 681 40 686" fill="none" stroke="#050307" stroke-width="43" stroke-linecap="round"/>
- <path d="M180 590 Q135 628 105 661 Q75 681 40 686" fill="none" stroke="url(#wetSkin)" stroke-width="29" stroke-linecap="round"/>
- <path d="M43 686 Q19 685 8 701 Q33 711 65 699" fill="#08060a" stroke="#59313a" stroke-width="4"/>
- <!-- long lower body, twisted pelvis and narrow rib cage -->
- <path d="M92 625 Q112 562 170 530 Q218 506 270 535 Q304 558 291 611 Q267 660 190 672 Q124 671 92 625Z" fill="url(#flesh)" stroke="#59313a" stroke-width="5"/>
- <path d="M137 567 Q173 544 207 553 M126 589 Q172 564 216 576 M120 614 Q166 590 211 601 M133 638 Q174 617 218 627" fill="none" stroke="#9a6267" stroke-width="5" opacity=".28"/>
- <path d="M224 538 Q244 566 239 638 M248 544 Q268 570 261 625" fill="none" stroke="#020205" stroke-width="10" opacity=".8"/>
- <!-- one unnaturally long arm dragging forward -->
- <path d="M248 552 Q295 567 326 611 Q348 642 379 659" fill="none" stroke="#050307" stroke-width="39" stroke-linecap="round"/>
- <path d="M248 552 Q295 567 326 611 Q348 642 379 659" fill="none" stroke="url(#wetSkin)" stroke-width="26" stroke-linecap="round"/>
- <path d="M375 657 Q399 667 419 690 Q428 702 414 706 Q394 694 382 687 Q398 708 387 714 Q368 699 360 682 Q355 700 342 696 Q339 675 353 661Z" fill="#09060a" stroke="#70404a" stroke-width="3"/>
- <!-- raised shoulder and stretched neck -->
- <path d="M245 550 Q261 510 286 481 Q310 455 337 469 Q352 488 338 522 L305 566 270 582Z" fill="url(#wetSkin)" stroke="#6e4148" stroke-width="4"/>
- <!-- elongated, tilted human skull; no spider-like eye cluster -->
- <path d="M286 486 Q283 448 309 415 Q337 385 373 405 Q401 422 398 456 Q394 486 364 510 L324 520 Q297 510 286 486Z" fill="url(#flesh)" stroke="#86535a" stroke-width="5"/>
- <path d="M301 434 Q325 394 365 406 Q391 414 398 444 Q373 429 350 441 Q326 449 301 434Z" fill="#080509"/>
- <path d="M311 451 Q330 436 348 448 L342 466 Q326 473 312 462Z" fill="#010104"/>
- <path d="M357 446 Q374 434 389 448 L383 465 Q368 472 356 460Z" fill="#010104"/>
- <ellipse cx="330" cy="455" rx="5" ry="4" fill="url(#eyeWet)" filter="url(#redGlow)"/>
- <ellipse cx="374" cy="453" rx="5" ry="4" fill="url(#eyeWet)" filter="url(#redGlow)"/>
- <!-- collapsed nose cavity and narrow, broken mouth -->
- <path d="M347 460 L338 480 354 478 360 465Z" fill="#020104"/>
- <path d="M321 485 Q350 495 383 477 L375 496 Q349 511 328 499Z" fill="#010103" stroke="#49212b" stroke-width="3"/>
- <path d="M333 486 l7 10 5-8 8 9 6-11 7 7 7-12" fill="#b6a5a0" stroke="#392027" stroke-width="1"/>
- <!-- wet, torn-looking folds and hanging strands -->
- <path d="M292 474 Q278 500 290 526 M306 500 Q319 514 330 520 M372 496 Q365 518 351 530 M151 554 Q175 537 191 541" fill="none" stroke="#bd7d7d" stroke-width="3" opacity=".35"/>
- <path d="M310 507 Q301 533 309 550 M324 512 Q318 533 328 545" fill="none" stroke="#080509" stroke-width="5" opacity=".8"/>
-</g>
-<g class="crawler crawler-right" transform="translate(1200 0) scale(-1 1)">
- <ellipse cx="210" cy="724" rx="220" ry="24" fill="#000" opacity=".9" filter="url(#softShadow)"/>
- <path d="M180 590 Q135 628 105 661 Q75 681 40 686" fill="none" stroke="#050307" stroke-width="43" stroke-linecap="round"/>
- <path d="M180 590 Q135 628 105 661 Q75 681 40 686" fill="none" stroke="url(#wetSkin)" stroke-width="29" stroke-linecap="round"/>
- <path d="M43 686 Q19 685 8 701 Q33 711 65 699" fill="#08060a" stroke="#59313a" stroke-width="4"/>
- <path d="M92 625 Q112 562 170 530 Q218 506 270 535 Q304 558 291 611 Q267 660 190 672 Q124 671 92 625Z" fill="url(#flesh)" stroke="#59313a" stroke-width="5"/>
- <path d="M137 567 Q173 544 207 553 M126 589 Q172 564 216 576 M120 614 Q166 590 211 601 M133 638 Q174 617 218 627" fill="none" stroke="#9a6267" stroke-width="5" opacity=".28"/>
- <path d="M224 538 Q244 566 239 638 M248 544 Q268 570 261 625" fill="none" stroke="#020205" stroke-width="10" opacity=".8"/>
- <path d="M248 552 Q295 567 326 611 Q348 642 379 659" fill="none" stroke="#050307" stroke-width="39" stroke-linecap="round"/>
- <path d="M248 552 Q295 567 326 611 Q348 642 379 659" fill="none" stroke="url(#wetSkin)" stroke-width="26" stroke-linecap="round"/>
- <path d="M375 657 Q399 667 419 690 Q428 702 414 706 Q394 694 382 687 Q398 708 387 714 Q368 699 360 682 Q355 700 342 696 Q339 675 353 661Z" fill="#09060a" stroke="#70404a" stroke-width="3"/>
- <path d="M245 550 Q261 510 286 481 Q310 455 337 469 Q352 488 338 522 L305 566 270 582Z" fill="url(#wetSkin)" stroke="#6e4148" stroke-width="4"/>
- <path d="M286 486 Q283 448 309 415 Q337 385 373 405 Q401 422 398 456 Q394 486 364 510 L324 520 Q297 510 286 486Z" fill="url(#flesh)" stroke="#86535a" stroke-width="5"/>
- <path d="M301 434 Q325 394 365 406 Q391 414 398 444 Q373 429 350 441 Q326 449 301 434Z" fill="#080509"/>
- <path d="M311 451 Q330 436 348 448 L342 466 Q326 473 312 462Z M357 446 Q374 434 389 448 L383 465 Q368 472 356 460Z" fill="#010104"/>
- <ellipse cx="330" cy="455" rx="5" ry="4" fill="url(#eyeWet)" filter="url(#redGlow)"/>
- <ellipse cx="374" cy="453" rx="5" ry="4" fill="url(#eyeWet)" filter="url(#redGlow)"/>
- <path d="M347 460 L338 480 354 478 360 465Z" fill="#020104"/>
- <path d="M321 485 Q350 495 383 477 L375 496 Q349 511 328 499Z" fill="#010103" stroke="#49212b" stroke-width="3"/>
- <path d="M333 486 l7 10 5-8 8 9 6-11 7 7 7-12" fill="#b6a5a0" stroke="#392027" stroke-width="1"/>
- <path d="M292 474 Q278 500 290 526 M306 500 Q319 514 330 520 M372 496 Q365 518 351 530 M151 554 Q175 537 191 541" fill="none" stroke="#bd7d7d" stroke-width="3" opacity=".35"/>
- <path d="M310 507 Q301 533 309 550 M324 512 Q318 533 328 545" fill="none" stroke="#080509" stroke-width="5" opacity=".8"/>
-</g>
-<g class="wall-eyes" filter="url(#redGlow)" fill="#ff243c"><ellipse cx="300" cy="300" rx="5" ry="10"/><ellipse cx="325" cy="300" rx="5" ry="10"/><ellipse cx="875" cy="245" rx="5" ry="10"/><ellipse cx="900" cy="245" rx="5" ry="10"/></g>
-<g class="wall-eyes extra-eyes" filter="url(#redGlow)" fill="#ff1738"><ellipse cx="165" cy="180" rx="12" ry="20"/><ellipse cx="205" cy="180" rx="12" ry="20"/><ellipse cx="995" cy="155" rx="12" ry="20"/><ellipse cx="1035" cy="155" rx="12" ry="20"/><ellipse cx="165" cy="180" rx="5" ry="9" fill="#fff0d8"/><ellipse cx="205" cy="180" rx="5" ry="9" fill="#fff0d8"/><ellipse cx="995" cy="155" rx="5" ry="9" fill="#fff0d8"/><ellipse cx="1035" cy="155" rx="5" ry="9" fill="#fff0d8"/></g>
+ <g class="crawl-thread">
+  <path d="M-20 610 C90 580 75 510 150 485 S205 410 275 430 S350 390 385 325 S455 300 470 245"/>
+  <path d="M1220 555 C1110 540 1135 470 1060 450 S1015 380 940 400 S865 350 845 285 S780 260 760 205"/>
+  <path d="M0 185 C95 210 110 260 170 250 S230 290 250 335"/>
+  <path d="M1200 165 C1100 205 1085 245 1030 235 S970 280 950 330"/>
+  <path d="M410 780 C430 700 485 690 500 630 S550 580 575 540"/>
+  <path d="M800 780 C775 700 730 680 720 620 S675 570 650 525"/>
+ </g>
+ <g class="crawl-glint">
+  <circle cx="150" cy="485" r="3"/><circle cx="275" cy="430" r="2.5"/><circle cx="1060" cy="450" r="3"/>
+  <circle cx="940" cy="400" r="2.5"/><circle cx="250" cy="335" r="2"/><circle cx="950" cy="330" r="2"/>
+  <circle cx="575" cy="540" r="2.5"/><circle cx="650" cy="525" r="2.5"/>
+ </g>
 </svg></div><div class="panel menuPage" id="mainPanel"><div class="eyebrow">KAEVORYN STUDIOS PRESENTS</div><h1 class="logo">EXCAPE FROM<br>THE NIGHTMARE FORGE</h1><div class="tag">Run, dreamer, run… the nightmare knows your name.</div><div class="chapter">CHAPTER ONE · THE MANOR GROUNDS</div><div class="actions menuActions"><button class="btn" id="start">ENTER THE ESTATE</button><button class="btn secondary" id="chapterSelect">CHAPTER SELECT</button><button class="btn secondary" id="settings">SETTINGS</button><button class="btn secondary" id="credits">CREDITS</button></div><p class="hint">The gates are open. The manor is waiting. Step into a world where every path leads somewhere it would rather you did not go.</p></div><div class="panel menuPage" id="chapterPanel" hidden><div class="eyebrow">THE NIGHTMARE UNFOLDS</div><h2 class="settingsTitle">CHAPTER SELECT</h2><p class="settingsIntro">Choose where your story begins.</p><div class="chapterGrid"><button class="chapterCard selected" id="chapterOne"><span class="chapterNumber">CHAPTER ONE</span><strong>THE MANOR GROUNDS</strong><span>Available now · Explore the estate and uncover the Forgotten Crypt.</span><em>PLAY CHAPTER</em></button><div class="chapterCard locked"><span class="chapterNumber">CHAPTER TWO</span><strong>THE LIVING FOREST</strong><span>The trees are listening. This chapter is still being forged.</span><em>COMING SOON</em></div></div><div class="actions"><button class="btn secondary" id="backChapters">BACK</button></div></div><div class="panel menuPage settingsPanel" id="settingsPanel" hidden><div class="eyebrow">KAEVORYN STUDIOS · GAME OPTIONS</div><h2 class="settingsTitle">SETTINGS</h2><p class="settingsIntro">Shape the experience before you enter the manor.</p><div class="settingsTabs" role="tablist"><button class="settingsTab active" data-tab="visual">VISUAL</button><button class="settingsTab" data-tab="audio">AUDIO</button><button class="settingsTab" data-tab="controls">CONTROLS</button><button class="settingsTab" data-tab="gameplay">GAMEPLAY</button><button class="settingsTab" data-tab="interface">INTERFACE</button>
 <label class="settingCard" data-category="visual"><span class="settingName">FLASHLIGHT POWER <output id="flashlightPowerValue">100%</output></span><span class="settingDesc">Tune the beam strength for darker or brighter exploration.</span><input id="flashlightPowerSetting" type="range" min="60" max="140" step="5" value="100"></label>
 <label class="settingCard" data-category="audio"><span class="settingName">SCARE PRESENTATION</span><span class="settingDesc">Choose how intense sudden visual and sound effects feel.</span><select id="scareStyleSetting"><option value="reduced">Reduced</option><option value="standard">Standard</option><option value="intense">Intense</option></select></label>
@@ -894,3 +842,18 @@ requestAnimationFrame(frame);
 </script>
 </body>
 </html>
+<style>
+/* Screen-crawling shadow filaments: no creature bodies or faces. */
+#menu .menu-creatures{display:none!important}
+#menu .screen-crawl{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden;opacity:.92}
+#menu .screen-crawl svg{width:100%;height:100%;display:block}
+#menu .crawl-thread{fill:none;stroke:#050205;stroke-width:8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px #a10d25);stroke-dasharray:34 18;animation:threadCreep 8s linear infinite}
+#menu .crawl-thread path:nth-child(even){animation:threadCreepBack 10s linear infinite}
+#menu .crawl-glint{fill:#e51b39;filter:drop-shadow(0 0 7px #ff173b);animation:glintSkitter 3.8s ease-in-out infinite alternate}
+@keyframes threadCreep{from{stroke-dashoffset:0;opacity:.35}to{stroke-dashoffset:-520;opacity:.9}}
+@keyframes threadCreepBack{from{stroke-dashoffset:-320;opacity:.25}to{stroke-dashoffset:260;opacity:.8}}
+@keyframes glintSkitter{0%{opacity:.12;transform:translate(0,0)}45%{opacity:.95}100%{opacity:.28;transform:translate(7px,-5px)}}
+#menu .panel{position:relative;z-index:4}
+@media(max-width:560px){#menu .screen-crawl{opacity:.78}#menu .crawl-thread{stroke-width:10}}
+@media(prefers-reduced-motion:reduce){#menu .crawl-thread,#menu .crawl-thread path:nth-child(even),#menu .crawl-glint{animation:none!important}}
+</style>
