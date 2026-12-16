@@ -1195,6 +1195,29 @@
  #menu #mainPanel .rebuilt-title{font-size:32px!important}
  #menu #mainPanel .rebuilt-topline{font-size:7px!important}
 }
+
+/* QUIET HAUNTED LIGHT: restrained flicker and slow, low drifting mist. */
+#menu .distant-manor-windows{z-index:2!important}
+#menu .menu-embers,#menu .ground-mist,#menu .floating-candles,#menu .candle-atmosphere{z-index:2!important;pointer-events:none!important}
+#menu .nightmare-menu-panel{position:relative!important;z-index:5!important}
+#menu .menu-embers i{opacity:.34!important;box-shadow:0 0 6px 1px var(--ember)!important;animation-duration:var(--duration)!important}
+#menu .ground-mist{height:27vh!important;opacity:.3!important;filter:blur(22px)!important}
+#menu .ground-mist i{height:75%!important;animation:softMistDrift 32s ease-in-out infinite alternate!important;opacity:.7}
+#menu .ground-mist i:nth-child(2){animation-duration:39s!important;animation-delay:-17s!important}
+#menu .ground-mist i:nth-child(3){animation-duration:35s!important;animation-delay:-11s!important}
+@keyframes softMistDrift{0%{transform:translate3d(-9%,5px,0) scaleX(.88)}50%{transform:translate3d(2%,-7px,0) scaleX(1.08)}100%{transform:translate3d(11%,2px,0) scaleX(1.18)}}
+#menu .menu-candle{animation-duration:10s!important}
+#menu .menu-candle i{animation:gentleFlame .42s ease-in-out infinite alternate!important}
+#menu .menu-candle b{animation:gentleGlow 1.7s ease-in-out infinite alternate!important}
+@keyframes gentleFlame{from{transform:translateX(-50%) rotate(-3deg) scale(.92,.96);opacity:.88}to{transform:translateX(-50%) rotate(3deg) scale(1.04,1.08);opacity:1}}
+@keyframes gentleGlow{from{opacity:.36;transform:translateX(-50%) scale(.88)}to{opacity:.68;transform:translateX(-50%) scale(1.12)}}
+#menu .candle-atmosphere{z-index:3!important;opacity:.42;mix-blend-mode:screen;background:radial-gradient(ellipse at 8% 22%,#ffb34b18,transparent 24%),radial-gradient(ellipse at 91% 24%,#ffb34b16,transparent 26%),radial-gradient(ellipse at 50% 92%,#9a3b4b10,transparent 48%);animation:slowLanternPulse 7s ease-in-out infinite alternate!important}
+@keyframes slowLanternPulse{0%{opacity:.24;filter:brightness(.82)}35%{opacity:.38;filter:brightness(1)}42%{opacity:.31;filter:brightness(.94)}100%{opacity:.48;filter:brightness(1.08)}}
+#menu .manor-window::after{animation-duration:17s!important}
+#menu .w1::after{animation-delay:-3s!important}#menu .w2::after{animation-delay:-10s!important}
+#menu .w3::after{animation-delay:-7s!important}#menu .w4::after{animation-delay:-14s!important}
+@media(max-width:560px){#menu .ground-mist{height:19vh!important;opacity:.24!important}#menu .candle-atmosphere{opacity:.28}}
+@media(prefers-reduced-motion:reduce){#menu .ground-mist i,#menu .menu-candle,#menu .menu-candle i,#menu .menu-candle b,#menu .candle-atmosphere{animation:none!important}}
 </style>
 </head>
 <body>
