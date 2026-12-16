@@ -1648,7 +1648,8 @@ window.addEventListener('unhandledrejection',e=>{const panel=document.getElement
   });
  };
  document.addEventListener('pointermove',event=>{
-  if(event.pointerType==='mouse'||event.pointerType==='pen')track(event);
+  // Pointer Events also deliver finger drags on Android; let the watcher follow them.
+  track(event);
  },{passive:true});
  document.addEventListener('pointerdown',track,{passive:true});
  document.addEventListener('pointerup',track,{passive:true});
