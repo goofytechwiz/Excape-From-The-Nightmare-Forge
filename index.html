@@ -303,7 +303,43 @@ function toggleManorDoor(){if(state!=='playing')return;doorsOpen=!doorsOpen;door
 doorPrompt.addEventListener('click',toggleManorDoor);
 // The entrance hall continues beyond the threshold
 const hallFloor=new THREE.Mesh(new THREE.PlaneGeometry(6,22),mat(0x242321));hallFloor.rotation.x=-Math.PI/2;hallFloor.position.set(0,-.035,-41);scene.add(hallFloor);
-addBox(-3.15,2.4,-41,.35,4.8,22,dark);addBox(3.15,2.4,-41,.35,4.8,22,dark);
+// Hall walls leave one real doorway into the west study.
+for(const z of [-34.65,-42.75,-49.1]){
+ const len=z===-34.65?9.3:z===-42.75?3.9:5.8;
+ addBox(-3.15,2.4,z,.35,4.8,len,dark);
+}
+addBox(3.15,2.4,-41,.35,4.8,22,dark);
+// The west study: a walk-in room beyond the portrait gallery.
+const studyFloor=new THREE.Mesh(new THREE.PlaneGeometry(5.1,6.4),mat(0x211d19));
+studyFloor.rotation.x=-Math.PI/2;studyFloor.position.set(-5.75,-.035,-39.3);scene.add(studyFloor);
+addBox(-8.25,2.25,-39.3,.28,4.5,6.6,dark);
+addBox(-5.75,2.25,-42.55,5.25,4.5,.28,dark);
+addBox(-5.75,2.25,-36.05,5.25,4.5,.28,dark);
+addBox(-5.75,4.55,-39.3,5.25,.25,6.6,roof);
+// Study furniture and a disturbing focal point.
+const bookMat=mat(0x241915),bookGold=mat(0x80613b);
+for(const z of [-41.35,-39.9,-38.45]){
+ addBox(-7.95,2.25,z,.22,3.25,1.18,bookMat);
+ for(let k=0;k<5;k++)addBox(-7.78,1.05+k*.52,z,.12,.035,1.12,bookGold);
+ for(let k=0;k<5;k++)addBox(-7.8,1.32+k*.5,z-.35+k*.17,.18,.34,.12,mat([0x49302a,0x26383a,0x5b4930,0x302b42,0x4b3c31][k]));
+}
+addBox(-5.55,.72,-37.05,2.25,1.35,1.05,wood);
+addBox(-5.55,1.43,-37.05,2.35,.12,bookGold);
+addBox(-5.55,1.9,-37.05,.12,.85,.12,gold);
+const studyLamp=new THREE.PointLight(0xc59b62,.72,8);studyLamp.position.set(-5.55,3.55,-37.5);scene.add(studyLamp);
+const studyCandle=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,.34,8),mat(0xb8a27d));studyCandle.position.set(-5.55,1.68,-37.05);scene.add(studyCandle);
+const studyGlow=new THREE.PointLight(0xffbd72,.38,3);studyGlow.position.set(-5.55,2,-37.05);scene.add(studyGlow);
+const strangeBook=addBox(-5.55,1.58,-37.05,.52,.08,.38,mat(0x401b20));
+const studyPortrait=addBox(-5.55,3.05,-42.36,1.15,1.55,.08,portraitShadow);
+const studyFace=new THREE.Mesh(new THREE.SphereGeometry(.27,12,10),new THREE.MeshStandardMaterial({color:0x353638,roughness:1}));studyFace.position.set(-5.55,3.05,-42.25);scene.add(studyFace);
+const studyDoor=new THREE.Group();studyDoor.position.set(-3.12,0,-39.85);scene.add(studyDoor);
+const studyDoorPanel=addBox(0,1.45,.55,.14,2.65,1.1,wood);studyDoor.add(studyDoorPanel);scene.remove(studyDoorPanel);
+const studyDoorInset=addBox(.085,1.45,.55,.035,2.3,.82,dark);studyDoor.add(studyDoorInset);scene.remove(studyDoorInset);
+const studyDoorKnob=new THREE.Mesh(new THREE.SphereGeometry(.075,8,8),gold);studyDoorKnob.position.set(.16,1.4,.9);studyDoor.add(studyDoorKnob);
+let studyOpen=false,studyAngle=0;
+const studyPrompt=document.createElement('button');studyPrompt.id='studyPrompt';studyPrompt.textContent='OPEN THE STUDY';studyPrompt.style.cssText='position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 164px);transform:translateX(-50%);display:none;pointer-events:auto;border:1px solid #d7bd83;background:#111820ed;color:#f3e6c9;padding:14px 22px;font:11px Arial,sans-serif;letter-spacing:.16em;box-shadow:0 5px 24px #0009';document.getElementById('hud').appendChild(studyPrompt);
+function toggleStudyDoor(){if(state!=='playing')return;studyOpen=!studyOpen;document.getElementById('message').textContent=studyOpen?'A cold breath escapes the study.':'The study door clicks shut.';document.getElementById('message').style.opacity=1;setTimeout(()=>{if(state==='playing')document.getElementById('message').style.opacity=0},2200)}
+studyPrompt.addEventListener('click',toggleStudyDoor);
 addBox(0,4.9,-41,6.5,.3,22,roof);
 for(const z of [-34,-40,-46])for(const x of [-2.65,2.65]){
  const pillar=addBox(x,2.1,z,.38,4.2,.38,stone);pillar.castShadow=true;
@@ -471,13 +507,18 @@ document.getElementById('stick').addEventListener('pointermove',e=>{if(e.buttons
 canvas.addEventListener('pointerdown',e=>{if(state!=='playing'||e.pointerType==='mouse')return;if($('lookArea').value==='right'&&e.clientX<innerWidth*.48)return;lookPointer=e.pointerId;lastX=e.clientX;lastY=e.clientY});
 canvas.addEventListener('pointermove',e=>{if(state!=='playing'||lookPointer!==e.pointerId)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;const sens=Number(document.getElementById('sensitivity').value)/100;player.yaw-=dx*.004*sens;player.pitch=Math.max(-1.15,Math.min(1.15,player.pitch-dy*.003*sens*($('invertLook').checked?-1:1)))});
 canvas.addEventListener('pointerup',()=>lookPointer=null);canvas.addEventListener('pointercancel',()=>lookPointer=null);
-addEventListener('keydown',e=>{if(state!=='playing')return;keys[e.code]=true;if(e.code==='Escape')pauseGame();if(e.code==='KeyE'&&Math.hypot(player.x,player.z+29.7)<3.5)toggleManorDoor()});addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',clearInput);
-function blocked(x,z){if(Math.abs(x)>48||z>43||z< -53)return true;if(!doorsOpen&&Math.abs(x)<1.78&&z< -28.9&&z> -30.55)return true;for(const c of colliders){if(Math.hypot(x-c.x,z-c.z)<c.r)return true}if(z< -32&&Math.abs(x)>2.85&&Math.abs(x)<3.55)return true;return false}
+addEventListener('keydown',e=>{if(state!=='playing')return;keys[e.code]=true;if(e.code==='Escape')pauseGame();if(e.code==='KeyE'){if(Math.hypot(player.x,player.z+29.7)<3.5)toggleManorDoor();else if(Math.hypot(player.x+3.1,player.z+39.3)<2.2)toggleStudyDoor()}});addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',clearInput);
+function blocked(x,z){if(Math.abs(x)>48||z>43||z< -53)return true;if(!doorsOpen&&Math.abs(x)<1.78&&z< -28.9&&z> -30.55)return true;for(const c of colliders){if(Math.hypot(x-c.x,z-c.z)<c.r)return true}if(z< -32&&Math.abs(x)>2.85&&Math.abs(x)<3.55){const studyGap=studyOpen&&x< -2.85&&z> -40.05&&z< -38.55;if(!studyGap)return true}if(x< -3.5&&x> -8.15&&z> -42.35&&z< -36.25){if(x< -7.95||z< -42.35||z> -36.25)return true}return false}
 function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;
  if(state==='playing'){
   const nearDoor=Math.hypot(player.x,player.z+29.7)<3.5;
   doorPrompt.style.display=nearDoor?'block':'none';
   if(nearDoor&&$('interactionHints').checked)doorPrompt.textContent=doorsOpen?'CLOSE THE MANOR':'OPEN THE MANOR';
+  const nearStudy=Math.hypot(player.x+3.1,player.z+39.3)<2.2;
+  studyPrompt.style.display=nearStudy?'block':'none';
+  if(nearStudy&&$('interactionHints').checked)studyPrompt.textContent=studyOpen?'CLOSE THE STUDY':'OPEN THE STUDY';
+  studyAngle+=( (studyOpen?1.35:0)-studyAngle)*Math.min(1,dt*2.1);
+  studyDoor.rotation.y=-studyAngle;
   const doorStep=Math.min(1,dt*1.8);doorAngle+=(doorTarget-doorAngle)*doorStep;
   leftDoor.rotation.y=-doorAngle;rightDoor.rotation.y=doorAngle;
   let f=moveF,s=moveS;if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||keys.ArrowDown)f-=1;if(keys.KeyD||keys.ArrowRight)s+=1;if(keys.KeyA||keys.ArrowLeft)s-=1;const len=Math.hypot(f,s);if(len>1){f/=len;s/=len}
