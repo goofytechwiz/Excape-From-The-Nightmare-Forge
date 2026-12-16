@@ -1557,6 +1557,53 @@
  opacity:1!important;
 }
 
+
+/* REBUILT MENU — isolated modal surface, readable on phones. */
+#menu{z-index:100;display:grid;place-items:center;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;background:radial-gradient(ellipse at 50% 35%,#38151dcc 0%,#09070bea 56%,#020205f5 100%)}
+#menu::after{z-index:0}
+#menu>.panel{z-index:2;position:relative;width:min(940px,100%);max-height:calc(100dvh - 28px);overflow-y:auto;overscroll-behavior:contain;padding:clamp(20px,4vw,48px);border:1px solid #b99b6488!important;background:linear-gradient(145deg,#111923ed,#07090ef5 64%,#160d12f0)!important;box-shadow:0 25px 90px #000e,0 0 55px #76202b22,inset 0 1px #ffffff16!important;backdrop-filter:blur(14px) saturate(.8)!important}
+#menu>.panel[hidden]{display:none!important}
+#menu .rebuilt-topline{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#cbb68c;font:10px system-ui;letter-spacing:.2em}
+#menu .awake-indicator{color:#b5a4a0;font-size:9px;letter-spacing:.16em}
+#menu .awake-indicator b{display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:#a63b46;box-shadow:0 0 12px #e34d59;animation:awakePulse 1.8s ease-in-out infinite}
+@keyframes awakePulse{50%{opacity:.35;box-shadow:0 0 3px #e34d59}}
+#menu .rebuilt-content{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(220px,.75fr);align-items:center;gap:clamp(20px,5vw,60px);padding:clamp(24px,6vh,60px) 0}
+#menu .rebuilt-title-block{text-align:left}
+#menu .rebuilt-kicker{color:#a9c6ce;font:10px system-ui;letter-spacing:.34em}
+#menu .rebuilt-title{margin:18px 0 14px;color:#eee5dc;font:clamp(42px,8vw,82px)/.92 Georgia,serif;letter-spacing:.025em;text-shadow:0 4px 25px #000,0 0 35px #9d3c4933}
+#menu .rebuilt-title small{display:block;margin:9px 0;font:11px system-ui;letter-spacing:.45em;color:#bba7a1}
+#menu .rebuilt-title em{color:#c7a8a0;font-style:normal}
+#menu .rebuilt-tagline{margin:20px 0 26px;color:#d9bd91;font:italic clamp(15px,2.4vw,20px) Georgia}
+#menu .rebuilt-chapter{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding-top:16px;border-top:1px solid #9a6b6655;color:#c3b9b1;font:9px system-ui;letter-spacing:.18em}
+#menu .rebuilt-chapter strong{color:#e0c58f}
+#menu .rebuilt-menu-nav{display:grid;gap:10px;min-width:0}
+#menu .rebuilt-nav-heading{margin-bottom:4px;color:#c7b9a9;font:10px system-ui;letter-spacing:.22em}
+#menu .rebuilt-nav-heading span{color:#d7b777}
+#menu .rebuilt-menu-nav .btn{display:flex;align-items:center;gap:12px;width:100%;min-width:0;min-height:54px;padding:12px 14px;border:1px solid #806b65!important;border-radius:2px!important;background:linear-gradient(110deg,#291b20,#0c0d12 75%)!important;color:#e9dfd7!important;text-align:left;cursor:pointer;touch-action:manipulation;pointer-events:auto}
+#menu .rebuilt-menu-nav .btn span{color:#b99b70;font:10px system-ui}
+#menu .rebuilt-menu-nav .btn strong{flex:1;font:700 10px system-ui;letter-spacing:.18em}
+#menu .rebuilt-menu-nav .btn b{color:#d4b986}
+#menu .rebuilt-menu-nav .btn.rebuilt-primary{border-color:#c2a06d!important;background:linear-gradient(110deg,#69452e,#23191b 76%)!important;box-shadow:0 0 24px #bd8b4a22,inset 0 1px #ffffff18!important}
+#menu .rebuilt-warning{margin:12px 0 0;color:#a78e91;font:9px/1.8 system-ui;letter-spacing:.18em;text-align:center}
+#menu .rebuilt-footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:14px;border-top:1px solid #9a6b6633;color:#938783;font:8px system-ui;letter-spacing:.14em}
+#menu .btn:focus-visible{outline:2px solid #e3c58e;outline-offset:3px}
+#menu button{position:relative;z-index:3}
+@media(max-width:650px){
+ #menu{padding:10px}
+ #menu>.panel{max-height:calc(100dvh - 20px);padding:20px 17px}
+ #menu .rebuilt-topline{font-size:8px;letter-spacing:.12em}
+ #menu .awake-indicator{font-size:7px}
+ #menu .rebuilt-content{grid-template-columns:1fr;gap:22px;padding:24px 0}
+ #menu .rebuilt-title-block{text-align:center}
+ #menu .rebuilt-title{font-size:clamp(40px,11vw,62px)}
+ #menu .rebuilt-kicker{font-size:8px}
+ #menu .rebuilt-tagline{margin:15px 0 20px}
+ #menu .rebuilt-chapter{justify-content:center;font-size:8px}
+ #menu .rebuilt-menu-nav{width:min(390px,100%);margin:auto}
+ #menu .rebuilt-menu-nav .btn{min-height:49px}
+ #menu .rebuilt-footer{justify-content:center;text-align:center;font-size:7px}
+}
+
 </style>
 </head>
 <body>
@@ -1603,10 +1650,10 @@
   </section>
   <nav class="rebuilt-menu-nav" aria-label="Main menu">
    <div class="rebuilt-nav-heading">CHOOSE YOUR FATE <span>✦</span></div>
-   <button class="btn rebuilt-primary" id="start"><span>01</span><strong>ENTER THE ESTATE</strong><b>↗</b></button>
-   <button class="btn secondary rebuilt-secondary" id="chapterSelect"><span>02</span><strong>CHAPTER SELECT</strong><b>›</b></button>
-   <button class="btn secondary rebuilt-secondary" id="settings"><span>03</span><strong>SETTINGS</strong><b>›</b></button>
-   <button class="btn secondary rebuilt-secondary" id="credits"><span>04</span><strong>CREDITS</strong><b>›</b></button>
+   <button type="button" class="btn rebuilt-primary" id="start"><span>01</span><strong>ENTER THE ESTATE</strong><b>↗</b></button>
+   <button type="button" class="btn secondary rebuilt-secondary" id="chapterSelect"><span>02</span><strong>CHAPTER SELECT</strong><b>›</b></button>
+   <button type="button" class="btn secondary rebuilt-secondary" id="settings"><span>03</span><strong>SETTINGS</strong><b>›</b></button>
+   <button type="button" class="btn secondary rebuilt-secondary" id="credits"><span>04</span><strong>CREDITS</strong><b>›</b></button>
    <p class="rebuilt-warning">IF YOU HEAR YOUR NAME,<br>DO NOT TURN AROUND.</p>
   </nav>
  </div>
@@ -1980,14 +2027,11 @@ function start(){paused=false;$('menu').style.display='none';$('hud').style.disp
 function saveOptions(){try{localStorage.setItem('nightmareForgeSettings',JSON.stringify(gameOptions))}catch(e){}}
 function syncSettings(){ $('qualitySetting').value=gameOptions.quality;$('sensitivitySetting').value=gameOptions.sensitivity;$('sensitivityValue').textContent=gameOptions.sensitivity+'%';$('volumeSetting').value=gameOptions.volume;$('volumeValue').textContent=gameOptions.volume+'%';$('invertSetting').checked=gameOptions.invert;$('fovSetting').value=gameOptions.fov;$('fovValue').textContent=gameOptions.fov+'°';$('speedSetting').value=String(gameOptions.speed);$('objectiveSetting').checked=gameOptions.objective;$('reticleSetting').checked=gameOptions.reticle;$('threatSetting').value=gameOptions.threat;$('sprintSetting').value=gameOptions.sprintMode;$('flashlightPowerSetting').value=gameOptions.flashlightPower;$('flashlightPowerValue').textContent=gameOptions.flashlightPower+'%';$('scareStyleSetting').value=gameOptions.scareStyle;$('scareFrequencySetting').value=gameOptions.scareFrequency;$('controlLayoutSetting').value=gameOptions.controlLayout;$('hudScaleSetting').value=gameOptions.hudScale;$('messagesSetting').checked=gameOptions.messages;$('contrastSetting').checked=gameOptions.highContrast;$('controls').classList.toggle('left-handed',gameOptions.controlLayout==='left');$('hud').classList.toggle('small',gameOptions.hudScale==='small');$('hud').classList.toggle('large',gameOptions.hudScale==='large');$('menu').classList.toggle('high-contrast',gameOptions.highContrast);$('objective').style.display=gameOptions.objective?'block':'none';$('crosshair').style.display=gameOptions.reticle?'block':'none';camera.fov=gameOptions.fov;camera.updateProjectionMatrix();}
 let settingsReturn='mainPanel';
-function menuIsOpen(){return $('menu').style.display!=='none'}
+function menuIsOpen(){return getComputedStyle($('menu')).display!=='none'}
 function lockGameplayForMenu(){paused=true;resetStick();running=false;lookId=null;for(const code in keys)keys[code]=false;$('run').classList.remove('active');$('hud').style.display='none';$('menu').style.display='grid';document.exitPointerLock?.();}
 function showMenuPage(id){lockGameplayForMenu();for(const page of ['mainPanel','chapterPanel','settingsPanel','creditsPanel','pausePanel'])$(page).hidden=page!==id;}
 
-// Menu input isolation: keep menu taps out of the gameplay look/movement listeners.
-$('menu').addEventListener('pointerdown',e=>{lockGameplayForMenu();e.stopPropagation();},true);
-$('menu').addEventListener('touchstart',e=>{lockGameplayForMenu();e.stopPropagation();},{capture:true,passive:true});
-// Do not intercept menu clicks: buttons must receive their own click handlers.
+// The menu is a true modal layer: it receives menu taps, never gameplay input.
 function showSettings(from){lockGameplayForMenu();settingsReturn=from;showMenuPage('settingsPanel');syncSettings();$('menu').style.display='grid';$('hud').style.display='none';}
 
 $('start').addEventListener('click',start);
