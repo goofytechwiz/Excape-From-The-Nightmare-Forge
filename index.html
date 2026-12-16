@@ -1102,6 +1102,64 @@
  #menu #mainPanel .new-menu-title{font-size:18px!important}
  #menu #mainPanel .new-menu-nav .btn{min-height:24px!important}
 }
+
+/* COMPLETE TITLE MENU REBUILD — clear glass layout over the live manor scene */
+#menu{z-index:20;display:grid;place-items:center;overflow-y:auto;overscroll-behavior:contain;padding:clamp(12px,3vw,34px);background:linear-gradient(90deg,#05030755,#05030722 48%,#05030766),linear-gradient(180deg,#03020644,transparent 48%,#02020588);pointer-events:auto;touch-action:pan-y}
+#menu::after{z-index:0;opacity:.58;pointer-events:none}
+#menu>.nightmare-backdrop,#menu>.distant-manor-windows,#menu>.menu-embers,#menu>.ground-mist,#menu>.floating-candles,#menu>.candle-atmosphere,#menu>.eyeball-comedy,#menu>.screen-crawl{pointer-events:none}
+#menu>.panel{z-index:2}
+#mainPanel.nightmare-menu-panel{width:min(1080px,100%);max-width:1080px;min-height:0;padding:clamp(18px,3.2vw,42px);border:1px solid #d7b7a45c!important;border-radius:3px!important;background:linear-gradient(115deg,#08070bc9 0%,#09080a9a 48%,#08070bc9 100%)!important;box-shadow:0 24px 90px #0009,inset 0 0 70px #9a263012!important;backdrop-filter:blur(3px) saturate(.8)!important;clip-path:none!important;display:flex;flex-direction:column;justify-content:space-between;gap:clamp(18px,3vh,34px)}
+#mainPanel.nightmare-menu-panel::before{inset:8px;border:1px solid #d1b2a329!important;pointer-events:none}
+#mainPanel.nightmare-menu-panel::after{content:"";display:none}
+.rebuilt-topline{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#c9b6a7;font:10px system-ui;letter-spacing:.24em}
+.rebuilt-topline i{color:#bd4c54;font-style:normal}
+.awake-indicator{display:flex;align-items:center;gap:9px;color:#d58b8b;font-size:9px;letter-spacing:.2em}
+.awake-indicator b{width:7px;height:7px;border-radius:50%;background:#b52f3e;box-shadow:0 0 12px #f33;animation:awakePulse 1.8s infinite}
+@keyframes awakePulse{50%{opacity:.25;box-shadow:0 0 2px #f33}}
+.rebuilt-content{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(260px,.75fr);align-items:center;gap:clamp(24px,6vw,76px)}
+.rebuilt-title-block{padding:clamp(4px,2vw,20px) 0}
+.rebuilt-kicker{color:#c5a8a0;font:10px system-ui;letter-spacing:.38em;margin-bottom:18px}
+.rebuilt-title{margin:0;color:#f0e6dc;font:clamp(43px,8.4vw,94px)/.91 Georgia,serif;letter-spacing:.015em;text-shadow:0 4px 30px #000,0 0 30px #7d172c55}
+.rebuilt-title small{display:block;margin:9px 0 7px;color:#c8b7b0;font:clamp(13px,2vw,20px)/1 system-ui;letter-spacing:.55em}
+.rebuilt-title em{color:#bd7479;font-style:normal}
+.rebuilt-tagline{margin:22px 0 28px;color:#dfc6ad;font:italic clamp(15px,2vw,19px) Georgia,serif}
+.rebuilt-chapter{display:grid;gap:5px;border-left:2px solid #9e3e4c;padding:5px 0 5px 14px;color:#c8b8b1;font:10px system-ui;letter-spacing:.2em}
+.rebuilt-chapter strong{color:#ead7c6;font-size:12px}
+.rebuilt-chapter b{color:#b88986;font-size:10px;font-weight:500}
+.rebuilt-menu-nav{display:grid;gap:10px}
+.rebuilt-nav-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;color:#d9c4b8;font:10px system-ui;letter-spacing:.25em}
+.rebuilt-nav-heading span{color:#c18b63}
+#mainPanel .rebuilt-menu-nav .btn{display:grid;grid-template-columns:30px 1fr 18px;align-items:center;gap:10px;width:100%;min-width:0;min-height:55px;padding:12px 15px;border:1px solid #a98a805c!important;border-radius:2px!important;background:linear-gradient(100deg,#20161bd9,#0b0a0edb)!important;color:#e6d8d1!important;text-align:left;letter-spacing:.14em!important;box-shadow:inset 0 1px #ffffff0b,0 7px 20px #0006!important;touch-action:manipulation;cursor:pointer}
+#mainPanel .rebuilt-menu-nav .btn>span:first-child{color:#bd8a78;font:10px system-ui}
+#mainPanel .rebuilt-menu-nav .btn strong{font:11px system-ui;letter-spacing:.16em}
+#mainPanel .rebuilt-menu-nav .btn>b{color:#d9a9a0;text-align:right;font-size:17px}
+#mainPanel .rebuilt-menu-nav .btn.rebuilt-primary{border-color:#c16b6b!important;background:linear-gradient(100deg,#61242ddc,#1b1016ed)!important;box-shadow:inset 0 1px #ffffff20,0 0 24px #9d263533!important}
+#mainPanel .rebuilt-menu-nav .btn:active{transform:scale(.985);filter:brightness(1.3)}
+#mainPanel .rebuilt-menu-nav .btn:hover{border-color:#d18b82!important;filter:brightness(1.18)}
+.rebuilt-warning{margin:10px 0 0;text-align:center;color:#b77d7c;font:9px/1.8 system-ui;letter-spacing:.22em}
+.rebuilt-footer{display:flex;justify-content:space-between;gap:12px;padding-top:14px;border-top:1px solid #c19a8a38;color:#b49b91;font:8px system-ui;letter-spacing:.18em}
+@media(max-width:680px){
+ #menu{align-items:start;padding:10px;touch-action:pan-y}
+ #mainPanel.nightmare-menu-panel{min-height:calc(100dvh - 20px);padding:20px 17px;gap:16px}
+ .rebuilt-topline{font-size:8px;letter-spacing:.15em}
+ .awake-indicator{font-size:7px;letter-spacing:.12em}
+ .rebuilt-content{grid-template-columns:1fr;gap:20px}
+ .rebuilt-title-block{text-align:center;padding:8px 0 0}
+ .rebuilt-kicker{font-size:8px;letter-spacing:.3em;margin-bottom:13px}
+ .rebuilt-title{font-size:clamp(42px,12vw,66px);line-height:.9}
+ .rebuilt-title small{font-size:13px;letter-spacing:.48em}
+ .rebuilt-tagline{margin:15px 0 18px;font-size:15px}
+ .rebuilt-chapter{text-align:left;width:max-content;max-width:100%;margin:0 auto;font-size:9px}
+ .rebuilt-chapter strong{font-size:11px}
+ .rebuilt-menu-nav{gap:8px}
+ .rebuilt-nav-heading{font-size:9px}
+ #mainPanel .rebuilt-menu-nav .btn{min-height:49px;padding:10px 12px}
+ #mainPanel .rebuilt-menu-nav .btn strong{font-size:10px}
+ .rebuilt-warning{margin:3px 0 0;font-size:8px}
+ .rebuilt-footer{flex-wrap:wrap;justify-content:center;text-align:center;gap:7px 14px;font-size:7px;padding-top:10px}
+ .rebuilt-footer span:last-child{width:100%}
+}
+@media(max-height:720px) and (min-width:681px){#mainPanel.nightmare-menu-panel{gap:12px;padding:18px 28px}.rebuilt-title{font-size:clamp(42px,7vw,72px)}.rebuilt-tagline{margin:12px 0 16px}.rebuilt-menu-nav{gap:7px}#mainPanel .rebuilt-menu-nav .btn{min-height:47px}}
 </style>
 </head>
 <body>
@@ -1138,24 +1196,24 @@
   <circle cx="575" cy="540" r="6"/><circle cx="650" cy="525" r="6"/>
  </g>
 </svg></div><div class="panel menuPage nightmare-menu-panel" id="mainPanel">
- <div class="new-menu-top"><span class="studio-mark">KAEVORYN STUDIOS <i>·</i> PRESENTS</span><span class="warning-mark">THE HOUSE IS AWAKE</span></div>
- <div class="new-menu-layout">
-  <section class="new-menu-story">
-   <div class="new-menu-kicker"><span></span> A FIRST-PERSON NIGHTMARE <span></span></div>
-   <h1 class="new-menu-title">EXCAPE<br><small>FROM THE</small><br><em>NIGHTMARE</em><br>FORGE</h1>
-   <p class="new-menu-tag">Run, dreamer, run… the nightmare knows your name.</p>
-   <div class="new-menu-chapter"><span>NOW ENTERING</span><strong>CHAPTER ONE</strong><b>THE MANOR GROUNDS</b></div>
+ <div class="rebuilt-topline"><span>KAEVORYN STUDIOS <i>·</i> PRESENTS</span><span class="awake-indicator"><b></b> THE HOUSE IS AWAKE</span></div>
+ <div class="rebuilt-content">
+  <section class="rebuilt-title-block">
+   <div class="rebuilt-kicker">A FIRST-PERSON NIGHTMARE</div>
+   <h1 class="rebuilt-title">EXCAPE <small>FROM THE</small> <em>NIGHTMARE</em> FORGE</h1>
+   <p class="rebuilt-tagline">Run, dreamer, run… the nightmare knows your name.</p>
+   <div class="rebuilt-chapter"><span>NOW ENTERING</span><strong>CHAPTER ONE</strong><b>THE MANOR GROUNDS</b></div>
   </section>
-  <nav class="new-menu-nav" aria-label="Main menu">
-   <div class="nav-heading">CHOOSE YOUR FATE <span>✦</span></div>
-   <button class="btn nightmare-enter" id="start"><span class="nav-index">01</span><span>ENTER THE ESTATE</span><span class="nav-arrow">↗</span></button>
-   <button class="btn secondary" id="chapterSelect"><span class="nav-index">02</span><span>CHAPTER SELECT</span><span class="nav-arrow">›</span></button>
-   <button class="btn secondary" id="settings"><span class="nav-index">03</span><span>SETTINGS</span><span class="nav-arrow">›</span></button>
-   <button class="btn secondary" id="credits"><span class="nav-index">04</span><span>CREDITS</span><span class="nav-arrow">›</span></button>
-   <p class="new-menu-warning">IF YOU HEAR YOUR NAME,<br>DO NOT TURN AROUND.</p>
+  <nav class="rebuilt-menu-nav" aria-label="Main menu">
+   <div class="rebuilt-nav-heading">CHOOSE YOUR FATE <span>✦</span></div>
+   <button class="btn rebuilt-primary" id="start"><span>01</span><strong>ENTER THE ESTATE</strong><b>↗</b></button>
+   <button class="btn secondary rebuilt-secondary" id="chapterSelect"><span>02</span><strong>CHAPTER SELECT</strong><b>›</b></button>
+   <button class="btn secondary rebuilt-secondary" id="settings"><span>03</span><strong>SETTINGS</strong><b>›</b></button>
+   <button class="btn secondary rebuilt-secondary" id="credits"><span>04</span><strong>CREDITS</strong><b>›</b></button>
+   <p class="rebuilt-warning">IF YOU HEAR YOUR NAME,<br>DO NOT TURN AROUND.</p>
   </nav>
  </div>
- <div class="new-menu-footer"><span>✦ THE MANOR GROUNDS ✦</span><span>EVERY DOOR HAS A MEMORY</span><span>AN IMMERSIVE HORROR EXPERIENCE</span></div>
+ <div class="rebuilt-footer"><span>✦ THE MANOR GROUNDS ✦</span><span>EVERY DOOR HAS A MEMORY</span><span>AN IMMERSIVE HORROR EXPERIENCE</span></div>
 </div><div class="panel menuPage" id="chapterPanel" hidden><div class="eyebrow">THE NIGHTMARE UNFOLDS</div><h2 class="settingsTitle">CHAPTER SELECT</h2><p class="settingsIntro">Choose where your story begins.</p><div class="chapterGrid"><button class="chapterCard selected" id="chapterOne"><span class="chapterNumber">CHAPTER ONE</span><strong>THE MANOR GROUNDS</strong><span>Available now · Explore the estate and uncover the Forgotten Crypt.</span><em>PLAY CHAPTER</em></button><div class="chapterCard locked"><span class="chapterNumber">CHAPTER TWO</span><strong>THE LIVING FOREST</strong><span>The trees are listening. This chapter is still being forged.</span><em>COMING SOON</em></div></div><div class="actions"><button class="btn secondary" id="backChapters">BACK</button></div></div><div class="panel menuPage settingsPanel" id="settingsPanel" hidden><div class="eyebrow">KAEVORYN STUDIOS · GAME OPTIONS</div><h2 class="settingsTitle">SETTINGS</h2><p class="settingsIntro">Shape the experience before you enter the manor.</p><div class="settingsTabs" role="tablist"><button class="settingsTab active" data-tab="visual">VISUAL</button><button class="settingsTab" data-tab="audio">AUDIO</button><button class="settingsTab" data-tab="controls">CONTROLS</button><button class="settingsTab" data-tab="gameplay">GAMEPLAY</button><button class="settingsTab" data-tab="interface">INTERFACE</button>
 <label class="settingCard" data-category="visual"><span class="settingName">FLASHLIGHT POWER <output id="flashlightPowerValue">100%</output></span><span class="settingDesc">Tune the beam strength for darker or brighter exploration.</span><input id="flashlightPowerSetting" type="range" min="60" max="140" step="5" value="100"></label>
 <label class="settingCard" data-category="audio"><span class="settingName">SCARE PRESENTATION</span><span class="settingDesc">Choose how intense sudden visual and sound effects feel.</span><select id="scareStyleSetting"><option value="reduced">Reduced</option><option value="standard">Standard</option><option value="intense">Intense</option></select></label>
@@ -1484,6 +1542,11 @@ function syncSettings(){ $('qualitySetting').value=gameOptions.quality;$('sensit
 let settingsReturn='mainPanel';
 function lockGameplayForMenu(){paused=true;resetStick();running=false;lookId=null;for(const code in keys)keys[code]=false;$('run').classList.remove('active');document.exitPointerLock?.();}
 function showMenuPage(id){lockGameplayForMenu();for(const page of ['mainPanel','chapterPanel','settingsPanel','creditsPanel','pausePanel'])$(page).hidden=page!==id;}
+
+// Menu input isolation: keep menu taps out of the gameplay look/movement listeners.
+$('menu').addEventListener('pointerdown',e=>{lockGameplayForMenu();e.stopPropagation();},true);
+$('menu').addEventListener('touchstart',e=>{lockGameplayForMenu();e.stopPropagation();},{capture:true,passive:true});
+$('menu').addEventListener('click',e=>{e.stopPropagation();},true);
 function showSettings(from){lockGameplayForMenu();settingsReturn=from;showMenuPage('settingsPanel');syncSettings();$('menu').style.display='grid';$('hud').style.display='none';}
 
 $('start').addEventListener('click',start);
