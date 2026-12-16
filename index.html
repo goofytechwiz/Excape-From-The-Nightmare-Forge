@@ -1160,6 +1160,41 @@
  .rebuilt-footer span:last-child{width:100%}
 }
 @media(max-height:720px) and (min-width:681px){#mainPanel.nightmare-menu-panel{gap:12px;padding:18px 28px}.rebuilt-title{font-size:clamp(42px,7vw,72px)}.rebuilt-tagline{margin:12px 0 16px}.rebuilt-menu-nav{gap:7px}#mainPanel .rebuilt-menu-nav .btn{min-height:47px}}
+
+/* MOBILE WIDTH REPAIR: override the legacy 178px compact-menu rules */
+@media(max-width:680px){
+ #menu{display:grid!important;place-items:center!important;padding:10px!important;overflow-y:auto!important;overflow-x:hidden!important}
+ #menu #mainPanel.nightmare-menu-panel{
+  position:relative!important;inset:auto!important;left:auto!important;top:auto!important;transform:none!important;
+  justify-self:center!important;align-self:start!important;
+  width:calc(100vw - 20px)!important;max-width:620px!important;min-width:0!important;
+  height:auto!important;min-height:0!important;max-height:calc(100dvh - 20px)!important;
+  margin:0!important;padding:20px 16px!important;overflow-x:hidden!important;overflow-y:auto!important;
+  display:flex!important;flex-direction:column!important;gap:18px!important;
+  text-align:initial!important;box-sizing:border-box!important;
+ }
+ #menu #mainPanel .rebuilt-content{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:18px!important;width:100%!important;min-width:0!important}
+ #menu #mainPanel .rebuilt-title-block,#menu #mainPanel .rebuilt-menu-nav{width:100%!important;min-width:0!important;max-width:100%!important}
+ #menu #mainPanel .rebuilt-title-block{text-align:center!important;padding:6px 0 0!important}
+ #menu #mainPanel .rebuilt-title{display:block!important;width:100%!important;max-width:100%!important;margin:12px auto!important;font:clamp(34px,9vw,48px)/.94 Georgia,serif!important;letter-spacing:0!important;overflow-wrap:anywhere!important;word-break:normal!important}
+ #menu #mainPanel .rebuilt-title small{display:block!important;margin:7px 0!important;font:11px/1.4 system-ui!important;letter-spacing:.38em!important}
+ #menu #mainPanel .rebuilt-title em{display:inline!important}
+ #menu #mainPanel .rebuilt-tagline{max-width:100%!important;margin:12px auto 16px!important;padding:0 4px!important;font:italic 15px/1.45 Georgia,serif!important;overflow-wrap:anywhere!important}
+ #menu #mainPanel .rebuilt-chapter{width:max-content!important;max-width:100%!important;margin:0 auto!important}
+ #menu #mainPanel .rebuilt-topline{width:100%!important;min-width:0!important;gap:8px!important;font-size:8px!important;letter-spacing:.12em!important}
+ #menu #mainPanel .awake-indicator{font-size:7px!important;letter-spacing:.08em!important}
+ #menu #mainPanel .rebuilt-menu-nav{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+ #menu #mainPanel .rebuilt-menu-nav .btn{width:100%!important;min-width:0!important;min-height:48px!important;grid-template-columns:26px minmax(0,1fr) 16px!important;padding:10px 12px!important}
+ #menu #mainPanel .rebuilt-menu-nav .btn strong{min-width:0!important;font-size:10px!important;letter-spacing:.12em!important;white-space:normal!important}
+ #menu #mainPanel .rebuilt-warning{font-size:8px!important}
+ #menu #mainPanel .rebuilt-footer{width:100%!important;flex-wrap:wrap!important;justify-content:center!important;text-align:center!important;gap:7px 12px!important;font-size:7px!important}
+ #menu #mainPanel .rebuilt-footer span:last-child{width:100%!important}
+}
+@media(max-width:360px){
+ #menu #mainPanel.nightmare-menu-panel{padding:16px 12px!important}
+ #menu #mainPanel .rebuilt-title{font-size:32px!important}
+ #menu #mainPanel .rebuilt-topline{font-size:7px!important}
+}
 </style>
 </head>
 <body>
