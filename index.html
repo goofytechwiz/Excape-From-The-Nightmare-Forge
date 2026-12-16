@@ -410,13 +410,33 @@
 @keyframes manorFlicker{0%,17%,21%,49%,53%,78%,100%{opacity:.55}19%,51%,80%{opacity:1}20%,52%{opacity:.3}}
 @media(max-width:560px){#menu .menu-candle{width:10px}#menu .c1{left:5%;top:14%}#menu .c2{left:7%;top:72%}#menu .c3{right:5%;top:14%}#menu .c4{right:7%;top:72%}#menu .c5{left:47%;top:5%}#menu .c6{right:44%;bottom:5%}}
 @media(prefers-reduced-motion:reduce){#menu .menu-candle,#menu .menu-candle i,#menu .menu-candle b,#menu .candle-atmosphere{animation:none!important}}
+
+/* Distant manor windows: faint silhouettes with occasional haunted illumination. */
+#menu .distant-manor-windows{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+#menu .manor-window{position:absolute;display:block;width:clamp(24px,3.3vw,44px);height:clamp(58px,9vh,92px);
+ border:2px solid #26151a;border-radius:48% 48% 2px 2px / 22% 22% 2px 2px;
+ background:linear-gradient(90deg,#09070b 0 46%,#27171a 48% 52%,#09070b 54%),linear-gradient(#0a080b,#120b10);
+ box-shadow:inset 0 0 0 2px #5b353044,0 0 16px #000;opacity:.62}
+#menu .manor-window::before{content:"";position:absolute;inset:5px 4px;background:linear-gradient(90deg,transparent 47%,#3d2928 49% 52%,transparent 54%),linear-gradient(0deg,transparent 48%,#3d2928 49% 52%,transparent 54%);
+ background-color:#120d12;box-shadow:inset 0 0 18px #000}
+#menu .manor-window::after{content:"";position:absolute;inset:8px 7px;background:#ffd58a;opacity:0;
+ box-shadow:0 0 14px 5px #ffb84b,0 0 35px 12px #e66a32;animation:windowWake 11s steps(1,end) infinite}
+#menu .w1{left:4.5%;top:31%;transform:rotate(-2deg);animation-delay:-2s}
+#menu .w2{left:14%;top:43%;transform:scale(.78);animation-delay:-7s}
+#menu .w3{right:5%;top:33%;transform:rotate(2deg);animation-delay:-5s}
+#menu .w4{right:15%;top:47%;transform:scale(.72);animation-delay:-9s}
+#menu .w1::after{animation-delay:-1.2s}#menu .w2::after{animation-delay:-6.4s}
+#menu .w3::after{animation-delay:-3.7s}#menu .w4::after{animation-delay:-8.1s}
+@keyframes windowWake{0%,8%,11%,42%,47%,100%{opacity:0}9%,43%{opacity:.78}10%,45%{opacity:.2}46%{opacity:.92}}
+@media(max-width:560px){#menu .manor-window{width:21px;height:55px}#menu .w1{left:2%;top:28%}#menu .w2{left:3%;top:53%}#menu .w3{right:2%;top:28%}#menu .w4{right:3%;top:53%}}
+@media(prefers-reduced-motion:reduce){#menu .manor-window::after{animation:none;opacity:.18}}
 </style>
 </head>
 <body>
 <div id="loading">PREPARING THE ESTATE…</div>
 <div id="storyChoice" role="dialog" aria-modal="true" aria-labelledby="choiceTitle"><div class="choicePanel"><div class="choiceEyebrow">THE FORGOTTEN CRYPT · A STORY DECISION</div><h2 id="choiceTitle">WHAT WILL YOU DO?</h2><p>The sarcophagus trembles. A voice beneath the stone whispers your name. Whatever waits inside has not yet seen you.</p><div class="choiceActions"><button class="choiceBtn" id="openSarcophagus"><strong>BREAK THE SEAL</strong>Open the sarcophagus and face whatever is waiting.</button><button class="choiceBtn secondary" id="leaveSarcophagus"><strong>LET IT SLEEP</strong>Leave the lid untouched. Explore the crypt without waking its guardian.</button></div><div class="choiceFoot">YOUR DECISION SHAPES THIS PLAYTHROUGH</div></div></div>
 <div id="scare"><div class="face"><div class="skull"></div><div class="eyes"><i></i><i></i></div><div class="mouth"></div><div class="crack"></div></div></div>
-<div id="menu"><div class="floating-candles" aria-hidden="true">
+<div id="menu"><div class="distant-manor-windows" aria-hidden="true"><span class="manor-window w1"></span><span class="manor-window w2"></span><span class="manor-window w3"></span><span class="manor-window w4"></span></div><div class="floating-candles" aria-hidden="true">
  <div class="menu-candle c1"><i></i><b></b></div><div class="menu-candle c2"><i></i><b></b></div>
  <div class="menu-candle c3"><i></i><b></b></div><div class="menu-candle c4"><i></i><b></b></div>
  <div class="menu-candle c5"><i></i><b></b></div><div class="menu-candle c6"><i></i><b></b></div>
