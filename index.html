@@ -337,6 +337,7 @@ document.addEventListener('change',e=>{
 (()=>{
 'use strict';
 const canvas=document.getElementById('world');
+const $=id=>document.getElementById(id);
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x080d16);scene.fog=new THREE.FogExp2(0x111923,.021);
@@ -634,7 +635,7 @@ document.getElementById('chapterTwoPreview').onclick=()=>showPanel('chapterTwoPa
 document.getElementById('finaleNextChapter').onclick=()=>{$('chapterFinale').classList.remove('show');showPanel('chapterTwoPanel');};
 document.getElementById('chapters').onclick=()=>showPanel('chapterPanel');document.getElementById('settings').onclick=()=>showPanel('settingsPanel');document.getElementById('credits').onclick=()=>showPanel('creditsPanel');
 document.getElementById('backChapters').onclick=()=>showPanel('mainPanel');document.getElementById('backSettings').onclick=()=>showPanel('mainPanel');document.getElementById('backCredits').onclick=()=>showPanel('mainPanel');
-const $=id=>document.getElementById(id);
+
 document.querySelectorAll('.setting-tab').forEach(b=>b.addEventListener('click',()=>showSettingPage(b.dataset.page)));
 $('sensitivity').addEventListener('input',e=>$('sensitivityValue').textContent=e.target.value+'%');
 $('fov').addEventListener('input',e=>{camera.fov=Number(e.target.value);camera.updateProjectionMatrix();$('fovValue').textContent=e.target.value+'°'});
