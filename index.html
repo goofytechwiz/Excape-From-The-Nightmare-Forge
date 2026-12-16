@@ -11,7 +11,7 @@
 #vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.32) 100%);z-index:2}
 #menu{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:22px;background:linear-gradient(90deg,rgba(3,6,10,.84),rgba(3,6,10,.28) 60%,rgba(3,6,10,.48)),linear-gradient(0deg,rgba(3,6,10,.7),transparent 55%);transition:opacity .45s}
 #menu.hidden{display:none}
-.panel{width:min(560px,100%);padding:clamp(22px,5vw,48px);border:1px solid rgba(199,166,106,.55);background:linear-gradient(145deg,rgba(11,16,22,.93),rgba(7,10,15,.82));box-shadow:0 25px 100px #000b;position:relative}
+.panel{width:min(560px,100%);max-height:94dvh;overflow-y:auto;overscroll-behavior:contain;padding:clamp(22px,5vw,48px);border:1px solid rgba(199,166,106,.55);background:linear-gradient(145deg,rgba(11,16,22,.93),rgba(7,10,15,.82));box-shadow:0 25px 100px #000b;position:relative}
 .panel:before,.panel:after{content:"";position:absolute;width:26px;height:26px;border-color:var(--gold);opacity:.8}.panel:before{top:8px;left:8px;border-top:1px solid;border-left:1px solid}.panel:after{right:8px;bottom:8px;border-right:1px solid;border-bottom:1px solid}
 .eyebrow{font:11px/1.5 Arial,sans-serif;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);text-align:center}
 .kicker{text-align:center;color:#b5c6c9;font:10px Arial,sans-serif;letter-spacing:.38em;margin:18px 0 8px}
@@ -70,7 +70,7 @@ h1 span{display:block;color:#c6a66b;font-style:italic;font-size:.9em}
   <div id="settingsPanel" class="subpanel">
    <h2>SETTINGS</h2>
    <div class="setting-tabs" role="group" aria-label="Settings categories">
-    <button class="setting-tab active" data-page="controlsPage">CONTROLS</button><button class="setting-tab" data-page="displayPage">DISPLAY</button><button class="setting-tab" data-page="atmospherePage">ATMOSPHERE</button><button class="setting-tab" data-page="gameplayPage">GAMEPLAY</button><button class="setting-tab" data-page="accessPage">ACCESSIBILITY</button>
+    <button class="setting-tab active" data-page="controlsPage">CONTROLS</button><button class="setting-tab" data-page="displayPage">DISPLAY</button><button class="setting-tab" data-page="atmospherePage">ATMOSPHERE</button><button class="setting-tab" data-page="gameplayPage">GAMEPLAY</button><button class="setting-tab" data-page="accessPage">ACCESSIBILITY</button><button class="setting-tab" data-page="playerPage">PLAYER</button><button class="setting-tab" data-page="effectsPage">EFFECTS</button>
    </div>
    <div class="setting-page active" id="controlsPage">
     <div class="setting-heading">MOVEMENT & LOOK</div>
@@ -100,9 +100,27 @@ h1 span{display:block;color:#c6a66b;font-style:italic;font-size:.9em}
     <div class="setting-heading">SURVIVAL OPTIONS</div>
     <label class="setting">Flashlight <input id="flashlightEnabled" type="checkbox" checked></label>
     <label class="setting">Flashlight power <input id="flashlightPower" type="range" min="50" max="250" value="140"><output id="flashlightValue">140%</output></label>
-    <label class="setting">Sprint boost <select id="sprintBoost"><option value="1.15">Subtle</option><option value="1.35" selected>Normal</option><option value="1.65">Strong</option></select></label>
     <label class="setting">Camera movement <input id="cameraBob" type="checkbox" checked></label>
     <p class="setting-note">Flashlight toggle: tap the torch button or press F.</p>
+   </div>
+   <div class="setting-page" id="playerPage">
+    <div class="setting-heading">PLAYER MOVEMENT</div>
+    <label class="setting">Allow sprint <input id="sprintEnabled" type="checkbox" checked></label>
+    <label class="setting">Sprint boost <select id="sprintBoost"><option value="1.15">Subtle</option><option value="1.35" selected>Normal</option><option value="1.65">Powerful</option><option value="1.9">Extreme</option></select></label>
+    <label class="setting">Crouching <input id="crouchEnabled" type="checkbox" checked></label>
+    <label class="setting">Crouch speed <input id="crouchSpeed" type="range" min="25" max="80" value="50"><output id="crouchSpeedValue">50%</output></label>
+    <label class="setting">Joystick dead zone <input id="deadZone" type="range" min="0" max="35" value="8"><output id="deadZoneValue">8%</output></label>
+    <label class="setting">Camera bob strength <input id="bobStrength" type="range" min="0" max="100" value="35"><output id="bobStrengthValue">35%</output></label>
+    <p class="setting-note">Keyboard: WASD / arrows to move, Shift to sprint, C to crouch, F for flashlight, Escape to pause.</p>
+   </div>
+   <div class="setting-page" id="effectsPage">
+    <div class="setting-heading">VISUAL EFFECTS</div>
+    <label class="setting">Flashlight distance <input id="flashlightDistance" type="range" min="12" max="60" value="32"><output id="flashlightDistanceValue">32m</output></label>
+    <label class="setting">Apparition visibility <input id="ghostOpacity" type="range" min="0" max="100" value="42"><output id="ghostOpacityValue">42%</output></label>
+    <label class="setting">Dynamic shadows <input id="shadowSetting" type="checkbox" checked></label>
+    <label class="setting">Night color <select id="nightColor"><option value="default" selected>Midnight blue</option><option value="green">Haunted green</option><option value="red">Blood moon</option><option value="black">Near black</option></select></label>
+    <label class="setting">Lantern flicker <input id="flickerSetting" type="checkbox" checked></label>
+    <p class="setting-note">Effects can be reduced for smoother performance on mobile devices.</p>
    </div>
    <div class="setting-page" id="accessPage">
     <div class="setting-heading">MAKE THE NIGHT YOURS</div>
@@ -201,6 +219,12 @@ $('lookArea').addEventListener('change',e=>{$('lookHint').textContent=e.target.v
 $('crosshairSetting').addEventListener('change',e=>{$('crosshair').style.display=e.target.checked?'block':'none'});
 $('objectiveSetting').addEventListener('change',e=>{$('objective').style.display=e.target.checked?'block':'none'});
 $('lanternGlow').addEventListener('input',e=>{$('lanternValue').textContent=e.target.value+'%';lanterns.forEach(l=>l.userData.base=Number(e.target.value)/100)});
+$('flashlightDistance').addEventListener('input',e=>{flashlight.distance=Number(e.target.value);$('flashlightDistanceValue').textContent=e.target.value+'m'});
+$('ghostOpacity').addEventListener('input',e=>{const v=Number(e.target.value)/100;veil.material.opacity=v*.6;head.material.opacity=v;$('ghostOpacityValue').textContent=e.target.value+'%'});
+$('shadowSetting').addEventListener('change',e=>{renderer.shadowMap.enabled=e.target.checked});
+$('nightColor').addEventListener('change',e=>{const colors={default:0x080d16,green:0x09140f,red:0x16090d,black:0x030406};scene.background.setHex(colors[e.target.value]);scene.fog.color.setHex(e.target.value==='green'?0x101a14:e.target.value==='red'?0x1b0d12:e.target.value==='black'?0x050608:0x111923)});
+$('flickerSetting').addEventListener('change',e=>{lanterns.forEach(l=>l.userData.flicker=e.target.checked)});
+$('crouchSpeed').addEventListener('input',e=>$('crouchSpeedValue').textContent=e.target.value+'%');$('deadZone').addEventListener('input',e=>$('deadZoneValue').textContent=e.target.value+'%');$('bobStrength').addEventListener('input',e=>$('bobStrengthValue').textContent=e.target.value+'%');
 $('moonlight').addEventListener('input',e=>{const v=Number(e.target.value)/100;moon.intensity=1.25*v;$('moonValue').textContent=e.target.value+'%'});
 $('ghostVisible').addEventListener('change',e=>{ghost.visible=e.target.checked});
 $('vignetteAmount').addEventListener('input',e=>{$('vignetteValue').textContent=e.target.value+'%';$('vignette').style.background='radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,'+(Number(e.target.value)/100)+') 100%)'});
@@ -214,13 +238,13 @@ function toggleFlashlight(){flashlightOn=!flashlightOn;flashlight.visible=flashl
 $('flashlightButton').onclick=toggleFlashlight;
 document.addEventListener('keydown',e=>{if(e.code==='KeyF'&&state==='playing')toggleFlashlight()});
 document.getElementById('resetSettings').onclick=()=>{
- const defaults={sensitivity:100,speed:'4.5',invertLook:false,stickSize:'normal',lookArea:'right',fov:72,quality:'high',crosshairSetting:true,objectiveSetting:true,brightness:100,fogAmount:21,lanternGlow:100,moonlight:100,ghostVisible:true,vignetteAmount:32,flashlightEnabled:true,flashlightPower:140,sprintBoost:'1.35',cameraBob:true,reducedMotion:false,largeText:false,highContrast:false};
+ const defaults={sensitivity:100,speed:'4.5',invertLook:false,stickSize:'normal',lookArea:'right',fov:72,quality:'high',crosshairSetting:true,objectiveSetting:true,brightness:100,fogAmount:21,lanternGlow:100,moonlight:100,ghostVisible:true,vignetteAmount:32,flashlightEnabled:true,flashlightPower:140,cameraBob:true,reducedMotion:false,largeText:false,highContrast:false,sprintEnabled:true,sprintBoost:'1.35',crouchEnabled:true,crouchSpeed:50,deadZone:8,bobStrength:35,flashlightDistance:32,ghostOpacity:42,shadowSetting:true,nightColor:'default',flickerSetting:true};
  Object.entries(defaults).forEach(([id,v])=>{const el=$(id);if(el.type==='checkbox')el.checked=v;else el.value=v;el.dispatchEvent(new Event(el.type==='checkbox'?'change':'input',{bubbles:true}))});
- $('sensitivityValue').textContent='100%';$('fovValue').textContent='72°';$('fogValue').textContent='21';$('brightnessValue').textContent='100%';$('lanternValue').textContent='100%';$('moonValue').textContent='100%';$('vignetteValue').textContent='32%';$('flashlightValue').textContent='140%';lanterns.forEach(l=>l.userData.base=1);moon.intensity=1.25;flashlight.intensity=2.8;renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.setSize(innerWidth,innerHeight);sprintToggled=false;setCrouch(false);$('sprintButton').classList.remove('active');$('crouchButton').style.display='block';
+ $('sensitivityValue').textContent='100%';$('fovValue').textContent='72°';$('fogValue').textContent='21';$('brightnessValue').textContent='100%';$('lanternValue').textContent='100%';$('moonValue').textContent='100%';$('vignetteValue').textContent='32%';$('flashlightValue').textContent='140%';$('crouchSpeedValue').textContent='50%';$('deadZoneValue').textContent='8%';$('bobStrengthValue').textContent='35%';$('flashlightDistanceValue').textContent='32m';$('ghostOpacityValue').textContent='42%';lanterns.forEach(l=>{l.userData.base=1;l.userData.flicker=true});veil.material.opacity=.25;head.material.opacity=.42;ghost.visible=true;scene.background.setHex(0x080d16);scene.fog.color.setHex(0x111923);flashlight.distance=32;moon.intensity=1.25;flashlight.intensity=2.8;renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.setSize(innerWidth,innerHeight);sprintToggled=false;setCrouch(false);$('sprintButton').classList.remove('active');$('crouchButton').style.display='block';
 };
 document.getElementById('pause').onclick=pauseGame;document.getElementById('resume').onclick=()=>{state='playing';menu.classList.add('hidden');hud.classList.add('active');touch.classList.add('active');clearInput()};document.getElementById('title').onclick=showTitle;
 document.getElementById('stick').addEventListener('pointerdown',e=>{if(state!=='playing')return;e.preventDefault();document.getElementById('stick').setPointerCapture(e.pointerId);moveStick(e)});
-function moveStick(e){if(state!=='playing')return;const el=document.getElementById('stick'),r=el.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,lim=r.width*.32,d=Math.hypot(dx,dy),x=d>lim?dx/d*lim:dx,y=d>lim?dy/d*lim:dy;moveS=x/lim;moveF=-y/lim;document.getElementById('knob').style.transform='translate('+x+'px,'+y+'px)'}
+function moveStick(e){if(state!=='playing')return;const el=document.getElementById('stick'),r=el.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,lim=r.width*.32,d=Math.hypot(dx,dy),x=d>lim?dx/d*lim:dx,y=d>lim?dy/d*lim:dy,dead=Number($('deadZone').value)/100;if(d/r.width*2<dead){moveS=0;moveF=0}else{moveS=x/lim;moveF=-y/lim;}document.getElementById('knob').style.transform='translate('+x+'px,'+y+'px)'}
 document.getElementById('stick').addEventListener('pointermove',e=>{if(e.buttons)moveStick(e)});document.getElementById('stick').addEventListener('pointerup',clearInput);document.getElementById('stick').addEventListener('pointercancel',clearInput);
 canvas.addEventListener('pointerdown',e=>{if(state!=='playing'||e.pointerType==='mouse')return;if($('lookArea').value==='right'&&e.clientX<innerWidth*.48)return;lookPointer=e.pointerId;lastX=e.clientX;lastY=e.clientY});
 canvas.addEventListener('pointermove',e=>{if(state!=='playing'||lookPointer!==e.pointerId)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;const sens=Number(document.getElementById('sensitivity').value)/100;player.yaw-=dx*.004*sens;player.pitch=Math.max(-1.15,Math.min(1.15,player.pitch-dy*.003*sens*($('invertLook').checked?-1:1)))});
@@ -230,11 +254,11 @@ function blocked(x,z){if(Math.abs(x)>48||z>43||z< -38)return true;for(const c of
 function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;
  if(state==='playing'){
   let f=moveF,s=moveS;if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||keys.ArrowDown)f-=1;if(keys.KeyD||keys.ArrowRight)s+=1;if(keys.KeyA||keys.ArrowLeft)s-=1;const len=Math.hypot(f,s);if(len>1){f/=len;s/=len}
-  const speed=Number(document.getElementById('speed').value)*(keys.ShiftLeft?Number($('sprintBoost').value):1)*dt,fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw),rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw),nx=player.x+(fx*f+rx*s)*speed,nz=player.z+(fz*f+rz*s)*speed;
+  const sprinting=!!keys.ShiftLeft&&$('sprintEnabled').checked,crouching=!!keys.KeyC&&$('crouchEnabled').checked;const speed=Number(document.getElementById('speed').value)*(crouching?Number($('crouchSpeed').value)/100:1)*(sprinting?Number($('sprintBoost').value):1)*dt,fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw),rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw),nx=player.x+(fx*f+rx*s)*speed,nz=player.z+(fz*f+rz*s)*speed;
   if(!blocked(nx,player.z))player.x=nx;if(!blocked(player.x,nz))player.z=nz;
-  camera.position.set(player.x,player.y,player.z);camera.rotation.set(player.pitch,player.yaw,0,'YXZ');
+  const bob=$('cameraBob').checked&&len>0?Math.sin(now*.012)*(Number($('bobStrength').value)/100)*.055:0;camera.position.set(player.x,player.y-(crouching?.55:0)+bob,player.z);camera.rotation.set(player.pitch,player.yaw,0,'YXZ');
  }
- lanterns.forEach((l,i)=>l.intensity=(1.8+Math.sin(now*.003+i*2)*.22)*(l.userData.base??1));
+ lanterns.forEach((l,i)=>l.intensity=(l.userData.flicker===false?1.8:1.8+Math.sin(now*.003+i*2)*.22)*(l.userData.base??1));
  if(!$('reducedMotion').checked){ghost.position.x=7+Math.sin(now*.00045)*1.7;ghost.position.y=.2+Math.sin(now*.0015)*.22;ghost.rotation.y=Math.sin(now*.0003)*.4}
  renderer.render(scene,camera);
 }
