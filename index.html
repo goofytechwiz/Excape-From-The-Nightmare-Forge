@@ -28,7 +28,7 @@ h1 span{display:block;color:#c6a66b;font-style:italic;font-size:.9em}
 .subpanel{display:none}.subpanel.active{display:block}
 .subpanel h2{text-align:center;font-weight:400;letter-spacing:.16em;font-size:22px;margin:4px 0 22px}
 .setting{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:13px 0;border-bottom:1px solid #ffffff16;font:12px Arial,sans-serif;color:#d7d9d6}
-.setting input{accent-color:#c7a66a}.setting select{background:#151b20;color:#eee;border:1px solid #69747a;padding:7px}
+.setting input{accent-color:#c7a66a}.setting input[type=range]{width:clamp(88px,25vw,145px)}.setting input[type=checkbox]{width:18px;height:18px}.setting select{background:#151b20;color:#eee;border:1px solid #69747a;padding:7px;max-width:120px}.setting output{min-width:38px;text-align:right;color:var(--gold);font-size:10px}.setting-heading{padding:9px 0 2px;color:var(--gold);font:9px Arial,sans-serif;letter-spacing:.22em}.settings-actions{grid-template-columns:1fr 1fr;margin-top:13px}.settings-actions .action{min-height:42px;padding:0 10px;font-size:10px}.subpanel#settingsPanel h2{margin-bottom:8px}#settingsPanel .setting{padding:8px 0;font-size:11px}
 #hud{position:fixed;inset:0;z-index:5;pointer-events:none;display:none;font:11px Arial,sans-serif;letter-spacing:.13em}
 #hud.active{display:block}
 #objective{position:absolute;top:calc(env(safe-area-inset-top) + 18px);left:50%;transform:translateX(-50%);color:#e7dfcd;text-shadow:0 2px 8px #000;text-align:center;white-space:nowrap}
@@ -69,10 +69,16 @@ h1 span{display:block;color:#c6a66b;font-style:italic;font-size:.9em}
   </div>
   <div id="settingsPanel" class="subpanel">
    <h2>SETTINGS</h2>
-   <label class="setting">Look sensitivity <input id="sensitivity" type="range" min="40" max="180" value="100"></label>
+   <div class="setting-heading">CONTROLS</div>
+   <label class="setting">Look sensitivity <input id="sensitivity" type="range" min="40" max="180" value="100"><output id="sensitivityValue">100%</output></label>
    <label class="setting">Movement speed <select id="speed"><option value="3.2">Slow</option><option value="4.5" selected>Normal</option><option value="6">Fast</option></select></label>
-   <label class="setting">Graphics <select id="quality"><option value="high" selected>High</option><option value="low">Performance</option></select></label>
-   <div class="actions" style="margin-top:20px"><button class="action" id="backSettings"><span>BACK</span><small>←</small></button></div>
+   <label class="setting">Invert vertical look <input id="invertLook" type="checkbox"></label>
+   <div class="setting-heading">DISPLAY & ATMOSPHERE</div>
+   <label class="setting">Field of view <input id="fov" type="range" min="60" max="90" value="72"><output id="fovValue">72°</output></label>
+   <label class="setting">Fog density <input id="fogAmount" type="range" min="8" max="30" value="21"><output id="fogValue">21</output></label>
+   <label class="setting">Night brightness <input id="brightness" type="range" min="50" max="150" value="100"><output id="brightnessValue">100%</output></label>
+   <label class="setting">Graphics quality <select id="quality"><option value="high" selected>High</option><option value="low">Performance</option></select></label>
+   <div class="actions settings-actions"><button class="action" id="resetSettings"><span>RESET DEFAULTS</span><small>↺</small></button><button class="action" id="backSettings"><span>BACK</span><small>←</small></button></div>
   </div>
   <div id="creditsPanel" class="subpanel">
    <h2>THE FORGE</h2><p class="tagline">A nightmare imagined by Kaevoryn Studios.</p>
@@ -150,12 +156,18 @@ function pauseGame(){if(state!=='playing')return;state='paused';clearInput();hud
 document.getElementById('enter').onclick=startGame;document.getElementById('chapterOne').onclick=startGame;
 document.getElementById('chapters').onclick=()=>showPanel('chapterPanel');document.getElementById('settings').onclick=()=>showPanel('settingsPanel');document.getElementById('credits').onclick=()=>showPanel('creditsPanel');
 document.getElementById('backChapters').onclick=()=>showPanel('mainPanel');document.getElementById('backSettings').onclick=()=>showPanel('mainPanel');document.getElementById('backCredits').onclick=()=>showPanel('mainPanel');
+document.getElementById('sensitivity').addEventListener('input',e=>document.getElementById('sensitivityValue').textContent=e.target.value+'%');
+document.getElementById('fov').addEventListener('input',e=>{camera.fov=Number(e.target.value);camera.updateProjectionMatrix();document.getElementById('fovValue').textContent=e.target.value+'°'});
+document.getElementById('fogAmount').addEventListener('input',e=>{scene.fog.density=Number(e.target.value)/1000;document.getElementById('fogValue').textContent=e.target.value});
+document.getElementById('brightness').addEventListener('input',e=>{const v=Number(e.target.value)/100;fill.intensity=.18*v;scene.children.find(o=>o.isHemisphereLight).intensity=.7*v;document.getElementById('brightnessValue').textContent=e.target.value+'%'});
+document.getElementById('quality').addEventListener('change',e=>{const high=e.target.value==='high';renderer.setPixelRatio(Math.min(devicePixelRatio,high?1.7:1));renderer.shadowMap.enabled=high;renderer.setSize(innerWidth,innerHeight)});
+document.getElementById('resetSettings').onclick=()=>{document.getElementById('sensitivity').value=100;document.getElementById('sensitivityValue').textContent='100%';document.getElementById('speed').value='4.5';document.getElementById('invertLook').checked=false;document.getElementById('fov').value=72;camera.fov=72;camera.updateProjectionMatrix();document.getElementById('fovValue').textContent='72°';document.getElementById('fogAmount').value=21;scene.fog.density=.021;document.getElementById('fogValue').textContent='21';document.getElementById('brightness').value=100;fill.intensity=.18;scene.children.find(o=>o.isHemisphereLight).intensity=.7;document.getElementById('brightnessValue').textContent='100%';document.getElementById('quality').value='high';renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.setSize(innerWidth,innerHeight)};
 document.getElementById('pause').onclick=pauseGame;document.getElementById('resume').onclick=()=>{state='playing';menu.classList.add('hidden');hud.classList.add('active');touch.classList.add('active');clearInput()};document.getElementById('title').onclick=showTitle;
 document.getElementById('stick').addEventListener('pointerdown',e=>{if(state!=='playing')return;e.preventDefault();document.getElementById('stick').setPointerCapture(e.pointerId);moveStick(e)});
 function moveStick(e){if(state!=='playing')return;const el=document.getElementById('stick'),r=el.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,lim=r.width*.32,d=Math.hypot(dx,dy),x=d>lim?dx/d*lim:dx,y=d>lim?dy/d*lim:dy;moveS=x/lim;moveF=-y/lim;document.getElementById('knob').style.transform='translate('+x+'px,'+y+'px)'}
 document.getElementById('stick').addEventListener('pointermove',e=>{if(e.buttons)moveStick(e)});document.getElementById('stick').addEventListener('pointerup',clearInput);document.getElementById('stick').addEventListener('pointercancel',clearInput);
 canvas.addEventListener('pointerdown',e=>{if(state!=='playing'||e.pointerType==='mouse')return;lookPointer=e.pointerId;lastX=e.clientX;lastY=e.clientY});
-canvas.addEventListener('pointermove',e=>{if(state!=='playing'||lookPointer!==e.pointerId)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;const sens=Number(document.getElementById('sensitivity').value)/100;player.yaw-=dx*.004*sens;player.pitch=Math.max(-1.15,Math.min(1.15,player.pitch-dy*.003*sens))});
+canvas.addEventListener('pointermove',e=>{if(state!=='playing'||lookPointer!==e.pointerId)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;const sens=Number(document.getElementById('sensitivity').value)/100;player.yaw-=dx*.004*sens;player.pitch=Math.max(-1.15,Math.min(1.15,player.pitch-dy*.003*sens*(document.getElementById('invertLook').checked?-1:1)))});
 canvas.addEventListener('pointerup',()=>lookPointer=null);canvas.addEventListener('pointercancel',()=>lookPointer=null);
 addEventListener('keydown',e=>{if(state!=='playing')return;keys[e.code]=true;if(e.code==='Escape')pauseGame()});addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',clearInput);
 function blocked(x,z){if(Math.abs(x)>48||z>43||z< -38)return true;for(const c of colliders){if(Math.hypot(x-c.x,z-c.z)<c.r)return true}return false}
