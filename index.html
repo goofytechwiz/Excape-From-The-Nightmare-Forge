@@ -454,7 +454,7 @@ const crest=new THREE.Mesh(new THREE.OctahedronGeometry(.62,0),gold);crest.posit
 // Deep-set double doors: thick oak leaves, recessed panels, iron straps and studs.
 const leftDoor=new THREE.Group(),rightDoor=new THREE.Group();
 leftDoor.position.set(-1.65,0,-32.02);rightDoor.position.set(1.65,0,-32.02);scene.add(leftDoor,rightDoor);
-const iron=mat(0x24272a,.58),oak=mat(0x38271d,.82),oakEdge=mat(0x61452d,.78),panelDark=mat(0x211a17,.9);
+
 function doorPart(group,x,y,z,w,h,d,material){
  const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
  mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh;
