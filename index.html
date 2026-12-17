@@ -1009,42 +1009,68 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/10
  if(!$('reducedMotion').checked){
    const gs=Number($('ghostSpeed').value)/100;
    const activity=Number($('creatureActivity').value);
-   const hunting=state==='playing'&&$('ghostApproach').checked&&!$('explorationMode').checked&&activity>0;
-   const alertRadius=Number($('creatureDistance').value)*.42;
+   const haunting=state==='playing'&&$('ghostApproach').checked&&!$('explorationMode').checked&&activity>0;
    apparitions.forEach((spirit,i)=>{
     const g=spirit.group,phase=spirit.phase,drift=now*.00022*gs+phase;
-    const dx=player.x-g.position.x,dz=player.z-g.position.z,d=Math.hypot(dx,dz);
-    const pursuing=hunting&&g.visible&&(d<alertRadius||(spirit.hunting&&d<alertRadius*1.35));
-    if(pursuing){
-     spirit.hunting=true;
-     if(d>3.8){
-      const huntSpeed=activity===1?.58:activity===2?.88:1.18;
-      const step=Math.min(d-3.8,dt*huntSpeed*(.85+gs*.2));
-      g.position.x+=dx/(d||1)*step;g.position.z+=dz/(d||1)*step;
-     }
+    if(i===0){
+     // THE WATCHER: stays at the edge of the grounds and follows the player with her gaze.
+     g.position.x=spirit.originX+Math.sin(drift*.45)*.42;
+     g.position.z=spirit.originZ+Math.cos(drift*.38)*.28;
+     const dx=player.x-g.position.x,dz=player.z-g.position.z;
      g.rotation.y=Math.atan2(dx,dz);
+     g.position.y=.12+Math.sin(now*.0011+phase)*.08;
+    }else if(i===1){
+     // THE ONE BEHIND YOU: quietly takes a position behind the player, then disappears if noticed.
+     if(!spirit.behindCooldown)spirit.behindCooldown=0;
+     if(!spirit.behindSince)spirit.behindSince=0;
+     spirit.behindCooldown=Math.max(0,spirit.behindCooldown-dt);
+     if(haunting&&!spirit.behindSince&&spirit.behindCooldown<=0&&Math.sin(now*.00019+phase)>.72){
+      spirit.behindSince=now;
+      spirit.behindX=player.x+Math.sin(player.yaw)*2.45;
+      spirit.behindZ=player.z+Math.cos(player.yaw)*2.45;
+      g.position.set(spirit.behindX,.12,spirit.behindZ);
+      g.visible=true;
+     }
+     if(spirit.behindSince){
+      g.position.set(spirit.behindX,.12+Math.sin(now*.0014+phase)*.12,spirit.behindZ);
+      const dx=spirit.behindX-player.x,dz=spirit.behindZ-player.z,d=Math.max(.001,Math.hypot(dx,dz));
+      const facing=(-Math.sin(player.yaw)*dx-Math.cos(player.yaw)*dz)/d;
+      g.rotation.y=Math.atan2(player.x-spirit.behindX,player.z-spirit.behindZ);
+      if(facing>.12){
+       // The instant the player turns to check, she's gone.
+       spirit.behindSince=0;spirit.behindCooldown=7.5;g.visible=false;
+      }else if(now-spirit.behindSince>2350&&ghostScareCooldown<=0&&Number($('scareFrequency').value)>0){
+       ghostScareCooldown=Number($('scareFrequency').value)===1?18:10;
+       const scare=$('ghostScare');scare.classList.remove('show');void scare.offsetWidth;scare.classList.add('show');scare.setAttribute('data-ghost',spirit.role||'silent');
+       document.body.classList.add('ghost-shake');
+       $('message').textContent='You should not have turned your back.';
+       $('message').style.opacity=1;
+       setTimeout(()=>{scare.classList.remove('show');document.body.classList.remove('ghost-shake');if(state==='playing')$('message').style.opacity=0},850);
+       spirit.behindSince=0;spirit.behindCooldown=12;g.visible=false;
+      }
+     }else{
+      g.position.set(spirit.originX+Math.sin(drift)*.22,.12,spirit.originZ+Math.cos(drift)*.2);
+      g.rotation.y=Math.sin(drift)*.35;
+      if(haunting)g.visible=false;
+     }
     }else{
-     spirit.hunting=false;
-     g.position.x=spirit.originX+Math.sin(drift)*(.65+i*.12);
-     g.position.z=spirit.originZ+Math.cos(drift*.8)*.38;
-     g.rotation.y=Math.sin(drift)*.42;
+     // THE WEEPING GIRL: appears at the tree line, vanishes, then returns somewhere nearby.
+     const cycle=(now*.001+phase*2)%15;
+     const hidden=cycle>4.2&&cycle<10.2;
+     const alternate=cycle>=10.2;
+     g.position.x=spirit.originX+(alternate?2.1:Math.sin(drift*.6)*.35);
+     g.position.z=spirit.originZ+(alternate?1.4:Math.cos(drift*.6)*.3);
+     g.rotation.y=Math.sin(drift)*.45;
+     const fade=hidden?0.015:(cycle<.8?cycle/.8:cycle>14?(15-cycle):1);
+     spirit.veilMat.opacity=.72*fade;
+     spirit.headMat.opacity=.9*fade;
+     spirit.aura.intensity=2.2*fade;
     }
-    g.position.y=.12+Math.sin(now*.0012*gs+phase)*.16;
     if(spirit.arms)for(const arm of spirit.arms){
      arm.upper.rotation.z=Math.sin(now*.0015+phase+arm.side)*.12;
      arm.lower.rotation.x=Math.sin(now*.0019+phase)*.12;
     }
-    const closeDistance=Math.hypot(player.x-g.position.x,player.z-g.position.z);
-    if(pursuing&&closeDistance<=3.8&&ghostScareCooldown<=0&&Number($('scareFrequency').value)>0){
-     ghostScareCooldown=Number($('scareFrequency').value)===1?18:10;
-     const scare=$('ghostScare');scare.classList.remove('show');void scare.offsetWidth;scare.classList.add('show');scare.setAttribute('data-ghost',spirit.role||'lost');
-     document.body.classList.add('ghost-shake');
-     $('message').textContent=['The lost girl reaches for you.','A cold hand closes around your shoulder.','She was never behind you.'][i%3];$('message').style.opacity=1;
-     setTimeout(()=>{scare.classList.remove('show');document.body.classList.remove('ghost-shake');if(state==='playing')$('message').style.opacity=0},850);
-     const retreat=8.5;g.position.x-=dx/(d||1)*retreat;g.position.z-=dz/(d||1)*retreat;spirit.hunting=false;
-    }
    });
-  }
  if($('worldEvents').checked&&$('randomAppearances').checked&&Number($('creatureActivity').value)>0){const pulse=.92+Math.sin(now*.0017)*.08;apparitions.forEach(spirit=>{spirit.veilMat.opacity=.78*pulse;spirit.headMat.opacity=.94*pulse;});}
  $('heartbeatOverlay').style.opacity=$('heartbeatEffect').checked&&state==='playing'?String(.08+Math.max(0,Math.sin(now*.006))*.14):'0';
  if($('breathingEffect').checked&&state==='playing')$('vignette').style.opacity=String(.72+Math.sin(now*.0014)*.18);else $('vignette').style.opacity='1';
