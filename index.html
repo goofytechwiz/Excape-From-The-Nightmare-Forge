@@ -371,6 +371,39 @@ addBox(-7.25,4,-31,8.5,8,2.2,stone);addBox(7.25,4,-31,8.5,8,2.2,stone);
 addBox(-9,3.2,-25,7,6.4,11,dark);addBox(9,3.2,-25,7,6.4,11,dark);
 addBox(0,7.15,-31,6.2,1.7,2.2,stone);
 addBox(0,8.2,-31,25,1,3,roof);addBox(-9,6.8,-25,8,1,12,roof);addBox(9,6.8,-25,8,1,12,roof);
+// Give the silhouette the scale of a haunted manor, not a small house.
+addBox(0,10.45,-31,8.1,4.5,3.25,stone);
+const keepRoof=new THREE.Mesh(new THREE.ConeGeometry(5.8,5.2,4),roof);
+keepRoof.position.set(0,15.15,-31);keepRoof.rotation.y=Math.PI/4;keepRoof.castShadow=true;scene.add(keepRoof);
+const turretRoofMat=mat(0x11151c);
+for(const x of [-9.4,9.4]){
+ const turret=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.45,4.8,12),stone);
+ turret.position.set(x,8.65,-25.15);turret.castShadow=true;scene.add(turret);
+ const cap=new THREE.Mesh(new THREE.ConeGeometry(1.75,3.2,12),turretRoofMat);
+ cap.position.set(x,12.65,-25.15);cap.castShadow=true;scene.add(cap);
+ const slit=new THREE.Mesh(new THREE.BoxGeometry(.34,1.45,.09),glass);
+ slit.position.set(x,8.9,-26.61);scene.add(slit);
+}
+// Tall illuminated windows and heavy stone surrounds across both wings.
+for(const x of [-9.1,-5.8,5.8,9.1]){
+ const pane=addBox(x,4.15,-32.16,1.05,2.25,.12,glass);
+ pane.castShadow=false;
+ for(const dx of [-.68,.68])addBox(x+dx,4.15,-32.24,.13,2.65,.2,gold);
+ addBox(x,4.15,-32.24,1.38,.13,.2,gold);
+ addBox(x,4.15,-32.24,.1,2.3,.2,gold);
+ addBox(x,5.52,-32.24,1.38,.13,.2,gold);
+}
+// Monumental entrance pilasters and a carved crest above the doors.
+for(const x of [-2.35,2.35]){
+ addBox(x,2.65,-32.22,.42,5.3,.5,stone);
+ addBox(x,5.38,-32.22,.82,.32,.72,gold);
+ addBox(x,.22,-32.22,.78,.44,.72,stone);
+}
+addBox(0,6.35,-32.24,3.25,.28,.5,gold);
+const crest=new THREE.Mesh(new THREE.OctahedronGeometry(.62,0),gold);
+crest.position.set(0,6.95,-32.32);scene.add(crest);
+// Broad worn stone approach steps leading to the entrance.
+for(let i=0;i<3;i++)addBox(0,.12+i*.12,-28.25-i*.62,5.7+i*.8,.24,1.28,stone);
 addBox(-1.85,2,-29.75,.3,4.2,.35,gold);addBox(1.85,2,-29.75,.3,4.2,.35,gold);
 addBox(0,4.15,-29.75,3.9,.22,.35,gold);
 const leftDoor=new THREE.Group(),rightDoor=new THREE.Group();
