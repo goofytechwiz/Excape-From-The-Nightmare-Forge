@@ -49,7 +49,7 @@ h1 span{display:block;color:#c6a66b;font-style:italic;font-size:.9em}
 
 .subpanel h2{text-align:center;font-weight:400;letter-spacing:.16em;font-size:22px;margin:4px 0 22px}
 .setting{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:13px 0;border-bottom:1px solid #ffffff16;font:12px Arial,sans-serif;color:#d7d9d6}
-.setting input{accent-color:#c7a66a}.setting input[type=range]{width:clamp(88px,25vw,145px)}.setting input[type=checkbox]{width:18px;height:18px}.setting select{background:#151b20;color:#eee;border:1px solid #69747a;padding:7px;max-width:120px}.setting output{min-width:38px;text-align:right;color:var(--gold);font-size:10px}.setting-heading{padding:9px 0 2px;color:var(--gold);font:9px Arial,sans-serif;letter-spacing:.22em}.settings-actions{grid-template-columns:1fr 1fr;margin-top:13px}.settings-actions .action{min-height:42px;padding:0 10px;font-size:10px}.subpanel#settingsPanel h2{margin-bottom:8px}#settingsPanel .setting{padding:8px 0;font-size:11px}.setting-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 0 8px}.setting-tab{min-height:32px;padding:5px 3px;background:#111820;border:1px solid #56616a;color:#bfc8ca;font:9px Arial,sans-serif;letter-spacing:.08em}.setting-tab.active{border-color:var(--gold);background:#9c794733;color:#f1d9a8}.setting-page{display:none}.setting-page.active{display:block}.setting-page .setting{padding:7px 0}.setting-page .setting-heading{padding-top:5px}.setting-page .action{min-height:38px;margin-top:7px;padding:0 10px;font-size:10px}#heartbeatOverlay{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 38%,rgba(110,12,18,.22) 100%)}
+.setting input{accent-color:#c7a66a}.setting input[type=range]{width:clamp(88px,25vw,145px)}.setting input[type=checkbox]{width:18px;height:18px}.setting select{background:#151b20;color:#eee;border:1px solid #69747a;padding:7px;max-width:120px}.setting output{min-width:38px;text-align:right;color:var(--gold);font-size:10px}.setting-heading{padding:9px 0 2px;color:var(--gold);font:9px Arial,sans-serif;letter-spacing:.22em}.settings-actions{grid-template-columns:1fr 1fr;margin-top:13px}.settings-actions .action{min-height:42px;padding:0 10px;font-size:10px}.subpanel#settingsPanel h2{margin-bottom:8px}#settingsPanel .setting{padding:8px 0;font-size:11px}.setting-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 0 8px}.setting-tab{min-height:32px;padding:5px 3px;background:#111820;border:1px solid #56616a;color:#bfc8ca;font:9px Arial,sans-serif;letter-spacing:.08em}.setting-tab.active{border-color:var(--gold);background:#9c794733;color:#f1d9a8}.setting-page{display:none}.setting-page.active{display:block}.setting-page .setting{padding:7px 0}.setting-page .setting-heading{padding-top:5px}.setting-page .action{min-height:38px;margin-top:7px;padding:0 10px;font-size:10px}#ghostScare{position:fixed;inset:0;z-index:12;display:grid;place-items:center;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(110,0,8,.08),rgba(0,0,0,.92));transition:opacity .08s}#ghostScare.show{opacity:1;animation:ghostFlash .72s steps(2,end)}#ghostScare span{font:900 clamp(34px,10vw,76px) Georgia,serif;letter-spacing:.08em;color:#eee2d0;text-shadow:0 0 8px #f00,0 0 28px #b00012,4px 5px 0 #090000;transform:scaleY(1.15)}@keyframes ghostFlash{0%,100%{opacity:0}12%,34%,58%{opacity:1}22%,46%{opacity:.35}}body.ghost-shake #world{animation:ghostJolt .12s steps(2,end) 6}@keyframes ghostJolt{0%{transform:translate(0,0)}25%{transform:translate(7px,-4px)}50%{transform:translate(-6px,5px)}75%{transform:translate(3px,6px)}}\n#heartbeatOverlay{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 38%,rgba(110,12,18,.22) 100%)}
 #menu.letterbox:after{content:"";position:fixed;inset:0;pointer-events:none;border-top:7vh solid #000;border-bottom:7vh solid #000;z-index:12}.setting-note{font:10px/1.5 Arial,sans-serif;color:#aab5b8;margin:8px 0 2px}.setting select{max-width:130px}#menu.large-text .action,#menu.large-text .setting{font-size:14px}#menu.high-contrast .action{border-width:2px;color:#fff}#menu.high-contrast .setting{color:#fff}@media(max-height:760px){#settingsPanel .setting{padding:5px 0}.setting-tabs{margin-bottom:5px}.setting-tab{min-height:28px}.settings-actions{margin-top:7px}}
 #hud{position:fixed;inset:0;z-index:5;pointer-events:none;display:none;font:11px Arial,sans-serif;letter-spacing:.13em}
 #hud.active{display:block}
@@ -71,7 +71,7 @@ h1 span{display:block;color:#c6a66b;font-style:italic;font-size:.9em}
 </style>
 </head>
 <body>
-<canvas id="world"></canvas><div id="vignette"></div><div id="heartbeatOverlay"></div>
+<canvas id="world"></canvas><div id="vignette"></div><div id="heartbeatOverlay"></div><div id="ghostScare"><span>SHE FOUND YOU</span></div>
 <div id="startupNotice" style="position:fixed;z-index:20;left:50%;bottom:12px;transform:translateX(-50%);max-width:90%;text-align:center;color:#e2c68d;font:10px Arial,sans-serif;letter-spacing:.12em;pointer-events:none"></div>
 <div id="menu">
  <section class="panel">
@@ -323,7 +323,7 @@ document.addEventListener('click',e=>{
  if(nav[id]){e.preventDefault();e.stopImmediatePropagation();showPanel(nav[id]);if(id==='settings')showSettingPage('controlsPage');return}
  if(id==='resetSettings'){
   e.preventDefault();e.stopImmediatePropagation();
-  const defaults={fearIntensity:55,scareFrequency:'2',explorationMode:false,screenShake:true,distortion:15,weatherType:'mist',rainIntensity:35,windStrength:20,movingFog:true,creatureActivity:'1',creatureSpeed:100,creatureDistance:45,randomAppearances:true,footstepSway:true,heartbeatEffect:false,breathingEffect:false,interactionHints:true,letterbox:false,masterVolume:80,musicVolume:55,ambienceVolume:75,effectsVolume:85,muteAll:false,settingsProfile:'custom',autoSaveSettings:true,nightmarePreset:'balanced',worldEvents:true,ghostApproach:false,hideHints:false,sensitivity:100,speed:'4.5',invertLook:false,stickSize:'normal',lookArea:'right',fov:72,quality:'high',crosshairSetting:true,objectiveSetting:true,brightness:100,fogAmount:21,lanternGlow:100,moonlight:100,ghostVisible:true,vignetteAmount:32,flashlightEnabled:true,flashlightPower:140,cameraBob:true,sprintEnabled:true,sprintBoost:'1.35',crouchEnabled:true,crouchSpeed:50,deadZone:8,bobStrength:35,flashlightDistance:32,ghostOpacity:42,shadowSetting:true,nightColor:'default',flickerSetting:true,eyeHeight:170,cameraSensitivity:100,hudOpacity:100,crosshairSize:5,touchHint:true,torchButtonVisible:true,pauseButtonVisible:true,ghostSpeed:100,fogColor:'blue',worldFog:21,moonVisible:true,reducedMotion:false,largeText:false,highContrast:false};
+  const defaults={fearIntensity:55,scareFrequency:'2',explorationMode:false,screenShake:true,distortion:15,weatherType:'mist',rainIntensity:35,windStrength:20,movingFog:true,creatureActivity:'2',creatureSpeed:100,creatureDistance:45,randomAppearances:true,footstepSway:true,heartbeatEffect:false,breathingEffect:false,interactionHints:true,letterbox:false,masterVolume:80,musicVolume:55,ambienceVolume:75,effectsVolume:85,muteAll:false,settingsProfile:'custom',autoSaveSettings:true,nightmarePreset:'balanced',worldEvents:true,ghostApproach:true,hideHints:false,sensitivity:100,speed:'4.5',invertLook:false,stickSize:'normal',lookArea:'right',fov:72,quality:'high',crosshairSetting:true,objectiveSetting:true,brightness:100,fogAmount:21,lanternGlow:100,moonlight:100,ghostVisible:true,vignetteAmount:32,flashlightEnabled:true,flashlightPower:140,cameraBob:true,sprintEnabled:true,sprintBoost:'1.35',crouchEnabled:true,crouchSpeed:50,deadZone:8,bobStrength:35,flashlightDistance:32,ghostOpacity:42,shadowSetting:true,nightColor:'default',flickerSetting:true,eyeHeight:170,cameraSensitivity:100,hudOpacity:100,crosshairSize:5,touchHint:true,torchButtonVisible:true,pauseButtonVisible:true,ghostSpeed:100,fogColor:'blue',worldFog:21,moonVisible:true,reducedMotion:false,largeText:false,highContrast:false};
   Object.entries(defaults).forEach(([id,v])=>{const el=$(id);if(!el)return;if(el.type==='checkbox')el.checked=v;else el.value=v;el.dispatchEvent(new Event(el.type==='checkbox'?'change':'input',{bubbles:true}))});
   return;
  }
@@ -847,7 +847,7 @@ makeApparition(3.1,3.2,2.3,1.12,'silent');
 makeApparition(-4.2,-1.5,4.2,1.18,'weeping');
  const ghost=apparitions[0].group,ghostTwo=apparitions[1].group,ghostThree=apparitions[2].group;
  const veil={material:apparitions[0].veilMat},head={material:apparitions[0].headMat};
-let state='menu',player={x:0,y:1.7,z:13,yaw:0,pitch:0},moveF=0,moveS=0,running=false,keys={},last=performance.now(),lookPointer=null,lastX=0,lastY=0,stickPointer=null;
+let state='menu',player={x:0,y:1.7,z:13,yaw:0,pitch:0},moveF=0,moveS=0,running=false,keys={},last=performance.now(),lookPointer=null,lastX=0,lastY=0,stickPointer=null,ghostScareCooldown=0;
 const menu=document.getElementById('menu'),hud=document.getElementById('hud'),touch=document.getElementById('touch');
 const panels=['mainPanel','chapterPanel','chapterTwoPanel','settingsPanel','creditsPanel','pausePanel'];
 function showPanel(id){for(const p of panels)document.getElementById(p).classList.toggle('active',p===id);menu.classList.remove('hidden');if(id==='settingsPanel')showSettingPage('controlsPage')}
@@ -945,7 +945,7 @@ function blocked(x,z){if(forestMode){if(x<71||x>129||z< -42||z>42)return true;fo
  if(z< -42.55&&z> -52.15&&x> -8.18&&x< -3.32){if(!secretOpen&&z< -42.4&&z> -43.2&&x> -6.95&&x< -4.55)return true;if(x< -8.25||x> -3.25)return true}
  if(z< -52.05&&x> -8.25&&x< -3.25)return true;
  return false}
-function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;
+function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;ghostScareCooldown=Math.max(0,ghostScareCooldown-dt);
  if(state==='playing'){
   // Shared player movement runs in BOTH chapters.
   let f=Number(moveF)||0,s=Number(moveS)||0;
@@ -1019,9 +1019,26 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/10
       arm.lower.rotation.x=Math.sin(now*.0019+phase)*.12;
     }
    });
-   if(state==='playing'&&$('ghostApproach').checked){
-    const g=apparitions[0].group,dx=player.x-g.position.x,dz=player.z-g.position.z,d=Math.hypot(dx,dz);
-    if(d>8){g.position.x+=dx/d*dt*(.35+gs*.45);g.position.z+=dz/d*dt*(.35+gs*.45);}
+   if(state==='playing'&&$('ghostApproach').checked&&!$('explorationMode').checked&&Number($('creatureActivity').value)>0){
+    const activity=Number($('creatureActivity').value),alertRadius=Number($('creatureDistance').value)*.42;
+    apparitions.forEach((spirit,i)=>{
+     if(!spirit.group.visible)return;
+     const g=spirit.group,dx=player.x-g.position.x,dz=player.z-g.position.z,d=Math.hypot(dx,dz);
+     if(d<alertRadius&&d>1.28){
+      const huntSpeed=activity===1?.62:activity===2?1.15:1.85;
+      const step=Math.min(d-1.28,dt*huntSpeed*(.8+gs*.45));
+      g.position.x+=dx/d*step;g.position.z+=dz/d*step;
+      g.rotation.y=Math.atan2(dx,dz);
+     }
+     if(d<=1.7&&ghostScareCooldown<=0&&Number($('scareFrequency').value)>0){
+      ghostScareCooldown=Number($('scareFrequency').value)===1?18:10;
+      const scare=$('ghostScare');scare.classList.remove('show');void scare.offsetWidth;scare.classList.add('show');
+      document.body.classList.add('ghost-shake');
+      $('message').textContent=['The lost girl reaches for you.','A cold hand closes around your shoulder.','She was never behind you.'][i%3];$('message').style.opacity=1;
+      setTimeout(()=>{scare.classList.remove('show');document.body.classList.remove('ghost-shake');if(state==='playing')$('message').style.opacity=0},850);
+      const retreat=2.8;g.position.x-=dx/(d||1)*retreat;g.position.z-=dz/(d||1)*retreat;
+     }
+    });
    }
   }
  if($('worldEvents').checked&&$('randomAppearances').checked&&Number($('creatureActivity').value)>0){const pulse=.92+Math.sin(now*.0017)*.08;apparitions.forEach(spirit=>{spirit.veilMat.opacity=.78*pulse;spirit.headMat.opacity=.94*pulse;});}
