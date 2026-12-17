@@ -1076,6 +1076,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/10
  if($('breathingEffect').checked&&state==='playing')$('vignette').style.opacity=String(.72+Math.sin(now*.0014)*.18);else $('vignette').style.opacity='1';
  renderer.render(scene,camera);
 }
+}
 // Expanded settings: connect the new controls to the live world.
 const rainGeometry=new THREE.BufferGeometry(),rainCount=650,rainPositions=new Float32Array(rainCount*3);
 for(let i=0;i<rainCount;i++){rainPositions[i*3]=(Math.random()-.5)*70;rainPositions[i*3+1]=Math.random()*24;rainPositions[i*3+2]=(Math.random()-.5)*70;}
