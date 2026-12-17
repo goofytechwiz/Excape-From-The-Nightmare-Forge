@@ -459,7 +459,7 @@ for(const z of [-51.34,-50.36])addBox(-5.75,.64,z,1.72,.12,.12,gold);
 const chestFrontRune=addBox(-5.75,.72,-50.365,.34,.42,.035,glass);
 chestFrontRune.material=glass;
 const chestBeacon=new THREE.PointLight(0xd2ad68,.85,5.5);chestBeacon.position.set(-5.75,1.65,-50.85);scene.add(chestBeacon);
-colliders.push({x:-5.75,z:-50.85,r:1.05});
+
 const chestLid=new THREE.Group();chestLid.position.set(-5.75,1.17,-51.31);scene.add(chestLid);
 const lidPanel=addBox(0,0,.51,1.78,.16,1.02,wood);chestLid.add(lidPanel);scene.remove(lidPanel);
 const lidBand=addBox(0,-.015,.51,1.82,.08,.1,gold);chestLid.add(lidBand);scene.remove(lidBand);
@@ -589,6 +589,7 @@ for(const x of [-10.8,-7.2,7.2,10.8]){addBox(x,2.7,-19.7,.22,5.4,.22,stone)}
 for(const x of [-9,0,9]){const g=new THREE.ConeGeometry(5.1,4.5,4);const p=new THREE.Mesh(g,roof);p.position.set(x,10.3,-30);p.rotation.y=Math.PI/4;p.castShadow=true;scene.add(p)}
 // Forecourt, grave markers and trees
 const colliders=[{x:-9,z:-25,r:4},{x:9,z:-25,r:4}];
+colliders.push({x:-5.75,z:-50.85,r:1.05});
 let forestMode=false,forestClueFound=false;
 const forestGroup=new THREE.Group();scene.add(forestGroup);forestGroup.visible=false;
 const forestGround=new THREE.Mesh(new THREE.PlaneGeometry(58,88),mat(0x18231c));forestGround.rotation.x=-Math.PI/2;forestGround.position.set(100,-.075,0);forestGround.receiveShadow=true;forestGroup.add(forestGround);
