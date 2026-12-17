@@ -119,30 +119,7 @@ for(const x of [-7,7]){cube(manor,x,13,-28,.7,3,.7,stone);cube(manor,x,14.6,-28,
 cube(manor,0,2,-22,.5,4,.35,wood);
 for(const x of [-5.8,-3.2,3.2,5.8]){cube(manor,x,4,-22,1.1,2,.2,windowMat)}
 for(let i=0;i<11;i++){const z=-3-i*5.5;tree(Math.sin(i*2.3)*13-10,z,6+Math.random()*3);tree(Math.cos(i*1.7)*14+10,z-2,6+Math.random()*3)}
-
 for(let i=0;i<15;i++){const x=(Math.random()-.5)*46,z=-48-Math.random()*25;tree(x,z,6+Math.random()*5)}
-// Gothic silhouette: steep roofs, turrets, chimneys and a detailed entrance
-const pyramidRoof=new THREE.Mesh(new THREE.ConeGeometry(4.8,4.2,4),roof);pyramidRoof.position.set(0,10.1,-28);pyramidRoof.rotation.y=Math.PI/4;pyramidRoof.castShadow=true;manor.add(pyramidRoof);
-cube(manor,0,7.4,-22.7,3.6,3.8,.65,stone);
-const entryArch=new THREE.Mesh(new THREE.TorusGeometry(1.55,.22,10,24,Math.PI),stone);entryArch.position.set(0,9.3,-22.35);entryArch.rotation.z=Math.PI;manor.add(entryArch);
-for(const x of [-1.45,1.45]){const col=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,4.1,8),stone);col.position.set(x,4.1,-22.6);col.castShadow=true;manor.add(col);cube(manor,x,2,-22.6,.65,.25,.65,roof);cube(manor,x,6.2,-22.6,.65,.25,.65,roof)}
-for(const x of [-7.8,-4.8,4.8,7.8]){const frame=mat(0x77716b);cube(manor,x,4,-22.35,1.45,2.5,.18,frame);cube(manor,x,4,-22.22,1.08,2.15,.12,windowMat);cube(manor,x,4,-22.1,.1,2.35,.1,frame);cube(manor,x,4,-22.08,1.3,.1,.1,frame)}
-for(const x of [-8.5,8.5]){cube(manor,x,8,-28,.55,5,.55,stone);const cap=new THREE.Mesh(new THREE.ConeGeometry(.9,1.7,4),roof);cap.position.set(x,11.2,-28);cap.rotation.y=Math.PI/4;manor.add(cap)}
-for(let i=0;i<5;i++)cube(manor,0,.25+i*.32,-22.2-i*.55,5.8-i*.45,.35,1,stone);
-// Moon and halo behind the manor
-const moonDisc=new THREE.Mesh(new THREE.SphereGeometry(4,24,24),new THREE.MeshBasicMaterial({color:0xb9c4d1}));moonDisc.position.set(-24,25,-76);scene.add(moonDisc);
-const moonGlow=new THREE.Mesh(new THREE.SphereGeometry(5.2,24,24),new THREE.MeshBasicMaterial({color:0x74849b,transparent:true,opacity:.1,side:THREE.BackSide}));moonGlow.position.copy(moonDisc.position);scene.add(moonGlow);
-// Old cemetery stones scattered along the approach
-function grave(x,z,h=1.1,tilt=0){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.z=tilt;scene.add(g);const slab=new THREE.Mesh(new THREE.BoxGeometry(.85,h,.24),stone);slab.position.y=h/2;slab.castShadow=true;g.add(slab);const cap=new THREE.Mesh(new THREE.SphereGeometry(.42,8,6,0,Math.PI*2,0,Math.PI/2),stone);cap.scale.set(1,.7,.35);cap.position.y=h;g.add(cap);cube(g,0,h*.52,.14,.06,.48,.04,mat(0x25272a));return g}
-for(let i=0;i<18;i++){const side=i%2?1:-1;grave(side*(5+Math.random()*12),-15-Math.random()*23,.8+Math.random()*1.1,(Math.random()-.5)*.16)}
-// Crooked branches make the tree line feel less orderly
-function branch(x,y,z,angle,length){const b=new THREE.Mesh(new THREE.CylinderGeometry(.045,.12,length,6),bark);b.position.set(x,y,z);b.rotation.z=angle;b.castShadow=true;scene.add(b)}
-for(let i=0;i<10;i++){const x=(i%2?1:-1)*(13+Math.random()*5),z=-8-i*4;branch(x,3,z,(i%2?-.8:.8),2.8);branch(x+(i%2?1:-1),4,z,(i%2?-.5:.5),1.9)}
-// Lantern trail with warm pools of light through the mist
-for(let i=0;i<6;i++){const z=-11-i*5.2,x=(i%2?1:-1)*3.7;cube(scene,x,1.25,z,.18,2.5,.18,wood);cube(scene,x,2.65,z,.48,.12,.48,roof);const glow=new THREE.PointLight(0xd18a48,1.3,8);glow.position.set(x,2.3,z);scene.add(glow);candleLights.push(glow);const flame=new THREE.Mesh(new THREE.SphereGeometry(.13,8,8),new THREE.MeshBasicMaterial({color:0xffbd69}));flame.position.set(x,2.35,z);scene.add(flame)}
-// A second apparition waits between the graves
-const distantGhost=ghost.clone();distantGhost.position.set(9,0,-32);distantGhost.scale.setScalar(.72);scene.add(distantGhost);
-
 // Broken iron fence and gate posts
 for(let side of [-1,1]){for(let i=0;i<10;i++){const x=side*(4.5+i*2.2);cube(scene,x,.9,-7,.13,1.8,.13,stone);if(i<9)cube(scene,x+side*1.1,.85,-7,2.2,.08,.08,stone)}cube(scene,side*5,2,-7,.55,4,.55,stone)}
 // Crypt entrance, key plinth and lanterns
@@ -191,7 +168,6 @@ if(state==='playing'){
  if(doorOpen)warm.intensity=3+Math.sin(now*.004)*.8;
 }
 ghost.position.x=-5+Math.sin(now*.00045)*1.8;ghost.position.y=.1+Math.sin(now*.0018)*.18;ghost.rotation.y=Math.sin(now*.0003)*.35;ghost.visible=state!=='menu'||Math.sin(now*.0005)>.4;
-distantGhost.position.x=9+Math.sin(now*.00032+2)*1.3;distantGhost.position.y=.1+Math.sin(now*.0013+1)*.2;distantGhost.rotation.y=Math.sin(now*.00024)*-.4;distantGhost.visible=state!=='menu'||Math.sin(now*.00037)>.65;
 candleLights.forEach((l,i)=>l.intensity=1.5+Math.sin(now*.008+i*2)*.22);
 keyGroup.rotation.y=now*.0008;keyGroup.position.y=.55+Math.sin(now*.002)*.12;
 renderer.render(scene,camera)}
