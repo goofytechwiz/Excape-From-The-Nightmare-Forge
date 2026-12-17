@@ -616,7 +616,10 @@ for(let i=0;i<8;i++){
  leaf.position.set(x,.08,z);leaf.scale.set(1.6,.16,.75);leaf.rotation.y=i*.7;scene.add(leaf);
 }
 // Clearly visible forecourt makeover: a continuous stone approach, garden beds and a monumental gate.
+const approachLights=[];
 const approachStone=new THREE.MeshStandardMaterial({color:0x383832,roughness:.96});
+const approachIron=new THREE.MeshStandardMaterial({color:0x202522,metalness:.72,roughness:.48});
+const approachMoss=new THREE.MeshStandardMaterial({color:0x26372b,roughness:1});
 const approachEdge=new THREE.MeshStandardMaterial({color:0x202522,roughness:1});
 const approachGold=new THREE.MeshStandardMaterial({color:0x8b7656,metalness:.45,roughness:.65});
 const approachPath=new THREE.Group();scene.add(approachPath);
@@ -631,37 +634,37 @@ for(const side of [-1,1]){
  for(let i=0;i<8;i++){
   const z=6-i*3.4,x=side*(4.35+(i%2)*.15);
   const border=new THREE.Mesh(new THREE.BoxGeometry(.28,.34,2.75),approachEdge);border.position.set(x,.16,z);border.castShadow=true;scene.add(border);
-  const bush=new THREE.Mesh(new THREE.DodecahedronGeometry(.62+(i%3)*.12,1),cemeteryMoss);bush.position.set(side*(6.0+(i%2)*.35),.43,z-.6);bush.scale.y=.72;bush.castShadow=true;scene.add(bush);
+  const bush=new THREE.Mesh(new THREE.DodecahedronGeometry(.62+(i%3)*.12,1),approachMoss);bush.position.set(side*(6.0+(i%2)*.35),.43,z-.6);bush.scale.y=.72;bush.castShadow=true;scene.add(bush);
   if(i%2===0){const flower=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),new THREE.MeshBasicMaterial({color:0x9c7e83}));flower.position.set(side*5.6,.72,z-.45);scene.add(flower)}
  }
  // Tall gate-like pillars make the estate entrance visible from the starting position.
- const pillar=new THREE.Mesh(new THREE.BoxGeometry(.58,3.6,.62),cemeteryStone);pillar.position.set(side*8.2,1.8,-1.8);pillar.castShadow=true;scene.add(pillar);
+ const pillar=new THREE.Mesh(new THREE.BoxGeometry(.58,3.6,.62),approachStone);pillar.position.set(side*8.2,1.8,-1.8);pillar.castShadow=true;scene.add(pillar);
  const cap=new THREE.Mesh(new THREE.ConeGeometry(.52,.72,4),approachEdge);cap.position.set(side*8.2,3.95,-1.8);cap.rotation.y=Math.PI/4;scene.add(cap);
- const sconce=new THREE.PointLight(0xb5a080,.7,9);sconce.position.set(side*8.2,2.8,-2.2);scene.add(sconce);groundsLights.push(sconce);
+ const sconce=new THREE.PointLight(0xb5a080,.7,9);sconce.position.set(side*8.2,2.8,-2.2);scene.add(sconce);approachLights.push(sconce);
  const lampPost=new THREE.Group();lampPost.position.set(side*5.7,0,7.2);scene.add(lampPost);
- const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.12,2.7,8),cemeteryIron);pole.position.y=1.35;lampPost.add(pole);
+ const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.12,2.7,8),approachIron);pole.position.y=1.35;lampPost.add(pole);
  const lantern=new THREE.Mesh(new THREE.BoxGeometry(.34,.48,.34),approachGold);lantern.position.y=2.75;lampPost.add(lantern);
  const bulb=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),new THREE.MeshBasicMaterial({color:0xffd8a0}));bulb.position.y=2.75;lampPost.add(bulb);
- const glow=new THREE.PointLight(0xffc98a,1.15,10);glow.position.y=2.65;lampPost.add(glow);groundsLights.push(glow);
+ const glow=new THREE.PointLight(0xffc98a,1.15,10);glow.position.y=2.65;lampPost.add(glow);approachLights.push(glow);
 }
 // A broken carriage abandoned beside the path, with a tilted wheel and torn canopy.
 const carriage=new THREE.Group();carriage.position.set(9.4,0,3.5);carriage.rotation.y=-.32;scene.add(carriage);
 const carriageWood=new THREE.MeshStandardMaterial({color:0x30241c,roughness:.9});
 const carriageBody=new THREE.Mesh(new THREE.BoxGeometry(2.3,.95,1.35),carriageWood);carriageBody.position.y=1.15;carriageBody.castShadow=true;carriage.add(carriageBody);
-const carriageSeat=new THREE.Mesh(new THREE.BoxGeometry(1.6,.16,1.1),cemeteryStone);carriageSeat.position.set(0,1.67,0);carriage.add(carriageSeat);
+const carriageSeat=new THREE.Mesh(new THREE.BoxGeometry(1.6,.16,1.1),approachStone);carriageSeat.position.set(0,1.67,0);carriage.add(carriageSeat);
 for(const x of [-1.08,1.08])for(const z of [-.83,.83]){
  const wheel=new THREE.Mesh(new THREE.TorusGeometry(.55,.085,8,18),carriageWood);wheel.position.set(x,.63,z);wheel.rotation.y=Math.PI/2;wheel.rotation.z=x>0?.16:0;carriage.add(wheel);
  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.24,10),approachGold);hub.rotation.z=Math.PI/2;hub.position.copy(wheel.position);carriage.add(hub);
 }
 const canopy=new THREE.Mesh(new THREE.BoxGeometry(2.15,.12,1.42),new THREE.MeshStandardMaterial({color:0x292c2a,roughness:1,side:THREE.DoubleSide}));canopy.position.y=2.32;canopy.rotation.z=.12;carriage.add(canopy);
-const canopyPole=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,2.1,7),cemeteryIron);canopyPole.position.set(0,1.9,-.54);carriage.add(canopyPole);
+const canopyPole=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,2.1,7),approachIron);canopyPole.position.set(0,1.9,-.54);carriage.add(canopyPole);
 colliders.push({x:9.4,z:3.5,r:1.9});
 // A toppled statue and broken plinth give the garden a strong silhouette.
 const statue=new THREE.Group();statue.position.set(-9.5,0,1.8);statue.rotation.z=-.28;scene.add(statue);
-const plinth=new THREE.Mesh(new THREE.BoxGeometry(1.8,.55,1.55),cemeteryStone);plinth.position.y=.28;statue.add(plinth);
-const statueBody=new THREE.Mesh(new THREE.CylinderGeometry(.38,.58,1.75,8),cemeteryStone);statueBody.position.set(.1,1.22,0);statueBody.rotation.z=.34;statue.add(statueBody);
-const statueHead=new THREE.Mesh(new THREE.SphereGeometry(.38,12,10),cemeteryStone);statueHead.position.set(.35,2.18,0);statueHead.scale.set(.85,1.15,.8);statue.add(statueHead);
-const brokenWing=new THREE.Mesh(new THREE.ConeGeometry(.7,1.6,5),cemeteryStone);brokenWing.position.set(-.65,1.62,-.1);brokenWing.rotation.z=-.8;statue.add(brokenWing);
+const plinth=new THREE.Mesh(new THREE.BoxGeometry(1.8,.55,1.55),approachStone);plinth.position.y=.28;statue.add(plinth);
+const statueBody=new THREE.Mesh(new THREE.CylinderGeometry(.38,.58,1.75,8),approachStone);statueBody.position.set(.1,1.22,0);statueBody.rotation.z=.34;statue.add(statueBody);
+const statueHead=new THREE.Mesh(new THREE.SphereGeometry(.38,12,10),approachStone);statueHead.position.set(.35,2.18,0);statueHead.scale.set(.85,1.15,.8);statue.add(statueHead);
+const brokenWing=new THREE.Mesh(new THREE.ConeGeometry(.7,1.6,5),approachStone);brokenWing.position.set(-.65,1.62,-.1);brokenWing.rotation.z=-.8;statue.add(brokenWing);
 colliders.push({x:-9.5,z:1.8,r:1.5});
 // Expanded playable estate grounds: the western memorial yard, mausoleum, paths and lantern-lit fence.
 const groundsLights=[],groundsWisps=[];
@@ -996,7 +999,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/10
   else $('objective').textContent='OBJECTIVE · READ THE FIRST FRAGMENT';
   }
  }
- groundsLights.forEach((l,i)=>l.intensity=.58+Math.sin(now*.0024+i*1.7)*.2);groundsWisps.forEach((w,i)=>{const bob=Math.sin(now*.0012+w.base.phase);w.orb.position.set(w.base.x+Math.sin(now*.00055+w.base.phase)*.7,w.base.y+bob*.32,w.base.z+Math.cos(now*.0007+w.base.phase)*.55);w.glow.position.copy(w.orb.position);w.glow.intensity=.35+(.5+.5*bob)*.42;});
+ approachLights.forEach((l,i)=>l.intensity=.78+Math.sin(now*.0021+i*1.4)*.24);groundsLights.forEach((l,i)=>l.intensity=.58+Math.sin(now*.0024+i*1.7)*.2);groundsWisps.forEach((w,i)=>{const bob=Math.sin(now*.0012+w.base.phase);w.orb.position.set(w.base.x+Math.sin(now*.00055+w.base.phase)*.7,w.base.y+bob*.32,w.base.z+Math.cos(now*.0007+w.base.phase)*.55);w.glow.position.copy(w.orb.position);w.glow.intensity=.35+(.5+.5*bob)*.42;});
  lanterns.forEach((l,i)=>l.intensity=(l.userData.flicker===false?1.8:1.8+Math.sin(now*.003+i*2)*.22)*(l.userData.base??1));
  const wind=Number($('windStrength').value)/100;
  if(forestMode)markerGlow.intensity=forestClueFound?2.4:1.05+Math.sin(now*.002)*.22;
