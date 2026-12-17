@@ -396,6 +396,23 @@ for(const x of [-9.1,-5.8,5.8,9.1]){
  addBox(x,4.15,-32.24,.1,2.3,.2,gold);
  addBox(x,5.52,-32.24,1.38,.13,.2,gold);
 }
+// Crenellated parapets and chimney stacks give both wings a fortified manor roofline.
+{
+ for(const wingX of [-9,9]){
+  addBox(wingX,7.58,-31.12,7.65,.62,.48,stone);
+  for(const offset of [-3.15,-1.9,-.65,.65,1.9,3.15]){
+   addBox(wingX+offset,8.12,-31.12,.58,.62,.58,stone);
+   addBox(wingX+offset,8.45,-31.12,.66,.12,.66,gold);
+  }
+  // Tall capped chimney rises behind each roof edge.
+  addBox(wingX+1.55,8.55,-23.6,1.05,2.45,1.15,stone);
+  addBox(wingX+1.55,9.82,-23.6,1.42,.22,1.5,stone);
+  addBox(wingX+1.55,10.02,-23.6,1.18,.14,1.25,roof);
+  for(const side of [-1,1])addBox(wingX+1.55+side*.34,8.62,-24.19,.12,1.05,.08,dark);
+ }
+ // Heavy coping stones trace the outer roof edges.
+ for(const sideX of [-13,13])addBox(sideX,7.42,-25, .28,.28,11.8,stone);
+}
 // The upper keep receives tall paired lancet windows and a projecting stone balcony.
 for(const x of [-1.72,1.72]){
  const upperPane=addBox(x,10.55,-32.72,1.02,2.45,.12,glass);upperPane.castShadow=false;
