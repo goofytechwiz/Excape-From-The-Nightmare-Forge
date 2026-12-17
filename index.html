@@ -472,7 +472,8 @@ function cryptInteract(){
  if(altarNear&&!cryptKeyFound){cryptKeyFound=true;altarKey.visible=false;$('message').textContent='A cold iron key rests beneath the seal. The chest remembers its keeper.';$('objective').textContent='OBJECTIVE · UNLOCK THE ANCIENT CHEST';}
  else if(chestNear&&!chestOpened&&!cryptKeyFound){$('message').textContent='The chest is locked. The altar may hold what it needs.';}
  else if(chestNear&&!chestOpened&&cryptKeyFound){chestOpened=true;journalUnlocked=true;journalButton.style.display='block';journalPanel.style.display='block';$('message').textContent='A page slips from the chest. Your journal has a new entry.';$('objective').textContent='OBJECTIVE · READ THE FIRST FRAGMENT';}
- else if(altarNear&&portraitFound&&chestOpened&&hiddenRelicFound){completeChapterOne();return;}\n else if(altarNear&&portraitFound&&chestOpened&&!hiddenRelicFound){$('message').textContent='The altar remains cold. Something hidden beyond the crypt is still missing.';}
+ else if(altarNear&&portraitFound&&chestOpened&&hiddenRelicFound){completeChapterOne();return;}
+ else if(altarNear&&portraitFound&&chestOpened&&!hiddenRelicFound){$('message').textContent='The altar remains cold. Something hidden beyond the crypt is still missing.';}
  else if(chestNear&&chestOpened){$('message').textContent='The empty chest smells of rain and old earth.';}
  else return;
  $('message').style.opacity=1;
@@ -963,7 +964,9 @@ canvas.addEventListener('pointerup',()=>lookPointer=null);canvas.addEventListene
 addEventListener('keydown',e=>{if(state!=='playing')return;keys[e.code]=true;if(e.code==='Escape')pauseGame();if(e.code==='KeyJ'&&journalUnlocked)toggleJournal();if(e.code==='KeyE'){if(forestMode){if(!forestClueFound&&Math.hypot(player.x-100,player.z+18)<3.1)examineForestMarker()}else if(hiddenArchiveOpen&&!hiddenRelicFound&&Math.hypot(player.x+5.75,player.z+59.55)<2.3)findArchiveRelic();else if(chestOpened&&portraitFound&&Math.hypot(player.x+5.75,player.z+52.05)<2.35)toggleHiddenArchive();else if(journalUnlocked&&!portraitFound&&Math.hypot(player.x-1.95,player.z+36.7)<1.75)findForgottenPortrait();else if(Math.hypot(player.x,player.z+29.7)<3.5)toggleManorDoor();else if(Math.hypot(player.x+3.1,player.z+39.3)<2.2)toggleStudyDoor();else if(Math.hypot(player.x+5.75,player.z+41.7)<2.4)toggleSecretDoor();else cryptInteract()}});addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',clearInput);
 function blocked(x,z){if(forestMode){if(x<71||x>129||z< -42||z>42)return true;for(const c of forestColliders){if(Math.hypot(x-c.x,z-c.z)<c.r)return true}return false}if(Math.abs(x)>48||z>43||z< -65)return true;if(!doorsOpen&&Math.abs(x)<1.78&&z< -28.9&&z> -30.55)return true;for(const c of colliders){if(Math.hypot(x-c.x,z-c.z)<c.r)return true}if(z< -32&&Math.abs(x)>2.85&&Math.abs(x)<3.55){const studyGap=studyOpen&&x< -2.85&&z> -40.05&&z< -38.55;if(!studyGap)return true}if(x< -3.5&&x> -8.15&&z> -42.35&&z< -36.25){if(x< -7.95||z< -42.35||z> -36.25)return true}
  if(z< -42.55&&z> -52.15&&x> -8.18&&x< -3.32){if(!secretOpen&&z< -42.4&&z> -43.2&&x> -6.95&&x< -4.55)return true;if(x< -8.25||x> -3.25)return true}
- if(z< -52.15&&z> -64.35&&x> -8.25&&x< -3.25&&!hiddenArchiveOpen)return true;\n if(z< -52.15&&z> -64.35&&(x< -9.4||x> -2.1))return true;\n if(z<=-64.35)return true;
+ if(z< -52.15&&z> -64.35&&x> -8.25&&x< -3.25&&!hiddenArchiveOpen)return true;
+ if(z< -52.15&&z> -64.35&&(x< -9.4||x> -2.1))return true;
+ if(z<=-64.35)return true;
  return false}
 function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;ghostScareCooldown=Math.max(0,ghostScareCooldown-dt);
  if(state==='playing'){
@@ -1002,7 +1005,12 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/10
   if(nearSecret&&$('interactionHints').checked)secretPrompt.textContent=secretOpen?'SEAL THE PASSAGE':'REVEAL THE PASSAGE';
   const nearForgottenPortrait=Math.hypot(player.x-1.95,player.z+36.7)<1.75;
   portraitPrompt.style.display=nearForgottenPortrait&&journalUnlocked&&!portraitFound&&$('interactionHints').checked?'block':'none';
-  const nearArchiveDoor=Math.hypot(player.x+5.75,player.z+52.05)<2.35;\n  archivePrompt.style.display=nearArchiveDoor&&chestOpened&&portraitFound&&$('interactionHints').checked?'block':'none';\n  if(nearArchiveDoor)archivePrompt.textContent=hiddenArchiveOpen?'CLOSE THE ARCHIVE':'OPEN THE SEALED ARCHIVE';\n  const nearArchiveRelic=Math.hypot(player.x+5.75,player.z+59.55)<2.3;\n  archiveRelicPrompt.style.display=hiddenArchiveOpen&&nearArchiveRelic&&!hiddenRelicFound&&$('interactionHints').checked?'block':'none';\n  const nearAltar=Math.hypot(player.x+5.75,player.z+48.65)<1.85;
+  const nearArchiveDoor=Math.hypot(player.x+5.75,player.z+52.05)<2.35;
+  archivePrompt.style.display=nearArchiveDoor&&chestOpened&&portraitFound&&$('interactionHints').checked?'block':'none';
+  if(nearArchiveDoor)archivePrompt.textContent=hiddenArchiveOpen?'CLOSE THE ARCHIVE':'OPEN THE SEALED ARCHIVE';
+  const nearArchiveRelic=Math.hypot(player.x+5.75,player.z+59.55)<2.3;
+  archiveRelicPrompt.style.display=hiddenArchiveOpen&&nearArchiveRelic&&!hiddenRelicFound&&$('interactionHints').checked?'block':'none';
+  const nearAltar=Math.hypot(player.x+5.75,player.z+48.65)<1.85;
   const nearChest=Math.hypot(player.x+5.75,player.z+50.85)<1.9;
   cryptPrompt.style.display=(nearAltar||nearChest)&&$('interactionHints').checked?'block':'none';
   if(nearAltar)cryptPrompt.textContent=portraitFound&&chestOpened?'TOUCH THE SEAL · COMPLETE CHAPTER ONE':cryptKeyFound?'THE ALTAR IS EMPTY':'SEARCH THE ALTAR';
@@ -1010,7 +1018,8 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/10
   cryptLidAngle+=( (chestOpened? -1.18:0)-cryptLidAngle)*Math.min(1,dt*2.2);
   chestLid.rotation.x=cryptLidAngle;
   secretAngle+=( (secretOpen?1.48:0)-secretAngle)*Math.min(1,dt*1.8);
-  secretDoor.rotation.y=-secretAngle;\n  hiddenArchiveAngle+=( (hiddenArchiveOpen?-1.42:0)-hiddenArchiveAngle)*Math.min(1,dt*1.7);archiveDoor.rotation.y=hiddenArchiveAngle;
+  secretDoor.rotation.y=-secretAngle;
+  hiddenArchiveAngle+=( (hiddenArchiveOpen?-1.42:0)-hiddenArchiveAngle)*Math.min(1,dt*1.7);archiveDoor.rotation.y=hiddenArchiveAngle;
   const doorStep=Math.min(1,dt*1.8);doorAngle+=(doorTarget-doorAngle)*doorStep;
   leftDoor.rotation.y=-doorAngle;rightDoor.rotation.y=doorAngle;
   if(!cryptKeyFound&&!chestOpened){
@@ -1019,7 +1028,9 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/10
    else if(player.z> -48.2)$('objective').textContent='OBJECTIVE · FIND THE HIDDEN CRYPT';
    else $('objective').textContent='OBJECTIVE · SEARCH THE CRYPT ALTAR';
   }else if(cryptKeyFound&&!chestOpened)$('objective').textContent='OBJECTIVE · UNLOCK THE ANCIENT CHEST';
-  else if(chestOpened&&!portraitFound)$('objective').textContent='OBJECTIVE · FIND THE FORGOTTEN PORTRAIT';\n  else if(portraitFound&&!hiddenRelicFound)$('objective').textContent='OBJECTIVE · FIND THE SEALED ARCHIVE';\n  else $('objective').textContent='OBJECTIVE · RETURN THE RELIC TO THE CRYPT ALTAR';
+  else if(chestOpened&&!portraitFound)$('objective').textContent='OBJECTIVE · FIND THE FORGOTTEN PORTRAIT';
+  else if(portraitFound&&!hiddenRelicFound)$('objective').textContent='OBJECTIVE · FIND THE SEALED ARCHIVE';
+  else $('objective').textContent='OBJECTIVE · RETURN THE RELIC TO THE CRYPT ALTAR';
   }
  }
  approachLights.forEach((l,i)=>l.intensity=.78+Math.sin(now*.0021+i*1.4)*.24);groundsLights.forEach((l,i)=>l.intensity=.58+Math.sin(now*.0024+i*1.7)*.2);groundsWisps.forEach((w,i)=>{const bob=Math.sin(now*.0012+w.base.phase);w.orb.position.set(w.base.x+Math.sin(now*.00055+w.base.phase)*.7,w.base.y+bob*.32,w.base.z+Math.cos(now*.0007+w.base.phase)*.55);w.glow.position.copy(w.orb.position);w.glow.intensity=.35+(.5+.5*bob)*.42;});
