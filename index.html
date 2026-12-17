@@ -619,6 +619,8 @@ for(let i=0;i<8;i++){
 const lanterns=[];for(const x of [-4,4]){const group=new THREE.Group();group.position.set(x,0,-5);scene.add(group);const post=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,2.4,8),dark);post.position.y=1.2;group.add(post);const glow=new THREE.PointLight(0xffc477,2.1,10);glow.position.y=2.6;group.add(glow);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),new THREE.MeshBasicMaterial({color:0xffd69a}));bulb.position.y=2.6;group.add(bulb);lanterns.push(glow)}
 // Distant moon
 const moonBall=new THREE.Mesh(new THREE.SphereGeometry(3,24,16),new THREE.MeshBasicMaterial({color:0xc6d3d8}));moonBall.position.set(-27,27,-60);scene.add(moonBall);
+// Original ghost-girl instances, shared by their settings and animation.
+const apparitions=[];
 // A distant wandering apparition
 function makeApparition(x,z,phase,scale=1,role='lost'){
   const ghost=new THREE.Group();ghost.position.set(x,0,z);ghost.scale.setScalar(scale);scene.add(ghost);
