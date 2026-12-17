@@ -378,6 +378,7 @@ addBox(0,10.45,-31,8.1,4.5,3.25,stone);
 const keepRoof=new THREE.Mesh(new THREE.ConeGeometry(5.8,5.2,4),roof);
 keepRoof.position.set(0,15.15,-31);keepRoof.rotation.y=Math.PI/4;keepRoof.castShadow=true;scene.add(keepRoof);
 const turretRoofMat=mat(0x11151c);
+const iron=mat(0x24272a,.58),oak=mat(0x38271d,.82),oakEdge=mat(0x61452d,.78),panelDark=mat(0x211a17,.9);
 for(const x of [-9.4,9.4]){
  const turret=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.45,4.8,12),stone);
  turret.position.set(x,8.65,-25.15);turret.castShadow=true;scene.add(turret);
@@ -395,6 +396,25 @@ for(const x of [-9.1,-5.8,5.8,9.1]){
  addBox(x,4.15,-32.24,.1,2.3,.2,gold);
  addBox(x,5.52,-32.24,1.38,.13,.2,gold);
 }
+// The upper keep receives tall paired lancet windows and a projecting stone balcony.
+for(const x of [-1.72,1.72]){
+ const upperPane=addBox(x,10.55,-32.72,1.02,2.45,.12,glass);upperPane.castShadow=false;
+ for(const dx of [-.61,.61])addBox(x+dx,10.55,-32.82,.12,2.72,.2,gold);
+ addBox(x,9.2,-32.82,1.32,.14,.2,gold);addBox(x,11.9,-32.82,1.32,.14,.2,gold);
+ const arch=new THREE.Mesh(new THREE.TorusGeometry(.52,.09,8,20,Math.PI),gold);
+ arch.position.set(x,11.76,-32.82);arch.rotation.z=Math.PI;scene.add(arch);
+}
+// A shallow balcony projects from the keep above the entrance, with stone corbels and iron balustrade.
+addBox(0,9.05,-33.22,5.2,.34,1.55,stone);
+for(const x of [-2.05,-.72,.72,2.05])addBox(x,9.72,-33.82,.12,1.15,.12,iron);
+addBox(0,10.27,-33.82,4.35,.13,.16,iron);addBox(0,9.18,-33.82,4.35,.13,.16,iron);
+for(const x of [-1.72,1.72])addBox(x,8.62,-32.85,.72,.58,.72,stone);
+// Carved corner finials and a tall iron weather vane crown the central roof.
+const roofSpire=new THREE.Group();roofSpire.position.set(0,17.82,-31);scene.add(roofSpire);
+const spireStem=new THREE.Mesh(new THREE.CylinderGeometry(.045,.09,1.35,8),iron);roofSpire.add(spireStem);
+const spireTip=new THREE.Mesh(new THREE.ConeGeometry(.22,.62,8),gold);spireTip.position.y=.98;roofSpire.add(spireTip);
+const vaneBar=new THREE.Mesh(new THREE.BoxGeometry(1.05,.055,.055),gold);vaneBar.position.y=.55;roofSpire.add(vaneBar);
+const vaneArrow=new THREE.Mesh(new THREE.ConeGeometry(.13,.36,4),gold);vaneArrow.position.set(.57,.55,0);vaneArrow.rotation.z=-Math.PI/2;roofSpire.add(vaneArrow);
 // Deep stone buttresses break up the long wing walls and give the facade castle-like depth.
 for(const x of [-11.05,-7.25,-3.75,3.75,7.25,11.05]){
  addBox(x,3.35,-32.28,.62,6.7,.62,stone);
