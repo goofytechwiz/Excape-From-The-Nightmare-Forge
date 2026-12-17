@@ -620,7 +620,100 @@ const lanterns=[];for(const x of [-4,4]){const group=new THREE.Group();group.pos
 // Distant moon
 const moonBall=new THREE.Mesh(new THREE.SphereGeometry(3,24,16),new THREE.MeshBasicMaterial({color:0xc6d3d8}));moonBall.position.set(-27,27,-60);scene.add(moonBall);
 // A distant wandering apparition
-const ghost=new THREE.Group();const veil=new THREE.Mesh(new THREE.ConeGeometry(.65,2.3,12,1,true),new THREE.MeshStandardMaterial({color:0xdcebed,transparent:true,opacity:.62,side:THREE.DoubleSide,emissive:0x829da5,emissiveIntensity:.85,depthWrite:false}));veil.position.y=1;ghost.add(veil);const head=new THREE.Mesh(new THREE.SphereGeometry(.37,14,12),new THREE.MeshStandardMaterial({color:0xe1eeee,transparent:true,opacity:.72,emissive:0x8baab2,emissiveIntensity:.75,depthWrite:false}));head.position.y=2.25;ghost.add(head);ghost.position.set(0,0,-5);scene.add(ghost);const ghostTwo=ghost.clone();ghostTwo.position.set(-2.6,0,-12);ghostTwo.scale.setScalar(.82);scene.add(ghostTwo);const ghostThree=ghost.clone();ghostThree.position.set(2.8,0,-19);ghostThree.scale.setScalar(.68);scene.add(ghostThree);
+function makeApparition(x,z,phase,scale=1,role='lost'){
+  const ghost=new THREE.Group();ghost.position.set(x,0,z);ghost.scale.setScalar(scale);scene.add(ghost);
+  // Layered, irregular cloth is built as a ring surface instead of a single geometric cone.
+  function drapeGeometry(){
+    const rings=12,segments=40,positions=[],indices=[];
+    for(let j=0;j<=rings;j++){
+      const t=j/rings,y=.12+t*2.02;
+      for(let i=0;i<=segments;i++){
+        const a=i/segments*Math.PI*2;
+        const wave=Math.sin(a*5+.7)*.055+Math.sin(a*9+1.4)*.025;
+        const hem=1-t;
+        const radius=(.17+Math.pow(hem,.62)*.58+wave*hem)*(1+.035*Math.sin(a*3+t*8));
+        positions.push(Math.cos(a)*radius,y+Math.pow(hem,2)*(.10*Math.sin(a*7+1)),Math.sin(a)*radius*.72);
+      }
+    }
+    for(let j=0;j<rings;j++)for(let i=0;i<segments;i++){
+      const a=j*(segments+1)+i,b=a+segments+1;
+      indices.push(a,b,a+1,b,b+1,a+1);
+    }
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setIndex(indices);g.computeVertexNormals();return g;
+  }
+  const veilMat=new THREE.MeshStandardMaterial({color:0xb3b9b4,roughness:1,metalness:0,transparent:true,opacity:.78,depthWrite:false,side:THREE.DoubleSide});
+  const veil=new THREE.Mesh(drapeGeometry(),veilMat);veil.position.y=0;ghost.add(veil);
+  const innerMat=new THREE.MeshStandardMaterial({color:0x252a2c,roughness:1,transparent:true,opacity:.78,side:THREE.DoubleSide});
+  const mantle=new THREE.Mesh(new THREE.SphereGeometry(.58,24,14),innerMat);mantle.position.set(0,1.92,.015);mantle.scale.set(1.12,.47,.68);ghost.add(mantle);
+  // Torn, narrow cloth streamers hang unevenly from the hem and sleeves.
+  for(let i=0;i<13;i++){
+    const a=i*Math.PI*2/13, length=.48+(i%4)*.19;
+    const strip=new THREE.Mesh(new THREE.PlaneGeometry(.16,length,1,5),veilMat);
+    strip.position.set(Math.cos(a)*(.43+(i%3)*.035),.24+(i%4)*.035,Math.sin(a)*.31);
+    strip.rotation.y=-a;strip.rotation.z=(i%2?-.18:.16);ghost.add(strip);
+  }
+  const neck=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,.32,10),innerMat);neck.position.y=2.22;ghost.add(neck);
+  const faceMat=new THREE.MeshStandardMaterial({color:0xc9c8bd,roughness:.96,transparent:true,opacity:.94});
+  const head=new THREE.Group();head.position.set(0,2.56,-.055);ghost.add(head);
+  const skull=new THREE.Mesh(new THREE.SphereGeometry(.30,24,18),faceMat);skull.scale.set(.82,1.18,.78);head.add(skull);
+  const jaw=new THREE.Mesh(new THREE.SphereGeometry(.22,18,12),faceMat);jaw.position.set(0,-.205,-.035);jaw.scale.set(.9,.72,.82);head.add(jaw);
+  const socketMat=new THREE.MeshStandardMaterial({color:0x090b0d,roughness:1});
+  for(const side of [-1,1]){
+    const socket=new THREE.Mesh(new THREE.SphereGeometry(.125,16,12),socketMat);socket.position.set(side*.12,.035,-.205);socket.scale.set(1.2,1.45,.62);head.add(socket);
+    const eye=new THREE.Mesh(new THREE.SphereGeometry(.018,12,10),new THREE.MeshBasicMaterial({color:0xe7f7f4}));eye.position.set(side*.12,.025,-.278);head.add(eye);
+    const tear=new THREE.Mesh(new THREE.ConeGeometry(.025,.23,7),socketMat);tear.position.set(side*.14,-.17,-.218);tear.rotation.x=Math.PI;head.add(tear);
+    const cheek=new THREE.Mesh(new THREE.SphereGeometry(.105,12,8),faceMat);cheek.position.set(side*.16,-.105,-.145);cheek.scale.set(1,.55,.42);head.add(cheek);
+  }
+  const nose=new THREE.Mesh(new THREE.ConeGeometry(.055,.19,7),faceMat);nose.rotation.x=-.18;nose.position.set(0,-.045,-.235);head.add(nose);
+  const mouth=new THREE.Mesh(new THREE.SphereGeometry(.105,16,12),new THREE.MeshBasicMaterial({color:0x030304}));mouth.position.set(0,-.205,-.224);mouth.scale.set(.72,1.65,.42);head.add(mouth);
+  const teethMat=new THREE.MeshStandardMaterial({color:0xd5d0bd,roughness:.85});
+  for(let row=0;row<2;row++)for(let tooth=0;tooth<4;tooth++){
+    const fang=new THREE.Mesh(new THREE.ConeGeometry(.018,.075,6),teethMat);
+    fang.position.set((tooth-1.5)*.035,row===0?-.135:-.275,-.267);
+    fang.rotation.z=row===0?Math.PI:0;head.add(fang);
+  }
+  const hairMat=new THREE.MeshStandardMaterial({color:0x090c0f,roughness:1});
+  for(let i=0;i<17;i++){
+    const a=(i/17)*Math.PI*2, len=.72+(i%5)*.17;
+    const strand=new THREE.Mesh(new THREE.CylinderGeometry(.012,.004,len,5),hairMat);
+    strand.position.set(Math.sin(a)*.235,2.48-len*.34,Math.cos(a)*.17);
+    strand.rotation.z=Math.sin(a)*.28;strand.rotation.x=Math.cos(a)*.3;ghost.add(strand);
+  }
+  const limbMat=new THREE.MeshStandardMaterial({color:0x777f7d,roughness:1,transparent:true,opacity:.84});
+  const arms=[];
+  function limbBetween(parent,a,b,r1,r2,material){
+    const av=new THREE.Vector3(...a),bv=new THREE.Vector3(...b),delta=bv.clone().sub(av);
+    const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,delta.length(),9),material);
+    mesh.position.copy(av).add(bv).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());parent.add(mesh);return mesh;
+  }
+  for(const side of [-1,1]){
+    const shoulder=[side*.43,2.02,0],elbow=[side*.68,1.34,-.025],wrist=[side*.78,.78,-.12];
+    const upper=limbBetween(ghost,shoulder,elbow,.14,.09,limbMat);
+    const lower=limbBetween(ghost,elbow,wrist,.09,.052,limbMat);
+    // Overlapping joint anatomy keeps every section visibly joined while the arms sway.
+    function joint(point,r,material=limbMat){const m=new THREE.Mesh(new THREE.SphereGeometry(r,12,10),material);m.position.set(...point);ghost.add(m);return m}
+    const shoulderJoint=joint(shoulder,.145),elbowJoint=joint(elbow,.105),wristJoint=joint(wrist,.067);
+    const palm=new THREE.Mesh(new THREE.SphereGeometry(.13,14,10),faceMat);palm.position.set(side*.79,.66,-.145);palm.scale.set(.72,1.18,.5);ghost.add(palm);
+    const fingers=[];
+    for(let f=0;f<4;f++){
+      const spread=(f-1.5)*.052, root=[side*.79+spread,.59,-.17];
+      const mid=[side*.79+spread*1.35,.39-(f%2)*.035,-.205];
+      const tip=[side*.79+spread*1.75,.19-(f%2)*.055,-.235];
+      fingers.push(limbBetween(ghost,root,mid,.031,.022,faceMat),limbBetween(ghost,mid,tip,.022,.009,faceMat));
+      joint(mid,.023,faceMat);joint(tip,.012,faceMat);
+    }
+    const thumbRoot=[side*.70,.68,-.16],thumbTip=[side*.59,.48,-.21];
+    fingers.push(limbBetween(ghost,thumbRoot,thumbTip,.034,.012,faceMat));joint(thumbRoot,.028,faceMat);
+    arms.push({upper,lower,fingers,side,shoulderJoint,elbowJoint,wristJoint,palm});
+  }
+  const aura=new THREE.PointLight(0xb4c5c7,1.7,6);aura.position.set(0,1.75,.25);ghost.add(aura);
+  apparitions.push({group:ghost,veilMat,headMat:faceMat,aura,phase,originX:x,originZ:z,role,arms,head});
+}
+makeApparition(-2.25,8.2,.4,1.28,'lost');
+makeApparition(3.1,3.2,2.3,1.12,'silent');
+makeApparition(-4.2,-1.5,4.2,1.18,'weeping');
+ const ghost=apparitions[0].group,ghostTwo=apparitions[1].group,ghostThree=apparitions[2].group;
+ const veil={material:apparitions[0].veilMat},head={material:apparitions[0].headMat};
 let state='menu',player={x:0,y:1.7,z:13,yaw:0,pitch:0},moveF=0,moveS=0,running=false,keys={},last=performance.now(),lookPointer=null,lastX=0,lastY=0,stickPointer=null;
 const menu=document.getElementById('menu'),hud=document.getElementById('hud'),touch=document.getElementById('touch');
 const panels=['mainPanel','chapterPanel','chapterTwoPanel','settingsPanel','creditsPanel','pausePanel'];
@@ -656,13 +749,13 @@ $('crosshairSetting').addEventListener('change',e=>{$('crosshair').style.display
 $('objectiveSetting').addEventListener('change',e=>{$('objective').style.display=e.target.checked?'block':'none'});
 $('lanternGlow').addEventListener('input',e=>{$('lanternValue').textContent=e.target.value+'%';lanterns.forEach(l=>l.userData.base=Number(e.target.value)/100)});
 $('flashlightDistance').addEventListener('input',e=>{flashlight.distance=Number(e.target.value);$('flashlightDistanceValue').textContent=e.target.value+'m'});
-$('ghostOpacity').addEventListener('input',e=>{const v=Number(e.target.value)/100;veil.material.opacity=v*.6;head.material.opacity=v;$('ghostOpacityValue').textContent=e.target.value+'%'});
+$('ghostOpacity').addEventListener('input',e=>{const v=Number(e.target.value)/100;apparitions.forEach(spirit=>{spirit.veilMat.opacity=v*.78;spirit.headMat.opacity=v;});$('ghostOpacityValue').textContent=e.target.value+'%'});
 $('shadowSetting').addEventListener('change',e=>{renderer.shadowMap.enabled=e.target.checked});
 $('nightColor').addEventListener('change',e=>{const colors={default:0x080d16,green:0x09140f,red:0x16090d,black:0x030406};scene.background.setHex(colors[e.target.value]);scene.fog.color.setHex(e.target.value==='green'?0x101a14:e.target.value==='red'?0x1b0d12:e.target.value==='black'?0x050608:0x111923)});
 $('flickerSetting').addEventListener('change',e=>{lanterns.forEach(l=>l.userData.flicker=e.target.checked)});
 $('crouchSpeed').addEventListener('input',e=>$('crouchSpeedValue').textContent=e.target.value+'%');$('deadZone').addEventListener('input',e=>$('deadZoneValue').textContent=e.target.value+'%');$('bobStrength').addEventListener('input',e=>$('bobStrengthValue').textContent=e.target.value+'%');
 $('moonlight').addEventListener('input',e=>{const v=Number(e.target.value)/100;moon.intensity=1.25*v;$('moonValue').textContent=e.target.value+'%'});
-$('ghostVisible').addEventListener('change',e=>{ghost.visible=e.target.checked});
+$('ghostVisible').addEventListener('change',e=>{apparitions.forEach(spirit=>spirit.group.visible=e.target.checked)});
 $('vignetteAmount').addEventListener('input',e=>{$('vignetteValue').textContent=e.target.value+'%';$('vignette').style.background='radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,'+(Number(e.target.value)/100)+') 100%)'});
 $('flashlightEnabled').addEventListener('change',e=>{flashlightOn=e.target.checked;flashlight.visible=flashlightOn;$('flashlightButton').textContent='TORCH: '+(flashlightOn?'ON':'OFF')});
 $('flashlightPower').addEventListener('input',e=>{flashlight.intensity=2.8*Number(e.target.value)/140;$('flashlightValue').textContent=e.target.value+'%'});
@@ -688,7 +781,7 @@ document.addEventListener('keydown',e=>{if(e.code==='KeyF'&&state==='playing')to
 document.getElementById('resetSettings').onclick=()=>{
  const defaults={sensitivity:100,speed:'4.5',invertLook:false,stickSize:'normal',lookArea:'right',fov:72,quality:'high',crosshairSetting:true,objectiveSetting:true,brightness:100,fogAmount:21,lanternGlow:100,moonlight:100,ghostVisible:true,vignetteAmount:32,flashlightEnabled:true,flashlightPower:140,cameraBob:true,reducedMotion:false,largeText:false,highContrast:false,sprintEnabled:true,sprintBoost:'1.35',crouchEnabled:true,crouchSpeed:50,deadZone:8,bobStrength:35,flashlightDistance:32,ghostOpacity:42,shadowSetting:true,nightColor:'default',flickerSetting:true,eyeHeight:170,cameraSensitivity:100,hudOpacity:100,crosshairSize:5,touchHint:true,torchButtonVisible:true,pauseButtonVisible:true,ghostSpeed:100,fogColor:'blue',worldFog:21,moonVisible:true,fearIntensity:55,scareFrequency:'2',explorationMode:false,screenShake:true,distortion:15,weatherType:'mist',rainIntensity:35,windStrength:20,movingFog:true,creatureActivity:'1',creatureSpeed:100,creatureDistance:45,randomAppearances:true,footstepSway:true,heartbeatEffect:false,breathingEffect:false,interactionHints:true,letterbox:false,masterVolume:80,musicVolume:55,ambienceVolume:75,effectsVolume:85,muteAll:false,settingsProfile:'custom',autoSaveSettings:true,nightmarePreset:'balanced',worldEvents:true,ghostApproach:false,hideHints:false};
  Object.entries(defaults).forEach(([id,v])=>{const el=$(id);if(el.type==='checkbox')el.checked=v;else el.value=v;el.dispatchEvent(new Event(el.type==='checkbox'?'change':'input',{bubbles:true}))});
- $('sensitivityValue').textContent='100%';$('fovValue').textContent='72°';$('fogValue').textContent='21';$('brightnessValue').textContent='100%';$('lanternValue').textContent='100%';$('moonValue').textContent='100%';$('vignetteValue').textContent='32%';$('flashlightValue').textContent='140%';$('eyeHeightValue').textContent='170 cm';$('cameraSensitivityValue').textContent='100%';$('hudOpacityValue').textContent='100%';$('crosshairSizeValue').textContent='5 px';$('ghostSpeedValue').textContent='100%';$('worldFogValue').textContent='21';$('hud').style.opacity='1';$('crosshair').style.width='5px';$('crosshair').style.height='5px';$('lookHint').style.display='block';$('flashlightButton').style.display='block';$('pause').style.display='block';player.y=1.7;$('crouchSpeedValue').textContent='50%';$('deadZoneValue').textContent='8%';$('bobStrengthValue').textContent='35%';$('flashlightDistanceValue').textContent='32m';$('ghostOpacityValue').textContent='42%';lanterns.forEach(l=>{l.userData.base=1;l.userData.flicker=true});veil.material.opacity=.62;head.material.opacity=.72;ghost.visible=true;ghostTwo.visible=true;ghostThree.visible=true;scene.background.setHex(0x080d16);scene.fog.color.setHex(0x111923);flashlight.distance=32;moon.intensity=1.25;flashlight.intensity=2.8;renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.setSize(innerWidth,innerHeight);
+ $('sensitivityValue').textContent='100%';$('fovValue').textContent='72°';$('fogValue').textContent='21';$('brightnessValue').textContent='100%';$('lanternValue').textContent='100%';$('moonValue').textContent='100%';$('vignetteValue').textContent='32%';$('flashlightValue').textContent='140%';$('eyeHeightValue').textContent='170 cm';$('cameraSensitivityValue').textContent='100%';$('hudOpacityValue').textContent='100%';$('crosshairSizeValue').textContent='5 px';$('ghostSpeedValue').textContent='100%';$('worldFogValue').textContent='21';$('hud').style.opacity='1';$('crosshair').style.width='5px';$('crosshair').style.height='5px';$('lookHint').style.display='block';$('flashlightButton').style.display='block';$('pause').style.display='block';player.y=1.7;$('crouchSpeedValue').textContent='50%';$('deadZoneValue').textContent='8%';$('bobStrengthValue').textContent='35%';$('flashlightDistanceValue').textContent='32m';$('ghostOpacityValue').textContent='42%';lanterns.forEach(l=>{l.userData.base=1;l.userData.flicker=true});apparitions.forEach((spirit,i)=>{spirit.veilMat.opacity=i===0?.78:.72;spirit.headMat.opacity=.94;spirit.group.visible=true;});scene.background.setHex(0x080d16);scene.fog.color.setHex(0x111923);flashlight.distance=32;moon.intensity=1.25;flashlight.intensity=2.8;renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.setSize(innerWidth,innerHeight);
 };
 document.getElementById('pause').onclick=pauseGame;document.getElementById('resume').onclick=()=>{state='playing';menu.classList.add('hidden');hud.classList.add('active');touch.classList.add('active');clearInput()};document.getElementById('title').onclick=showTitle;
 const stick=document.getElementById('stick'),knob=document.getElementById('knob');
@@ -779,7 +872,24 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/10
  for(let i=0;i<rainCount;i++){const p=i*3;rainPositions[p+1]-=dt*(9+wind*12);rainPositions[p]+=dt*wind*2.2;if(rainPositions[p+1]<0){rainPositions[p+1]=24;rainPositions[p]=(Math.random()-.5)*70;rainPositions[p+2]=(Math.random()-.5)*70}}
  rainGeometry.attributes.position.needsUpdate=true;
  if($('movingFog').checked&&$('weatherType').value!=='clear')scene.fog.density=Math.max(0,scene.fog.density+Math.sin(now*.00022)*dt*.00035);
- if(!$('reducedMotion').checked){const gs=Number($('ghostSpeed').value)/100;ghost.position.x=Math.sin(now*.00045*gs)*.9;ghost.position.y=.2+Math.sin(now*.0015*gs)*.22;ghost.rotation.y=Math.sin(now*.0003*gs)*.4;ghostTwo.position.x=-2.6+Math.sin(now*.00031*gs+1.7)*.85;ghostTwo.position.y=.15+Math.sin(now*.0011*gs+2)*.18;ghostTwo.rotation.y=Math.sin(now*.00027*gs+1)*.32;ghostThree.position.x=2.8+Math.sin(now*.00038*gs+3)*.7;ghostThree.position.y=.1+Math.sin(now*.0013*gs+4)*.16;ghostThree.rotation.y=Math.sin(now*.00024*gs+2)*.28;
+ if(!$('reducedMotion').checked){
+   const gs=Number($('ghostSpeed').value)/100;
+   apparitions.forEach((spirit,i)=>{
+    const g=spirit.group,phase=spirit.phase,drift=now*.00022*gs+phase;
+    g.position.x=spirit.originX+Math.sin(drift)*(.65+i*.12);
+    g.position.z=spirit.originZ+Math.cos(drift*.8)*.38;
+    g.position.y=.12+Math.sin(now*.0012*gs+phase)*.16;
+    g.rotation.y=Math.sin(drift)*.42;
+    if(spirit.arms)for(const arm of spirit.arms){
+      arm.upper.rotation.z=Math.sin(now*.0015+phase+arm.side)*.12;
+      arm.lower.rotation.x=Math.sin(now*.0019+phase)*.12;
+    }
+   });
+   if(state==='playing'&&$('ghostApproach').checked){
+    const g=apparitions[0].group,dx=player.x-g.position.x,dz=player.z-g.position.z,d=Math.hypot(dx,dz);
+    if(d>8){g.position.x+=dx/d*dt*(.35+gs*.45);g.position.z+=dz/d*dt*(.35+gs*.45);}
+   }
+  }
   if(state==='playing'&&$('ghostApproach').checked){const dx=player.x-ghost.position.x,dz=player.z-ghost.position.z,d=Math.hypot(dx,dz);if(d>8){ghost.position.x+=dx/d*dt*(.35+gs*.45);ghost.position.z+=dz/d*dt*(.35+gs*.45)}}
  }
  if($('worldEvents').checked&&$('randomAppearances').checked&&Number($('creatureActivity').value)>0){const pulse=.82+Math.sin(now*.0017)*.18;veil.material.opacity=.52*pulse;head.material.opacity=.68*pulse}
@@ -800,10 +910,10 @@ $('weatherType').addEventListener('change',e=>{rainField.visible=e.target.value=
 $('rainIntensity').addEventListener('input',e=>{setText('rainIntensity',e.target.value+'%');rainField.material.opacity=Number(e.target.value)/100*.65});
 $('windStrength').addEventListener('input',e=>setText('windStrength',e.target.value+'%'));
 $('creatureSpeed').addEventListener('input',e=>{setText('creatureSpeed',e.target.value+'%');$('ghostSpeed').value=e.target.value;$('ghostSpeed').dispatchEvent(new Event('input'))});
-$('creatureDistance').addEventListener('input',e=>{setText('creatureDistance',e.target.value+'m');ghost.visible=Number(e.target.value)>0&&$('randomAppearances').checked});
-$('creatureActivity').addEventListener('change',e=>{const v=Number(e.target.value);$('ghostSpeed').value=[0,65,120,175][v];$('ghostSpeed').dispatchEvent(new Event('input'));if(v===0)ghost.visible=false;else ghost.visible=$('randomAppearances').checked});
-$('randomAppearances').addEventListener('change',e=>ghost.visible=e.target.checked&&Number($('creatureActivity').value)>0);
-$('explorationMode').addEventListener('change',e=>{if(e.target.checked){$('scareFrequency').value='0';$('creatureActivity').value='0';ghost.visible=false}});
+$('creatureDistance').addEventListener('input',e=>{setText('creatureDistance',e.target.value+'m');apparitions.forEach(spirit=>spirit.group.visible=Number(e.target.value)>0&&$('randomAppearances').checked)});
+$('creatureActivity').addEventListener('change',e=>{const v=Number(e.target.value);$('ghostSpeed').value=[0,65,120,175][v];$('ghostSpeed').dispatchEvent(new Event('input'));apparitions.forEach(spirit=>spirit.group.visible=v!==0&&$('randomAppearances').checked)});
+$('randomAppearances').addEventListener('change',e=>apparitions.forEach(spirit=>spirit.group.visible=e.target.checked&&Number($('creatureActivity').value)>0));
+$('explorationMode').addEventListener('change',e=>{if(e.target.checked){$('scareFrequency').value='0';$('creatureActivity').value='0';apparitions.forEach(spirit=>spirit.group.visible=false)}});
 $('screenShake').addEventListener('change',e=>camera.userData.shake=e.target.checked);
 $('footstepSway').addEventListener('change',e=>$('cameraBob').checked=e.target.checked);
 $('letterbox').addEventListener('change',e=>menu.classList.toggle('letterbox',e.target.checked));
@@ -820,7 +930,7 @@ $('saveSettingsNow').addEventListener('click',savePreferences);$('loadSettingsNo
 document.querySelectorAll('#settingsPanel input,#settingsPanel select').forEach(el=>el.addEventListener('change',()=>{if($('autoSaveSettings').checked)savePreferences()}));
 document.querySelectorAll('#settingsPanel input[type=range]').forEach(el=>el.addEventListener('input',()=>{if($('autoSaveSettings').checked)savePreferences()}));
 loadPreferences();
-$('ghostVisible').checked=true;ghost.visible=true;ghostTwo.visible=true;ghostThree.visible=true;
+$('ghostVisible').checked=true;apparitions.forEach(spirit=>spirit.group.visible=true);
 
 window.__nightmareEngineReady=true;
 requestAnimationFrame(frame);
