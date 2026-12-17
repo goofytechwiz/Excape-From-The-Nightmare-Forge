@@ -355,7 +355,9 @@ try{
  }
 }
 window.THREE=THREE;
-
+(()=>{
+'use strict';
+const canvas=document.getElementById('world');
 const $=id=>document.getElementById(id);
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
