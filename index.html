@@ -353,11 +353,11 @@ const canvas=document.getElementById('world');
 const $=id=>document.getElementById(id);
 const mobileRenderer=matchMedia('(pointer: coarse)').matches||innerWidth<800;
 const renderer=new THREE.WebGLRenderer({canvas,antialias:!mobileRenderer,alpha:false,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,mobileRenderer?1.25:1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=mobileRenderer?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.setPixelRatio(Math.min(devicePixelRatio,mobileRenderer?1.15:1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=!mobileRenderer;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x080d16);scene.fog=new THREE.FogExp2(0x111923,.021);
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,180);camera.rotation.order='YXZ';scene.add(camera);
 scene.add(new THREE.HemisphereLight(0x8b9eaf,0x17130f,.7));
-const moon=new THREE.DirectionalLight(0x9eb9d1,1.25);moon.position.set(-18,30,12);moon.castShadow=true;moon.shadow.mapSize.set(mobileRenderer?512:1024,mobileRenderer?512:1024);scene.add(moon);
+const moon=new THREE.DirectionalLight(0x9eb9d1,1.25);moon.position.set(-18,30,12);moon.castShadow=!mobileRenderer;moon.shadow.mapSize.set(1024,1024);scene.add(moon);
 const fill=new THREE.AmbientLight(0x9aa4b0,.18);scene.add(fill);
 const flashlight=new THREE.SpotLight(0xd8e8f0,2.8,32,Math.PI/7,.42,1.2);flashlight.position.set(0,0,0);flashlight.target.position.set(0,0,-1);camera.add(flashlight);camera.add(flashlight.target);let flashlightOn=true;
 const mat=(color,rough=.9)=>new THREE.MeshStandardMaterial({color,roughness:rough});
@@ -1051,8 +1051,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/10
  lanterns.forEach((l,i)=>l.intensity=(l.userData.flicker===false?1.8:1.8+Math.sin(now*.003+i*2)*.22)*(l.userData.base??1));
  const wind=Number($('windStrength').value)/100;
  if(forestMode)markerGlow.intensity=forestClueFound?2.4:1.05+Math.sin(now*.002)*.22;
- for(let i=0;i<rainCount;i++){const p=i*3;rainPositions[p+1]-=dt*(9+wind*12);rainPositions[p]+=dt*wind*2.2;if(rainPositions[p+1]<0){rainPositions[p+1]=24;rainPositions[p]=(Math.random()-.5)*70;rainPositions[p+2]=(Math.random()-.5)*70}}
- rainGeometry.attributes.position.needsUpdate=true;
+ if(rainField.visible){for(let i=0;i<rainCount;i++){const p=i*3;rainPositions[p+1]-=dt*(9+wind*12);rainPositions[p]+=dt*wind*2.2;if(rainPositions[p+1]<0){rainPositions[p+1]=24;rainPositions[p]=(Math.random()-.5)*70;rainPositions[p+2]=(Math.random()-.5)*70}}rainGeometry.attributes.position.needsUpdate=true;}
  if($('movingFog').checked&&$('weatherType').value!=='clear')scene.fog.density=Math.max(0,scene.fog.density+Math.sin(now*.00022)*dt*.00035);
  if(!$('reducedMotion').checked){
    const gs=Number($('ghostSpeed').value)/100;
@@ -1162,7 +1161,7 @@ $('ghostVisible').checked=true;apparitions.forEach(spirit=>spirit.group.visible=
 
 window.__nightmareEngineReady=true;
 requestAnimationFrame(frame);
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight)});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,mobileRenderer?1.15:1.7));renderer.setSize(innerWidth,innerHeight)});
 })();
 </script>
 </body></html>
