@@ -359,7 +359,7 @@ const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,180);camer
 scene.add(new THREE.HemisphereLight(0x8b9eaf,0x17130f,.7));
 const moon=new THREE.DirectionalLight(0x9eb9d1,1.25);moon.position.set(-18,30,12);moon.castShadow=!mobileRenderer;moon.shadow.mapSize.set(1024,1024);scene.add(moon);
 const fill=new THREE.AmbientLight(0x9aa4b0,.18);scene.add(fill);
-const flashlight=new THREE.SpotLight(0xd8e8f0,2.8,32,Math.PI/7,.42,1.2);flashlight.position.set(0,0,0);flashlight.target.position.set(0,0,-1);camera.add(flashlight);camera.add(flashlight.target);let flashlightOn=true;
+const flashlight=new THREE.SpotLight(0xe5f2ff,12,42,Math.PI/8,.5,1.05);flashlight.position.set(0,-.04,-.12);flashlight.target.position.set(0,-.08,-1);flashlight.castShadow=false;camera.add(flashlight);camera.add(flashlight.target);let flashlightOn=true;
 const mat=(color,rough=.9)=>new THREE.MeshStandardMaterial({color,roughness:rough});
 const portraitShadow=mat(0x050709);
 const groundMat=mat(0x202923),stone=mat(0x34383a),dark=mat(0x171b20),roof=mat(0x17191e),wood=mat(0x30241e),gold=mat(0x9c7947),glass=new THREE.MeshStandardMaterial({color:0x8eafbb,emissive:0x315565,emissiveIntensity:.9});
@@ -1086,8 +1086,8 @@ $('crouchSpeed').addEventListener('input',e=>$('crouchSpeedValue').textContent=e
 $('moonlight').addEventListener('input',e=>{const v=Number(e.target.value)/100;moon.intensity=1.25*v;$('moonValue').textContent=e.target.value+'%'});
 $('ghostVisible').addEventListener('change',e=>{apparitions.forEach(spirit=>spirit.group.visible=e.target.checked)});
 $('vignetteAmount').addEventListener('input',e=>{$('vignetteValue').textContent=e.target.value+'%';$('vignette').style.background='radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,'+(Number(e.target.value)/100)+') 100%)'});
-$('flashlightEnabled').addEventListener('change',e=>{flashlightOn=e.target.checked;flashlight.visible=flashlightOn;$('flashlightButton').textContent='TORCH: '+(flashlightOn?'ON':'OFF')});
-$('flashlightPower').addEventListener('input',e=>{flashlight.intensity=2.8*Number(e.target.value)/140;$('flashlightValue').textContent=e.target.value+'%'});
+$('flashlightEnabled').addEventListener('change',e=>{flashlightOn=e.target.checked;flashlight.visible=flashlightOn;$('flashlightButton').textContent='🔦 TORCH: '+(flashlightOn?'ON':'OFF')});
+$('flashlightPower').addEventListener('input',e=>{flashlight.intensity=12*Number(e.target.value)/140;$('flashlightValue').textContent=e.target.value+'%'});
 $('cameraBob').addEventListener('change',e=>{camera.userData.bob=e.target.checked});
 $('eyeHeight').addEventListener('input',e=>{player.y=Number(e.target.value)/100;$('eyeHeightValue').textContent=e.target.value+' cm'});
 $('cameraSensitivity').addEventListener('input',e=>{$('sensitivity').value=e.target.value;$('sensitivityValue').textContent=e.target.value+'%';$('cameraSensitivityValue').textContent=e.target.value+'%'});
@@ -1104,7 +1104,7 @@ $('moonVisible').addEventListener('change',e=>{moonBall.visible=e.target.checked
 $('reducedMotion').addEventListener('change',e=>{document.body.dataset.reduced=e.target.checked?'true':'false'});
 $('largeText').addEventListener('change',e=>{$('menu').classList.toggle('large-text',e.target.checked)});
 $('highContrast').addEventListener('change',e=>{$('menu').classList.toggle('high-contrast',e.target.checked)});
-function toggleFlashlight(){flashlightOn=!flashlightOn;flashlight.visible=flashlightOn;$('flashlightEnabled').checked=flashlightOn;$('flashlightButton').textContent='TORCH: '+(flashlightOn?'ON':'OFF')}
+function toggleFlashlight(){flashlightOn=!flashlightOn;flashlight.visible=flashlightOn;$('flashlightEnabled').checked=flashlightOn;$('flashlightButton').textContent='🔦 TORCH: '+(flashlightOn?'ON':'OFF')}
 $('flashlightButton').onclick=toggleFlashlight;
 document.addEventListener('keydown',e=>{if(e.code==='KeyF'&&state==='playing')toggleFlashlight()});
 document.getElementById('resetSettings').onclick=()=>{
