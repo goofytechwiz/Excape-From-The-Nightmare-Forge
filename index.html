@@ -395,6 +395,23 @@ for(const x of [-9.1,-5.8,5.8,9.1]){
  addBox(x,4.15,-32.24,.1,2.3,.2,gold);
  addBox(x,5.52,-32.24,1.38,.13,.2,gold);
 }
+// Deep stone buttresses break up the long wing walls and give the facade castle-like depth.
+for(const x of [-11.05,-7.25,-3.75,3.75,7.25,11.05]){
+ addBox(x,3.35,-32.28,.62,6.7,.62,stone);
+ addBox(x,.48,-32.36,1.05,.72,.9,stone);
+ addBox(x,6.55,-32.36,.92,.48,.86,stone);
+ addBox(x,5.95,-32.31,.76,.16,.76,gold);
+}
+// Paired iron lanterns frame the entrance and cast warm pools over the worn stone landing.
+for(const x of [-3.12,3.12]){
+ const mount=addBox(x,3.05,-31.52,.18,.72,.18,iron);
+ const lantern=new THREE.Group();lantern.position.set(x,3.45,-31.42);scene.add(lantern);
+ const cage=new THREE.Mesh(new THREE.BoxGeometry(.42,.58,.42),iron);lantern.add(cage);
+ const panes=new THREE.Mesh(new THREE.BoxGeometry(.29,.43,.29),new THREE.MeshBasicMaterial({color:0xd6a96c,transparent:true,opacity:.7}));lantern.add(panes);
+ const cap=new THREE.Mesh(new THREE.ConeGeometry(.34,.22,4),iron);cap.position.y=.39;cap.rotation.y=Math.PI/4;lantern.add(cap);
+ const glow=new THREE.PointLight(0xffbd72,.48,8);glow.position.set(x,3.4,-30.85);scene.add(glow);
+ const finial=new THREE.Mesh(new THREE.SphereGeometry(.055,8,6),gold);finial.position.set(x,3.88,-31.42);scene.add(finial);
+}
 // Monumental entrance pilasters and a carved crest above the doors.
 for(const x of [-2.35,2.35]){
  addBox(x,2.65,-32.22,.42,5.3,.5,stone);
