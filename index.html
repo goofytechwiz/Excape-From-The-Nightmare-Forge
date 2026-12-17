@@ -301,9 +301,7 @@ h1 span{display:block;color:#c6a66b;font-style:italic;font-size:.9em}
 <div id="hud"><div id="objective">OBJECTIVE · EXPLORE THE MANOR GROUNDS</div><div id="crosshair"></div><button id="pause">PAUSE</button><button id="flashlightButton" style="position:absolute;right:16px;bottom:22px;pointer-events:auto;border:1px solid #c7a66a88;background:#090d12bb;padding:12px 14px;font:10px Arial,sans-serif;letter-spacing:.12em">TORCH: ON</button><div id="message"></div></div>
 <div id="touch"><div id="stick" aria-label="Movement joystick"><div id="knob"></div></div><div id="lookHint">DRAG RIGHT SIDE TO LOOK</div><div id="touchActions"><button class="touch-action" id="sprintTouch">SPRINT</button><button class="touch-action" id="crouchTouch">CROUCH</button><button class="touch-action" id="interactTouch">INTERACT · E</button></div></div>
 
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.module.js';
-window.THREE=THREE;
+<script>
 (()=> {
 'use strict';
 window.__nightmareEngineReady=false;
@@ -343,9 +341,21 @@ document.addEventListener('change',e=>{
 })();
 </script>
 <script type="module">
-(()=>{
-'use strict';
-const canvas=document.getElementById('world');
+let THREE;
+const startupNotice=document.getElementById('startupNotice');
+try{
+ THREE=await import('https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.module.js');
+}catch(primaryError){
+ try{THREE=await import('https://unpkg.com/three@0.166.1/build/three.module.js');}
+ catch(fallbackError){
+  const message='3D engine could not load. Check your internet connection and reload.';
+  window.__nightmareStartupError=message;
+  if(startupNotice)startupNotice.textContent=message;
+  throw fallbackError;
+ }
+}
+window.THREE=THREE;
+
 const $=id=>document.getElementById(id);
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
