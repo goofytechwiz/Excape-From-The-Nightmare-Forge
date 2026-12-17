@@ -402,10 +402,12 @@ for(const x of [-2.35,2.35]){
  addBox(x,.22,-32.22,.78,.44,.72,stone);
 }
 addBox(0,6.35,-32.24,3.25,.28,.5,gold);
-const crest=new THREE.Mesh(new THREE.OctahedronGeometry(.62,0),gold);
-crest.position.set(0,6.95,-32.32);scene.add(crest);
+// The entrance crest is mounted on the carved stone lintel below.
 // Broad worn stone approach steps leading to the entrance.
 for(let i=0;i<3;i++)addBox(0,.12+i*.12,-28.25-i*.62,5.7+i*.8,.24,1.28,stone);
+// A broad landing closes the gap between the final step and the actual threshold.
+addBox(0,.055,-31.05,5.65,.18,3.05,stone);
+addBox(-2.95,.18,-30.85,.35,.36,3.1,stone);addBox(2.95,.18,-30.85,.35,.36,3.1,stone);
 // The entrance surround, doors and threshold share the same wall plane.
 addBox(-1.9,2.35,-32.12,.34,4.7,.52,stone);addBox(1.9,2.35,-32.12,.34,4.7,.52,stone);
 addBox(-2.05,4.78,-32.12,.64,.34,.68,gold);addBox(2.05,4.78,-32.12,.64,.34,.68,gold);
