@@ -1014,12 +1014,12 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/10
    apparitions.forEach((spirit,i)=>{
     const g=spirit.group,phase=spirit.phase,drift=now*.00022*gs+phase;
     const dx=player.x-g.position.x,dz=player.z-g.position.z,d=Math.hypot(dx,dz);
-    const pursuing=hunting&&g.visible&&(d<alertRadius||spirit.hunting);
+    const pursuing=hunting&&g.visible&&(d<alertRadius||(spirit.hunting&&d<alertRadius*1.35));
     if(pursuing){
      spirit.hunting=true;
-     if(d>1.25){
-      const huntSpeed=activity===1?1.25:activity===2?2.25:3.35;
-      const step=Math.min(d-1.25,dt*huntSpeed*(.85+gs*.35));
+     if(d>3.8){
+      const huntSpeed=activity===1?.58:activity===2?.88:1.18;
+      const step=Math.min(d-3.8,dt*huntSpeed*(.85+gs*.2));
       g.position.x+=dx/(d||1)*step;g.position.z+=dz/(d||1)*step;
      }
      g.rotation.y=Math.atan2(dx,dz);
@@ -1035,13 +1035,13 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/10
      arm.lower.rotation.x=Math.sin(now*.0019+phase)*.12;
     }
     const closeDistance=Math.hypot(player.x-g.position.x,player.z-g.position.z);
-    if(pursuing&&closeDistance<=1.7&&ghostScareCooldown<=0&&Number($('scareFrequency').value)>0){
+    if(pursuing&&closeDistance<=3.8&&ghostScareCooldown<=0&&Number($('scareFrequency').value)>0){
      ghostScareCooldown=Number($('scareFrequency').value)===1?18:10;
      const scare=$('ghostScare');scare.classList.remove('show');void scare.offsetWidth;scare.classList.add('show');scare.setAttribute('data-ghost',spirit.role||'lost');
      document.body.classList.add('ghost-shake');
      $('message').textContent=['The lost girl reaches for you.','A cold hand closes around your shoulder.','She was never behind you.'][i%3];$('message').style.opacity=1;
      setTimeout(()=>{scare.classList.remove('show');document.body.classList.remove('ghost-shake');if(state==='playing')$('message').style.opacity=0},850);
-     const retreat=2.8;g.position.x-=dx/(d||1)*retreat;g.position.z-=dz/(d||1)*retreat;
+     const retreat=8.5;g.position.x-=dx/(d||1)*retreat;g.position.z-=dz/(d||1)*retreat;spirit.hunting=false;
     }
    });
   }
