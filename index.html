@@ -620,7 +620,7 @@ const lanterns=[];for(const x of [-4,4]){const group=new THREE.Group();group.pos
 // Distant moon
 const moonBall=new THREE.Mesh(new THREE.SphereGeometry(3,24,16),new THREE.MeshBasicMaterial({color:0xc6d3d8}));moonBall.position.set(-27,27,-60);scene.add(moonBall);
 // A distant wandering apparition
-const ghost=new THREE.Group();const veil=new THREE.Mesh(new THREE.ConeGeometry(.65,2.3,12,1,true),new THREE.MeshStandardMaterial({color:0xc3d2d3,transparent:true,opacity:.25,side:THREE.DoubleSide,emissive:0x536c75,emissiveIntensity:.5}));veil.position.y=1;ghost.add(veil);const head=new THREE.Mesh(new THREE.SphereGeometry(.37,14,12),new THREE.MeshStandardMaterial({color:0xbac8c8,transparent:true,opacity:.42,emissive:0x6d8790,emissiveIntensity:.4}));head.position.y=2.25;ghost.add(head);ghost.position.set(7,0,-16);scene.add(ghost);
+const ghost=new THREE.Group();const veil=new THREE.Mesh(new THREE.ConeGeometry(.65,2.3,12,1,true),new THREE.MeshStandardMaterial({color:0xc3d2d3,transparent:true,opacity:.25,side:THREE.DoubleSide,emissive:0x536c75,emissiveIntensity:.5}));veil.position.y=1;ghost.add(veil);const head=new THREE.Mesh(new THREE.SphereGeometry(.37,14,12),new THREE.MeshStandardMaterial({color:0xbac8c8,transparent:true,opacity:.42,emissive:0x6d8790,emissiveIntensity:.4}));head.position.y=2.25;ghost.add(head);ghost.position.set(7,0,-16);scene.add(ghost);const ghostTwo=ghost.clone();ghostTwo.position.set(-7.5,0,-23);ghostTwo.scale.setScalar(.82);scene.add(ghostTwo);const ghostThree=ghost.clone();ghostThree.position.set(2.8,0,-43);ghostThree.scale.setScalar(.68);scene.add(ghostThree);
 let state='menu',player={x:0,y:1.7,z:13,yaw:0,pitch:0},moveF=0,moveS=0,running=false,keys={},last=performance.now(),lookPointer=null,lastX=0,lastY=0,stickPointer=null;
 const menu=document.getElementById('menu'),hud=document.getElementById('hud'),touch=document.getElementById('touch');
 const panels=['mainPanel','chapterPanel','chapterTwoPanel','settingsPanel','creditsPanel','pausePanel'];
@@ -779,7 +779,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/10
  for(let i=0;i<rainCount;i++){const p=i*3;rainPositions[p+1]-=dt*(9+wind*12);rainPositions[p]+=dt*wind*2.2;if(rainPositions[p+1]<0){rainPositions[p+1]=24;rainPositions[p]=(Math.random()-.5)*70;rainPositions[p+2]=(Math.random()-.5)*70}}
  rainGeometry.attributes.position.needsUpdate=true;
  if($('movingFog').checked&&$('weatherType').value!=='clear')scene.fog.density=Math.max(0,scene.fog.density+Math.sin(now*.00022)*dt*.00035);
- if(!$('reducedMotion').checked){const gs=Number($('ghostSpeed').value)/100;ghost.position.x=7+Math.sin(now*.00045*gs)*1.7;ghost.position.y=.2+Math.sin(now*.0015*gs)*.22;ghost.rotation.y=Math.sin(now*.0003*gs)*.4;
+ if(!$('reducedMotion').checked){const gs=Number($('ghostSpeed').value)/100;ghost.position.x=7+Math.sin(now*.00045*gs)*1.7;ghost.position.y=.2+Math.sin(now*.0015*gs)*.22;ghost.rotation.y=Math.sin(now*.0003*gs)*.4;ghostTwo.position.x=-7.5+Math.sin(now*.00031*gs+1.7)*1.15;ghostTwo.position.y=.15+Math.sin(now*.0011*gs+2)*.18;ghostTwo.rotation.y=Math.sin(now*.00027*gs+1)*.32;ghostThree.position.x=2.8+Math.sin(now*.00038*gs+3)*.9;ghostThree.position.y=.1+Math.sin(now*.0013*gs+4)*.16;ghostThree.rotation.y=Math.sin(now*.00024*gs+2)*.28;
   if(state==='playing'&&$('ghostApproach').checked){const dx=player.x-ghost.position.x,dz=player.z-ghost.position.z,d=Math.hypot(dx,dz);if(d>8){ghost.position.x+=dx/d*dt*(.35+gs*.45);ghost.position.z+=dz/d*dt*(.35+gs*.45)}}
  }
  if($('worldEvents').checked&&$('randomAppearances').checked&&Number($('creatureActivity').value)>0){const pulse=.82+Math.sin(now*.0017)*.18;veil.material.opacity=.25*pulse;head.material.opacity=.42*pulse}
@@ -820,6 +820,7 @@ $('saveSettingsNow').addEventListener('click',savePreferences);$('loadSettingsNo
 document.querySelectorAll('#settingsPanel input,#settingsPanel select').forEach(el=>el.addEventListener('change',()=>{if($('autoSaveSettings').checked)savePreferences()}));
 document.querySelectorAll('#settingsPanel input[type=range]').forEach(el=>el.addEventListener('input',()=>{if($('autoSaveSettings').checked)savePreferences()}));
 loadPreferences();
+$('ghostVisible').checked=true;ghost.visible=true;ghostTwo.visible=true;ghostThree.visible=true;
 
 window.__nightmareEngineReady=true;
 requestAnimationFrame(frame);
