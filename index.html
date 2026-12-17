@@ -432,6 +432,27 @@ const spireStem=new THREE.Mesh(new THREE.CylinderGeometry(.045,.09,1.35,8),iron)
 const spireTip=new THREE.Mesh(new THREE.ConeGeometry(.22,.62,8),gold);spireTip.position.y=.98;roofSpire.add(spireTip);
 const vaneBar=new THREE.Mesh(new THREE.BoxGeometry(1.05,.055,.055),gold);vaneBar.position.y=.55;roofSpire.add(vaneBar);
 const vaneArrow=new THREE.Mesh(new THREE.ConeGeometry(.13,.36,4),gold);vaneArrow.position.set(.57,.55,0);vaneArrow.rotation.z=-Math.PI/2;roofSpire.add(vaneArrow);
+// Gothic dormer crowns and corner pinnacles add a layered silhouette to the two wings.
+{
+ const dormerStone=mat(0x414447,.88);
+ const finialGold=mat(0xb18a50,.62);
+ for(const x of [-9.1,-5.8,5.8,9.1]){
+  const crown=new THREE.Mesh(new THREE.ConeGeometry(.92,1.22,4),dormerStone);
+  crown.position.set(x,6.45,-32.04);crown.rotation.y=Math.PI/4;crown.castShadow=true;scene.add(crown);
+  const jewel=new THREE.Mesh(new THREE.OctahedronGeometry(.16,0),finialGold);
+  jewel.position.set(x,6.53,-32.62);scene.add(jewel);
+  const sill=addBox(x,5.83,-32.55,1.42,.16,.34,stone);
+  sill.castShadow=true;
+ }
+ // Four narrow roof pinnacles mark the outer corners without blocking the windows.
+ for(const x of [-12.35,-5.55,5.55,12.35]){
+  const base=addBox(x,7.92,-31.12,.72,.42,.72,stone);
+  const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.13,.25,1.08,8),dormerStone);
+  shaft.position.set(x,8.64,-31.12);shaft.castShadow=true;scene.add(shaft);
+  const tip=new THREE.Mesh(new THREE.ConeGeometry(.34,.78,8),finialGold);
+  tip.position.set(x,9.55,-31.12);tip.castShadow=true;scene.add(tip);
+ }
+}
 // Deep stone buttresses break up the long wing walls and give the facade castle-like depth.
 for(const x of [-11.05,-7.25,-3.75,3.75,7.25,11.05]){
  addBox(x,3.35,-32.28,.62,6.7,.62,stone);
