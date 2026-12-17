@@ -396,6 +396,21 @@ for(const x of [-9.1,-5.8,5.8,9.1]){
  addBox(x,4.15,-32.24,.1,2.3,.2,gold);
  addBox(x,5.52,-32.24,1.38,.13,.2,gold);
 }
+// Delicate Gothic tracery divides each wing window into tall jewel-like panes.
+{
+ const traceryGold=mat(0x9d7948,.55);
+ const glassJewel=mat(0x8b3540,.38);
+ for(const x of [-9.1,-5.8,5.8,9.1]){
+  addBox(x,4.15,-32.39,.075,2.12,.08,traceryGold);
+  addBox(x,4.15,-32.4,.92,.075,.08,traceryGold);
+  const lozenge=new THREE.Mesh(new THREE.OctahedronGeometry(.19,0),glassJewel);
+  lozenge.position.set(x,4.15,-32.48);lozenge.scale.set(.72,1.35,.38);scene.add(lozenge);
+  for(const side of [-1,1]){
+   const tracer=new THREE.Mesh(new THREE.BoxGeometry(.075,.92,.08),traceryGold);
+   tracer.position.set(x+side*.34,5.02,-32.4);tracer.rotation.z=side*.48;scene.add(tracer);
+  }
+ }
+}
 // Crenellated parapets and chimney stacks give both wings a fortified manor roofline.
 {
  for(const wingX of [-9,9]){
