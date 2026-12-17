@@ -370,6 +370,8 @@ const path=new THREE.Mesh(new THREE.PlaneGeometry(5,58),mat(0x343331));path.rota
 addBox(-7.25,4,-31,8.5,8,2.2,stone);addBox(7.25,4,-31,8.5,8,2.2,stone);
 addBox(-9,3.2,-25,7,6.4,11,dark);addBox(9,3.2,-25,7,6.4,11,dark);
 addBox(0,7.15,-31,6.2,1.7,2.2,stone);
+// Continuous masonry ties the central keep into both lower wings.
+addBox(0,8.02,-31,8.35,.48,3.1,stone);
 addBox(0,8.2,-31,25,1,3,roof);addBox(-9,6.8,-25,8,1,12,roof);addBox(9,6.8,-25,8,1,12,roof);
 // Give the silhouette the scale of a haunted manor, not a small house.
 addBox(0,10.45,-31,8.1,4.5,3.25,stone);
@@ -404,17 +406,56 @@ const crest=new THREE.Mesh(new THREE.OctahedronGeometry(.62,0),gold);
 crest.position.set(0,6.95,-32.32);scene.add(crest);
 // Broad worn stone approach steps leading to the entrance.
 for(let i=0;i<3;i++)addBox(0,.12+i*.12,-28.25-i*.62,5.7+i*.8,.24,1.28,stone);
-addBox(-1.85,2,-29.75,.3,4.2,.35,gold);addBox(1.85,2,-29.75,.3,4.2,.35,gold);
-addBox(0,4.15,-29.75,3.9,.22,.35,gold);
+// The entrance surround, doors and threshold share the same wall plane.
+addBox(-1.9,2.35,-32.12,.34,4.7,.52,stone);addBox(1.9,2.35,-32.12,.34,4.7,.52,stone);
+addBox(-2.05,4.78,-32.12,.64,.34,.68,gold);addBox(2.05,4.78,-32.12,.64,.34,.68,gold);
+addBox(0,5.12,-32.12,4.25,.42,.72,stone);
+addBox(0,5.34,-32.5,3.7,.12,.16,gold);
+const crest=new THREE.Mesh(new THREE.OctahedronGeometry(.62,0),gold);crest.position.set(0,6.05,-32.55);scene.add(crest);
+// Deep-set double doors: thick oak leaves, recessed panels, iron straps and studs.
 const leftDoor=new THREE.Group(),rightDoor=new THREE.Group();
-leftDoor.position.set(-1.65,0,-29.78);rightDoor.position.set(1.65,0,-29.78);scene.add(leftDoor,rightDoor);
+leftDoor.position.set(-1.65,0,-32.02);rightDoor.position.set(1.65,0,-32.02);scene.add(leftDoor,rightDoor);
+const iron=mat(0x24272a,.58),oak=mat(0x38271d,.82),oakEdge=mat(0x61452d,.78),panelDark=mat(0x211a17,.9);
+function doorPart(group,x,y,z,w,h,d,material){
+ const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+ mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh;
+}
 function makeDoorLeaf(group,side){
- const panel=addBox(0,2,0,1.62,4,.2,wood);panel.position.x=side*.81;group.add(panel);scene.remove(panel);
- const trim=addBox(0,2,.12,.12,3.65,.08,gold);trim.position.x=side*.81;group.add(trim);scene.remove(trim);
- const inset=addBox(0,2,.115,1.25,3.45,.04,dark);inset.position.x=side*.81;group.add(inset);scene.remove(inset);
- const handle=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),gold);handle.position.set(side*.18,1.8,.2);group.add(handle);
+ const cx=side*.81;
+ doorPart(group,cx,2,.0,1.62,4,.38,oak);
+ // Thick perimeter stiles and rails create a carved, framed timber door.
+ for(const x of [cx-side*.68,cx+side*.68])doorPart(group,x,2,.08,.16,3.82,.12,oakEdge);
+ for(const y of [.22,1.02,2.98,3.78])doorPart(group,cx,y,.09,1.42,.15,.13,oakEdge);
+ // Two recessed Gothic-style panels on each leaf.
+ for(const y of [1.35,2.65]){
+  doorPart(group,cx,y,.205,1.12,1.05,.045,panelDark);
+  doorPart(group,cx,y,.24,.94,.86,.035,oakEdge);
+  doorPart(group,cx,y,.265,.78,.70,.025,oak);
+  doorPart(group,cx,y,.285,.08,.66,.025,gold);
+ }
+ // Forged iron cross straps and hand-set rivets.
+ for(const y of [.48,3.52]){
+  doorPart(group,cx,y,.255,1.42,.12,.08,iron);
+  for(let j=0;j<5;j++){
+   const stud=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),gold);
+   stud.position.set(cx-.58+j*.29,y,.32);group.add(stud);
+  }
+ }
+ // Hinges sit on the outer jamb, not in the middle seam.
+ const hingeX=side*.055;
+ for(const y of [.55,2,3.45]){
+  doorPart(group,hingeX,y,.27,.12,.48,.1,iron);
+  doorPart(group,hingeX+side*.11,y,.31,.28,.1,.12,gold);
+ }
+ // Paired central handles and a visible forged ring pull.
+ const handle=new THREE.Mesh(new THREE.TorusGeometry(.105,.025,8,16),gold);
+ handle.position.set(-side*.18,1.85,.31);group.add(handle);
+ const boss=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),iron);
+ boss.position.set(-side*.18,1.85,.29);group.add(boss);
 }
 makeDoorLeaf(leftDoor,1);makeDoorLeaf(rightDoor,-1);
+// Broad worn stone steps meet the threshold directly.
+for(let i=0;i<3;i++)addBox(0,.12+i*.12,-29.45-i*.72,5.7+i*.8,.24,1.42,stone);
 let doorsOpen=false,doorAngle=0,doorTarget=0;
 const doorPrompt=document.createElement('button');doorPrompt.id='interactDoor';doorPrompt.textContent='OPEN THE MANOR';doorPrompt.style.cssText='position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 112px);transform:translateX(-50%);display:none;pointer-events:auto;border:1px solid #d7bd83;background:#111820ed;color:#f3e6c9;padding:14px 22px;font:11px Arial,sans-serif;letter-spacing:.16em;box-shadow:0 5px 24px #0009';document.getElementById('hud').appendChild(doorPrompt);
 function toggleManorDoor(){if(state!=='playing')return;doorsOpen=!doorsOpen;doorTarget=doorsOpen?1.18:0;document.getElementById('message').textContent=doorsOpen?'The manor has opened its mouth.':'The doors close behind you.';document.getElementById('message').style.opacity=1;setTimeout(()=>{if(state==='playing')document.getElementById('message').style.opacity=0},2400)}
