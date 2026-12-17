@@ -694,18 +694,44 @@ document.getElementById('pause').onclick=pauseGame;document.getElementById('resu
 const stick=document.getElementById('stick'),knob=document.getElementById('knob');
 function setStick(clientX,clientY){if(state!=='playing')return;const r=stick.getBoundingClientRect(),dx=clientX-(r.left+r.width/2),dy=clientY-(r.top+r.height/2),limit=r.width*.34,distance=Math.hypot(dx,dy),x=distance>limit?dx/distance*limit:dx,y=distance>limit?dy/distance*limit:dy,dead=Number($('deadZone').value)/100;if(distance/r.width*2<dead){moveS=0;moveF=0}else{moveS=x/limit;moveF=-y/limit}knob.style.transform='translate3d('+x+'px,'+y+'px,0)'}
 function stopStick(){stickPointer=null;moveF=0;moveS=0;knob.style.transform='translate3d(0,0,0)'}
-document.addEventListener('pointerdown',e=>{if(state!=='playing'||!e.target.closest('#stick'))return;e.preventDefault();e.stopPropagation();stickPointer=e.pointerId;try{stick.setPointerCapture(e.pointerId)}catch(_){}setStick(e.clientX,e.clientY)},true);
-document.addEventListener('pointermove',e=>{if(stickPointer!==e.pointerId)return;e.preventDefault();setStick(e.clientX,e.clientY)},true);
-document.addEventListener('pointerup',e=>{if(stickPointer===e.pointerId)stopStick()},true);
-document.addEventListener('pointercancel',e=>{if(stickPointer===e.pointerId)stopStick()},true);
+// Mobile movement: capture the gesture on the joystick itself so it remains reliable
+// when the thumb drifts beyond the circular pad.
+stick.addEventListener('pointerdown',e=>{
+ if(state!=='playing')return;
+ e.preventDefault();e.stopPropagation();stickPointer=e.pointerId;
+ try{stick.setPointerCapture(e.pointerId)}catch(_){}
+ setStick(e.clientX,e.clientY);
+});
+stick.addEventListener('pointermove',e=>{
+ if(stickPointer!==e.pointerId)return;
+ e.preventDefault();setStick(e.clientX,e.clientY);
+});
+const releaseStick=e=>{if(stickPointer===null||(e&&stickPointer!==e.pointerId))return;stopStick()};
+stick.addEventListener('pointerup',releaseStick);
+stick.addEventListener('pointercancel',releaseStick);
 stick.addEventListener('lostpointercapture',()=>{if(stickPointer!==null)stopStick()});
+window.addEventListener('pointerup',releaseStick);
+window.addEventListener('pointercancel',releaseStick);
 function bindHoldButton(id,key){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{if(state!=='playing')return;e.preventDefault();keys[key]=true;el.classList.add('active');try{el.setPointerCapture(e.pointerId)}catch(_){}});const release=()=>{keys[key]=false;el.classList.remove('active')};el.addEventListener('pointerup',release);el.addEventListener('pointercancel',release);el.addEventListener('lostpointercapture',release)}
 bindHoldButton('sprintTouch','ShiftLeft');bindHoldButton('crouchTouch','KeyC');
 function touchInteract(){if(state!=='playing')return;if(forestMode){if(!forestClueFound&&Math.hypot(player.x-100,player.z+18)<3.1)examineForestMarker()}else if(journalUnlocked&&!portraitFound&&Math.hypot(player.x-1.95,player.z+36.7)<1.75)findForgottenPortrait();else if(Math.hypot(player.x,player.z+29.7)<3.5)toggleManorDoor();else if(Math.hypot(player.x+3.1,player.z+39.3)<2.2)toggleStudyDoor();else if(Math.hypot(player.x+5.75,player.z+41.7)<2.4)toggleSecretDoor();else cryptInteract()}
 document.getElementById('interactTouch').addEventListener('click',touchInteract);
-canvas.addEventListener('pointerdown',e=>{if(state!=='playing'||e.pointerType==='mouse')return;if($('lookArea').value==='right'&&e.clientX<innerWidth*.48)return;lookPointer=e.pointerId;lastX=e.clientX;lastY=e.clientY});
-canvas.addEventListener('pointermove',e=>{if(state!=='playing'||lookPointer!==e.pointerId)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;const sens=Number(document.getElementById('sensitivity').value)/100;player.yaw-=dx*.004*sens;player.pitch=Math.max(-1.15,Math.min(1.15,player.pitch-dy*.003*sens*($('invertLook').checked?-1:1)))});
-canvas.addEventListener('pointerup',()=>lookPointer=null);canvas.addEventListener('pointercancel',()=>lookPointer=null);
+canvas.addEventListener('pointerdown',e=>{
+ if(state!=='playing'||e.pointerType==='mouse')return;
+ if($('lookArea').value==='right'&&e.clientX<innerWidth*.48)return;
+ e.preventDefault();lookPointer=e.pointerId;lastX=e.clientX;lastY=e.clientY;
+ try{canvas.setPointerCapture(e.pointerId)}catch(_){}
+});
+canvas.addEventListener('pointermove',e=>{
+ if(state!=='playing'||lookPointer!==e.pointerId)return;
+ e.preventDefault();const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;
+ const sens=Number(document.getElementById('sensitivity').value)/100;
+ player.yaw-=dx*.004*sens;
+ player.pitch=Math.max(-1.15,Math.min(1.15,player.pitch-dy*.003*sens*($('invertLook').checked?-1:1)));
+});
+const releaseLook=e=>{if(lookPointer!==null&&(!e||lookPointer===e.pointerId))lookPointer=null};
+canvas.addEventListener('pointerup',releaseLook);canvas.addEventListener('pointercancel',releaseLook);
+window.addEventListener('pointerup',releaseLook);window.addEventListener('pointercancel',releaseLook);
 addEventListener('keydown',e=>{if(state!=='playing')return;keys[e.code]=true;if(e.code==='Escape')pauseGame();if(e.code==='KeyJ'&&journalUnlocked)toggleJournal();if(e.code==='KeyE'){if(forestMode){if(!forestClueFound&&Math.hypot(player.x-100,player.z+18)<3.1)examineForestMarker()}else if(journalUnlocked&&!portraitFound&&Math.hypot(player.x-1.95,player.z+36.7)<1.75)findForgottenPortrait();else if(Math.hypot(player.x,player.z+29.7)<3.5)toggleManorDoor();else if(Math.hypot(player.x+3.1,player.z+39.3)<2.2)toggleStudyDoor();else if(Math.hypot(player.x+5.75,player.z+41.7)<2.4)toggleSecretDoor();else cryptInteract()}});addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',clearInput);
 function blocked(x,z){if(forestMode){if(x<71||x>129||z< -42||z>42)return true;for(const c of forestColliders){if(Math.hypot(x-c.x,z-c.z)<c.r)return true}return false}if(Math.abs(x)>48||z>43||z< -53)return true;if(!doorsOpen&&Math.abs(x)<1.78&&z< -28.9&&z> -30.55)return true;for(const c of colliders){if(Math.hypot(x-c.x,z-c.z)<c.r)return true}if(z< -32&&Math.abs(x)>2.85&&Math.abs(x)<3.55){const studyGap=studyOpen&&x< -2.85&&z> -40.05&&z< -38.55;if(!studyGap)return true}if(x< -3.5&&x> -8.15&&z> -42.35&&z< -36.25){if(x< -7.95||z< -42.35||z> -36.25)return true}
  if(z< -42.55&&z> -52.15&&x> -8.18&&x< -3.32){if(!secretOpen&&z< -42.4&&z> -43.2&&x> -6.95&&x< -4.55)return true;if(x< -8.25||x> -3.25)return true}
