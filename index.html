@@ -853,7 +853,7 @@ const panels=['mainPanel','chapterPanel','chapterTwoPanel','settingsPanel','cred
 function showPanel(id){for(const p of panels)document.getElementById(p).classList.toggle('active',p===id);menu.classList.remove('hidden');if(id==='settingsPanel')showSettingPage('controlsPage')}
 function showSettingPage(id){document.querySelectorAll('.setting-page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.setting-tab').forEach(b=>b.classList.toggle('active',b.dataset.page===id))}
 function clearInput(){moveF=0;moveS=0;running=false;lookPointer=null;stickPointer=null;keys={};const knob=document.getElementById('knob');if(knob)knob.style.transform='translate3d(0,0,0)'}function showTitle(){state='menu';clearInput();hud.classList.remove('active');touch.classList.remove('active');showPanel('mainPanel')}
-function startGame(){$('ghostApproach').checked=true;forestMode=false;forestGroup.visible=false;forestClueFound=false;forestPrompt.style.display='none';scene.fog.color.setHex(0x111923);scene.fog.density=.021;$('chapterFinale').classList.remove('show');state='playing';clearInput();doorsOpen=false;doorTarget=0;doorAngle=0;leftDoor.rotation.y=0;rightDoor.rotation.y=0;cryptKeyFound=false;chestOpened=false;cryptLidAngle=0;journalUnlocked=false;portraitFound=false;chestLid.rotation.x=0;portraitPrompt.style.display='none';journalButton.textContent='JOURNAL · 1';altarKey.visible=true;cryptPrompt.style.display='none';journalButton.style.display='none';journalPanel.style.display='none';doorPrompt.style.display='none';$('objective').textContent='OBJECTIVE · EXPLORE THE MANOR GROUNDS';menu.classList.add('hidden');hud.classList.add('active');touch.classList.add('active');player={x:0,y:1.7,z:13,yaw:0,pitch:0};camera.position.set(player.x,player.y,player.z);camera.rotation.set(0,0,0);document.getElementById('message').textContent='The gates are open. The manor is waiting.';document.getElementById('message').style.opacity=1;setTimeout(()=>{if(state==='playing')document.getElementById('message').style.opacity=0},3200)}
+function startGame(){$('ghostApproach').checked=true;$('explorationMode').checked=false;$('creatureActivity').value='3';if(Number($('scareFrequency').value)===0)$('scareFrequency').value='2';if(Number($('ghostSpeed').value)===0)$('ghostSpeed').value='140';forestMode=false;forestGroup.visible=false;forestClueFound=false;forestPrompt.style.display='none';scene.fog.color.setHex(0x111923);scene.fog.density=.021;$('chapterFinale').classList.remove('show');state='playing';clearInput();doorsOpen=false;doorTarget=0;doorAngle=0;leftDoor.rotation.y=0;rightDoor.rotation.y=0;cryptKeyFound=false;chestOpened=false;cryptLidAngle=0;journalUnlocked=false;portraitFound=false;chestLid.rotation.x=0;portraitPrompt.style.display='none';journalButton.textContent='JOURNAL · 1';altarKey.visible=true;cryptPrompt.style.display='none';journalButton.style.display='none';journalPanel.style.display='none';doorPrompt.style.display='none';$('objective').textContent='OBJECTIVE · EXPLORE THE MANOR GROUNDS';menu.classList.add('hidden');hud.classList.add('active');touch.classList.add('active');player={x:0,y:1.7,z:13,yaw:0,pitch:0};camera.position.set(player.x,player.y,player.z);camera.rotation.set(0,0,0);document.getElementById('message').textContent='The gates are open. The manor is waiting.';document.getElementById('message').style.opacity=1;setTimeout(()=>{if(state==='playing')document.getElementById('message').style.opacity=0},3200)}
 function startForestChapter(){
  $('chapterFinale').classList.remove('show');forestMode=true;forestClueFound=false;forestGroup.visible=true;
  scene.fog.color.setHex(0x17231c);scene.fog.density=.032;scene.background.setHex(0x070e0a);
@@ -1008,38 +1008,42 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/10
  if($('movingFog').checked&&$('weatherType').value!=='clear')scene.fog.density=Math.max(0,scene.fog.density+Math.sin(now*.00022)*dt*.00035);
  if(!$('reducedMotion').checked){
    const gs=Number($('ghostSpeed').value)/100;
+   const activity=Number($('creatureActivity').value);
+   const hunting=state==='playing'&&$('ghostApproach').checked&&!$('explorationMode').checked&&activity>0;
+   const alertRadius=Number($('creatureDistance').value)*.42;
    apparitions.forEach((spirit,i)=>{
     const g=spirit.group,phase=spirit.phase,drift=now*.00022*gs+phase;
-    g.position.x=spirit.originX+Math.sin(drift)*(.65+i*.12);
-    g.position.z=spirit.originZ+Math.cos(drift*.8)*.38;
+    const dx=player.x-g.position.x,dz=player.z-g.position.z,d=Math.hypot(dx,dz);
+    const pursuing=hunting&&g.visible&&(d<alertRadius||spirit.hunting);
+    if(pursuing){
+     spirit.hunting=true;
+     if(d>1.25){
+      const huntSpeed=activity===1?1.25:activity===2?2.25:3.35;
+      const step=Math.min(d-1.25,dt*huntSpeed*(.85+gs*.35));
+      g.position.x+=dx/(d||1)*step;g.position.z+=dz/(d||1)*step;
+     }
+     g.rotation.y=Math.atan2(dx,dz);
+    }else{
+     spirit.hunting=false;
+     g.position.x=spirit.originX+Math.sin(drift)*(.65+i*.12);
+     g.position.z=spirit.originZ+Math.cos(drift*.8)*.38;
+     g.rotation.y=Math.sin(drift)*.42;
+    }
     g.position.y=.12+Math.sin(now*.0012*gs+phase)*.16;
-    g.rotation.y=Math.sin(drift)*.42;
     if(spirit.arms)for(const arm of spirit.arms){
-      arm.upper.rotation.z=Math.sin(now*.0015+phase+arm.side)*.12;
-      arm.lower.rotation.x=Math.sin(now*.0019+phase)*.12;
+     arm.upper.rotation.z=Math.sin(now*.0015+phase+arm.side)*.12;
+     arm.lower.rotation.x=Math.sin(now*.0019+phase)*.12;
+    }
+    const closeDistance=Math.hypot(player.x-g.position.x,player.z-g.position.z);
+    if(pursuing&&closeDistance<=1.7&&ghostScareCooldown<=0&&Number($('scareFrequency').value)>0){
+     ghostScareCooldown=Number($('scareFrequency').value)===1?18:10;
+     const scare=$('ghostScare');scare.classList.remove('show');void scare.offsetWidth;scare.classList.add('show');
+     document.body.classList.add('ghost-shake');
+     $('message').textContent=['The lost girl reaches for you.','A cold hand closes around your shoulder.','She was never behind you.'][i%3];$('message').style.opacity=1;
+     setTimeout(()=>{scare.classList.remove('show');document.body.classList.remove('ghost-shake');if(state==='playing')$('message').style.opacity=0},850);
+     const retreat=2.8;g.position.x-=dx/(d||1)*retreat;g.position.z-=dz/(d||1)*retreat;
     }
    });
-   if(state==='playing'&&$('ghostApproach').checked&&!$('explorationMode').checked&&Number($('creatureActivity').value)>0){
-    const activity=Number($('creatureActivity').value),alertRadius=Number($('creatureDistance').value)*.42;
-    apparitions.forEach((spirit,i)=>{
-     if(!spirit.group.visible)return;
-     const g=spirit.group,dx=player.x-g.position.x,dz=player.z-g.position.z,d=Math.hypot(dx,dz);
-     if(d<alertRadius&&d>1.28){
-      const huntSpeed=activity===1?.62:activity===2?1.15:1.85;
-      const step=Math.min(d-1.28,dt*huntSpeed*(.8+gs*.45));
-      g.position.x+=dx/d*step;g.position.z+=dz/d*step;
-      g.rotation.y=Math.atan2(dx,dz);
-     }
-     if(d<=1.7&&ghostScareCooldown<=0&&Number($('scareFrequency').value)>0){
-      ghostScareCooldown=Number($('scareFrequency').value)===1?18:10;
-      const scare=$('ghostScare');scare.classList.remove('show');void scare.offsetWidth;scare.classList.add('show');
-      document.body.classList.add('ghost-shake');
-      $('message').textContent=['The lost girl reaches for you.','A cold hand closes around your shoulder.','She was never behind you.'][i%3];$('message').style.opacity=1;
-      setTimeout(()=>{scare.classList.remove('show');document.body.classList.remove('ghost-shake');if(state==='playing')$('message').style.opacity=0},850);
-      const retreat=2.8;g.position.x-=dx/(d||1)*retreat;g.position.z-=dz/(d||1)*retreat;
-     }
-    });
-   }
   }
  if($('worldEvents').checked&&$('randomAppearances').checked&&Number($('creatureActivity').value)>0){const pulse=.92+Math.sin(now*.0017)*.08;apparitions.forEach(spirit=>{spirit.veilMat.opacity=.78*pulse;spirit.headMat.opacity=.94*pulse;});}
  $('heartbeatOverlay').style.opacity=$('heartbeatEffect').checked&&state==='playing'?String(.08+Math.max(0,Math.sin(now*.006))*.14):'0';
