@@ -307,6 +307,10 @@ window.THREE=THREE;
 (()=> {
 'use strict';
 window.__nightmareEngineReady=false;
+window.__nightmareStartupError='';
+function showStartupFailure(message){window.__nightmareStartupError=String(message||'Unknown startup error').slice(0,240);const notice=document.getElementById('startupNotice');if(notice)notice.textContent='THE 3D WORLD COULD NOT START: '+window.__nightmareStartupError;}
+window.addEventListener('error',e=>showStartupFailure(e.message||'A script or graphics error occurred'));
+window.addEventListener('unhandledrejection',e=>showStartupFailure(e.reason?.message||e.reason||'A startup task failed'));
 const $=id=>document.getElementById(id);
 const panels=['mainPanel','chapterPanel','chapterTwoPanel','settingsPanel','creditsPanel','pausePanel'];
 function showPanel(id){panels.forEach(x=>$(x)?.classList.toggle('active',x===id));$('menu')?.classList.remove('hidden')}
@@ -323,7 +327,7 @@ document.addEventListener('click',e=>{
   Object.entries(defaults).forEach(([id,v])=>{const el=$(id);if(!el)return;if(el.type==='checkbox')el.checked=v;else el.value=v;el.dispatchEvent(new Event(el.type==='checkbox'?'change':'input',{bubbles:true}))});
   return;
  }
- if(['enter','chapterOne','resume','pause','title'].includes(id)){e.preventDefault();e.stopImmediatePropagation();const n=$('startupNotice');if(n)n.textContent='THE 3D WORLD COULD NOT START. MENU SETTINGS ARE AVAILABLE; PLEASE RELOAD TO RETRY THE GAME.';return}
+ if(['enter','chapterOne','resume','pause','title'].includes(id)){e.preventDefault();e.stopImmediatePropagation();const n=$('startupNotice');if(n)n.textContent='THE 3D WORLD IS NOT READY YET.'+(window.__nightmareStartupError?' '+window.__nightmareStartupError:' Check the browser connection and reload.');return}
 },true);
 document.addEventListener('input',e=>{
  const el=e.target;if(!el.matches('input[type=range]'))return;
