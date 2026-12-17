@@ -479,7 +479,7 @@ function cryptInteract(){
  $('message').style.opacity=1;
  if(cryptPrompt)cryptPrompt.textContent=chestNear?'EXAMINE THE CHEST':'SEARCH THE ALTAR';
 }
-function completeChapterOne(){if(state!=='playing'||!portraitFound||!chestOpened)return;state='menu';clearInput();hud.classList.remove('active');touch.classList.remove('active');menu.classList.add('hidden');$('chapterFinale').classList.add('show');}
+function completeChapterOne(){if(state!=='playing'||!portraitFound||!chestOpened||!hiddenRelicFound)return;state='menu';clearInput();hud.classList.remove('active');touch.classList.remove('active');menu.classList.add('hidden');$('chapterFinale').classList.add('show');}
 $('finaleReturn').addEventListener('click',()=>{$('chapterFinale').classList.remove('show');showTitle();});
 cryptPrompt.addEventListener('click',cryptInteract);
 // A found page becomes the player's first journal entry.
@@ -964,6 +964,7 @@ canvas.addEventListener('pointerup',()=>lookPointer=null);canvas.addEventListene
 addEventListener('keydown',e=>{if(state!=='playing')return;keys[e.code]=true;if(e.code==='Escape')pauseGame();if(e.code==='KeyJ'&&journalUnlocked)toggleJournal();if(e.code==='KeyE'){if(forestMode){if(!forestClueFound&&Math.hypot(player.x-100,player.z+18)<3.1)examineForestMarker()}else if(hiddenArchiveOpen&&!hiddenRelicFound&&Math.hypot(player.x+5.75,player.z+59.55)<2.3)findArchiveRelic();else if(chestOpened&&portraitFound&&Math.hypot(player.x+5.75,player.z+52.05)<2.35)toggleHiddenArchive();else if(journalUnlocked&&!portraitFound&&Math.hypot(player.x-1.95,player.z+36.7)<1.75)findForgottenPortrait();else if(Math.hypot(player.x,player.z+29.7)<3.5)toggleManorDoor();else if(Math.hypot(player.x+3.1,player.z+39.3)<2.2)toggleStudyDoor();else if(Math.hypot(player.x+5.75,player.z+41.7)<2.4)toggleSecretDoor();else cryptInteract()}});addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',clearInput);
 function blocked(x,z){if(forestMode){if(x<71||x>129||z< -42||z>42)return true;for(const c of forestColliders){if(Math.hypot(x-c.x,z-c.z)<c.r)return true}return false}if(Math.abs(x)>48||z>43||z< -65)return true;if(!doorsOpen&&Math.abs(x)<1.78&&z< -28.9&&z> -30.55)return true;for(const c of colliders){if(Math.hypot(x-c.x,z-c.z)<c.r)return true}if(z< -32&&Math.abs(x)>2.85&&Math.abs(x)<3.55){const studyGap=studyOpen&&x< -2.85&&z> -40.05&&z< -38.55;if(!studyGap)return true}if(x< -3.5&&x> -8.15&&z> -42.35&&z< -36.25){if(x< -7.95||z< -42.35||z> -36.25)return true}
  if(z< -42.55&&z> -52.15&&x> -8.18&&x< -3.32){if(!secretOpen&&z< -42.4&&z> -43.2&&x> -6.95&&x< -4.55)return true;if(x< -8.25||x> -3.25)return true}
+ if(z< -52.15&&z> -53.25&&(x< -6.9||x> -4.6))return true;
  if(z< -52.15&&z> -64.35&&x> -8.25&&x< -3.25&&!hiddenArchiveOpen)return true;
  if(z< -52.15&&z> -64.35&&(x< -9.4||x> -2.1))return true;
  if(z<=-64.35)return true;
@@ -987,6 +988,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/10
   const bob=$('cameraBob').checked&&len>0?Math.sin(now*.012)*(Number($('bobStrength').value)/100)*.055:0;
   camera.position.set(player.x,player.y-(crouching?.55:0)+bob,player.z);camera.rotation.set(player.pitch,player.yaw,0,'YXZ');
   if(forestMode){
+   archivePrompt.style.display='none';archiveRelicPrompt.style.display='none';
    const nearMarker=Math.hypot(player.x-100,player.z+18)<3.1;
    forestPrompt.style.display=nearMarker&&!forestClueFound&&$('interactionHints').checked?'block':'none';
    if(forestClueFound)$('objective').textContent='OBJECTIVE · FOLLOW THE WHISPER INTO THE FOREST';
@@ -1013,7 +1015,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/10
   const nearAltar=Math.hypot(player.x+5.75,player.z+48.65)<1.85;
   const nearChest=Math.hypot(player.x+5.75,player.z+50.85)<1.9;
   cryptPrompt.style.display=(nearAltar||nearChest)&&$('interactionHints').checked?'block':'none';
-  if(nearAltar)cryptPrompt.textContent=portraitFound&&chestOpened?'TOUCH THE SEAL · COMPLETE CHAPTER ONE':cryptKeyFound?'THE ALTAR IS EMPTY':'SEARCH THE ALTAR';
+  if(nearAltar)cryptPrompt.textContent=hiddenRelicFound?'TOUCH THE SEAL · COMPLETE CHAPTER ONE':portraitFound&&chestOpened?'THE SEAL IS INCOMPLETE':cryptKeyFound?'THE ALTAR IS EMPTY':'SEARCH THE ALTAR';
   if(nearChest)cryptPrompt.textContent=chestOpened?'EXAMINE THE CHEST':cryptKeyFound?'UNLOCK THE CHEST':'THE CHEST IS LOCKED';
   cryptLidAngle+=( (chestOpened? -1.18:0)-cryptLidAngle)*Math.min(1,dt*2.2);
   chestLid.rotation.x=cryptLidAngle;
