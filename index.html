@@ -721,6 +721,19 @@ function blocked(x,z){if(forestMode){if(x<71||x>129||z< -42||z>42)return true;fo
  return false}
 function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;
  if(state==='playing'){
+  // Shared player movement runs in BOTH chapters.
+  let f=Number(moveF)||0,s=Number(moveS)||0;
+  if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||keys.ArrowDown)f-=1;
+  if(keys.KeyD||keys.ArrowRight)s+=1;if(keys.KeyA||keys.ArrowLeft)s-=1;
+  const len=Math.hypot(f,s);if(len>1){f/=len;s/=len}
+  const sprinting=!!keys.ShiftLeft&&$('sprintEnabled').checked,crouching=!!keys.KeyC&&$('crouchEnabled').checked;
+  const baseSpeed=Number($('speed').value)||4.5;
+  const speed=baseSpeed*(crouching?Number($('crouchSpeed').value)/100:1)*(sprinting?Number($('sprintBoost').value):1)*dt;
+  const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw),rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw);
+  const nx=player.x+(fx*f+rx*s)*speed,nz=player.z+(fz*f+rz*s)*speed;
+  if(len>0){if(!blocked(nx,player.z))player.x=nx;if(!blocked(player.x,nz))player.z=nz}
+  const bob=$('cameraBob').checked&&len>0?Math.sin(now*.012)*(Number($('bobStrength').value)/100)*.055:0;
+  camera.position.set(player.x,player.y-(crouching?.55:0)+bob,player.z);camera.rotation.set(player.pitch,player.yaw,0,'YXZ');
   if(forestMode){
    const nearMarker=Math.hypot(player.x-100,player.z+18)<3.1;
    forestPrompt.style.display=nearMarker&&!forestClueFound&&$('interactionHints').checked?'block':'none';
@@ -751,10 +764,6 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/10
   secretDoor.rotation.y=-secretAngle;
   const doorStep=Math.min(1,dt*1.8);doorAngle+=(doorTarget-doorAngle)*doorStep;
   leftDoor.rotation.y=-doorAngle;rightDoor.rotation.y=doorAngle;
-  let f=moveF,s=moveS;if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||keys.ArrowDown)f-=1;if(keys.KeyD||keys.ArrowRight)s+=1;if(keys.KeyA||keys.ArrowLeft)s-=1;const len=Math.hypot(f,s);if(len>1){f/=len;s/=len}
-  const sprinting=!!keys.ShiftLeft&&$('sprintEnabled').checked,crouching=!!keys.KeyC&&$('crouchEnabled').checked;const speed=Number(document.getElementById('speed').value)*(crouching?Number($('crouchSpeed').value)/100:1)*(sprinting?Number($('sprintBoost').value):1)*dt,fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw),rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw),nx=player.x+(fx*f+rx*s)*speed,nz=player.z+(fz*f+rz*s)*speed;
-  if(!blocked(nx,player.z))player.x=nx;if(!blocked(player.x,nz))player.z=nz;
-  const bob=$('cameraBob').checked&&len>0?Math.sin(now*.012)*(Number($('bobStrength').value)/100)*.055:0;camera.position.set(player.x,player.y-(crouching?.55:0)+bob,player.z);camera.rotation.set(player.pitch,player.yaw,0,'YXZ');
   if(!cryptKeyFound&&!chestOpened){
    if(player.z> -32)$('objective').textContent='OBJECTIVE · ENTER THE MANOR';
    else if(player.z> -42.5)$('objective').textContent='OBJECTIVE · EXPLORE THE ENTRANCE HALL';
