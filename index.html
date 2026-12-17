@@ -3,176 +3,810 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#08090d">
-<title>EXCAPE — The Nightmare Forge</title>
+<meta name="theme-color" content="#080b10">
+<title>Excape from the Nightmare Forge</title>
 <style>
-:root{--gold:#d5b77b;--pale:#f3e9d5;--muted:#a8a6a0;--red:#9e4149;--glass:rgba(8,10,15,.72)}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#05070a;color:var(--pale);font-family:Georgia,serif}button{font:inherit;color:inherit;cursor:pointer}#world{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#shade{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 52% 46%,transparent 20%,rgba(0,0,0,.24) 65%,rgba(0,0,0,.78) 100%)}
-#mist{position:fixed;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,rgba(2,4,7,.38),transparent 55%,rgba(2,4,7,.18))}
-#menu{position:fixed;inset:0;z-index:10;display:flex;align-items:center;padding:clamp(18px,5vw,70px);pointer-events:none;transition:opacity .45s}
-#menu.hidden{opacity:0;visibility:hidden}
-.panel{pointer-events:auto;width:min(470px,100%);max-height:calc(100dvh - 34px);overflow:auto;padding:clamp(22px,4vw,38px);border:1px solid rgba(213,183,123,.48);border-left:3px solid var(--gold);background:linear-gradient(135deg,rgba(7,10,15,.88),rgba(7,10,15,.55));backdrop-filter:blur(12px);box-shadow:0 25px 90px #0008;position:relative}
-.panel:after{content:"";position:absolute;right:14px;top:14px;width:35px;height:35px;border-top:1px solid #d5b77b77;border-right:1px solid #d5b77b77}
-.studio,.eyebrow{font:9px Arial,sans-serif;letter-spacing:.34em;color:var(--gold);text-transform:uppercase}
-.studio{margin-bottom:28px}.eyebrow{color:#d8c9aa;letter-spacing:.27em}
-h1{font-size:clamp(40px,7vw,64px);font-weight:400;line-height:.88;letter-spacing:.035em;margin:16px 0 17px;text-shadow:0 5px 35px #000}
-h1 span{display:block;color:var(--gold);font-style:italic;font-size:.78em;margin:8px 0}
-.tagline{font-style:italic;color:#c5c1b7;font-size:15px;line-height:1.5;margin:0 0 24px}
-.chapter{font:9px Arial,sans-serif;letter-spacing:.22em;color:var(--gold);margin:0 0 14px}
-.actions{display:grid;gap:9px}
-.action{width:100%;min-height:49px;padding:0 15px;border:1px solid #b99b6a88;background:#15182099;display:flex;justify-content:space-between;align-items:center;text-align:left;font:10px Arial,sans-serif;letter-spacing:.16em;transition:.2s}
-.action:hover,.action:focus-visible{background:#b99b6a30;border-color:var(--gold);outline:none}
-.action.primary{background:linear-gradient(100deg,#c5a36c,#e3cca0);color:#17130d;border-color:#f2dcb1;font-weight:bold}
-.action small{font-size:9px;opacity:.7}
-.footnote{font:8px Arial,sans-serif;letter-spacing:.18em;color:#9c9b97;margin:20px 0 0}
-.sub{display:none}.sub.active{display:block}.sub h2{font-size:24px;font-weight:400;letter-spacing:.14em;margin:4px 0 18px}
-.copy{font:13px/1.65 Georgia,serif;color:#c3c0b7;margin:0 0 18px}
-.setting{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #ffffff18;font:11px Arial,sans-serif;color:#ddd}
-.setting input{accent-color:var(--gold)}.setting select{max-width:140px;background:#111720;color:#eee;border:1px solid #75664e;padding:7px}
-#notice{position:fixed;z-index:25;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translateX(-50%);font:10px Arial,sans-serif;letter-spacing:.12em;color:#f0d9aa;text-align:center;text-shadow:0 2px 8px #000;pointer-events:none;width:90%}
-#hud{position:fixed;inset:0;z-index:5;display:none;pointer-events:none;font:10px Arial,sans-serif;letter-spacing:.15em}
-#hud.active{display:block}#objective{position:absolute;top:calc(env(safe-area-inset-top) + 18px);left:50%;transform:translateX(-50%);padding:9px 13px;background:#05080dbb;border:1px solid #c5a36c55;white-space:nowrap;color:#e9ddc5}
-#pause{position:absolute;right:calc(env(safe-area-inset-right) + 14px);top:calc(env(safe-area-inset-top) + 12px);pointer-events:auto;padding:11px 14px;background:#080b10bb;border:1px solid #c5a36c88;font:9px Arial,sans-serif;letter-spacing:.15em}
-#prompt{position:absolute;left:50%;bottom:27%;transform:translateX(-50%);color:#e5d1a8;text-shadow:0 2px 9px #000;text-align:center;display:none}
-#touch{position:fixed;inset:0;z-index:8;display:none;pointer-events:none;touch-action:none;user-select:none}
+:root{--ink:#080b10;--panel:rgba(9,13,19,.9);--gold:#c7a66a;--ice:#b8d7df;--muted:#8b969d}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#05080d;color:#f1eee7;font-family:Georgia,'Times New Roman',serif}button{font:inherit;color:inherit;cursor:pointer}#world{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.32) 100%);z-index:2}
+#menu{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:22px;background:linear-gradient(90deg,rgba(3,6,10,.84),rgba(3,6,10,.28) 60%,rgba(3,6,10,.48)),linear-gradient(0deg,rgba(3,6,10,.7),transparent 55%);transition:opacity .45s}
+#menu.hidden{display:none}
+.panel{width:min(560px,100%);max-height:94dvh;overflow-y:auto;overscroll-behavior:contain;padding:clamp(22px,5vw,48px);border:1px solid rgba(199,166,106,.55);background:linear-gradient(145deg,rgba(11,16,22,.93),rgba(7,10,15,.82));box-shadow:0 25px 100px #000b;position:relative}
+.panel:before,.panel:after{content:"";position:absolute;width:26px;height:26px;border-color:var(--gold);opacity:.8}.panel:before{top:8px;left:8px;border-top:1px solid;border-left:1px solid}.panel:after{right:8px;bottom:8px;border-right:1px solid;border-bottom:1px solid}
+.eyebrow{font:11px/1.5 Arial,sans-serif;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);text-align:center}
+.kicker{text-align:center;color:#b5c6c9;font:10px Arial,sans-serif;letter-spacing:.38em;margin:18px 0 8px}
+h1{font-size:clamp(36px,8vw,66px);line-height:.91;text-align:center;letter-spacing:.035em;font-weight:500;margin:12px 0 18px;text-shadow:0 4px 24px #000}
+h1 span{display:block;color:#c6a66b;font-style:italic;font-size:.9em}
+.tagline{text-align:center;font-style:italic;color:#cbd0cf;font-size:clamp(14px,2.5vw,18px);margin:0 0 30px}
+.chapter{text-align:center;color:var(--gold);font:10px Arial,sans-serif;letter-spacing:.22em;margin:0 0 18px}
+.actions{display:grid;gap:10px}
+.action{width:100%;min-height:52px;border:1px solid rgba(199,166,106,.58);background:linear-gradient(90deg,rgba(199,166,106,.17),rgba(199,166,106,.04));display:flex;align-items:center;justify-content:space-between;padding:0 18px;text-align:left;letter-spacing:.12em;font:12px Arial,sans-serif;transition:.2s}
+.action:hover,.action:focus-visible{background:rgba(199,166,106,.25);border-color:#e2c68d;outline:none;transform:translateY(-1px)}
+.action.primary{background:linear-gradient(90deg,#b38d50,#dfc58f);color:#111;border-color:#e2c68d;font-weight:bold}
+.action small{font-size:10px;opacity:.7}
+.warning{text-align:center;color:#a5a8a6;font:9px Arial,sans-serif;letter-spacing:.18em;margin:24px 0 0}
+.subpanel{display:none}.subpanel.active{display:block}
+#creditsPanel{text-align:center;padding:1px 0 0}
+.credits-mark{width:48px;height:48px;margin:0 auto 9px;border:1px solid #c7a66a88;transform:rotate(45deg);display:grid;place-items:center;box-shadow:0 0 28px #c7a66a22}
+.credits-mark span{transform:rotate(-45deg);font-size:25px;color:#e1c58d;text-shadow:0 0 16px #d9b775}
+.credits-overline{font:9px Arial,sans-serif;letter-spacing:.28em;color:#c7a66a;margin:15px 0 8px}
+#creditsPanel .credits-title{font:400 clamp(22px,4vw,29px) Georgia,serif;letter-spacing:.2em;margin:0 0 8px;color:#eee5d2}
+.credits-intro{font:italic 14px Georgia,serif;color:#aeb7b7;margin:0 0 14px}.creator-credit{max-width:420px;margin:0 auto 16px;padding:13px 12px 12px;border-top:1px solid #c7a66a66;border-bottom:1px solid #c7a66a66;background:linear-gradient(90deg,transparent,#c7a66a0d,transparent)}.kaevoryn-sigil{width:72px;height:72px;margin:0 auto 7px;filter:drop-shadow(0 0 5px #a9343a88);animation:sigilPulse 2.8s ease-in-out infinite;position:relative}.kaevoryn-sigil:before{content:"";position:absolute;inset:9px;border-radius:50%;background:radial-gradient(circle,#b9474728 0%,transparent 70%);animation:sigilAura 2.2s ease-in-out infinite}.kaevoryn-sigil svg{width:100%;height:100%;overflow:visible;fill:none;stroke:#c77d78;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;position:relative}.kaevoryn-sigil .sigil-ring{transform-origin:50px 50px;animation:sigilRotate 12s linear infinite;filter:drop-shadow(0 0 5px #d15a5a)}.kaevoryn-sigil .sigil-letter{filter:drop-shadow(0 0 3px #f0d9b4) drop-shadow(0 0 9px #b43b43);animation:letterGlow 2.2s ease-in-out infinite}.kaevoryn-sigil .sigil-accent{filter:drop-shadow(0 0 5px #e45c62);animation:letterGlow 2.2s ease-in-out infinite reverse}.kaevoryn-wordmark{display:block;font:600 clamp(19px,4vw,25px) Georgia,serif;letter-spacing:.3em;padding-left:.3em;color:#eee2d1;text-shadow:0 0 16px #9f303044}.kaevoryn-submark{display:block;margin:4px 0 12px;font:7px Arial,sans-serif;letter-spacing:.24em;color:#b88780}.creator-role{margin-top:4px}@keyframes sigilPulse{0%,100%{transform:rotate(-4deg) scale(.98);opacity:.82}50%{transform:rotate(4deg) scale(1.04);opacity:1}}@keyframes sigilRotate{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}@keyframes letterGlow{0%,100%{opacity:.72;filter:drop-shadow(0 0 2px #e8d7c2)}50%{opacity:1;filter:drop-shadow(0 0 7px #fff0d8) drop-shadow(0 0 16px #d33b48)}}@keyframes sigilAura{0%,100%{transform:scale(.82);opacity:.35}50%{transform:scale(1.3);opacity:1}}.creator-role{display:block;font:8px/1.6 Arial,sans-serif;letter-spacing:.19em;color:#c7a66a}.creator-name{display:block;margin-top:6px;font:600 clamp(17px,3.5vw,22px) Georgia,serif;letter-spacing:.22em;color:#f0e4cd;text-shadow:0 0 18px #c7a66a44}
+.credits-rule{display:flex;align-items:center;gap:12px;color:#c7a66a;font-size:12px;margin:0 auto 14px;max-width:250px}
+.credits-rule:before,.credits-rule:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#a88d5d)}
+.credits-rule:after{transform:scaleX(-1)}
+.credits-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.credit-entry{min-height:82px;padding:12px 8px 10px;border:1px solid #c7a66a38;background:linear-gradient(145deg,#c7a66a12,#10182055);display:flex;flex-direction:column;justify-content:center;gap:5px}
+.credit-role{font:8px Arial,sans-serif;letter-spacing:.2em;color:#c7a66a}
+.credit-name{font:600 12px Georgia,serif;letter-spacing:.08em;color:#eee4d0}
+.credit-note{font:10px/1.35 Arial,sans-serif;color:#aeb7b7}
+.credits-signature{font:italic 13px/1.45 Georgia,serif;color:#d5bd91;margin:15px auto 8px;max-width:370px}
+.credits-copyright{font:8px Arial,sans-serif;letter-spacing:.16em;color:#7f898b;margin:0 0 13px}
+.credits-actions{margin-top:0}
+.credits-actions .action{min-height:44px;justify-content:center;gap:12px;font-size:10px}
+.forest-heading{font:400 clamp(26px,5vw,36px)/1.12 Georgia,serif;letter-spacing:.1em;color:#e7e2d4;margin:12px 0 16px;text-align:center}.forest-intro{font:italic 14px/1.6 Georgia,serif;color:#b9c5bd;text-align:center;margin:0 auto 18px;max-width:440px}.forest-clues{display:grid;gap:9px;margin:14px 0}.forest-clues>div{padding:11px 13px;border:1px solid #8eaa8a44;background:linear-gradient(110deg,#536e4b22,#10182066);text-align:left}.forest-clues span{display:block;font:8px Arial,sans-serif;letter-spacing:.2em;color:#a6bd8b;margin-bottom:5px}.forest-clues strong{display:block;font:15px Georgia,serif;color:#e0e2d5}.forest-clues p{font:11px/1.45 Arial,sans-serif;color:#aeb7b0;margin:5px 0 0}.forest-status{text-align:center;color:#a6bd8b;font:9px Arial,sans-serif;letter-spacing:.18em;margin:16px 0}#chapterFinale{position:fixed;inset:0;z-index:30;display:none;place-items:center;padding:24px;background:radial-gradient(ellipse at center,#17242a 0%,#080b10 58%,#020304 100%);text-align:center;overflow:auto}#chapterFinale.show{display:grid;animation:finaleFade 1.8s ease both}.finale-card{width:min(620px,100%);padding:clamp(28px,7vw,64px) 20px;border-top:1px solid #c7a66a88;border-bottom:1px solid #c7a66a88;animation:finaleRise 2s ease both}.finale-mark{font-size:34px;color:#d9bd83;text-shadow:0 0 28px #c7a66a88;margin-bottom:22px}.finale-kicker{font:10px Arial,sans-serif;letter-spacing:.36em;color:#c7a66a}.finale-title{font:400 clamp(32px,8vw,58px)/1 Georgia,serif;letter-spacing:.08em;color:#eee4d0;margin:20px 0}.finale-title span{display:block;font-style:italic;color:#c7a66a;font-size:.72em;margin-top:12px}.finale-copy{font:italic clamp(15px,3vw,19px)/1.7 Georgia,serif;color:#c2cbca;max-width:470px;margin:0 auto 26px}.finale-reveal{font:10px/1.8 Arial,sans-serif;letter-spacing:.2em;color:#d8bd86;margin:26px auto}.finale-signature{font:italic 15px Georgia,serif;color:#d5bd91;margin:24px 0}.finale-return{min-height:50px;padding:0 24px;border:1px solid #c7a66a;background:linear-gradient(90deg,#9f7c48,#d8bd86);color:#101316;font:11px Arial,sans-serif;letter-spacing:.16em}@keyframes finaleFade{from{opacity:0}to{opacity:1}}@keyframes finaleRise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@media(max-height:700px){.credits-mark{width:36px;height:36px;margin-bottom:5px}.credits-mark span{font-size:20px}.credits-overline{margin:9px 0 5px}.credits-intro{margin-bottom:9px}.credits-rule{margin-bottom:9px}.creator-credit{margin-bottom:10px;padding:9px 8px}.creator-role{font-size:7px}.kaevoryn-sigil{width:54px;height:54px;margin-bottom:3px}.kaevoryn-submark{margin:3px 0 8px}.credit-entry{min-height:69px;padding:7px 6px}.credits-signature{margin:9px auto 5px}.credits-copyright{margin-bottom:8px}.credits-actions .action{min-height:38px}}
+
+.subpanel h2{text-align:center;font-weight:400;letter-spacing:.16em;font-size:22px;margin:4px 0 22px}
+.setting{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:13px 0;border-bottom:1px solid #ffffff16;font:12px Arial,sans-serif;color:#d7d9d6}
+.setting input{accent-color:#c7a66a}.setting input[type=range]{width:clamp(88px,25vw,145px)}.setting input[type=checkbox]{width:18px;height:18px}.setting select{background:#151b20;color:#eee;border:1px solid #69747a;padding:7px;max-width:120px}.setting output{min-width:38px;text-align:right;color:var(--gold);font-size:10px}.setting-heading{padding:9px 0 2px;color:var(--gold);font:9px Arial,sans-serif;letter-spacing:.22em}.settings-actions{grid-template-columns:1fr 1fr;margin-top:13px}.settings-actions .action{min-height:42px;padding:0 10px;font-size:10px}.subpanel#settingsPanel h2{margin-bottom:8px}#settingsPanel .setting{padding:8px 0;font-size:11px}.setting-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 0 8px}.setting-tab{min-height:32px;padding:5px 3px;background:#111820;border:1px solid #56616a;color:#bfc8ca;font:9px Arial,sans-serif;letter-spacing:.08em}.setting-tab.active{border-color:var(--gold);background:#9c794733;color:#f1d9a8}.setting-page{display:none}.setting-page.active{display:block}.setting-page .setting{padding:7px 0}.setting-page .setting-heading{padding-top:5px}.setting-page .action{min-height:38px;margin-top:7px;padding:0 10px;font-size:10px}#heartbeatOverlay{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 38%,rgba(110,12,18,.22) 100%)}
+#menu.letterbox:after{content:"";position:fixed;inset:0;pointer-events:none;border-top:7vh solid #000;border-bottom:7vh solid #000;z-index:12}.setting-note{font:10px/1.5 Arial,sans-serif;color:#aab5b8;margin:8px 0 2px}.setting select{max-width:130px}#menu.large-text .action,#menu.large-text .setting{font-size:14px}#menu.high-contrast .action{border-width:2px;color:#fff}#menu.high-contrast .setting{color:#fff}@media(max-height:760px){#settingsPanel .setting{padding:5px 0}.setting-tabs{margin-bottom:5px}.setting-tab{min-height:28px}.settings-actions{margin-top:7px}}
+#hud{position:fixed;inset:0;z-index:5;pointer-events:none;display:none;font:11px Arial,sans-serif;letter-spacing:.13em}
+#hud.active{display:block}
+#objective{position:absolute;top:calc(env(safe-area-inset-top) + 18px);left:50%;transform:translateX(-50%);color:#e7dfcd;text-shadow:0 2px 8px #000;text-align:center;white-space:nowrap}
+#crosshair{position:absolute;left:50%;top:50%;width:5px;height:5px;border:1px solid #e6e1d3;border-radius:50%;transform:translate(-50%,-50%);opacity:.75}
+#pause{position:absolute;right:calc(env(safe-area-inset-right) + 16px);top:calc(env(safe-area-inset-top) + 14px);pointer-events:auto;border:1px solid #c7a66a88;background:#090d12bb;padding:10px 13px;font:10px Arial,sans-serif;letter-spacing:.16em}
+#touch{position:fixed;inset:0;z-index:8;display:none;pointer-events:none;touch-action:none;user-select:none;-webkit-user-select:none}
 #touch.active{display:block}
-#stick{position:absolute;left:18px;bottom:calc(env(safe-area-inset-bottom) + 20px);width:142px;height:142px;border:1px solid #d6bc8b99;border-radius:50%;background:radial-gradient(circle,#30313a99,#080b10aa 70%);box-shadow:inset 0 0 24px #d5b77b22,0 5px 25px #0008;pointer-events:auto;touch-action:none}
-#stick:after{content:"MOVE";position:absolute;inset:0;display:grid;place-items:center;font:9px Arial,sans-serif;letter-spacing:.2em;color:#e6d4b077;pointer-events:none}
-#knob{position:absolute;width:56px;height:56px;left:42px;top:42px;border-radius:50%;border:1px solid #f0d8a5;background:radial-gradient(circle at 35% 30%,#f0d8a588,#947344aa);box-shadow:0 0 18px #d5b77b66;pointer-events:none}
-#lookZone{position:absolute;right:0;top:0;width:58%;height:100%;pointer-events:auto;touch-action:none}
-#lookHint{position:absolute;right:22px;bottom:calc(env(safe-area-inset-bottom) + 24px);font:9px Arial,sans-serif;letter-spacing:.16em;color:#e8e0d0aa;pointer-events:none}
-.touchBtn{position:absolute;right:18px;bottom:calc(env(safe-area-inset-bottom) + 75px);min-width:84px;min-height:43px;border:1px solid #d5b77b99;border-radius:24px;background:#090d13dd;color:#f0dfbd;font:9px Arial,sans-serif;letter-spacing:.13em;pointer-events:auto;touch-action:none}
-#interact{bottom:calc(env(safe-area-inset-bottom) + 128px);background:#b9955c;color:#17130d;font-weight:bold}
-#touch:before{content:"";position:absolute;left:50%;top:0;height:100%;border-left:1px solid #ffffff08;pointer-events:none}
-@media(max-width:700px){#menu{align-items:flex-start;padding:14px}#menu .panel{width:min(420px,100%);max-height:calc(100dvh - 28px);padding:22px 20px}h1{font-size:clamp(39px,11vw,54px)}.studio{margin-bottom:18px}.tagline{margin-bottom:17px}.action{min-height:46px}.footnote{margin-top:14px}}
-@media(max-height:650px){#menu{padding:8px 12px}#menu .panel{max-height:calc(100dvh - 16px);padding:15px 18px}h1{font-size:38px;margin:9px 0}.studio{margin-bottom:10px}.tagline{margin-bottom:12px}.action{min-height:40px}.footnote{margin-top:10px}}
+#stick{position:absolute;z-index:9;left:18px;bottom:calc(env(safe-area-inset-bottom) + 22px);width:154px;height:154px;border:2px solid #d8c18a99;border-radius:50%;background:radial-gradient(circle,#18212aaa,#080d12aa 72%);box-shadow:0 0 28px #0009,inset 0 0 20px #c7a66a18;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+#stick:before{content:'MOVE';position:absolute;inset:0;display:grid;place-items:center;color:#e5d3a366;font:9px Arial,sans-serif;letter-spacing:.22em;pointer-events:none}
+#knob{position:absolute;width:62px;height:62px;left:44px;top:44px;border:2px solid #e5d3a3;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e6d2a477,#94734488);box-shadow:0 0 18px #c7a66a66;pointer-events:none}
+#lookHint{position:absolute;right:20px;bottom:calc(env(safe-area-inset-bottom) + 28px);color:#e5e1d5aa;font:9px Arial,sans-serif;letter-spacing:.15em;text-shadow:0 2px 8px #000;pointer-events:none}
+#touchActions{position:absolute;right:16px;bottom:calc(env(safe-area-inset-bottom) + 66px);display:flex;flex-direction:column;gap:9px;align-items:flex-end;pointer-events:none}
+.touch-action{min-width:86px;min-height:44px;border:1px solid #c7a66a99;border-radius:24px;background:#080d12cc;color:#eee1c5;font:9px Arial,sans-serif;letter-spacing:.12em;pointer-events:auto;touch-action:none;box-shadow:0 3px 14px #0008}
+.touch-action.active{background:#b18a50;color:#101316;border-color:#f0d8a6}
+#interactTouch{min-width:100px;border-radius:8px;background:#9d7b49dd;color:#111;font-weight:bold}
+#message{position:absolute;bottom:22%;left:50%;transform:translateX(-50%);max-width:85%;text-align:center;color:#e5d5b2;font:italic 15px Georgia,serif;text-shadow:0 2px 8px #000;opacity:0;transition:opacity .4s}
+@media(max-width:600px){#menu{padding:14px}.panel{padding:25px 20px}h1{font-size:42px}.action{min-height:48px}.tagline{margin-bottom:22px}.warning{margin-top:18px}}
 </style>
 </head>
 <body>
-<canvas id="world"></canvas><div id="shade"></div><div id="mist"></div>
-<div id="notice">THE ESTATE IS LISTENING</div>
+<canvas id="world"></canvas><div id="vignette"></div><div id="heartbeatOverlay"></div>
+<div id="startupNotice" style="position:fixed;z-index:20;left:50%;bottom:12px;transform:translateX(-50%);max-width:90%;text-align:center;color:#e2c68d;font:10px Arial,sans-serif;letter-spacing:.12em;pointer-events:none"></div>
 <div id="menu">
-<section class="panel">
- <div class="studio">KAEVORYN STUDIOS PRESENTS</div>
- <div class="eyebrow">A FIRST-PERSON NIGHTMARE</div>
- <h1>EXCAPE <span>FROM THE</span> NIGHTMARE FORGE</h1>
- <p class="tagline">Run, dreamer, run… the nightmare knows your name.</p>
- <div class="sub active" id="home">
-  <p class="chapter">CHAPTER ONE · THE MANOR GROUNDS</p>
-  <div class="actions">
-   <button class="action primary" id="enter"><span>ENTER THE ESTATE</span><small>01 ↗</small></button>
-   <button class="action" id="chapters"><span>CHAPTER SELECT</span><small>02</small></button>
-   <button class="action" id="settings"><span>SETTINGS</span><small>03</small></button>
-   <button class="action" id="credits"><span>CREDITS</span><small>04</small></button>
+ <section class="panel">
+  <div class="eyebrow">KAEVORYN STUDIOS PRESENTS</div>
+  <div class="kicker">THE HOUSE IS AWAKE</div>
+  <h1>EXCAPE <span>FROM THE</span> NIGHTMARE FORGE</h1>
+  <p class="tagline">Run, dreamer, run… the nightmare knows your name.</p>
+  <div id="mainPanel" class="subpanel active">
+   <p class="chapter">CHAPTER ONE · THE MANOR GROUNDS</p>
+   <div class="actions">
+    <button class="action primary" id="enter"><span>ENTER THE ESTATE</span><small>01 ↗</small></button>
+    <button class="action" id="chapters"><span>CHAPTER SELECT</span><small>02</small></button>
+    <button class="action" id="settings"><span>SETTINGS</span><small>03</small></button>
+    <button class="action" id="credits"><span>CREDITS</span><small>04</small></button>
+   </div>
+   <p class="warning">IF YOU HEAR YOUR NAME, DO NOT TURN AROUND.</p>
   </div>
-  <p class="footnote">THE MANOR GROUNDS · EVERY DOOR HAS A MEMORY</p>
- </div>
- <div class="sub" id="chapterPanel">
-  <h2>CHOOSE YOUR FATE</h2><p class="copy">The manor is waiting. Other chapters will unlock as your story unfolds.</p>
-  <div class="actions"><button class="action primary" id="chapterOne">01 · THE MANOR GROUNDS <small>AVAILABLE</small></button><button class="action" disabled><span>02 · THE LIVING FOREST</span><small>LOCKED</small></button><button class="action" id="chapterBack"><span>BACK</span><small>←</small></button></div>
- </div>
- <div class="sub" id="settingsPanel">
-  <h2>SETTINGS</h2>
-  <label class="setting">Look sensitivity <input id="sensitivity" type="range" min="50" max="180" value="100"></label>
-  <label class="setting">Movement speed <select id="speed"><option value="3">Slow</option><option value="4.5" selected>Normal</option><option value="6">Fast</option></select></label>
-  <label class="setting">Invert vertical look <input id="invert" type="checkbox"></label>
-  <label class="setting">Reduced motion <input id="reduced" type="checkbox"></label>
-  <div class="actions" style="margin-top:18px"><button class="action" id="settingsBack"><span>BACK</span><small>←</small></button></div>
- </div>
- <div class="sub" id="creditsPanel">
-  <h2>THE MAKERS</h2><p class="copy">A nightmare forged by imagination.<br><br><span style="color:#d5b77b">KAEVORYN STUDIOS</span><br>Original world · Story · Experience</p>
-  <div class="actions"><button class="action" id="creditsBack"><span>BACK</span><small>←</small></button></div>
- </div>
- <div class="sub" id="pausePanel">
-  <h2>THE HOUSE IS AWAKE</h2><p class="copy">Take a breath, dreamer. It knows you're here.</p>
-  <div class="actions"><button class="action primary" id="resume"><span>RETURN TO THE ESTATE</span><small>↗</small></button><button class="action" id="returnTitle"><span>RETURN TO TITLE</span><small>←</small></button></div>
- </div>
-</section>
+  <div id="chapterPanel" class="subpanel">
+   <h2>CHAPTER SELECT</h2>
+   <p class="chapter">AVAILABLE NIGHTMARE</p>
+   <div class="actions"><button class="action primary" id="chapterOne"><span>01 · THE MANOR GROUNDS</span><small>PLAY ↗</small></button><button class="action" id="chapterTwoPreview"><span>02 · THE LIVING FOREST</span><small>DISCOVER ↗</small></button><button class="action" id="backChapters"><span>BACK</span><small>←</small></button></div>
+  </div>
+  <div id="chapterTwoPanel" class="subpanel">
+   <p class="chapter">CHAPTER TWO · THE LIVING FOREST</p>
+   <h2 class="forest-heading">THE TREES KNOW<br>YOUR NAME</h2>
+   <p class="forest-intro">The manor's seal has broken. Beyond the garden wall, a forest that should not exist has begun to grow.</p>
+   <div class="forest-clues">
+    <div><span>01 · THE CALL</span><strong>A voice from the dark</strong><p>Someone calls you by a name you have never told anyone.</p></div>
+    <div><span>02 · THE PATH</span><strong>Footsteps behind the trees</strong><p>Every trail leads back to the same crooked marker.</p></div>
+    <div><span>03 · THE MARK</span><strong>ELIAS VANE</strong><p>His name is carved into the roots. The forest has been waiting for him.</p></div>
+   </div>
+   <p class="forest-status">A PLAYABLE FOREST PROLOGUE · THE FIRST TRAIL AWAITS</p>
+   <div class="actions"><button class="action primary" id="enterForest"><span>ENTER THE LIVING FOREST</span><small>PLAY ↗</small></button><button class="action" id="backToChapterSelect"><span>RETURN TO CHAPTER SELECT</span><small>←</small></button></div>
+  </div>
+  <div id="settingsPanel" class="subpanel">
+   <h2>SETTINGS</h2>
+   <div class="setting-tabs" role="group" aria-label="Settings categories">
+    <button class="setting-tab active" data-page="controlsPage">CONTROLS</button><button class="setting-tab" data-page="displayPage">DISPLAY</button><button class="setting-tab" data-page="atmospherePage">ATMOSPHERE</button><button class="setting-tab" data-page="gameplayPage">GAMEPLAY</button><button class="setting-tab" data-page="accessPage">ACCESSIBILITY</button><button class="setting-tab" data-page="playerPage">PLAYER</button><button class="setting-tab" data-page="effectsPage">EFFECTS</button><button class="setting-tab" data-page="cameraPage">CAMERA</button><button class="setting-tab" data-page="interfacePage">INTERFACE</button><button class="setting-tab" data-page="worldPage">WORLD</button><button class="setting-tab" data-page="horrorPage">HORROR</button><button class="setting-tab" data-page="weatherPage">WEATHER</button><button class="setting-tab" data-page="creaturePage">CREATURES</button><button class="setting-tab" data-page="immersionPage">IMMERSION</button><button class="setting-tab" data-page="audioPage">AUDIO</button><button class="setting-tab" data-page="savePage">SAVES</button><button class="setting-tab" data-page="nightmarePage">NIGHTMARE</button>
+   </div>
+   <div class="setting-page active" id="controlsPage">
+    <div class="setting-heading">MOVEMENT & LOOK</div>
+    <label class="setting">Look sensitivity <input id="sensitivity" type="range" min="40" max="200" value="100"><output id="sensitivityValue">100%</output></label>
+    <label class="setting">Movement speed <select id="speed"><option value="3.2">Slow</option><option value="4.5" selected>Normal</option><option value="6">Fast</option><option value="7.5">Very fast</option></select></label>
+    <label class="setting">Invert vertical look <input id="invertLook" type="checkbox"></label>
+    <label class="setting">Joystick size <select id="stickSize"><option value="small">Small</option><option value="normal" selected>Normal</option><option value="large">Large</option></select></label>
+    <label class="setting">Touch look area <select id="lookArea"><option value="right" selected>Right side</option><option value="full">Full screen</option></select></label>
+   </div>
+   <div class="setting-page" id="displayPage">
+    <div class="setting-heading">CAMERA & PERFORMANCE</div>
+    <label class="setting">Field of view <input id="fov" type="range" min="60" max="100" value="72"><output id="fovValue">72°</output></label>
+    <label class="setting">Graphics quality <select id="quality"><option value="high" selected>High</option><option value="medium">Balanced</option><option value="low">Performance</option></select></label>
+    <label class="setting">Show crosshair <input id="crosshairSetting" type="checkbox" checked></label>
+    <label class="setting">Show objective text <input id="objectiveSetting" type="checkbox" checked></label>
+    <label class="setting">Screen brightness <input id="brightness" type="range" min="50" max="160" value="100"><output id="brightnessValue">100%</output></label>
+   </div>
+   <div class="setting-page" id="atmospherePage">
+    <div class="setting-heading">THE MANOR AFTER DARK</div>
+    <label class="setting">Fog density <input id="fogAmount" type="range" min="0" max="40" value="21"><output id="fogValue">21</output></label>
+    <label class="setting">Lantern glow <input id="lanternGlow" type="range" min="0" max="200" value="100"><output id="lanternValue">100%</output></label>
+    <label class="setting">Moonlight strength <input id="moonlight" type="range" min="30" max="180" value="100"><output id="moonValue">100%</output></label>
+    <label class="setting">Distant apparition <input id="ghostVisible" type="checkbox" checked></label>
+    <label class="setting">Vignette darkness <input id="vignetteAmount" type="range" min="0" max="80" value="32"><output id="vignetteValue">32%</output></label>
+   </div>
+   <div class="setting-page" id="gameplayPage">
+    <div class="setting-heading">SURVIVAL OPTIONS</div>
+    <label class="setting">Flashlight <input id="flashlightEnabled" type="checkbox" checked></label>
+    <label class="setting">Flashlight power <input id="flashlightPower" type="range" min="50" max="250" value="140"><output id="flashlightValue">140%</output></label>
+    <label class="setting">Camera movement <input id="cameraBob" type="checkbox" checked></label>
+    <p class="setting-note">Flashlight toggle: tap the torch button or press F.</p>
+   </div>
+   <div class="setting-page" id="playerPage">
+    <div class="setting-heading">PLAYER MOVEMENT</div>
+    <label class="setting">Allow sprint <input id="sprintEnabled" type="checkbox" checked></label>
+    <label class="setting">Sprint boost <select id="sprintBoost"><option value="1.15">Subtle</option><option value="1.35" selected>Normal</option><option value="1.65">Powerful</option><option value="1.9">Extreme</option></select></label>
+    <label class="setting">Crouching <input id="crouchEnabled" type="checkbox" checked></label>
+    <label class="setting">Crouch speed <input id="crouchSpeed" type="range" min="25" max="80" value="50"><output id="crouchSpeedValue">50%</output></label>
+    <label class="setting">Joystick dead zone <input id="deadZone" type="range" min="0" max="35" value="8"><output id="deadZoneValue">8%</output></label>
+    <label class="setting">Camera bob strength <input id="bobStrength" type="range" min="0" max="100" value="35"><output id="bobStrengthValue">35%</output></label>
+    <p class="setting-note">Keyboard: WASD / arrows to move, Shift to sprint, C to crouch, F for flashlight, Escape to pause.</p>
+   </div>
+   <div class="setting-page" id="effectsPage">
+    <div class="setting-heading">VISUAL EFFECTS</div>
+    <label class="setting">Flashlight distance <input id="flashlightDistance" type="range" min="12" max="60" value="32"><output id="flashlightDistanceValue">32m</output></label>
+    <label class="setting">Apparition visibility <input id="ghostOpacity" type="range" min="0" max="100" value="42"><output id="ghostOpacityValue">42%</output></label>
+    <label class="setting">Dynamic shadows <input id="shadowSetting" type="checkbox" checked></label>
+    <label class="setting">Night color <select id="nightColor"><option value="default" selected>Midnight blue</option><option value="green">Haunted green</option><option value="red">Blood moon</option><option value="black">Near black</option></select></label>
+    <label class="setting">Lantern flicker <input id="flickerSetting" type="checkbox" checked></label>
+    <p class="setting-note">Effects can be reduced for smoother performance on mobile devices.</p>
+   </div>
+   <div class="setting-page" id="cameraPage">
+    <div class="setting-heading">FIRST-PERSON VIEW</div>
+    <label class="setting">Player eye height <input id="eyeHeight" type="range" min="140" max="200" value="170"><output id="eyeHeightValue">170 cm</output></label>
+    <label class="setting">Look sensitivity <input id="cameraSensitivity" type="range" min="40" max="200" value="100"><output id="cameraSensitivityValue">100%</output></label>
+    <p class="setting-note">Camera bob and bob strength are available under PLAYER settings.</p>
+    <p class="setting-note">Adjust your first-person view and movement feel.</p>
+   </div>
+   <div class="setting-page" id="interfacePage">
+    <div class="setting-heading">ON-SCREEN DISPLAY</div>
+    <label class="setting">HUD opacity <input id="hudOpacity" type="range" min="25" max="100" value="100"><output id="hudOpacityValue">100%</output></label>
+    <label class="setting">Crosshair size <input id="crosshairSize" type="range" min="2" max="14" value="5"><output id="crosshairSizeValue">5 px</output></label>
+    <label class="setting">Touch look hint <input id="touchHint" type="checkbox" checked></label>
+    <label class="setting">Torch button <input id="torchButtonVisible" type="checkbox" checked></label>
+    <label class="setting">Pause button <input id="pauseButtonVisible" type="checkbox" checked></label>
+    <p class="setting-note">Choose how much information appears while exploring.</p>
+   </div>
+   <div class="setting-page" id="worldPage">
+    <div class="setting-heading">WORLD BEHAVIOUR</div>
+    <label class="setting">Apparition drift speed <input id="ghostSpeed" type="range" min="0" max="200" value="100"><output id="ghostSpeedValue">100%</output></label>
+    <label class="setting">Fog color <select id="fogColor"><option value="blue" selected>Cold blue</option><option value="green">Moss green</option><option value="grey">Ash grey</option><option value="black">Deep black</option></select></label>
+    <label class="setting">Fog thickness <input id="worldFog" type="range" min="0" max="50" value="21"><output id="worldFogValue">21</output></label>
+    <label class="setting">Moon visibility <input id="moonVisible" type="checkbox" checked></label>
+    <p class="setting-note">Shape the atmosphere and the way the grounds feel at night.</p>
+   </div>
+   <div class="setting-page" id="accessPage">
+    <div class="setting-heading">MAKE THE NIGHT YOURS</div>
+    <label class="setting">Reduced motion <input id="reducedMotion" type="checkbox"></label>
+    <label class="setting">Larger menu text <input id="largeText" type="checkbox"></label>
+    <label class="setting">High contrast controls <input id="highContrast" type="checkbox"></label>
+    <p class="setting-note">These options change the interface and visual effects without changing your progress.</p>
+   </div>
+   <div class="setting-page" id="horrorPage">
+    <div class="setting-heading">FEAR & DIFFICULTY</div>
+    <label class="setting">Nightmare intensity <input id="fearIntensity" type="range" min="0" max="100" value="55"><output id="fearIntensityValue">55%</output></label>
+    <label class="setting">Jump-scare frequency <select id="scareFrequency"><option value="0">Off</option><option value="1">Rare</option><option value="2" selected>Occasional</option><option value="3">Frequent</option></select></label>
+    <label class="setting">Exploration mode <input id="explorationMode" type="checkbox"></label>
+    <label class="setting">Screen shake <input id="screenShake" type="checkbox" checked></label>
+    <label class="setting">Visual distortion <input id="distortion" type="range" min="0" max="100" value="15"><output id="distortionValue">15%</output></label>
+    <p class="setting-note">Tune the atmosphere from quiet exploration to a more intense nightmare.</p>
+   </div>
+   <div class="setting-page" id="weatherPage">
+    <div class="setting-heading">WEATHER & GROUNDS</div>
+    <label class="setting">Weather <select id="weatherType"><option value="clear">Still night</option><option value="mist" selected>Rolling mist</option><option value="rain">Rain</option><option value="storm">Storm ambience</option></select></label>
+    <label class="setting">Rain intensity <input id="rainIntensity" type="range" min="0" max="100" value="35"><output id="rainIntensityValue">35%</output></label>
+    <label class="setting">Wind strength <input id="windStrength" type="range" min="0" max="100" value="20"><output id="windStrengthValue">20%</output></label>
+    <label class="setting">Fog movement <input id="movingFog" type="checkbox" checked></label>
+    <p class="setting-note">Weather choices adjust the world atmosphere. Storm ambience is visual only for now.</p>
+   </div>
+   <div class="setting-page" id="creaturePage">
+    <div class="setting-heading">APPARITION BEHAVIOUR</div>
+    <label class="setting">Creature activity <select id="creatureActivity"><option value="0">Dormant</option><option value="1" selected>Wandering</option><option value="2">Stalking</option><option value="3">Aggressive</option></select></label>
+    <label class="setting">Movement speed <input id="creatureSpeed" type="range" min="0" max="200" value="100"><output id="creatureSpeedValue">100%</output></label>
+    <label class="setting">Appearance distance <input id="creatureDistance" type="range" min="5" max="100" value="45"><output id="creatureDistanceValue">45m</output></label>
+    <label class="setting">Allow random appearances <input id="randomAppearances" type="checkbox" checked></label>
+    <p class="setting-note">Controls the distant apparition already roaming the manor grounds.</p>
+   </div>
+   <div class="setting-page" id="immersionPage">
+    <div class="setting-heading">FIRST-PERSON IMMERSION</div>
+    <label class="setting">Footstep camera sway <input id="footstepSway" type="checkbox" checked></label>
+    <label class="setting">Heartbeat overlay <input id="heartbeatEffect" type="checkbox"></label>
+    <label class="setting">Breathing vignette <input id="breathingEffect" type="checkbox"></label>
+    <label class="setting">Interaction hints <input id="interactionHints" type="checkbox" checked></label>
+    <label class="setting">Cinematic letterbox <input id="letterbox" type="checkbox"></label>
+    <p class="setting-note">Optional visual immersion effects. Audio-based heartbeat and breathing are not enabled yet.</p>
+   </div>
+   <div class="setting-page" id="audioPage">
+    <div class="setting-heading">SOUND MIXER</div>
+    <label class="setting">Master volume <input id="masterVolume" type="range" min="0" max="100" value="80"><output id="masterVolumeValue">80%</output></label>
+    <label class="setting">Music volume <input id="musicVolume" type="range" min="0" max="100" value="55"><output id="musicVolumeValue">55%</output></label>
+    <label class="setting">Ambience volume <input id="ambienceVolume" type="range" min="0" max="100" value="75"><output id="ambienceVolumeValue">75%</output></label>
+    <label class="setting">Effects volume <input id="effectsVolume" type="range" min="0" max="100" value="85"><output id="effectsVolumeValue">85%</output></label>
+    <label class="setting">Mute all sound <input id="muteAll" type="checkbox"></label>
+    <p class="setting-note">Mixer preferences are saved. Audio channels will take effect as sound systems are added.</p>
+   </div>
+   <div class="setting-page" id="savePage">
+    <div class="setting-heading">YOUR PREFERENCES</div>
+    <label class="setting">Settings profile <select id="settingsProfile"><option value="custom">Custom</option><option value="cinematic">Cinematic</option><option value="performance">Mobile performance</option><option value="terrifying">Maximum nightmare</option><option value="calm">Quiet exploration</option></select></label>
+    <label class="setting">Auto-save settings <input id="autoSaveSettings" type="checkbox" checked></label>
+    <button class="action" id="saveSettingsNow"><span>SAVE SETTINGS NOW</span><small>✓</small></button>
+    <button class="action" id="loadSettingsNow"><span>LOAD SAVED SETTINGS</span><small>↻</small></button>
+    <p class="setting-note" id="saveStatus">Your preferences can be kept on this device between visits.</p>
+   </div>
+   <div class="setting-page" id="nightmarePage">
+    <div class="setting-heading">ADVANCED NIGHTMARE CONFIGURATION</div>
+    <label class="setting">Nightmare preset <select id="nightmarePreset"><option value="balanced">Balanced</option><option value="haunted">Haunted grounds</option><option value="relentless">Relentless</option><option value="dreamlike">Dreamlike</option></select></label>
+    <label class="setting">Random world events <input id="worldEvents" type="checkbox" checked></label>
+    <label class="setting">Ghost can approach <input id="ghostApproach" type="checkbox"></label>
+    <label class="setting">Hide tutorial hints <input id="hideHints" type="checkbox"></label>
+    <p class="setting-note">Advanced options change the atmosphere and apparition behaviour without altering chapter progress.</p>
+   </div>
+   <div class="actions settings-actions"><button class="action" id="resetSettings"><span>RESET DEFAULTS</span><small>↺</small></button><button class="action" id="backSettings"><span>BACK</span><small>←</small></button></div>
+  </div>
+  <div id="creditsPanel" class="subpanel">
+   <div class="credits-mark" aria-hidden="true"><span>✧</span></div>
+   <p class="credits-overline">THE NIGHTMARE FORGE · CHAPTER ONE</p>
+   <h2 class="credits-title">THE CREDITS</h2>
+   <p class="credits-intro">Every nightmare begins with a dream.</p>
+   <div class="creator-credit">
+    <div class="kaevoryn-sigil" aria-hidden="true">
+     <svg viewBox="0 0 100 100" role="img" aria-label="Original Kaevoryn monogram sigil">
+      <defs>
+       <linearGradient id="sigilMetal" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#f0d9b4"/>
+        <stop offset=".48" stop-color="#b96a68"/>
+        <stop offset="1" stop-color="#6f292f"/>
+       </linearGradient>
+      </defs>
+      <circle class="sigil-ring" cx="50" cy="50" r="42" stroke="url(#sigilMetal)" stroke-width="2.2" stroke-dasharray="218 46" transform="rotate(-42 50 50)"/>
+      <path class="sigil-letter" d="M35 22 V78 M35 50 L68 23 M35 50 L68 77" stroke="#e8d7c2" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter"/>
+      <path class="sigil-accent" d="M27 22 H43 M27 78 H43" stroke="#bd7770" stroke-width="2.4" stroke-linecap="square"/>
+      <path d="M23 31 C30 17 43 10 57 10 M77 69 C70 83 57 90 43 90" stroke="#a64b50" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <circle cx="50" cy="50" r="3" fill="#e4c69c"/>
+     </svg>
+    </div>
+    <span class="kaevoryn-wordmark">KAEVORYN</span>
+    <span class="kaevoryn-submark">STUDIOS · ORIGINAL NIGHTMARE WORLDS</span>
+    <span class="creator-role">A NIGHTMARE CONCEIVED IN THE DARK AND TWISTED IMAGINATION OF</span>
+    <strong class="creator-name">MATT GAZZE</strong>
+   </div>
+   <div class="credits-rule"><span>✦</span></div>
+   <div class="credits-grid">
+    <div class="credit-entry"><span class="credit-role">CREATED BY</span><strong class="credit-name">KAEVORYN STUDIOS</strong><span class="credit-note">Dream the impossible. Make it real.</span></div>
+    <div class="credit-entry"><span class="credit-role">STORY & WORLD</span><strong class="credit-name">THE NIGHTMARE FORGE</strong><span class="credit-note">An original horror world by Kaevoryn Studios.</span></div>
+    <div class="credit-entry"><span class="credit-role">3D EXPERIENCE</span><strong class="credit-name">THREE.JS</strong><span class="credit-note">Powered by Three.js and web technology.</span></div>
+    <div class="credit-entry"><span class="credit-role">SPECIAL THANKS</span><strong class="credit-name">YOU, DREAMER</strong><span class="credit-note">For stepping beyond the garden gates.</span></div>
+   </div>
+   <p class="credits-signature">“Run, dreamer, run… the nightmare knows your name.”</p>
+   <p class="credits-copyright">© 2026 KAEVORYN STUDIOS · ALL RIGHTS RESERVED</p>
+   <div class="actions credits-actions"><button class="action" id="backCredits"><span>RETURN TO THE MENU</span><small>←</small></button></div>
+  </div>
+  <div id="pausePanel" class="subpanel">
+   <h2>THE NIGHTMARE WAITS</h2>
+   <div class="actions"><button class="action primary" id="resume"><span>RETURN TO THE GROUNDS</span><small>↗</small></button><button class="action" id="title"><span>RETURN TO TITLE</span><small>←</small></button></div>
+  </div>
+ </section>
 </div>
-<div id="hud"><div id="objective">OBJECTIVE · FIND THE BRASS KEY</div><button id="pause">PAUSE</button><div id="prompt">TAP INTERACT</div></div>
-<div id="touch"><div id="stick"><div id="knob"></div></div><div id="lookZone"></div><div id="lookHint">DRAG TO LOOK</div><button class="touchBtn" id="interact">INTERACT</button></div>
+<div id="chapterFinale" aria-live="polite"><section class="finale-card"><div class="finale-mark">✧</div><div class="finale-kicker">KAEVORYN STUDIOS · CHAPTER ONE</div><h2 class="finale-title">THE HOUSE<br>REMEMBERS<span>CHAPTER ONE COMPLETE</span></h2><p class="finale-copy">Beneath the manor, the seal breaks. Elias Vane was never laid to rest. Somewhere inside these walls, something has been waiting for you to remember.</p><div class="finale-reveal">THE MANOR GROUNDS · THE FORGOTTEN KEEPER<br>ONE NIGHTMARE ENDS. ANOTHER AWAKENS.</div><p class="finale-signature">“Run, dreamer, run… the nightmare knows your name.”</p><div class="actions" style="justify-content:center"><button class="finale-return" id="finaleNextChapter">DISCOVER CHAPTER TWO</button><button class="finale-return" id="finaleReturn">RETURN TO THE TITLE</button></div></section></div>
+<div id="hud"><div id="objective">OBJECTIVE · EXPLORE THE MANOR GROUNDS</div><div id="crosshair"></div><button id="pause">PAUSE</button><button id="flashlightButton" style="position:absolute;right:16px;bottom:22px;pointer-events:auto;border:1px solid #c7a66a88;background:#090d12bb;padding:12px 14px;font:10px Arial,sans-serif;letter-spacing:.12em">TORCH: ON</button><div id="message"></div></div>
+<div id="touch"><div id="stick" aria-label="Movement joystick"><div id="knob"></div></div><div id="lookHint">DRAG RIGHT SIDE TO LOOK</div><div id="touchActions"><button class="touch-action" id="sprintTouch">SPRINT</button><button class="touch-action" id="crouchTouch">CROUCH</button><button class="touch-action" id="interactTouch">INTERACT · E</button></div></div>
+
 <script type="module">
-let THREE;
-const notice=document.getElementById('notice');
-try{THREE=await import('https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.module.js')}
-catch(first){try{THREE=await import('https://unpkg.com/three@0.166.1/build/three.module.js')}catch(second){notice.textContent='3D ENGINE COULD NOT LOAD · CHECK CONNECTION AND RELOAD';throw second}}
-const canvas=document.getElementById('world');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputColorSpace=THREE.SRGBColorSpace;
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x080b12);scene.fog=new THREE.FogExp2(0x101720,.018);
-const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,180);camera.position.set(0,1.7,8);
-scene.add(new THREE.HemisphereLight(0x9da9bd,0x17120f,1.15));
-const moon=new THREE.DirectionalLight(0xaebbd0,2.2);moon.position.set(-12,22,8);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);scene.add(moon);
-const warm=new THREE.PointLight(0xe7a45e,2.2,22);warm.position.set(0,4,-20);scene.add(warm);
-const mat=(color,roughness=.9)=>new THREE.MeshStandardMaterial({color,roughness});
-const groundMat=mat(0x151a1a),stone=mat(0x424347),wall=mat(0x292c33),roof=mat(0x171a21),wood=mat(0x38271f),windowMat=new THREE.MeshStandardMaterial({color:0xc48c52,emissive:0x9a4e1e,emissiveIntensity:1.3}),bark=mat(0x211b19),leaf=mat(0x101a18);
-function cube(parent,x,y,z,sx,sy,sz,material){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
-function tree(x,z,h=7){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.38,h*.48,7),bark);trunk.position.y=h*.24;trunk.castShadow=true;g.add(trunk);for(let i=0;i<3;i++){const crown=new THREE.Mesh(new THREE.ConeGeometry(1.8-i*.35,3.2,7),leaf);crown.position.y=h*.45+i*1.25;crown.castShadow=true;g.add(crown)}return g}
-cube(scene,0,-.35,-15,100,.6,100,groundMat);
-const path=mat(0x343333);cube(scene,0,-.02,-13,5,.08,44,path);
-const manor=new THREE.Group();scene.add(manor);
-cube(manor,0,3,-28,18,6,10,wall);cube(manor,-7,5,-28,5,10,7,stone);cube(manor,7,5,-28,5,10,7,stone);
-cube(manor,0,7,-28,8,2,10,roof);cube(manor,-7,11,-28,5,2,7,roof);cube(manor,7,11,-28,5,2,7,roof);
-for(const x of [-7,7]){cube(manor,x,13,-28,.7,3,.7,stone);cube(manor,x,14.6,-28,1.2,.5,1.2,roof)}
-cube(manor,0,2,-22,.5,4,.35,wood);
-for(const x of [-5.8,-3.2,3.2,5.8]){cube(manor,x,4,-22,1.1,2,.2,windowMat)}
-for(let i=0;i<11;i++){const z=-3-i*5.5;tree(Math.sin(i*2.3)*13-10,z,6+Math.random()*3);tree(Math.cos(i*1.7)*14+10,z-2,6+Math.random()*3)}
-for(let i=0;i<15;i++){const x=(Math.random()-.5)*46,z=-48-Math.random()*25;tree(x,z,6+Math.random()*5)}
-// Broken iron fence and gate posts
-for(let side of [-1,1]){for(let i=0;i<10;i++){const x=side*(4.5+i*2.2);cube(scene,x,.9,-7,.13,1.8,.13,stone);if(i<9)cube(scene,x+side*1.1,.85,-7,2.2,.08,.08,stone)}cube(scene,side*5,2,-7,.55,4,.55,stone)}
-// Crypt entrance, key plinth and lanterns
-cube(scene,0,.4,-41,7,.8,5,stone);cube(scene,0,2,-42,5,3,.7,wall);cube(scene,0,3.7,-42,5.5,.45,1,roof);
-const keyGroup=new THREE.Group();keyGroup.position.set(3,.5,-17);scene.add(keyGroup);
-const keyRing=new THREE.Mesh(new THREE.TorusGeometry(.28,.065,8,18),new THREE.MeshStandardMaterial({color:0xd9b35e,metalness:.75,roughness:.25}));keyGroup.add(keyRing);
-const keyStem=cube(keyGroup,0,-.32,0,.11,.62,.11,mat(0xd9b35e,.25));keyStem.rotation.z=-.1;
-const keyTooth=cube(keyGroup,.1,-.55,0,.24,.1,.1,mat(0xd9b35e,.25));
-const ghost=new THREE.Group();scene.add(ghost);ghost.position.set(-5,0,-20);
-const ghostMat=new THREE.MeshStandardMaterial({color:0xbac5c9,transparent:true,opacity:.56,roughness:.4,emissive:0x26343a,emissiveIntensity:.5});
-const body=new THREE.Mesh(new THREE.ConeGeometry(.8,2.8,12,1,true),ghostMat);body.position.y=1.5;ghost.add(body);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.48,16,12),ghostMat);head.position.y=3.05;ghost.add(head);
-const eyeMat=new THREE.MeshBasicMaterial({color:0x9c1e25});for(const x of [-.17,.17]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.055,8,8),eyeMat);eye.position.set(x,3.1,.42);ghost.add(eye)}
-const candleLights=[];for(const x of [-5,5]){const p=new THREE.PointLight(0xd88a4a,1.7,11);p.position.set(x,2,-9);scene.add(p);candleLights.push(p);cube(scene,x,.65,-9,.18,1.3,.18,wood)}
-const starGeo=new THREE.BufferGeometry(),starPos=[];for(let i=0;i<180;i++)starPos.push((Math.random()-.5)*100,10+Math.random()*35,-Math.random()*100);starGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPos,3));scene.add(new THREE.Points(starGeo,new THREE.PointsMaterial({color:0x9ba8b9,size:.09,transparent:true,opacity:.6})));
-let state='menu',yaw=0,pitch=0,player={x:0,y:1.7,z:8},moveX=0,moveY=0,stickId=null,lookId=null,lastX=0,lastY=0,keyFound=false,doorOpen=false;
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.module.js';
+window.THREE=THREE;
+(()=> {
+'use strict';
+window.__nightmareEngineReady=false;
+window.__nightmareStartupError='';
+function showStartupFailure(message){window.__nightmareStartupError=String(message||'Unknown startup error').slice(0,240);const notice=document.getElementById('startupNotice');if(notice)notice.textContent='THE 3D WORLD COULD NOT START: '+window.__nightmareStartupError;}
+window.addEventListener('error',e=>showStartupFailure(e.message||'A script or graphics error occurred'));
+window.addEventListener('unhandledrejection',e=>showStartupFailure(e.reason?.message||e.reason||'A startup task failed'));
 const $=id=>document.getElementById(id);
-const menu=$('menu'),hud=$('hud'),touch=$('touch'),stick=$('stick'),knob=$('knob'),lookZone=$('lookZone');
-function showSub(id){document.querySelectorAll('.sub').forEach(s=>s.classList.remove('active'));$(id).classList.add('active')}
-function clearInput(){moveX=moveY=0;stickId=lookId=null;knob.style.transform='translate(0,0)'}
-function start(){state='playing';menu.classList.add('hidden');hud.classList.add('active');touch.classList.add('active');$('objective').textContent='OBJECTIVE · FIND THE BRASS KEY';notice.textContent='THE MANOR GROUNDS';clearInput();player={x:0,y:1.7,z:8};yaw=0;pitch=0}
-function pause(){if(state!=='playing')return;state='paused';clearInput();touch.classList.remove('active');showSub('pausePanel');menu.classList.remove('hidden')}
-function title(){state='menu';clearInput();hud.classList.remove('active');touch.classList.remove('active');showSub('home');menu.classList.remove('hidden')}
-$('enter').onclick=start;$('chapterOne').onclick=start;$('chapters').onclick=()=>showSub('chapterPanel');$('chapterBack').onclick=()=>showSub('home');$('settings').onclick=()=>showSub('settingsPanel');$('settingsBack').onclick=()=>showSub('home');$('credits').onclick=()=>showSub('creditsPanel');$('creditsBack').onclick=()=>showSub('home');$('pause').onclick=pause;$('resume').onclick=()=>{state='playing';menu.classList.add('hidden');touch.classList.add('active');clearInput()};$('returnTitle').onclick=title;
-$('stick').addEventListener('pointerdown',e=>{if(state!=='playing')return;e.preventDefault();e.stopPropagation();stickId=e.pointerId;stick.setPointerCapture(e.pointerId);moveStick(e)});
-function moveStick(e){const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),lim=r.width*.34,d=Math.hypot(dx,dy),x=d>lim?dx/d*lim:dx,y=d>lim?dy/d*lim:dy;moveX=x/lim;moveY=y/lim;knob.style.transform='translate('+x+'px,'+y+'px)'}
-stick.addEventListener('pointermove',e=>{if(stickId===e.pointerId){e.preventDefault();moveStick(e)}});
-function releaseStick(e){if(stickId!==null&&(!e||e.pointerId===stickId)){stickId=null;moveX=moveY=0;knob.style.transform='translate(0,0)'}}
-stick.addEventListener('pointerup',releaseStick);stick.addEventListener('pointercancel',releaseStick);window.addEventListener('pointerup',releaseStick);
-lookZone.addEventListener('pointerdown',e=>{if(state!=='playing')return;e.preventDefault();lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY;lookZone.setPointerCapture(e.pointerId)});
-lookZone.addEventListener('pointermove',e=>{if(state!=='playing'||lookId!==e.pointerId)return;e.preventDefault();const s=Number($('sensitivity').value)/100; yaw-=(e.clientX-lastX)*.004*s;pitch+=(e.clientY-lastY)*.003*s*($('invert').checked?1:-1);pitch=Math.max(-1.1,Math.min(1.1,pitch));lastX=e.clientX;lastY=e.clientY});
-function releaseLook(e){if(lookId!==null&&(!e||e.pointerId===lookId))lookId=null}
-lookZone.addEventListener('pointerup',releaseLook);lookZone.addEventListener('pointercancel',releaseLook);window.addEventListener('pointerup',releaseLook);
-$('interact').onclick=interact;
-function interact(){if(state!=='playing')return;if(!keyFound&&Math.hypot(player.x-3,player.z+17)<2.4){keyFound=true;keyGroup.visible=false;$('objective').textContent='OBJECTIVE · UNLOCK THE CRYPT';$('notice').textContent='THE BRASS KEY IS COLD TO THE TOUCH';return}if(keyFound&&Math.hypot(player.x,player.z+40)<4){doorOpen=true;$('objective').textContent='OBJECTIVE · THE CRYPT IS OPEN';$('notice').textContent='SOMETHING BELOW HAS HEARD YOU';return}$('notice').textContent='NOTHING WITHIN REACH';}
-window.addEventListener('keydown',e=>{if(e.code==='Escape'){state==='playing'?pause():state==='paused'?$('resume').click():null}if(state==='playing'){keys[e.code]=true;if(e.code==='KeyE'||e.code==='Space')interact()}});
-window.addEventListener('keyup',e=>keys[e.code]=false);const keys={};
-let last=performance.now();
-function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;
-if(state==='playing'){
- let f=-moveY,s=moveX;if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||keys.ArrowDown)f-=1;if(keys.KeyA||keys.ArrowLeft)s-=1;if(keys.KeyD||keys.ArrowRight)s+=1;const l=Math.hypot(f,s);if(l>1){f/=l;s/=l}
- const speed=Number($('speed').value)*dt,fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);player.x+=(fx*f+rx*s)*speed;player.z+=(fz*f+rz*s)*speed;player.x=THREE.MathUtils.clamp(player.x,-22,22);player.z=THREE.MathUtils.clamp(player.z,-46,14);
- camera.position.set(player.x,player.y,player.z);camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);
- const nearKey=!keyFound&&Math.hypot(player.x-3,player.z+17)<2.4,nearDoor=keyFound&&Math.hypot(player.x,player.z+40)<4;
- $('prompt').style.display=nearKey||nearDoor?'block':'none';$('prompt').textContent=nearKey?'TAP INTERACT · TAKE THE BRASS KEY':nearDoor?'TAP INTERACT · OPEN THE CRYPT':'';
- if(doorOpen)warm.intensity=3+Math.sin(now*.004)*.8;
-}
-ghost.position.x=-5+Math.sin(now*.00045)*1.8;ghost.position.y=.1+Math.sin(now*.0018)*.18;ghost.rotation.y=Math.sin(now*.0003)*.35;ghost.visible=state!=='menu'||Math.sin(now*.0005)>.4;
-candleLights.forEach((l,i)=>l.intensity=1.5+Math.sin(now*.008+i*2)*.22);
-keyGroup.rotation.y=now*.0008;keyGroup.position.y=.55+Math.sin(now*.002)*.12;
-renderer.render(scene,camera)}
-requestAnimationFrame(frame);
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight)});
+const panels=['mainPanel','chapterPanel','chapterTwoPanel','settingsPanel','creditsPanel','pausePanel'];
+function showPanel(id){panels.forEach(x=>$(x)?.classList.toggle('active',x===id));$('menu')?.classList.remove('hidden')}
+function showSettingPage(id){document.querySelectorAll('.setting-page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.setting-tab').forEach(b=>b.classList.toggle('active',b.dataset.page===id))}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||window.__nightmareEngineReady)return;
+ if(b.dataset.page){e.preventDefault();e.stopImmediatePropagation();showSettingPage(b.dataset.page);return}
+ const id=b.id;
+ const nav={chapters:'chapterPanel',settings:'settingsPanel',credits:'creditsPanel',backChapters:'mainPanel',backSettings:'mainPanel',backCredits:'mainPanel',chapterTwoPreview:'chapterTwoPanel',backToChapterSelect:'chapterPanel'};
+ if(nav[id]){e.preventDefault();e.stopImmediatePropagation();showPanel(nav[id]);if(id==='settings')showSettingPage('controlsPage');return}
+ if(id==='resetSettings'){
+  e.preventDefault();e.stopImmediatePropagation();
+  const defaults={fearIntensity:55,scareFrequency:'2',explorationMode:false,screenShake:true,distortion:15,weatherType:'mist',rainIntensity:35,windStrength:20,movingFog:true,creatureActivity:'1',creatureSpeed:100,creatureDistance:45,randomAppearances:true,footstepSway:true,heartbeatEffect:false,breathingEffect:false,interactionHints:true,letterbox:false,masterVolume:80,musicVolume:55,ambienceVolume:75,effectsVolume:85,muteAll:false,settingsProfile:'custom',autoSaveSettings:true,nightmarePreset:'balanced',worldEvents:true,ghostApproach:false,hideHints:false,sensitivity:100,speed:'4.5',invertLook:false,stickSize:'normal',lookArea:'right',fov:72,quality:'high',crosshairSetting:true,objectiveSetting:true,brightness:100,fogAmount:21,lanternGlow:100,moonlight:100,ghostVisible:true,vignetteAmount:32,flashlightEnabled:true,flashlightPower:140,cameraBob:true,sprintEnabled:true,sprintBoost:'1.35',crouchEnabled:true,crouchSpeed:50,deadZone:8,bobStrength:35,flashlightDistance:32,ghostOpacity:42,shadowSetting:true,nightColor:'default',flickerSetting:true,eyeHeight:170,cameraSensitivity:100,hudOpacity:100,crosshairSize:5,touchHint:true,torchButtonVisible:true,pauseButtonVisible:true,ghostSpeed:100,fogColor:'blue',worldFog:21,moonVisible:true,reducedMotion:false,largeText:false,highContrast:false};
+  Object.entries(defaults).forEach(([id,v])=>{const el=$(id);if(!el)return;if(el.type==='checkbox')el.checked=v;else el.value=v;el.dispatchEvent(new Event(el.type==='checkbox'?'change':'input',{bubbles:true}))});
+  return;
+ }
+ if(['enter','chapterOne','resume','pause','title'].includes(id)){e.preventDefault();e.stopImmediatePropagation();const n=$('startupNotice');if(n)n.textContent='THE 3D WORLD IS NOT READY YET.'+(window.__nightmareStartupError?' '+window.__nightmareStartupError:' Check the browser connection and reload.');return}
+},true);
+document.addEventListener('input',e=>{
+ const el=e.target;if(!el.matches('input[type=range]'))return;
+ const out=$(el.id+'Value');if(out){const suffix=({fov:'°',brightness:'%',sensitivity:'%',lanternGlow:'%',moonlight:'%',vignetteAmount:'%',flashlightPower:'%',crouchSpeed:'%',deadZone:'%',bobStrength:'%',flashlightDistance:'m',ghostOpacity:'%',eyeHeight:' cm',cameraSensitivity:'%',hudOpacity:'%',crosshairSize:' px',ghostSpeed:'%',worldFog:''})[el.id]??'';out.textContent=el.value+suffix}
+});
+document.addEventListener('change',e=>{
+ if(!window.__nightmareEngineReady&&e.target.matches('.setting-page input[type=checkbox]')){
+  const id=e.target.id;
+  if(id==='largeText')$('menu').classList.toggle('large-text',e.target.checked);
+  if(id==='highContrast')$('menu').classList.toggle('high-contrast',e.target.checked);
+ }
+});
+})();
 </script>
-</body>
-</html>
+<script type="module">
+(()=>{
+'use strict';
+const canvas=document.getElementById('world');
+const $=id=>document.getElementById(id);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x080d16);scene.fog=new THREE.FogExp2(0x111923,.021);
+const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,180);camera.rotation.order='YXZ';scene.add(camera);
+scene.add(new THREE.HemisphereLight(0x8b9eaf,0x17130f,.7));
+const moon=new THREE.DirectionalLight(0x9eb9d1,1.25);moon.position.set(-18,30,12);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);scene.add(moon);
+const fill=new THREE.AmbientLight(0x9aa4b0,.18);scene.add(fill);
+const flashlight=new THREE.SpotLight(0xd8e8f0,2.8,32,Math.PI/7,.42,1.2);flashlight.position.set(0,0,0);flashlight.target.position.set(0,0,-1);camera.add(flashlight);camera.add(flashlight.target);let flashlightOn=true;
+const mat=(color,rough=.9)=>new THREE.MeshStandardMaterial({color,roughness:rough});
+const portraitShadow=mat(0x050709);
+const groundMat=mat(0x202923),stone=mat(0x34383a),dark=mat(0x171b20),roof=mat(0x17191e),wood=mat(0x30241e),gold=mat(0x9c7947),glass=new THREE.MeshStandardMaterial({color:0x8eafbb,emissive:0x315565,emissiveIntensity:.9});
+function addBox(x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(150,150),groundMat);floor.rotation.x=-Math.PI/2;floor.position.y=-.08;floor.receiveShadow=true;scene.add(floor);
+const path=new THREE.Mesh(new THREE.PlaneGeometry(5,58),mat(0x343331));path.rotation.x=-Math.PI/2;path.position.set(0,-.045,-14);scene.add(path);
+// Manor facade and wings, with a real opening into the entrance hall
+addBox(-7.25,4,-31,8.5,8,2.2,stone);addBox(7.25,4,-31,8.5,8,2.2,stone);
+addBox(-9,3.2,-25,7,6.4,11,dark);addBox(9,3.2,-25,7,6.4,11,dark);
+addBox(0,7.15,-31,6.2,1.7,2.2,stone);
+addBox(0,8.2,-31,25,1,3,roof);addBox(-9,6.8,-25,8,1,12,roof);addBox(9,6.8,-25,8,1,12,roof);
+addBox(-1.85,2,-29.75,.3,4.2,.35,gold);addBox(1.85,2,-29.75,.3,4.2,.35,gold);
+addBox(0,4.15,-29.75,3.9,.22,.35,gold);
+const leftDoor=new THREE.Group(),rightDoor=new THREE.Group();
+leftDoor.position.set(-1.65,0,-29.78);rightDoor.position.set(1.65,0,-29.78);scene.add(leftDoor,rightDoor);
+function makeDoorLeaf(group,side){
+ const panel=addBox(0,2,0,1.62,4,.2,wood);panel.position.x=side*.81;group.add(panel);scene.remove(panel);
+ const trim=addBox(0,2,.12,.12,3.65,.08,gold);trim.position.x=side*.81;group.add(trim);scene.remove(trim);
+ const inset=addBox(0,2,.115,1.25,3.45,.04,dark);inset.position.x=side*.81;group.add(inset);scene.remove(inset);
+ const handle=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),gold);handle.position.set(side*.18,1.8,.2);group.add(handle);
+}
+makeDoorLeaf(leftDoor,1);makeDoorLeaf(rightDoor,-1);
+let doorsOpen=false,doorAngle=0,doorTarget=0;
+const doorPrompt=document.createElement('button');doorPrompt.id='interactDoor';doorPrompt.textContent='OPEN THE MANOR';doorPrompt.style.cssText='position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 112px);transform:translateX(-50%);display:none;pointer-events:auto;border:1px solid #d7bd83;background:#111820ed;color:#f3e6c9;padding:14px 22px;font:11px Arial,sans-serif;letter-spacing:.16em;box-shadow:0 5px 24px #0009';document.getElementById('hud').appendChild(doorPrompt);
+function toggleManorDoor(){if(state!=='playing')return;doorsOpen=!doorsOpen;doorTarget=doorsOpen?1.18:0;document.getElementById('message').textContent=doorsOpen?'The manor has opened its mouth.':'The doors close behind you.';document.getElementById('message').style.opacity=1;setTimeout(()=>{if(state==='playing')document.getElementById('message').style.opacity=0},2400)}
+doorPrompt.addEventListener('click',toggleManorDoor);
+// The entrance hall continues beyond the threshold
+const hallFloor=new THREE.Mesh(new THREE.PlaneGeometry(6,22),mat(0x242321));hallFloor.rotation.x=-Math.PI/2;hallFloor.position.set(0,-.035,-41);scene.add(hallFloor);
+// Hall walls leave one real doorway into the west study.
+addBox(-3.15,2.4,-35.005,.35,4.8,10.01,dark);
+addBox(-3.15,2.4,-45.295,.35,4.8,13.41,dark);
+addBox(3.15,2.4,-41,.35,4.8,22,dark);
+// The west study: a walk-in room beyond the portrait gallery.
+const studyFloor=new THREE.Mesh(new THREE.PlaneGeometry(5.1,6.4),mat(0x211d19));
+studyFloor.rotation.x=-Math.PI/2;studyFloor.position.set(-5.75,-.035,-39.3);scene.add(studyFloor);
+addBox(-8.25,2.25,-39.3,.28,4.5,6.6,dark);
+// A portrait conceals a narrow doorway into the old service passage.
+addBox(-7.65,2.25,-42.55,1.45,4.5,.28,dark);
+addBox(-3.85,2.25,-42.55,1.45,4.5,.28,dark);
+addBox(-5.75,4.12,-42.55,2.35,.75,.28,dark);
+addBox(-5.75,2.25,-36.05,5.25,4.5,.28,dark);
+addBox(-5.75,4.55,-39.3,5.25,.25,6.6,roof);
+// Study furniture and a disturbing focal point.
+const bookMat=mat(0x241915),bookGold=mat(0x80613b);
+for(const z of [-41.35,-39.9,-38.45]){
+ addBox(-7.95,2.25,z,.22,3.25,1.18,bookMat);
+ for(let k=0;k<5;k++)addBox(-7.78,1.05+k*.52,z,.12,.035,1.12,bookGold);
+ for(let k=0;k<5;k++)addBox(-7.8,1.32+k*.5,z-.35+k*.17,.18,.34,.12,mat([0x49302a,0x26383a,0x5b4930,0x302b42,0x4b3c31][k]));
+}
+addBox(-5.55,.72,-37.05,2.25,1.35,1.05,wood);
+addBox(-5.55,1.43,-37.05,2.35,.12,bookGold);
+addBox(-5.55,1.9,-37.05,.12,.85,.12,gold);
+const studyLamp=new THREE.PointLight(0xc59b62,.72,8);studyLamp.position.set(-5.55,3.55,-37.5);scene.add(studyLamp);
+const studyCandle=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,.34,8),mat(0xb8a27d));studyCandle.position.set(-5.55,1.68,-37.05);scene.add(studyCandle);
+const studyGlow=new THREE.PointLight(0xffbd72,.38,3);studyGlow.position.set(-5.55,2,-37.05);scene.add(studyGlow);
+const strangeBook=addBox(-5.55,1.58,-37.05,.52,.08,.38,mat(0x401b20));
+const secretDoor=new THREE.Group();secretDoor.position.set(-6.9,0,-42.55);scene.add(secretDoor);
+const secretPanel=addBox(1.15,1.45,0,2.3,2.9,.16,wood);secretDoor.add(secretPanel);scene.remove(secretPanel);
+const secretInlay=addBox(1.15,1.45,.09,1.98,2.55,.035,dark);secretDoor.add(secretInlay);scene.remove(secretInlay);
+const secretFrame=addBox(2.22,1.45,.12,.08,2.65,.05,gold);secretDoor.add(secretFrame);scene.remove(secretFrame);
+const studyPortrait=addBox(1.15,2.95,.13,1.18,1.35,.06,portraitShadow);secretDoor.add(studyPortrait);scene.remove(studyPortrait);
+const portraitFace=new THREE.Mesh(new THREE.SphereGeometry(.25,12,10),new THREE.MeshStandardMaterial({color:0x3b4142,roughness:1,emissive:0x101416}));portraitFace.position.set(1.15,2.95,.18);secretDoor.add(portraitFace);
+const portraitEyes=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),new THREE.MeshBasicMaterial({color:0xc6b38b}));const portraitEye2=portraitEyes.clone();portraitEyes.position.set(1.07,3.02,.235);portraitEye2.position.set(1.23,3.02,.235);secretDoor.add(portraitEyes,portraitEye2);
+const secretKnob=new THREE.Mesh(new THREE.SphereGeometry(.07,8,8),gold);secretKnob.position.set(2.05,1.35,.16);secretDoor.add(secretKnob);
+let secretOpen=false,secretAngle=0;
+const secretPrompt=document.createElement('button');secretPrompt.id='secretPrompt';secretPrompt.textContent='REVEAL THE PASSAGE';secretPrompt.style.cssText='position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 216px);transform:translateX(-50%);display:none;pointer-events:auto;border:1px solid #d7bd83;background:#111820ed;color:#f3e6c9;padding:14px 22px;font:11px Arial,sans-serif;letter-spacing:.16em;box-shadow:0 5px 24px #0009';document.getElementById('hud').appendChild(secretPrompt);
+function toggleSecretDoor(){if(state!=='playing')return;secretOpen=!secretOpen;document.getElementById('message').textContent=secretOpen?'Behind the portrait, something has been waiting.':'The hidden passage seals itself again.';document.getElementById('message').style.opacity=1;setTimeout(()=>{if(state==='playing')document.getElementById('message').style.opacity=0},2400)}
+secretPrompt.addEventListener('click',toggleSecretDoor);
+// A narrow, cold service passage leads to a forgotten crypt.
+const passageFloor=new THREE.Mesh(new THREE.PlaneGeometry(4.8,4.6),mat(0x171b1b));passageFloor.rotation.x=-Math.PI/2;passageFloor.position.set(-5.75,-.04,-45.95);scene.add(passageFloor);
+addBox(-8.18,1.8,-45.95,.22,3.6,4.8,dark);addBox(-3.32,1.8,-45.95,.22,3.6,4.8,dark);addBox(-5.75,3.65,-45.95,4.9,.2,4.8,roof);
+for(let i=0;i<3;i++){const niche=addBox(-5.75,1.8,-44.45-i*1.35,3.8,2.4,.12,stone);niche.material=dark;const nicheLight=new THREE.PointLight(0x78949a,.16,2.8);nicheLight.position.set(-5.75,2.2,-44.45-i*1.35);scene.add(nicheLight)}
+// The crypt chamber contains an old sealed chest and a cold altar.
+const cryptFloor=new THREE.Mesh(new THREE.PlaneGeometry(5,3.9),mat(0x1c1d1d));cryptFloor.rotation.x=-Math.PI/2;cryptFloor.position.set(-5.75,-.04,-50.05);scene.add(cryptFloor);
+addBox(-8.25,1.9,-50.05,.22,3.8,4.1,dark);addBox(-3.25,1.9,-50.05,.22,3.8,4.1,dark);addBox(-5.75,1.9,-52.05,5.2,3.8,.22,dark);addBox(-5.75,3.8,-50.05,5.2,.2,4.2,roof);
+// A sealed chest with a hinged lid, and a key resting on the altar.
+addBox(-5.75,.58,-50.85,1.65,1.05,.92,wood);
+for(const x of [-6.32,-5.18])addBox(x,.62,-50.85,.08,1.05,1.02,gold);
+const chestLid=new THREE.Group();chestLid.position.set(-5.75,1.17,-51.31);scene.add(chestLid);
+const lidPanel=addBox(0,0,.51,1.78,.16,1.02,wood);chestLid.add(lidPanel);scene.remove(lidPanel);
+const lidBand=addBox(0,-.015,.51,1.82,.08,.1,gold);chestLid.add(lidBand);scene.remove(lidBand);
+const chestLock=addBox(0,-.08,.08,.22,.24,.08,gold);chestLid.add(chestLock);scene.remove(chestLock);
+let cryptKeyFound=false,chestOpened=false,cryptLidAngle=0,journalUnlocked=false;
+const altar=addBox(-5.75,1.25,-48.65,1.9,.18,.9,stone);
+addBox(-5.75,1.82,-48.65,.14,1.05,.14,gold);
+const altarKey=new THREE.Group();altarKey.position.set(-5.75,1.48,-48.65);scene.add(altarKey);
+const keyRing=new THREE.Mesh(new THREE.TorusGeometry(.13,.035,8,16),gold);keyRing.position.set(-.16,0,0);altarKey.add(keyRing);
+const keyStem=addBox(.12,0,0,.48,.055,.055,gold);altarKey.add(keyStem);scene.remove(keyStem);
+const keyTooth=addBox(.28,-.055,0,.08,.12,.06,gold);altarKey.add(keyTooth);scene.remove(keyTooth);
+const cryptPrompt=document.createElement('button');cryptPrompt.id='cryptPrompt';cryptPrompt.textContent='EXAMINE THE ALTAR';cryptPrompt.style.cssText='position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 216px);transform:translateX(-50%);display:none;pointer-events:auto;border:1px solid #d7bd83;background:#111820ed;color:#f3e6c9;padding:14px 22px;font:11px Arial,sans-serif;letter-spacing:.16em;box-shadow:0 5px 24px #0009';$('hud').appendChild(cryptPrompt);
+function cryptInteract(){
+ if(state!=='playing')return;
+ const altarNear=Math.hypot(player.x+5.75,player.z+48.65)<1.85;
+ const chestNear=Math.hypot(player.x+5.75,player.z+50.85)<1.9;
+ if(altarNear&&!cryptKeyFound){cryptKeyFound=true;altarKey.visible=false;$('message').textContent='A cold iron key rests beneath the seal. The chest remembers its keeper.';$('objective').textContent='OBJECTIVE · UNLOCK THE ANCIENT CHEST';}
+ else if(chestNear&&!chestOpened&&!cryptKeyFound){$('message').textContent='The chest is locked. The altar may hold what it needs.';}
+ else if(chestNear&&!chestOpened&&cryptKeyFound){chestOpened=true;journalUnlocked=true;journalButton.style.display='block';journalPanel.style.display='block';$('message').textContent='A page slips from the chest. Your journal has a new entry.';$('objective').textContent='OBJECTIVE · READ THE FIRST FRAGMENT';}
+ else if(altarNear&&portraitFound&&chestOpened){completeChapterOne();return;}
+ else if(chestNear&&chestOpened){$('message').textContent='The empty chest smells of rain and old earth.';}
+ else return;
+ $('message').style.opacity=1;
+ if(cryptPrompt)cryptPrompt.textContent=chestNear?'EXAMINE THE CHEST':'SEARCH THE ALTAR';
+}
+function completeChapterOne(){if(state!=='playing'||!portraitFound||!chestOpened)return;state='menu';clearInput();hud.classList.remove('active');touch.classList.remove('active');menu.classList.add('hidden');$('chapterFinale').classList.add('show');}
+$('finaleReturn').addEventListener('click',()=>{$('chapterFinale').classList.remove('show');showTitle();});
+cryptPrompt.addEventListener('click',cryptInteract);
+// A found page becomes the player's first journal entry.
+const journalButton=document.createElement('button');journalButton.id='journalButton';journalButton.textContent='JOURNAL · 1';journalButton.style.cssText='position:absolute;left:16px;top:calc(env(safe-area-inset-top) + 52px);display:none;pointer-events:auto;border:1px solid #c7a66a99;background:#090d12dd;color:#e9dfc8;padding:11px 14px;font:10px Arial,sans-serif;letter-spacing:.14em;z-index:8';
+$('hud').appendChild(journalButton);
+const journalPanel=document.createElement('section');journalPanel.id='journalPanel';journalPanel.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88vw,420px);box-sizing:border-box;display:none;pointer-events:auto;padding:25px 22px;background:linear-gradient(145deg,#202321f5,#0b1014f5);border:1px solid #a88d5d;box-shadow:0 18px 60px #000d;color:#e7dfcd;text-align:left;z-index:9;letter-spacing:normal';
+journalPanel.innerHTML='<div style="font:10px Arial,sans-serif;letter-spacing:.22em;color:#c8aa72">KAEVORYN ARCHIVE · FRAGMENT 01</div><h2 style="font:26px Georgia,serif;font-weight:normal;margin:13px 0 18px">The Name Beneath the Crest</h2><p style="font:italic 16px/1.65 Georgia,serif">“The manor does not forget its first keeper. The portrait was turned to face the wall, but the house still speaks the name when the storm comes.”</p><p style="font:13px/1.65 Georgia,serif;color:#c9c0ad">A brittle page bears the manor crest. Beneath it, someone has scratched away a name. A final line remains:</p><p style="font:italic 17px/1.55 Georgia,serif;color:#d8bd86">“Find the face that the family chose not to remember.”</p><div style="font:9px Arial,sans-serif;letter-spacing:.16em;color:#9e9a8e;margin:18px 0">ENTRY SAVED · CHAPTER ONE</div><button id="closeJournal" style="width:100%;padding:13px;border:1px solid #a88d5d;background:#111820;color:#eee2c7;font:10px Arial,sans-serif;letter-spacing:.18em">CLOSE JOURNAL</button>';
+$('hud').appendChild(journalPanel);
+function toggleJournal(){if(!journalUnlocked)return;const opening=journalPanel.style.display!=='block';journalPanel.style.display=opening?'block':'none';if(opening&&chestOpened&&!portraitFound)$('objective').textContent='OBJECTIVE · FIND THE FORGOTTEN PORTRAIT';}
+journalButton.addEventListener('click',toggleJournal);
+journalPanel.querySelector('#closeJournal').addEventListener('click',toggleJournal);
+let portraitFound=false;
+const forgottenPortrait=new THREE.Group();forgottenPortrait.position.set(2.69,2.85,-36.7);scene.add(forgottenPortrait);
+const portraitVeil=addBox(0,0,0,.075,1.36,.96,mat(0x090b0d));forgottenPortrait.add(portraitVeil);scene.remove(portraitVeil);
+const forgottenFace=new THREE.Mesh(new THREE.SphereGeometry(.29,16,12),new THREE.MeshStandardMaterial({color:0x17191b,roughness:1,emissive:0x080a0c}));forgottenFace.position.set(-.065,.03,0);forgottenPortrait.add(forgottenFace);
+const eyeVoidMat=new THREE.MeshBasicMaterial({color:0x020304});
+for(const z of [-.105,.105]){const voidEye=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),eyeVoidMat);voidEye.position.set(-.31,.13,z);forgottenPortrait.add(voidEye);}
+const portraitFrame=addBox(-.01,0,0,.12,1.5,1.12,gold);forgottenPortrait.add(portraitFrame);scene.remove(portraitFrame);
+const portraitPrompt=document.createElement('button');portraitPrompt.id='portraitPrompt';portraitPrompt.textContent='EXAMINE THE FORGOTTEN PORTRAIT';portraitPrompt.style.cssText='position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 216px);transform:translateX(-50%);display:none;pointer-events:auto;border:1px solid #d7bd83;background:#111820ed;color:#f3e6c9;padding:14px 16px;font:10px Arial,sans-serif;letter-spacing:.12em;box-shadow:0 5px 24px #0009;max-width:90vw';$('hud').appendChild(portraitPrompt);
+function findForgottenPortrait(){
+ if(state!=='playing'||portraitFound||!journalUnlocked)return;
+ if(Math.hypot(player.x-1.95,player.z+36.7)>1.75)return;
+ portraitFound=true;portraitPrompt.style.display='none';journalButton.textContent='JOURNAL · 2';
+ journalPanel.innerHTML='<div style="font:10px Arial,sans-serif;letter-spacing:.22em;color:#c8aa72">KAEVORYN ARCHIVE · FRAGMENTS 01–02</div><h2 style="font:24px Georgia,serif;font-weight:normal;margin:13px 0 10px">The Name Beneath the Crest</h2><p style="font:italic 15px/1.6 Georgia,serif">“The manor does not forget its first keeper. The portrait was turned to face the wall, but the house still speaks the name when the storm comes.”</p><p style="font:13px/1.6 Georgia,serif;color:#c9c0ad">The family chose not to remember the face. You found it hidden beneath a veil of black paint. On the frame, fresh letters emerge:</p><h3 style="font:22px Georgia,serif;font-weight:normal;color:#d8bd86;margin:15px 0">ELIAS VANE</h3><p style="font:italic 15px/1.6 Georgia,serif">“He was not buried beneath the house. He was sealed inside its walls.”</p><div style="font:9px Arial,sans-serif;letter-spacing:.16em;color:#9e9a8e;margin:18px 0">ENTRY 02 DISCOVERED · THE FORGOTTEN PORTRAIT</div><button id="closeJournal" style="width:100%;padding:13px;border:1px solid #a88d5d;background:#111820;color:#eee2c7;font:10px Arial,sans-serif;letter-spacing:.18em">CLOSE JOURNAL</button>';
+ journalPanel.querySelector('#closeJournal').addEventListener('click',toggleJournal);
+ $('message').textContent='The black paint cracks. A name appears beneath the portrait: ELIAS VANE.';
+ $('message').style.opacity=1;$('objective').textContent='OBJECTIVE · FIND WHERE ELIAS VANE WAS SEALED';
+ journalPanel.style.display='block';
+}
+portraitPrompt.addEventListener('click',findForgottenPortrait);
+
+const cryptGlow=new THREE.PointLight(0x789da0,.42,6);cryptGlow.position.set(-5.75,2.7,-49.3);scene.add(cryptGlow);
+const cryptSeal=new THREE.Mesh(new THREE.TorusGeometry(.38,.035,8,24),new THREE.MeshBasicMaterial({color:0x91b5b8}));cryptSeal.position.set(-5.75,1.83,-48.58);scene.add(cryptSeal);
+const studyFace=new THREE.Mesh(new THREE.SphereGeometry(.27,12,10),new THREE.MeshStandardMaterial({color:0x353638,roughness:1}));studyFace.position.set(-5.55,3.05,-42.25);scene.add(studyFace);
+const studyDoor=new THREE.Group();studyDoor.position.set(-3.12,0,-39.85);scene.add(studyDoor);
+const studyDoorPanel=addBox(0,1.45,.55,.14,2.65,1.1,wood);studyDoor.add(studyDoorPanel);scene.remove(studyDoorPanel);
+const studyDoorInset=addBox(.085,1.45,.55,.035,2.3,.82,dark);studyDoor.add(studyDoorInset);scene.remove(studyDoorInset);
+const studyDoorKnob=new THREE.Mesh(new THREE.SphereGeometry(.075,8,8),gold);studyDoorKnob.position.set(.16,1.4,.9);studyDoor.add(studyDoorKnob);
+let studyOpen=false,studyAngle=0;
+const studyPrompt=document.createElement('button');studyPrompt.id='studyPrompt';studyPrompt.textContent='OPEN THE STUDY';studyPrompt.style.cssText='position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 164px);transform:translateX(-50%);display:none;pointer-events:auto;border:1px solid #d7bd83;background:#111820ed;color:#f3e6c9;padding:14px 22px;font:11px Arial,sans-serif;letter-spacing:.16em;box-shadow:0 5px 24px #0009';document.getElementById('hud').appendChild(studyPrompt);
+function toggleStudyDoor(){if(state!=='playing')return;studyOpen=!studyOpen;document.getElementById('message').textContent=studyOpen?'A cold breath escapes the study.':'The study door clicks shut.';document.getElementById('message').style.opacity=1;setTimeout(()=>{if(state==='playing')document.getElementById('message').style.opacity=0},2200)}
+studyPrompt.addEventListener('click',toggleStudyDoor);
+addBox(0,4.9,-41,6.5,.3,22,roof);
+for(const z of [-34,-40,-46])for(const x of [-2.65,2.65]){
+ const pillar=addBox(x,2.1,z,.38,4.2,.38,stone);pillar.castShadow=true;
+ const sconce=new THREE.PointLight(0xb4c5bd,.48,7);sconce.position.set(x*.82,3.1,z);scene.add(sconce);
+ const flame=new THREE.Mesh(new THREE.SphereGeometry(.09,8,8),new THREE.MeshBasicMaterial({color:0xe3c58a}));flame.position.copy(sconce.position);scene.add(flame);
+}
+// Grand staircase, portrait gallery, and sealed side-room doors
+const stairWood=mat(0x241b18),stairEdge=mat(0x80613b),portraitCanvas=mat(0x11171a);
+for(let i=0;i<10;i++){
+ const z=-48.8+i*1.05,y=.16+i*.285;
+ const step=addBox(-1.72,y,z,1.72,.32,1.12,stairWood);
+ step.receiveShadow=true;
+ addBox(-1.72,y+.17,z-.48,1.82,.09,.08,stairEdge);
+}
+for(const side of [-1,1]){
+ const rail=addBox(-1.72+side*.98,1.62,-43.55,.14,.18,10.2,stairEdge);
+ rail.rotation.x=-.27;
+ for(let i=0;i<6;i++){
+  const post=addBox(-1.72+side*.98,.45+i*.43,-48.15+i*1.68,.12,.9,.12,stairEdge);
+  post.rotation.x=-.27;
+ }
+}
+// Portraits look down the hall; their faces are deliberately indistinct.
+for(const side of [-1,1]){
+ for(const z of [-36.7,-42.4,-47.4]){
+  const frame=addBox(side*2.91,2.85,z,.12,1.48,1.08,stairEdge);
+  const canvas=addBox(side*2.83,2.85,z,.055,1.27,.88,portraitCanvas);
+  const face=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),new THREE.MeshStandardMaterial({color:0x34383a,roughness:1,emissive:0x111416}));
+  face.position.set(side*2.78,2.93,z);scene.add(face);
+  const eyes=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),new THREE.MeshBasicMaterial({color:0x9d8c70}));
+  const eye2=eyes.clone();eyes.position.set(side*2.74,3.02,z-.09);eye2.position.set(side*2.74,3.02,z+.09);scene.add(eyes,eye2);
+  const portraitLight=new THREE.PointLight(0x9aabb0,.16,2.4);portraitLight.position.set(side*2.45,3.45,z);scene.add(portraitLight);
+ }
+}
+// Ornate side-room doorways are visible, but remain locked for a later interaction pass.
+for(const side of [-1,1]){
+ for(const z of [-39.3,-46.2]){
+  addBox(side*2.91,1.55,z,.13,2.9,1.42,stairEdge);
+  addBox(side*2.82,1.55,z,.08,2.62,1.15,wood);
+  addBox(side*2.76,1.55,z,.05,2.35,.88,dark);
+  const knob=new THREE.Mesh(new THREE.SphereGeometry(.065,8,8),gold);
+  knob.position.set(side*2.7,1.45,z+.34);scene.add(knob);
+ }
+}
+const chandelier=new THREE.Group();chandelier.position.set(0,4.45,-40);scene.add(chandelier);
+const chain=addBox(0,.2,0,.045,.65,.045,gold);chandelier.add(chain);scene.remove(chain);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(.72,.055,8,20),gold);ring.rotation.x=Math.PI/2;ring.position.y=-.18;chandelier.add(ring);
+for(let i=0;i<6;i++){
+ const a=i*Math.PI/3;
+ const bulb=new THREE.Mesh(new THREE.SphereGeometry(.075,8,8),new THREE.MeshBasicMaterial({color:0xe5c58b}));
+ bulb.position.set(Math.cos(a)*.72,-.25,Math.sin(a)*.72);chandelier.add(bulb);
+ const glow=new THREE.PointLight(0xc6a77a,.2,3);glow.position.copy(bulb.position);chandelier.add(glow);
+}
+addBox(0,1.5,-51,5.8,3,.3,wood);addBox(0,3.05,-51,6.1,.18,.5,gold);
+for(const x of [-8,-4.5,4.5,8]){addBox(x,3.8,-29.82,1.15,2.3,.16,glass);addBox(x,3.8,-29.7,1.35,.12,.22,gold);addBox(x,3.8,-29.7,.12,2.5,.22,gold)}
+for(const x of [-10.8,-7.2,7.2,10.8]){addBox(x,2.7,-19.7,.22,5.4,.22,stone)}
+// Roof peaks
+for(const x of [-9,0,9]){const g=new THREE.ConeGeometry(5.1,4.5,4);const p=new THREE.Mesh(g,roof);p.position.set(x,10.3,-30);p.rotation.y=Math.PI/4;p.castShadow=true;scene.add(p)}
+// Forecourt, grave markers and trees
+const colliders=[{x:-9,z:-25,r:4},{x:9,z:-25,r:4}];
+let forestMode=false,forestClueFound=false;
+const forestGroup=new THREE.Group();scene.add(forestGroup);forestGroup.visible=false;
+const forestGround=new THREE.Mesh(new THREE.PlaneGeometry(58,88),mat(0x18231c));forestGround.rotation.x=-Math.PI/2;forestGround.position.set(100,-.075,0);forestGround.receiveShadow=true;forestGroup.add(forestGround);
+const forestPath=new THREE.Mesh(new THREE.PlaneGeometry(5.2,70),mat(0x282a22));forestPath.rotation.x=-Math.PI/2;forestPath.position.set(100,-.035,1);forestGroup.add(forestPath);
+const forestBark=mat(0x211e19),forestLeaf=mat(0x101d17),forestLeaf2=mat(0x1b3022),forestStone=mat(0x45483d),forestRune=mat(0x9d7650);
+const forestColliders=[];
+function forestTree(x,z,h=9){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.24,.48,h*.48,8),forestBark);trunk.position.set(x,h*.24,z);trunk.castShadow=true;trunk.receiveShadow=true;forestGroup.add(trunk);for(let j=0;j<3;j++){const crown=new THREE.Mesh(new THREE.ConeGeometry(2.1-j*.28,h*.34,8),j===1?forestLeaf2:forestLeaf);crown.position.set(x,h*.42+j*h*.19,z);crown.castShadow=true;forestGroup.add(crown)}forestColliders.push({x,z,r:.82})}
+for(let i=0;i<42;i++){const side=i%2?1:-1,row=Math.floor(i/2),z=34-row*3.45,x=100+side*(7.5+(row%4)*2.5);forestTree(x,z,7+(row%5)*1.1)}
+for(let i=0;i<16;i++){const side=i%2?1:-1,row=Math.floor(i/2),z=29-row*7.2,x=100+side*(22+(row%3)*2.2);forestTree(x,z,9+(row%3)*1.4)}
+for(let i=0;i<18;i++){const a=i/18*Math.PI*2,x=100+Math.cos(a)*3.2,z=-18+Math.sin(a)*3.2;const root=new THREE.Mesh(new THREE.CylinderGeometry(.09,.18,2.5,6),forestBark);root.position.set(x,1.05,z);root.rotation.z=Math.cos(a)*.42;root.rotation.x=Math.sin(a)*.42;root.castShadow=true;forestGroup.add(root)}
+const markerBase=new THREE.Mesh(new THREE.CylinderGeometry(.8,1.1,.5,7),forestStone);markerBase.position.set(100,.25,-18);markerBase.castShadow=true;forestGroup.add(markerBase);
+const marker=new THREE.Mesh(new THREE.BoxGeometry(.48,2.4,.38),forestStone);marker.position.set(100,1.65,-18);marker.rotation.z=-.13;marker.castShadow=true;forestGroup.add(marker);
+const markerRune=new THREE.Mesh(new THREE.BoxGeometry(.07,.72,.045),forestRune);markerRune.position.set(100,1.7,-17.78);forestGroup.add(markerRune);
+const markerGlow=new THREE.PointLight(0x9b7651,1.1,9);markerGlow.position.set(100,2.1,-18);forestGroup.add(markerGlow);
+for(const side of [-1,1])for(let i=0;i<5;i++){const lamp=new THREE.PointLight(0x9a7954,.42,7);lamp.position.set(100+side*(4.8+i*.35),1.5,22-i*8);forestGroup.add(lamp);const orb=new THREE.Mesh(new THREE.SphereGeometry(.11,8,8),new THREE.MeshBasicMaterial({color:0xc4a16a}));orb.position.copy(lamp.position);forestGroup.add(orb)}
+const forestPrompt=document.createElement('button');forestPrompt.id='forestPrompt';forestPrompt.textContent='EXAMINE THE ROOTBOUND MARKER';forestPrompt.style.cssText='position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 216px);transform:translateX(-50%);display:none;pointer-events:auto;border:1px solid #b4c28d;background:#101a14ed;color:#e8edda;padding:14px 20px;font:11px Arial,sans-serif;letter-spacing:.12em;max-width:90%;white-space:nowrap';$('hud').appendChild(forestPrompt);
+function examineForestMarker(){if(state!=='playing'||!forestMode||forestClueFound)return;forestClueFound=true;markerRune.material=new THREE.MeshBasicMaterial({color:0xd9a86b});markerGlow.color.setHex(0xd9a86b);markerGlow.intensity=2.8;$('message').textContent='ELIAS VANE. The same name from the manor. Something answers from deep between the trees.';$('message').style.opacity=1;$('objective').textContent='OBJECTIVE · FOLLOW THE WHISPER INTO THE FOREST';forestPrompt.style.display='none'}
+forestPrompt.addEventListener('click',examineForestMarker);
+
+function tree(x,z,h=8){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.32,h*.36,7),mat(0x28231d));trunk.position.set(x,h*.18,z);trunk.castShadow=true;scene.add(trunk);for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(1.6-i*.22,h*.36,7),mat(0x17231f));c.position.set(x,h*.42+i*h*.19,z);c.castShadow=true;scene.add(c)}}
+for(let i=0;i<34;i++){const side=i%2?1:-1;const z=-4-Math.floor(i/2)*3.3;tree(side*(9+(i%3)*3),z,6+(i%4)*1.3)}
+for(let i=0;i<10;i++){const x=(i-4.5)*3.1;const grav=addBox(x,.55,-10-(i%3)*2,.72,1.1,.22,stone);grav.rotation.z=(i%2?-.08:.08);addBox(x,.83,-10-(i%3)*2,.82,.1,.28,gold)}
+// Forgotten gardens: side paths, a dry fountain and overgrown memorial beds
+const sidePathMat=mat(0x292b29),mossMat=mat(0x26372b),deadLeafMat=mat(0x343126);
+for(const side of [-1,1]){
+ const branch=new THREE.Mesh(new THREE.PlaneGeometry(2.6,19),sidePathMat);
+ branch.rotation.x=-Math.PI/2;branch.rotation.z=side*.28;branch.position.set(side*6.1,-.035,-13);scene.add(branch);
+ for(let j=0;j<7;j++){
+  const x=side*(8.1+(j%2)*.55),z=-5-j*3.1;
+  const shrub=new THREE.Mesh(new THREE.DodecahedronGeometry(.65+(j%3)*.12,1),mossMat);
+  shrub.position.set(x,.48,z);shrub.scale.y=.7;shrub.castShadow=true;scene.add(shrub);
+  const stoneEdge=new THREE.Mesh(new THREE.BoxGeometry(.22,.28,1.55),stone);
+  stoneEdge.position.set(side*7.45,.12,z);stoneEdge.rotation.y=.12;scene.add(stoneEdge);
+ }
+}
+// An old, cracked fountain in the west garden (kept clear of the main route)
+const fountain=new THREE.Group();fountain.position.set(-8.4,0,-13.5);scene.add(fountain);
+const basin=new THREE.Mesh(new THREE.CylinderGeometry(1.55,1.72,.52,16),stone);basin.position.y=.28;basin.castShadow=true;fountain.add(basin);
+const basinLip=new THREE.Mesh(new THREE.TorusGeometry(1.48,.12,8,24),gold);basinLip.rotation.x=Math.PI/2;basinLip.position.y=.57;fountain.add(basinLip);
+const darkWater=new THREE.Mesh(new THREE.CircleGeometry(1.35,24),new THREE.MeshStandardMaterial({color:0x172d32,roughness:.22,metalness:.35,emissive:0x10252a,emissiveIntensity:.35}));darkWater.rotation.x=-Math.PI/2;darkWater.position.y=.54;fountain.add(darkWater);
+const fountainStem=new THREE.Mesh(new THREE.CylinderGeometry(.2,.32,1.25,10),dark);fountainStem.position.y=1.05;fountain.add(fountainStem);
+const fountainBowl=new THREE.Mesh(new THREE.CylinderGeometry(.72,.32,.2,14),stone);fountainBowl.position.y=1.62;fountain.add(fountainBowl);
+const fountainGlow=new THREE.PointLight(0x789da0,.55,7);fountainGlow.position.set(0,1.1,0);fountain.add(fountainGlow);
+// Fallen branches and scattered stones make the garden feel abandoned
+for(let i=0;i<12;i++){
+ const x=(i%2?1:-1)*(5.2+(i%4)*2.1),z=-7-Math.floor(i/2)*4.4;
+ const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.22+(i%3)*.12,0),i%3===0?mossMat:stone);
+ rock.position.set(x,.16,z);rock.rotation.set(i*.31,i*.7,i*.19);rock.scale.y=.65;scene.add(rock);
+}
+for(let i=0;i<8;i++){
+ const x=-12+(i%4)*1.25,z=-21-Math.floor(i/4)*2.2;
+ const leaf=new THREE.Mesh(new THREE.SphereGeometry(.32,7,5),deadLeafMat);
+ leaf.position.set(x,.08,z);leaf.scale.set(1.6,.16,.75);leaf.rotation.y=i*.7;scene.add(leaf);
+}
+// Lanterns
+const lanterns=[];for(const x of [-4,4]){const group=new THREE.Group();group.position.set(x,0,-5);scene.add(group);const post=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,2.4,8),dark);post.position.y=1.2;group.add(post);const glow=new THREE.PointLight(0xffc477,2.1,10);glow.position.y=2.6;group.add(glow);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),new THREE.MeshBasicMaterial({color:0xffd69a}));bulb.position.y=2.6;group.add(bulb);lanterns.push(glow)}
+// Distant moon
+const moonBall=new THREE.Mesh(new THREE.SphereGeometry(3,24,16),new THREE.MeshBasicMaterial({color:0xc6d3d8}));moonBall.position.set(-27,27,-60);scene.add(moonBall);
+// A distant wandering apparition
+const ghost=new THREE.Group();const veil=new THREE.Mesh(new THREE.ConeGeometry(.65,2.3,12,1,true),new THREE.MeshStandardMaterial({color:0xc3d2d3,transparent:true,opacity:.25,side:THREE.DoubleSide,emissive:0x536c75,emissiveIntensity:.5}));veil.position.y=1;ghost.add(veil);const head=new THREE.Mesh(new THREE.SphereGeometry(.37,14,12),new THREE.MeshStandardMaterial({color:0xbac8c8,transparent:true,opacity:.42,emissive:0x6d8790,emissiveIntensity:.4}));head.position.y=2.25;ghost.add(head);ghost.position.set(7,0,-16);scene.add(ghost);
+let state='menu',player={x:0,y:1.7,z:13,yaw:0,pitch:0},moveF=0,moveS=0,running=false,keys={},last=performance.now(),lookPointer=null,lastX=0,lastY=0,stickPointer=null;
+const menu=document.getElementById('menu'),hud=document.getElementById('hud'),touch=document.getElementById('touch');
+const panels=['mainPanel','chapterPanel','chapterTwoPanel','settingsPanel','creditsPanel','pausePanel'];
+function showPanel(id){for(const p of panels)document.getElementById(p).classList.toggle('active',p===id);menu.classList.remove('hidden');if(id==='settingsPanel')showSettingPage('controlsPage')}
+function showSettingPage(id){document.querySelectorAll('.setting-page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.setting-tab').forEach(b=>b.classList.toggle('active',b.dataset.page===id))}
+function clearInput(){moveF=0;moveS=0;running=false;lookPointer=null;stickPointer=null;keys={};const knob=document.getElementById('knob');if(knob)knob.style.transform='translate3d(0,0,0)'}function showTitle(){state='menu';clearInput();hud.classList.remove('active');touch.classList.remove('active');showPanel('mainPanel')}
+function startGame(){forestMode=false;forestGroup.visible=false;forestClueFound=false;forestPrompt.style.display='none';scene.fog.color.setHex(0x111923);scene.fog.density=.021;$('chapterFinale').classList.remove('show');state='playing';clearInput();doorsOpen=false;doorTarget=0;doorAngle=0;leftDoor.rotation.y=0;rightDoor.rotation.y=0;cryptKeyFound=false;chestOpened=false;cryptLidAngle=0;journalUnlocked=false;portraitFound=false;chestLid.rotation.x=0;portraitPrompt.style.display='none';journalButton.textContent='JOURNAL · 1';altarKey.visible=true;cryptPrompt.style.display='none';journalButton.style.display='none';journalPanel.style.display='none';doorPrompt.style.display='none';$('objective').textContent='OBJECTIVE · EXPLORE THE MANOR GROUNDS';menu.classList.add('hidden');hud.classList.add('active');touch.classList.add('active');player={x:0,y:1.7,z:13,yaw:0,pitch:0};camera.position.set(player.x,player.y,player.z);camera.rotation.set(0,0,0);document.getElementById('message').textContent='The gates are open. The manor is waiting.';document.getElementById('message').style.opacity=1;setTimeout(()=>{if(state==='playing')document.getElementById('message').style.opacity=0},3200)}
+function startForestChapter(){
+ $('chapterFinale').classList.remove('show');forestMode=true;forestClueFound=false;forestGroup.visible=true;
+ scene.fog.color.setHex(0x17231c);scene.fog.density=.032;scene.background.setHex(0x070e0a);
+ state='playing';clearInput();menu.classList.add('hidden');hud.classList.add('active');touch.classList.add('active');
+ player={x:100,y:1.7,z:31,yaw:0,pitch:0};camera.position.set(player.x,player.y,player.z);camera.rotation.set(0,0,0);
+ $('objective').textContent='OBJECTIVE · FOLLOW THE LANTERNS INTO THE LIVING FOREST';
+ $('message').textContent='The manor disappears behind the trees. A voice whispers your name.';$('message').style.opacity=1;
+ setTimeout(()=>{if(state==='playing'&&forestMode)$('message').style.opacity=0},3600);
+}
+function pauseGame(){if(state!=='playing')return;state='paused';clearInput();hud.classList.remove('active');touch.classList.remove('active');showPanel('pausePanel')}
+document.getElementById('enter').onclick=startGame;document.getElementById('chapterOne').onclick=startGame;
+document.getElementById('chapterTwoPreview').onclick=()=>showPanel('chapterTwoPanel');document.getElementById('enterForest').onclick=startForestChapter;document.getElementById('backToChapterSelect').onclick=()=>showPanel('chapterPanel');
+document.getElementById('finaleNextChapter').onclick=()=>{$('chapterFinale').classList.remove('show');showPanel('chapterTwoPanel');};
+document.getElementById('chapters').onclick=()=>showPanel('chapterPanel');document.getElementById('settings').onclick=()=>showPanel('settingsPanel');document.getElementById('credits').onclick=()=>showPanel('creditsPanel');
+document.getElementById('backChapters').onclick=()=>showPanel('mainPanel');document.getElementById('backSettings').onclick=()=>showPanel('mainPanel');document.getElementById('backCredits').onclick=()=>showPanel('mainPanel');
+
+document.querySelectorAll('.setting-tab').forEach(b=>b.addEventListener('click',()=>showSettingPage(b.dataset.page)));
+$('sensitivity').addEventListener('input',e=>$('sensitivityValue').textContent=e.target.value+'%');
+$('fov').addEventListener('input',e=>{camera.fov=Number(e.target.value);camera.updateProjectionMatrix();$('fovValue').textContent=e.target.value+'°'});
+$('fogAmount').addEventListener('input',e=>{scene.fog.density=Number(e.target.value)/1000;$('fogValue').textContent=e.target.value});
+$('brightness').addEventListener('input',e=>{const v=Number(e.target.value)/100;fill.intensity=.18*v;scene.children.find(o=>o.isHemisphereLight).intensity=.7*v;$('brightnessValue').textContent=e.target.value+'%'});
+$('quality').addEventListener('change',e=>{const q=e.target.value,ratio=q==='high'?1.7:q==='medium'?1.3:1;renderer.setPixelRatio(Math.min(devicePixelRatio,ratio));renderer.shadowMap.enabled=q==='high';renderer.setSize(innerWidth,innerHeight)});
+$('stickSize').addEventListener('change',e=>{const w=e.target.value==='small'?92:e.target.value==='large'?142:116;$('stick').style.width=w+'px';$('stick').style.height=w+'px';$('knob').style.width=w*.4+'px';$('knob').style.height=w*.4+'px';$('knob').style.left=w*.3+'px';$('knob').style.top=w*.3+'px'});
+$('lookArea').addEventListener('change',e=>{$('lookHint').textContent=e.target.value==='full'?'DRAG ANYWHERE TO LOOK':'DRAG RIGHT SIDE TO LOOK'});
+$('crosshairSetting').addEventListener('change',e=>{$('crosshair').style.display=e.target.checked?'block':'none'});
+$('objectiveSetting').addEventListener('change',e=>{$('objective').style.display=e.target.checked?'block':'none'});
+$('lanternGlow').addEventListener('input',e=>{$('lanternValue').textContent=e.target.value+'%';lanterns.forEach(l=>l.userData.base=Number(e.target.value)/100)});
+$('flashlightDistance').addEventListener('input',e=>{flashlight.distance=Number(e.target.value);$('flashlightDistanceValue').textContent=e.target.value+'m'});
+$('ghostOpacity').addEventListener('input',e=>{const v=Number(e.target.value)/100;veil.material.opacity=v*.6;head.material.opacity=v;$('ghostOpacityValue').textContent=e.target.value+'%'});
+$('shadowSetting').addEventListener('change',e=>{renderer.shadowMap.enabled=e.target.checked});
+$('nightColor').addEventListener('change',e=>{const colors={default:0x080d16,green:0x09140f,red:0x16090d,black:0x030406};scene.background.setHex(colors[e.target.value]);scene.fog.color.setHex(e.target.value==='green'?0x101a14:e.target.value==='red'?0x1b0d12:e.target.value==='black'?0x050608:0x111923)});
+$('flickerSetting').addEventListener('change',e=>{lanterns.forEach(l=>l.userData.flicker=e.target.checked)});
+$('crouchSpeed').addEventListener('input',e=>$('crouchSpeedValue').textContent=e.target.value+'%');$('deadZone').addEventListener('input',e=>$('deadZoneValue').textContent=e.target.value+'%');$('bobStrength').addEventListener('input',e=>$('bobStrengthValue').textContent=e.target.value+'%');
+$('moonlight').addEventListener('input',e=>{const v=Number(e.target.value)/100;moon.intensity=1.25*v;$('moonValue').textContent=e.target.value+'%'});
+$('ghostVisible').addEventListener('change',e=>{ghost.visible=e.target.checked});
+$('vignetteAmount').addEventListener('input',e=>{$('vignetteValue').textContent=e.target.value+'%';$('vignette').style.background='radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,'+(Number(e.target.value)/100)+') 100%)'});
+$('flashlightEnabled').addEventListener('change',e=>{flashlightOn=e.target.checked;flashlight.visible=flashlightOn;$('flashlightButton').textContent='TORCH: '+(flashlightOn?'ON':'OFF')});
+$('flashlightPower').addEventListener('input',e=>{flashlight.intensity=2.8*Number(e.target.value)/140;$('flashlightValue').textContent=e.target.value+'%'});
+$('cameraBob').addEventListener('change',e=>{camera.userData.bob=e.target.checked});
+$('eyeHeight').addEventListener('input',e=>{player.y=Number(e.target.value)/100;$('eyeHeightValue').textContent=e.target.value+' cm'});
+$('cameraSensitivity').addEventListener('input',e=>{$('sensitivity').value=e.target.value;$('sensitivityValue').textContent=e.target.value+'%';$('cameraSensitivityValue').textContent=e.target.value+'%'});
+$('bobStrength').addEventListener('input',e=>$('bobStrengthValue').textContent=e.target.value+'%');
+$('hudOpacity').addEventListener('input',e=>{$('hud').style.opacity=Number(e.target.value)/100;$('hudOpacityValue').textContent=e.target.value+'%'});
+$('crosshairSize').addEventListener('input',e=>{const v=Number(e.target.value);$('crosshair').style.width=v+'px';$('crosshair').style.height=v+'px';$('crosshairSizeValue').textContent=v+' px'});
+$('touchHint').addEventListener('change',e=>{$('lookHint').style.display=e.target.checked?'block':'none'});
+$('torchButtonVisible').addEventListener('change',e=>{$('flashlightButton').style.display=e.target.checked?'block':'none'});
+$('pauseButtonVisible').addEventListener('change',e=>{$('pause').style.display=e.target.checked?'block':'none'});
+$('ghostSpeed').addEventListener('input',e=>$('ghostSpeedValue').textContent=e.target.value+'%');
+$('fogColor').addEventListener('change',e=>{const colors={blue:0x111923,green:0x121b14,grey:0x191b1c,black:0x050608};scene.fog.color.setHex(colors[e.target.value])});
+$('worldFog').addEventListener('input',e=>{scene.fog.density=Number(e.target.value)/1000;$('worldFogValue').textContent=e.target.value});
+$('moonVisible').addEventListener('change',e=>{moonBall.visible=e.target.checked;moon.visible=e.target.checked});
+$('reducedMotion').addEventListener('change',e=>{document.body.dataset.reduced=e.target.checked?'true':'false'});
+$('largeText').addEventListener('change',e=>{$('menu').classList.toggle('large-text',e.target.checked)});
+$('highContrast').addEventListener('change',e=>{$('menu').classList.toggle('high-contrast',e.target.checked)});
+function toggleFlashlight(){flashlightOn=!flashlightOn;flashlight.visible=flashlightOn;$('flashlightEnabled').checked=flashlightOn;$('flashlightButton').textContent='TORCH: '+(flashlightOn?'ON':'OFF')}
+$('flashlightButton').onclick=toggleFlashlight;
+document.addEventListener('keydown',e=>{if(e.code==='KeyF'&&state==='playing')toggleFlashlight()});
+document.getElementById('resetSettings').onclick=()=>{
+ const defaults={sensitivity:100,speed:'4.5',invertLook:false,stickSize:'normal',lookArea:'right',fov:72,quality:'high',crosshairSetting:true,objectiveSetting:true,brightness:100,fogAmount:21,lanternGlow:100,moonlight:100,ghostVisible:true,vignetteAmount:32,flashlightEnabled:true,flashlightPower:140,cameraBob:true,reducedMotion:false,largeText:false,highContrast:false,sprintEnabled:true,sprintBoost:'1.35',crouchEnabled:true,crouchSpeed:50,deadZone:8,bobStrength:35,flashlightDistance:32,ghostOpacity:42,shadowSetting:true,nightColor:'default',flickerSetting:true,eyeHeight:170,cameraSensitivity:100,hudOpacity:100,crosshairSize:5,touchHint:true,torchButtonVisible:true,pauseButtonVisible:true,ghostSpeed:100,fogColor:'blue',worldFog:21,moonVisible:true,fearIntensity:55,scareFrequency:'2',explorationMode:false,screenShake:true,distortion:15,weatherType:'mist',rainIntensity:35,windStrength:20,movingFog:true,creatureActivity:'1',creatureSpeed:100,creatureDistance:45,randomAppearances:true,footstepSway:true,heartbeatEffect:false,breathingEffect:false,interactionHints:true,letterbox:false,masterVolume:80,musicVolume:55,ambienceVolume:75,effectsVolume:85,muteAll:false,settingsProfile:'custom',autoSaveSettings:true,nightmarePreset:'balanced',worldEvents:true,ghostApproach:false,hideHints:false};
+ Object.entries(defaults).forEach(([id,v])=>{const el=$(id);if(el.type==='checkbox')el.checked=v;else el.value=v;el.dispatchEvent(new Event(el.type==='checkbox'?'change':'input',{bubbles:true}))});
+ $('sensitivityValue').textContent='100%';$('fovValue').textContent='72°';$('fogValue').textContent='21';$('brightnessValue').textContent='100%';$('lanternValue').textContent='100%';$('moonValue').textContent='100%';$('vignetteValue').textContent='32%';$('flashlightValue').textContent='140%';$('eyeHeightValue').textContent='170 cm';$('cameraSensitivityValue').textContent='100%';$('hudOpacityValue').textContent='100%';$('crosshairSizeValue').textContent='5 px';$('ghostSpeedValue').textContent='100%';$('worldFogValue').textContent='21';$('hud').style.opacity='1';$('crosshair').style.width='5px';$('crosshair').style.height='5px';$('lookHint').style.display='block';$('flashlightButton').style.display='block';$('pause').style.display='block';player.y=1.7;$('crouchSpeedValue').textContent='50%';$('deadZoneValue').textContent='8%';$('bobStrengthValue').textContent='35%';$('flashlightDistanceValue').textContent='32m';$('ghostOpacityValue').textContent='42%';lanterns.forEach(l=>{l.userData.base=1;l.userData.flicker=true});veil.material.opacity=.25;head.material.opacity=.42;ghost.visible=true;scene.background.setHex(0x080d16);scene.fog.color.setHex(0x111923);flashlight.distance=32;moon.intensity=1.25;flashlight.intensity=2.8;renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.setSize(innerWidth,innerHeight);
+};
+document.getElementById('pause').onclick=pauseGame;document.getElementById('resume').onclick=()=>{state='playing';menu.classList.add('hidden');hud.classList.add('active');touch.classList.add('active');clearInput()};document.getElementById('title').onclick=showTitle;
+const stick=document.getElementById('stick'),knob=document.getElementById('knob');
+function setStick(clientX,clientY){if(state!=='playing')return;const r=stick.getBoundingClientRect(),dx=clientX-(r.left+r.width/2),dy=clientY-(r.top+r.height/2),limit=r.width*.34,distance=Math.hypot(dx,dy),x=distance>limit?dx/distance*limit:dx,y=distance>limit?dy/distance*limit:dy,dead=Number($('deadZone').value)/100;if(distance/r.width*2<dead){moveS=0;moveF=0}else{moveS=x/limit;moveF=-y/limit}knob.style.transform='translate3d('+x+'px,'+y+'px,0)'}
+function stopStick(){stickPointer=null;moveF=0;moveS=0;knob.style.transform='translate3d(0,0,0)'}
+document.addEventListener('pointerdown',e=>{if(state!=='playing'||!e.target.closest('#stick'))return;e.preventDefault();e.stopPropagation();stickPointer=e.pointerId;try{stick.setPointerCapture(e.pointerId)}catch(_){}setStick(e.clientX,e.clientY)},true);
+document.addEventListener('pointermove',e=>{if(stickPointer!==e.pointerId)return;e.preventDefault();setStick(e.clientX,e.clientY)},true);
+document.addEventListener('pointerup',e=>{if(stickPointer===e.pointerId)stopStick()},true);
+document.addEventListener('pointercancel',e=>{if(stickPointer===e.pointerId)stopStick()},true);
+stick.addEventListener('lostpointercapture',()=>{if(stickPointer!==null)stopStick()});
+function bindHoldButton(id,key){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{if(state!=='playing')return;e.preventDefault();keys[key]=true;el.classList.add('active');try{el.setPointerCapture(e.pointerId)}catch(_){}});const release=()=>{keys[key]=false;el.classList.remove('active')};el.addEventListener('pointerup',release);el.addEventListener('pointercancel',release);el.addEventListener('lostpointercapture',release)}
+bindHoldButton('sprintTouch','ShiftLeft');bindHoldButton('crouchTouch','KeyC');
+function touchInteract(){if(state!=='playing')return;if(forestMode){if(!forestClueFound&&Math.hypot(player.x-100,player.z+18)<3.1)examineForestMarker()}else if(journalUnlocked&&!portraitFound&&Math.hypot(player.x-1.95,player.z+36.7)<1.75)findForgottenPortrait();else if(Math.hypot(player.x,player.z+29.7)<3.5)toggleManorDoor();else if(Math.hypot(player.x+3.1,player.z+39.3)<2.2)toggleStudyDoor();else if(Math.hypot(player.x+5.75,player.z+41.7)<2.4)toggleSecretDoor();else cryptInteract()}
+document.getElementById('interactTouch').addEventListener('click',touchInteract);
+canvas.addEventListener('pointerdown',e=>{if(state!=='playing'||e.pointerType==='mouse')return;if($('lookArea').value==='right'&&e.clientX<innerWidth*.48)return;lookPointer=e.pointerId;lastX=e.clientX;lastY=e.clientY});
+canvas.addEventListener('pointermove',e=>{if(state!=='playing'||lookPointer!==e.pointerId)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;const sens=Number(document.getElementById('sensitivity').value)/100;player.yaw-=dx*.004*sens;player.pitch=Math.max(-1.15,Math.min(1.15,player.pitch-dy*.003*sens*($('invertLook').checked?-1:1)))});
+canvas.addEventListener('pointerup',()=>lookPointer=null);canvas.addEventListener('pointercancel',()=>lookPointer=null);
+addEventListener('keydown',e=>{if(state!=='playing')return;keys[e.code]=true;if(e.code==='Escape')pauseGame();if(e.code==='KeyJ'&&journalUnlocked)toggleJournal();if(e.code==='KeyE'){if(forestMode){if(!forestClueFound&&Math.hypot(player.x-100,player.z+18)<3.1)examineForestMarker()}else if(journalUnlocked&&!portraitFound&&Math.hypot(player.x-1.95,player.z+36.7)<1.75)findForgottenPortrait();else if(Math.hypot(player.x,player.z+29.7)<3.5)toggleManorDoor();else if(Math.hypot(player.x+3.1,player.z+39.3)<2.2)toggleStudyDoor();else if(Math.hypot(player.x+5.75,player.z+41.7)<2.4)toggleSecretDoor();else cryptInteract()}});addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',clearInput);
+function blocked(x,z){if(forestMode){if(x<71||x>129||z< -42||z>42)return true;for(const c of forestColliders){if(Math.hypot(x-c.x,z-c.z)<c.r)return true}return false}if(Math.abs(x)>48||z>43||z< -53)return true;if(!doorsOpen&&Math.abs(x)<1.78&&z< -28.9&&z> -30.55)return true;for(const c of colliders){if(Math.hypot(x-c.x,z-c.z)<c.r)return true}if(z< -32&&Math.abs(x)>2.85&&Math.abs(x)<3.55){const studyGap=studyOpen&&x< -2.85&&z> -40.05&&z< -38.55;if(!studyGap)return true}if(x< -3.5&&x> -8.15&&z> -42.35&&z< -36.25){if(x< -7.95||z< -42.35||z> -36.25)return true}
+ if(z< -42.55&&z> -52.15&&x> -8.18&&x< -3.32){if(!secretOpen&&z< -42.4&&z> -43.2&&x> -6.95&&x< -4.55)return true;if(x< -8.25||x> -3.25)return true}
+ if(z< -52.05&&x> -8.25&&x< -3.25)return true;
+ return false}
+function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;
+ if(state==='playing'){
+  if(forestMode){
+   const nearMarker=Math.hypot(player.x-100,player.z+18)<3.1;
+   forestPrompt.style.display=nearMarker&&!forestClueFound&&$('interactionHints').checked?'block':'none';
+   if(forestClueFound)$('objective').textContent='OBJECTIVE · FOLLOW THE WHISPER INTO THE FOREST';
+  }else{
+  forestPrompt.style.display='none';
+  const nearDoor=Math.hypot(player.x,player.z+29.7)<3.5;
+  doorPrompt.style.display=nearDoor?'block':'none';
+  if(nearDoor&&$('interactionHints').checked)doorPrompt.textContent=doorsOpen?'CLOSE THE MANOR':'OPEN THE MANOR';
+  const nearStudy=Math.hypot(player.x+3.1,player.z+39.3)<2.2;
+  studyPrompt.style.display=nearStudy?'block':'none';
+  if(nearStudy&&$('interactionHints').checked)studyPrompt.textContent=studyOpen?'CLOSE THE STUDY':'OPEN THE STUDY';
+  studyAngle+=( (studyOpen?1.35:0)-studyAngle)*Math.min(1,dt*2.1);
+  studyDoor.rotation.y=-studyAngle;
+  const nearSecret=Math.hypot(player.x+5.75,player.z+41.7)<2.4;
+  secretPrompt.style.display=nearSecret?'block':'none';
+  if(nearSecret&&$('interactionHints').checked)secretPrompt.textContent=secretOpen?'SEAL THE PASSAGE':'REVEAL THE PASSAGE';
+  const nearForgottenPortrait=Math.hypot(player.x-1.95,player.z+36.7)<1.75;
+  portraitPrompt.style.display=nearForgottenPortrait&&journalUnlocked&&!portraitFound&&$('interactionHints').checked?'block':'none';
+  const nearAltar=Math.hypot(player.x+5.75,player.z+48.65)<1.85;
+  const nearChest=Math.hypot(player.x+5.75,player.z+50.85)<1.9;
+  cryptPrompt.style.display=(nearAltar||nearChest)&&$('interactionHints').checked?'block':'none';
+  if(nearAltar)cryptPrompt.textContent=portraitFound&&chestOpened?'TOUCH THE SEAL · COMPLETE CHAPTER ONE':cryptKeyFound?'THE ALTAR IS EMPTY':'SEARCH THE ALTAR';
+  if(nearChest)cryptPrompt.textContent=chestOpened?'EXAMINE THE CHEST':cryptKeyFound?'UNLOCK THE CHEST':'THE CHEST IS LOCKED';
+  cryptLidAngle+=( (chestOpened? -1.18:0)-cryptLidAngle)*Math.min(1,dt*2.2);
+  chestLid.rotation.x=cryptLidAngle;
+  secretAngle+=( (secretOpen?1.48:0)-secretAngle)*Math.min(1,dt*1.8);
+  secretDoor.rotation.y=-secretAngle;
+  const doorStep=Math.min(1,dt*1.8);doorAngle+=(doorTarget-doorAngle)*doorStep;
+  leftDoor.rotation.y=-doorAngle;rightDoor.rotation.y=doorAngle;
+  let f=moveF,s=moveS;if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||keys.ArrowDown)f-=1;if(keys.KeyD||keys.ArrowRight)s+=1;if(keys.KeyA||keys.ArrowLeft)s-=1;const len=Math.hypot(f,s);if(len>1){f/=len;s/=len}
+  const sprinting=!!keys.ShiftLeft&&$('sprintEnabled').checked,crouching=!!keys.KeyC&&$('crouchEnabled').checked;const speed=Number(document.getElementById('speed').value)*(crouching?Number($('crouchSpeed').value)/100:1)*(sprinting?Number($('sprintBoost').value):1)*dt,fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw),rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw),nx=player.x+(fx*f+rx*s)*speed,nz=player.z+(fz*f+rz*s)*speed;
+  if(!blocked(nx,player.z))player.x=nx;if(!blocked(player.x,nz))player.z=nz;
+  const bob=$('cameraBob').checked&&len>0?Math.sin(now*.012)*(Number($('bobStrength').value)/100)*.055:0;camera.position.set(player.x,player.y-(crouching?.55:0)+bob,player.z);camera.rotation.set(player.pitch,player.yaw,0,'YXZ');
+  if(!cryptKeyFound&&!chestOpened){
+   if(player.z> -32)$('objective').textContent='OBJECTIVE · ENTER THE MANOR';
+   else if(player.z> -42.5)$('objective').textContent='OBJECTIVE · EXPLORE THE ENTRANCE HALL';
+   else if(player.z> -48.2)$('objective').textContent='OBJECTIVE · FIND THE HIDDEN CRYPT';
+   else $('objective').textContent='OBJECTIVE · SEARCH THE CRYPT ALTAR';
+  }else if(cryptKeyFound&&!chestOpened)$('objective').textContent='OBJECTIVE · UNLOCK THE ANCIENT CHEST';
+  else $('objective').textContent='OBJECTIVE · READ THE FIRST FRAGMENT';
+  }
+ }
+ lanterns.forEach((l,i)=>l.intensity=(l.userData.flicker===false?1.8:1.8+Math.sin(now*.003+i*2)*.22)*(l.userData.base??1));
+ const wind=Number($('windStrength').value)/100;
+ if(forestMode)markerGlow.intensity=forestClueFound?2.4:1.05+Math.sin(now*.002)*.22;
+ for(let i=0;i<rainCount;i++){const p=i*3;rainPositions[p+1]-=dt*(9+wind*12);rainPositions[p]+=dt*wind*2.2;if(rainPositions[p+1]<0){rainPositions[p+1]=24;rainPositions[p]=(Math.random()-.5)*70;rainPositions[p+2]=(Math.random()-.5)*70}}
+ rainGeometry.attributes.position.needsUpdate=true;
+ if($('movingFog').checked&&$('weatherType').value!=='clear')scene.fog.density=Math.max(0,scene.fog.density+Math.sin(now*.00022)*dt*.00035);
+ if(!$('reducedMotion').checked){const gs=Number($('ghostSpeed').value)/100;ghost.position.x=7+Math.sin(now*.00045*gs)*1.7;ghost.position.y=.2+Math.sin(now*.0015*gs)*.22;ghost.rotation.y=Math.sin(now*.0003*gs)*.4;
+  if(state==='playing'&&$('ghostApproach').checked){const dx=player.x-ghost.position.x,dz=player.z-ghost.position.z,d=Math.hypot(dx,dz);if(d>8){ghost.position.x+=dx/d*dt*(.35+gs*.45);ghost.position.z+=dz/d*dt*(.35+gs*.45)}}
+ }
+ if($('worldEvents').checked&&$('randomAppearances').checked&&Number($('creatureActivity').value)>0){const pulse=.82+Math.sin(now*.0017)*.18;veil.material.opacity=.25*pulse;head.material.opacity=.42*pulse}
+ $('heartbeatOverlay').style.opacity=$('heartbeatEffect').checked&&state==='playing'?String(.08+Math.max(0,Math.sin(now*.006))*.14):'0';
+ if($('breathingEffect').checked&&state==='playing')$('vignette').style.opacity=String(.72+Math.sin(now*.0014)*.18);else $('vignette').style.opacity='1';
+ renderer.render(scene,camera);
+}
+// Expanded settings: connect the new controls to the live world.
+const rainGeometry=new THREE.BufferGeometry(),rainCount=650,rainPositions=new Float32Array(rainCount*3);
+for(let i=0;i<rainCount;i++){rainPositions[i*3]=(Math.random()-.5)*70;rainPositions[i*3+1]=Math.random()*24;rainPositions[i*3+2]=(Math.random()-.5)*70;}
+rainGeometry.setAttribute('position',new THREE.BufferAttribute(rainPositions,3));
+const rainField=new THREE.Points(rainGeometry,new THREE.PointsMaterial({color:0xa9c5d6,size:.055,transparent:true,opacity:.55}));
+scene.add(rainField);rainField.visible=false;
+const setText=(id,value)=>{const el=$(id+'Value');if(el)el.textContent=value};
+$('fearIntensity').addEventListener('input',e=>{const v=Number(e.target.value);setText('fearIntensity',v+'%');scene.fog.density=(Number($('fogAmount').value)/1000)*(0.75+v/200);});
+$('distortion').addEventListener('input',e=>{setText('distortion',e.target.value+'%');$('vignette').style.filter='blur('+(Number(e.target.value)/35)+'px)'});
+$('weatherType').addEventListener('change',e=>{rainField.visible=e.target.value==='rain'||e.target.value==='storm';scene.fog.density=e.target.value==='clear'?0:e.target.value==='mist'?.018:e.target.value==='rain'?.024:.03;});
+$('rainIntensity').addEventListener('input',e=>{setText('rainIntensity',e.target.value+'%');rainField.material.opacity=Number(e.target.value)/100*.65});
+$('windStrength').addEventListener('input',e=>setText('windStrength',e.target.value+'%'));
+$('creatureSpeed').addEventListener('input',e=>{setText('creatureSpeed',e.target.value+'%');$('ghostSpeed').value=e.target.value;$('ghostSpeed').dispatchEvent(new Event('input'))});
+$('creatureDistance').addEventListener('input',e=>{setText('creatureDistance',e.target.value+'m');ghost.visible=Number(e.target.value)>0&&$('randomAppearances').checked});
+$('creatureActivity').addEventListener('change',e=>{const v=Number(e.target.value);$('ghostSpeed').value=[0,65,120,175][v];$('ghostSpeed').dispatchEvent(new Event('input'));if(v===0)ghost.visible=false;else ghost.visible=$('randomAppearances').checked});
+$('randomAppearances').addEventListener('change',e=>ghost.visible=e.target.checked&&Number($('creatureActivity').value)>0);
+$('explorationMode').addEventListener('change',e=>{if(e.target.checked){$('scareFrequency').value='0';$('creatureActivity').value='0';ghost.visible=false}});
+$('screenShake').addEventListener('change',e=>camera.userData.shake=e.target.checked);
+$('footstepSway').addEventListener('change',e=>$('cameraBob').checked=e.target.checked);
+$('letterbox').addEventListener('change',e=>menu.classList.toggle('letterbox',e.target.checked));
+$('hideHints').addEventListener('change',e=>{$('lookHint').style.display=e.target.checked?'none':($('touchHint').checked?'block':'none')});
+$('interactionHints').addEventListener('change',e=>{if(!e.target.checked)$('message').style.opacity=0});
+$('muteAll').addEventListener('change',e=>{['masterVolume','musicVolume','ambienceVolume','effectsVolume'].forEach(id=>$(id).disabled=e.target.checked)});
+['masterVolume','musicVolume','ambienceVolume','effectsVolume'].forEach(id=>$(id).addEventListener('input',e=>setText(id,e.target.value+'%')));
+$('nightmarePreset').addEventListener('change',e=>{const presets={balanced:[55,2,1],haunted:[75,3,2],relentless:[100,3,3],dreamlike:[25,0,0]},v=presets[e.target.value];$('fearIntensity').value=v[0];$('fearIntensity').dispatchEvent(new Event('input'));$('scareFrequency').value=String(v[1]);$('creatureActivity').value=String(v[2]);$('creatureActivity').dispatchEvent(new Event('change'))});
+$('settingsProfile').addEventListener('change',e=>{const p=e.target.value;if(p==='performance'){$('quality').value='low';$('shadowSetting').checked=false;$('shadowSetting').dispatchEvent(new Event('change'))}if(p==='cinematic'){$('quality').value='high';$('shadowSetting').checked=true;$('shadowSetting').dispatchEvent(new Event('change'))}if(p==='terrifying'){$('nightmarePreset').value='relentless';$('nightmarePreset').dispatchEvent(new Event('change'))}if(p==='calm'){$('explorationMode').checked=true;$('explorationMode').dispatchEvent(new Event('change'))}});
+const preferenceIds=[...document.querySelectorAll('#settingsPanel input,#settingsPanel select')].map(e=>e.id).filter(Boolean);
+function savePreferences(){try{const data={};preferenceIds.forEach(id=>{const el=$(id);data[id]=el.type==='checkbox'?el.checked:el.value});localStorage.setItem('nightmareForgeSettings',JSON.stringify(data));$('saveStatus').textContent='Settings saved on this device.';return true}catch(e){$('saveStatus').textContent='This browser could not save settings.';return false}}
+function loadPreferences(){try{const data=JSON.parse(localStorage.getItem('nightmareForgeSettings')||'null');if(!data)return false;Object.entries(data).forEach(([id,value])=>{const el=$(id);if(!el)return;if(el.type==='checkbox')el.checked=!!value;else el.value=value;el.dispatchEvent(new Event(el.type==='checkbox'?'change':'input',{bubbles:true}));});$('saveStatus').textContent='Saved preferences loaded.';return true}catch(e){$('saveStatus').textContent='No saved settings were found.';return false}}
+$('saveSettingsNow').addEventListener('click',savePreferences);$('loadSettingsNow').addEventListener('click',()=>{if(!loadPreferences())$('saveStatus').textContent='No saved settings found on this device yet.'});
+document.querySelectorAll('#settingsPanel input,#settingsPanel select').forEach(el=>el.addEventListener('change',()=>{if($('autoSaveSettings').checked)savePreferences()}));
+document.querySelectorAll('#settingsPanel input[type=range]').forEach(el=>el.addEventListener('input',()=>{if($('autoSaveSettings').checked)savePreferences()}));
+loadPreferences();
+
+window.__nightmareEngineReady=true;
+requestAnimationFrame(frame);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight)});
+})();
+</script>
+</body></html>
