@@ -491,10 +491,12 @@ function buildManorDoorLeaf(group,side){
  // New Gothic leaf: a single solid silhouette rises toward the centre meeting point.
  // The curved crown is part of the door itself, not a box added above it.
  const leafShape=new THREE.Shape();
- leafShape.moveTo(0,0);leafShape.lineTo(w,0);leafShape.lineTo(w,h);
- leafShape.quadraticCurveTo(w*.52,h+.04,0,4.38);leafShape.closePath();
- const slab=new THREE.Mesh(new THREE.ExtrudeGeometry(leafShape,{depth:.30,bevelEnabled:false,curveSegments:20}),manorOak);
- slab.position.z=-.15;slab.castShadow=true;slab.receiveShadow=true;group.add(slab);
+ // Both leaves start at their outer hinge (x=0) and extend toward the centre.
+ // The right leaf uses negative local X so the two solid slabs meet with no centre gap.
+ leafShape.moveTo(0,0);leafShape.lineTo(side*w,0);leafShape.lineTo(side*w,h);
+ leafShape.quadraticCurveTo(side*w*.52,5.02,0,4.38);leafShape.closePath();
+ const slab=new THREE.Mesh(new THREE.ExtrudeGeometry(leafShape,{depth:.42,bevelEnabled:false,curveSegments:24}),manorOak);
+ slab.position.z=-.21;slab.castShadow=true;slab.receiveShadow=true;group.add(slab);
  // Thick outer weather edge follows the lower shoulder of the Gothic crown.
  const outerSeal=new THREE.Mesh(new THREE.BoxGeometry(.34,4.30,.38),manorOakLight);
  outerSeal.position.set(-side*.13,2.15,.015);outerSeal.castShadow=true;group.add(outerSeal);
