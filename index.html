@@ -373,175 +373,143 @@ const groundMat=mat(0x202923),stone=mat(0x34383a),dark=mat(0x171b20),roof=mat(0x
 function addBox(x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(150,150),groundMat);floor.rotation.x=-Math.PI/2;floor.position.y=-.08;floor.receiveShadow=true;scene.add(floor);
 const path=new THREE.Mesh(new THREE.PlaneGeometry(5,58),mat(0x343331));path.rotation.x=-Math.PI/2;path.position.set(0,-.045,-14);scene.add(path);
-// Manor facade and wings, with a real opening into the entrance hall
-addBox(-7.25,4,-31,8.5,8,2.2,stone);addBox(7.25,4,-31,8.5,8,2.2,stone);
-addBox(-9,3.2,-25,7,6.4,11,dark);addBox(9,3.2,-25,7,6.4,11,dark);
-addBox(0,7.15,-31,6.2,1.7,2.2,stone);
-// Continuous masonry ties the central keep into both lower wings.
-addBox(0,8.02,-31,8.35,.48,3.1,stone);
-addBox(0,8.2,-31,25,1,3,roof);addBox(-9,6.8,-25,8,1,12,roof);addBox(9,6.8,-25,8,1,12,roof);
-// Give the silhouette the scale of a haunted manor, not a small house.
-addBox(0,10.45,-31,8.1,4.5,3.25,stone);
-const keepRoof=new THREE.Mesh(new THREE.ConeGeometry(5.8,5.2,4),roof);
-keepRoof.position.set(0,15.15,-31);keepRoof.rotation.y=Math.PI/4;keepRoof.castShadow=true;scene.add(keepRoof);
-const turretRoofMat=mat(0x11151c);
-const iron=mat(0x24272a,.58),oak=mat(0x38271d,.82),oakEdge=mat(0x61452d,.78),panelDark=mat(0x211a17,.9);
-for(const x of [-9.4,9.4]){
- const turret=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.45,4.8,12),stone);
- turret.position.set(x,8.65,-25.15);turret.castShadow=true;scene.add(turret);
- const cap=new THREE.Mesh(new THREE.ConeGeometry(1.75,3.2,12),turretRoofMat);
- cap.position.set(x,12.65,-25.15);cap.castShadow=true;scene.add(cap);
- const slit=new THREE.Mesh(new THREE.BoxGeometry(.34,1.45,.09),glass);
- slit.position.set(x,8.9,-26.61);scene.add(slit);
+// COMPLETE MANOR REBUILD — monumental Gothic estate, new facade and functional entrance.
+const manorRoot=new THREE.Group();scene.add(manorRoot);
+const manorStone=mat(0x45484a,.94),manorAshlar=mat(0x55585a,.92),manorShadowStone=mat(0x292e33,.96);
+const manorRoof=mat(0x151a20,.88),manorCopper=mat(0x65513b,.62),manorIron=mat(0x20262b,.48);
+const manorOak=mat(0x302016,.78),manorOakLight=mat(0x503522,.72),manorGold=mat(0xa0804d,.52);
+const manorGlass=new THREE.MeshStandardMaterial({color:0x536c78,emissive:0x152d39,emissiveIntensity:.42,roughness:.24,metalness:.18});
+const manorWarmGlass=new THREE.MeshStandardMaterial({color:0x9c6840,emissive:0x633b1b,emissiveIntensity:.48,roughness:.28});
+function manorBox(x,y,z,w,h,d,material,parent=manorRoot){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
 }
-// Tall illuminated windows and heavy stone surrounds across both wings.
+function manorCylinder(x,y,z,rTop,rBottom,h,material,segments=12,parent=manorRoot){
+ const m=new THREE.Mesh(new THREE.CylinderGeometry(rTop,rBottom,h,segments),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
+}
+function manorArchWindow(x,y,z,w,h){
+ const pane=manorBox(x,y,z,w,h,.13,manorGlass);pane.castShadow=false;
+ manorBox(x-w*.56,y,z-.09,.15,h+.28,.22,manorAshlar);
+ manorBox(x+w*.56,y,z-.09,.15,h+.28,.22,manorAshlar);
+ manorBox(x,y-h*.5-.12,z-.09,w+.28,.18,.22,manorAshlar);
+ const arch=new THREE.Mesh(new THREE.TorusGeometry(w*.5,.12,8,24,Math.PI),manorAshlar);
+ arch.position.set(x,y+h*.5-.02,z-.1);arch.rotation.z=Math.PI;manorRoot.add(arch);
+ manorBox(x,y,z-.17,.075,h-.12,.08,manorIron);
+ manorBox(x,y,z-.17,w-.12,.075,.08,manorIron);
+ const jewel=new THREE.Mesh(new THREE.OctahedronGeometry(.13,0),manorWarmGlass);
+ jewel.position.set(x,y,z-.24);manorRoot.add(jewel);
+}
+function manorTurret(x,z,baseY=6.2){
+ manorCylinder(x,baseY+2.15,z,1.28,1.48,4.3,manorAshlar,16);
+ manorCylinder(x,baseY+4.38,z,1.5,1.32,.25,manorShadowStone,16);
+ const cap=new THREE.Mesh(new THREE.ConeGeometry(1.72,3.25,12),manorRoof);
+ cap.position.set(x,baseY+6.1,z);cap.castShadow=true;manorRoot.add(cap);
+ const finial=manorCylinder(x,baseY+7.85,z,.045,.09,.62,manorGold,8);
+ const tip=new THREE.Mesh(new THREE.ConeGeometry(.16,.4,8),manorGold);tip.position.set(x,baseY+8.35,z);manorRoot.add(tip);
+ for(let i=0;i<4;i++){const a=i*Math.PI/2;const slit=manorBox(x+Math.cos(a)*1.18,baseY+2.55,z+Math.sin(a)*1.18,.16,1.05,.08,manorGlass);slit.rotation.y=-a;}
+}
+function manorButtress(x,z,h=6.5){
+ manorBox(x,.0+h*.5,z,.72,h,.82,manorAshlar);
+ manorBox(x,.38,z,1.08,.76,1.12,manorShadowStone);
+ manorBox(x,h-.22,z,.96,.44,1.02,manorAshlar);
+ const cap=manorBox(x,h+.04,z,.82,.16,.9,manorGold);
+}
+// Broad foundation and connected side wings; central six-metre portal remains open.
+manorBox(-7.25,4,-31,8.5,8,2.45,manorStone);
+manorBox(7.25,4,-31,8.5,8,2.45,manorStone);
+manorBox(-9,3.35,-25,7.1,6.7,11.5,manorShadowStone);
+manorBox(9,3.35,-25,7.1,6.7,11.5,manorShadowStone);
+manorBox(0,7.55,-31,6.35,.9,2.45,manorAshlar);
+manorBox(0,8.18,-31,8.4,.34,3.2,manorShadowStone);
+manorBox(0,8.42,-31,24.8,.62,3.05,manorRoof);
+manorBox(-9,6.85,-25,8,1,12,manorRoof);manorBox(9,6.85,-25,8,1,12,manorRoof);
+// Central keep rises above the lower wings with layered stone courses.
+manorBox(0,10.35,-31,8.15,4.45,3.55,manorStone);
+manorBox(0,8.35,-32.82,6.35,.38,.48,manorAshlar);
+manorBox(0,12.48,-31,8.65,.42,3.9,manorAshlar);
+const manorKeepRoof=new THREE.Mesh(new THREE.ConeGeometry(5.95,5.5,4),manorRoof);
+manorKeepRoof.position.set(0,15.25,-31);manorKeepRoof.rotation.y=Math.PI/4;manorKeepRoof.castShadow=true;manorRoot.add(manorKeepRoof);
+for(const x of [-9.1,9.1])manorTurret(x,-25.15,6.2);
+for(const x of [-3.75,3.75,-7.25,7.25,-11.05,11.05])manorButtress(x,-32.18,x===-3.75||x===3.75?5.8:6.5);
+// Recessed window bays with stone arches, mullions, and warm stained-glass jewels.
 for(const x of [-9.1,-5.8,5.8,9.1]){
- const pane=addBox(x,4.15,-32.16,1.05,2.25,.12,glass);
- pane.castShadow=false;
- for(const dx of [-.68,.68])addBox(x+dx,4.15,-32.24,.13,2.65,.2,gold);
- addBox(x,4.15,-32.24,1.38,.13,.2,gold);
- addBox(x,4.15,-32.24,.1,2.3,.2,gold);
- addBox(x,5.52,-32.24,1.38,.13,.2,gold);
+ manorArchWindow(x,4.1,-32.34,1.02,2.15);
+ manorBox(x,5.35,-32.45,1.5,.16,.36,manorAshlar);
+ const crown=new THREE.Mesh(new THREE.ConeGeometry(.78,.92,4),manorAshlar);crown.position.set(x,6.55,-32.12);crown.rotation.y=Math.PI/4;manorRoot.add(crown);
 }
-// Delicate Gothic tracery divides each wing window into tall jewel-like panes.
-{
- const traceryGold=mat(0x9d7948,.55);
- const glassJewel=mat(0x8b3540,.38);
- for(const x of [-9.1,-5.8,5.8,9.1]){
-  addBox(x,4.15,-32.39,.075,2.12,.08,traceryGold);
-  addBox(x,4.15,-32.4,.92,.075,.08,traceryGold);
-  const lozenge=new THREE.Mesh(new THREE.OctahedronGeometry(.19,0),glassJewel);
-  lozenge.position.set(x,4.15,-32.48);lozenge.scale.set(.72,1.35,.38);scene.add(lozenge);
-  for(const side of [-1,1]){
-   const tracer=new THREE.Mesh(new THREE.BoxGeometry(.075,.92,.08),traceryGold);
-   tracer.position.set(x+side*.34,5.02,-32.4);tracer.rotation.z=side*.48;scene.add(tracer);
-  }
+for(const x of [-1.72,1.72])manorArchWindow(x,10.55,-32.86,1.02,2.35);
+// Roofline parapets, crenels, chimneys and corner finials.
+for(const side of [-1,1]){
+ const x=side*9;
+ manorBox(x,7.72,-31.15,7.8,.48,.55,manorAshlar);
+ for(const dx of [-3.2,-1.92,-.64,.64,1.92,3.2]){
+  manorBox(x+dx,8.2,-31.15,.62,.72,.62,manorAshlar);
+  manorBox(x+dx,8.58,-31.15,.7,.12,.7,manorGold);
  }
+ manorBox(x+1.55,8.75,-23.7,1.05,2.55,1.12,manorAshlar);
+ manorBox(x+1.55,10.08,-23.7,1.42,.22,1.48,manorShadowStone);
+ manorBox(x+1.55,10.22,-23.7,1.2,.12,1.25,manorRoof);
 }
-// Crenellated parapets and chimney stacks give both wings a fortified manor roofline.
-{
- for(const wingX of [-9,9]){
-  addBox(wingX,7.58,-31.12,7.65,.62,.48,stone);
-  for(const offset of [-3.15,-1.9,-.65,.65,1.9,3.15]){
-   addBox(wingX+offset,8.12,-31.12,.58,.62,.58,stone);
-   addBox(wingX+offset,8.45,-31.12,.66,.12,.66,gold);
-  }
-  // Tall capped chimney rises behind each roof edge.
-  addBox(wingX+1.55,8.55,-23.6,1.05,2.45,1.15,stone);
-  addBox(wingX+1.55,9.82,-23.6,1.42,.22,1.5,stone);
-  addBox(wingX+1.55,10.02,-23.6,1.18,.14,1.25,roof);
-  for(const side of [-1,1])addBox(wingX+1.55+side*.34,8.62,-24.19,.12,1.05,.08,dark);
- }
- // Heavy coping stones trace the outer roof edges.
- for(const sideX of [-13,13])addBox(sideX,7.42,-25, .28,.28,11.8,stone);
+for(const x of [-12.35,-5.55,5.55,12.35]){
+ manorCylinder(x,8.65,-31.12,.2,.28,1.18,manorAshlar,8);
+ const tip=new THREE.Mesh(new THREE.ConeGeometry(.34,.82,8),manorGold);tip.position.set(x,9.62,-31.12);manorRoot.add(tip);
 }
-// The upper keep receives tall paired lancet windows and a projecting stone balcony.
-for(const x of [-1.72,1.72]){
- const upperPane=addBox(x,10.55,-32.72,1.02,2.45,.12,glass);upperPane.castShadow=false;
- for(const dx of [-.61,.61])addBox(x+dx,10.55,-32.82,.12,2.72,.2,gold);
- addBox(x,9.2,-32.82,1.32,.14,.2,gold);addBox(x,11.9,-32.82,1.32,.14,.2,gold);
- const arch=new THREE.Mesh(new THREE.TorusGeometry(.52,.09,8,20,Math.PI),gold);
- arch.position.set(x,11.76,-32.82);arch.rotation.z=Math.PI;scene.add(arch);
-}
-// A shallow balcony projects from the keep above the entrance, with stone corbels and iron balustrade.
-addBox(0,9.05,-33.22,5.2,.34,1.55,stone);
-for(const x of [-2.05,-.72,.72,2.05])addBox(x,9.72,-33.82,.12,1.15,.12,iron);
-addBox(0,10.27,-33.82,4.35,.13,.16,iron);addBox(0,9.18,-33.82,4.35,.13,.16,iron);
-for(const x of [-1.72,1.72])addBox(x,8.62,-32.85,.72,.58,.72,stone);
-// Carved corner finials and a tall iron weather vane crown the central roof.
-const roofSpire=new THREE.Group();roofSpire.position.set(0,17.82,-31);scene.add(roofSpire);
-const spireStem=new THREE.Mesh(new THREE.CylinderGeometry(.045,.09,1.35,8),iron);roofSpire.add(spireStem);
-const spireTip=new THREE.Mesh(new THREE.ConeGeometry(.22,.62,8),gold);spireTip.position.y=.98;roofSpire.add(spireTip);
-const vaneBar=new THREE.Mesh(new THREE.BoxGeometry(1.05,.055,.055),gold);vaneBar.position.y=.55;roofSpire.add(vaneBar);
-const vaneArrow=new THREE.Mesh(new THREE.ConeGeometry(.13,.36,4),gold);vaneArrow.position.set(.57,.55,0);vaneArrow.rotation.z=-Math.PI/2;roofSpire.add(vaneArrow);
-// Gothic dormer crowns and corner pinnacles add a layered silhouette to the two wings.
-{
- const dormerStone=mat(0x414447,.88);
- const finialGold=mat(0xb18a50,.62);
- for(const x of [-9.1,-5.8,5.8,9.1]){
-  const crown=new THREE.Mesh(new THREE.ConeGeometry(.92,1.22,4),dormerStone);
-  crown.position.set(x,6.45,-32.04);crown.rotation.y=Math.PI/4;crown.castShadow=true;scene.add(crown);
-  const jewel=new THREE.Mesh(new THREE.OctahedronGeometry(.16,0),finialGold);
-  jewel.position.set(x,6.53,-32.62);scene.add(jewel);
-  const sill=addBox(x,5.83,-32.55,1.42,.16,.34,stone);
-  sill.castShadow=true;
- }
- // Four narrow roof pinnacles mark the outer corners without blocking the windows.
- for(const x of [-12.35,-5.55,5.55,12.35]){
-  const base=addBox(x,7.92,-31.12,.72,.42,.72,stone);
-  const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.13,.25,1.08,8),dormerStone);
-  shaft.position.set(x,8.64,-31.12);shaft.castShadow=true;scene.add(shaft);
-  const tip=new THREE.Mesh(new THREE.ConeGeometry(.34,.78,8),finialGold);
-  tip.position.set(x,9.55,-31.12);tip.castShadow=true;scene.add(tip);
- }
-}
-// Deep stone buttresses break up the long wing walls and give the facade castle-like depth.
-for(const x of [-11.05,-7.25,-3.75,3.75,7.25,11.05]){
- addBox(x,3.35,-32.28,.62,6.7,.62,stone);
- addBox(x,.48,-32.36,1.05,.72,.9,stone);
- addBox(x,6.55,-32.36,.92,.48,.86,stone);
- addBox(x,5.95,-32.31,.76,.16,.76,gold);
-}
-// Paired iron lanterns frame the entrance and cast warm pools over the worn stone landing.
+// Carved keep balcony and iron balustrade above the entrance.
+manorBox(0,9.08,-33.35,5.55,.36,1.72,manorAshlar);
+for(const x of [-2.2,-1.1,0,1.1,2.2])manorBox(x,9.65,-34.02,.12,1.05,.12,manorIron);
+manorBox(0,10.18,-34.02,4.75,.13,.16,manorIron);
+manorBox(0,9.16,-34.02,4.75,.13,.16,manorIron);
+const manorVane=new THREE.Group();manorVane.position.set(0,17.9,-31);manorRoot.add(manorVane);
+manorCylinder(0,.55,0,.05,.09,1.3,manorIron,8,manorVane);
+const vaneTip=new THREE.Mesh(new THREE.ConeGeometry(.18,.5,8),manorGold);vaneTip.position.y=1.25;manorVane.add(vaneTip);
+const vaneBar=manorBox(0,.75,0,1.1,.055,.055,manorGold,manorVane);
+// Monumental entrance: deep stone jambs, pointed archivolt and a genuinely new pair of doors.
 for(const x of [-3.12,3.12]){
- const mount=addBox(x,3.05,-31.52,.18,.72,.18,iron);
- const lantern=new THREE.Group();lantern.position.set(x,3.45,-31.42);scene.add(lantern);
- const cage=new THREE.Mesh(new THREE.BoxGeometry(.42,.58,.42),iron);lantern.add(cage);
- const panes=new THREE.Mesh(new THREE.BoxGeometry(.29,.43,.29),new THREE.MeshBasicMaterial({color:0xd6a96c,transparent:true,opacity:.7}));lantern.add(panes);
- const cap=new THREE.Mesh(new THREE.ConeGeometry(.34,.22,4),iron);cap.position.y=.39;cap.rotation.y=Math.PI/4;lantern.add(cap);
- const glow=new THREE.PointLight(0xffbd72,.48,8);glow.position.set(x,3.4,-30.85);scene.add(glow);
- const finial=new THREE.Mesh(new THREE.SphereGeometry(.055,8,6),gold);finial.position.set(x,3.88,-31.42);scene.add(finial);
+ manorBox(x,2.65,-32.38,.48,5.3,.72,manorAshlar);
+ manorBox(x,5.38,-32.4,.88,.34,.9,manorGold);
+ manorBox(x,.22,-32.4,.9,.44,.9,manorShadowStone);
+ manorBox(x,2.7,-32.78,.18,4.9,.18,manorIron);
+ const lantern=new THREE.Group();lantern.position.set(x,3.5,-32.02);manorRoot.add(lantern);
+ const cage=new THREE.Mesh(new THREE.BoxGeometry(.38,.58,.38),manorIron);lantern.add(cage);
+ const lightGlass=new THREE.Mesh(new THREE.BoxGeometry(.25,.4,.25),new THREE.MeshBasicMaterial({color:0xe5b878}));lantern.add(lightGlass);
+ const hood=new THREE.Mesh(new THREE.ConeGeometry(.32,.22,4),manorIron);hood.position.y=.39;hood.rotation.y=Math.PI/4;lantern.add(hood);
+ const glow=new THREE.PointLight(0xffbd72,.62,9);glow.position.set(x,3.45,-31.25);manorRoot.add(glow);
 }
-// Monumental entrance pilasters and a carved crest above the doors.
-for(const x of [-2.35,2.35]){
- addBox(x,2.65,-32.22,.42,5.3,.5,stone);
- addBox(x,5.38,-32.22,.82,.32,.72,gold);
- addBox(x,.22,-32.22,.78,.44,.72,stone);
-}
-addBox(0,6.35,-32.24,3.25,.28,.5,gold);
-// The entrance crest is mounted on the carved stone lintel below.
-// Broad worn stone approach steps leading to the entrance.
-for(let i=0;i<3;i++)addBox(0,.12+i*.12,-28.25-i*.62,5.7+i*.8,.24,1.28,stone);
-// A broad landing closes the gap between the final step and the actual threshold.
-addBox(0,.055,-31.05,5.65,.18,3.05,stone);
-addBox(-2.95,.18,-30.85,.35,.36,3.1,stone);addBox(2.95,.18,-30.85,.35,.36,3.1,stone);
-// NEW MANOR GATE: replace the old rectangular oak pair with a pointed, iron-bound Gothic portal.
-addBox(-1.88,2.32,-32.18,.22,4.64,.42,stone);
-addBox(1.88,2.32,-32.18,.22,4.64,.42,stone);
-addBox(0,4.67,-32.18,3.98,.24,.44,gold);
-const portalCrown=new THREE.Mesh(new THREE.ConeGeometry(2.02,1.38,4),stone);
-portalCrown.position.set(0,5.38,-32.18);portalCrown.rotation.y=Math.PI/4;portalCrown.scale.set(1,.72,.24);scene.add(portalCrown);
-const portalRune=new THREE.Mesh(new THREE.OctahedronGeometry(.28,0),gold);
-portalRune.position.set(0,5.56,-32.43);scene.add(portalRune);
+const portalArch=new THREE.Mesh(new THREE.TorusGeometry(2.98,.22,12,40,Math.PI),manorAshlar);
+portalArch.position.set(0,2.35,-32.48);portalArch.rotation.z=Math.PI;manorRoot.add(portalArch);
+manorBox(0,4.98,-32.4,6.05,.34,.76,manorAshlar);
+const portalCrest=new THREE.Mesh(new THREE.OctahedronGeometry(.42,1),manorGold);portalCrest.position.set(0,5.55,-32.86);manorRoot.add(portalCrest);
+// Broad worn approach steps and a single continuous threshold.
+for(let i=0;i<4;i++)manorBox(0,.12+i*.12,-28.1-i*.62,6.2+i*.72,.24,1.25,manorAshlar);
+manorBox(0,.055,-31.05,6.15,.18,3.15,manorAshlar);
+manorBox(-3.25,.2,-30.9,.32,.4,3.05,manorStone);manorBox(3.25,.2,-30.9,.32,.4,3.05,manorStone);
+// Door leaves are hinged at the OUTER jambs. Open leaves fold against the exterior returns,
+// remaining visible from the forecourt while the full central passage stays clear.
 const leftDoor=new THREE.Group(),rightDoor=new THREE.Group();
-leftDoor.position.set(-1.68,0,-32.12);rightDoor.position.set(1.68,0,-32.12);
-scene.add(leftDoor,rightDoor);
-function buildVaultLeaf(group,side){
- const shape=new THREE.Shape();
- shape.moveTo(0,0);shape.lineTo(side*1.64,0);shape.lineTo(side*1.64,4.05);
- shape.lineTo(side*.82,4.68);shape.lineTo(0,4.05);shape.closePath();
- const slab=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.24,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.035,bevelThickness:.035}),new THREE.MeshStandardMaterial({color:0x241d1b,metalness:.48,roughness:.62}));
- slab.position.z=-.12;slab.castShadow=true;slab.receiveShadow=true;group.add(slab);
- const panelMat=new THREE.MeshStandardMaterial({color:0x10171a,metalness:.78,roughness:.38});
- for(const x of [side*.38,side*1.24]){
-  const rib=new THREE.Mesh(new THREE.BoxGeometry(.095,3.65,.09),iron);rib.position.set(x,2.02,.19);group.add(rib);
-  const stud=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),gold);stud.position.set(x,2.02,.25);group.add(stud);
+leftDoor.position.set(-3.02,0,-32.12);rightDoor.position.set(3.02,0,-32.12);manorRoot.add(leftDoor,rightDoor);
+function buildManorDoorLeaf(group,side){
+ const w=2.98,h=4.48;
+ const slab=new THREE.Mesh(new THREE.BoxGeometry(w,h,.24),manorOak);slab.position.set(side*w*.5,h*.5,0);slab.castShadow=true;slab.receiveShadow=true;group.add(slab);
+ const faceZ=.145;
+ const edgeMat=manorOakLight;
+ for(const x of [.16,w-.16]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.16,h-.18,.12),manorIron);rail.position.set(side*x,h*.5,faceZ);group.add(rail)}
+ for(const y of [.18,h-.18]){const rail=new THREE.Mesh(new THREE.BoxGeometry(w-.18,.17,.12),manorIron);rail.position.set(side*w*.5,y,faceZ);group.add(rail)}
+ for(const y of [1.08,2.2,3.32]){
+  const panel=new THREE.Mesh(new THREE.BoxGeometry(w*.66,.82,.09),edgeMat);panel.position.set(side*w*.5,y,faceZ+.06);group.add(panel);
+  const inset=new THREE.Mesh(new THREE.BoxGeometry(w*.54,.66,.045),manorOak);inset.position.set(side*w*.5,y,faceZ+.12);group.add(inset);
+  const stud=new THREE.Mesh(new THREE.SphereGeometry(.055,10,8),manorGold);stud.position.set(side*w*.5,y,faceZ+.17);group.add(stud);
  }
- for(const y of [.38,3.58]){
-  const strap=new THREE.Mesh(new THREE.BoxGeometry(1.48,.14,.1),iron);strap.position.set(side*.82,y,.22);group.add(strap);
-  for(let i=0;i<5;i++){const pin=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),gold);pin.position.set(side*(.22+i*.3),y,.29);group.add(pin)}
+ for(const y of [.48,2.22,3.98]){
+  const hinge=new THREE.Mesh(new THREE.BoxGeometry(.18,.52,.2),manorIron);hinge.position.set(0,y,0);group.add(hinge);
+  const pin=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.62,10),manorGold);pin.position.set(0,y,0);group.add(pin);
  }
- const inset=new THREE.Mesh(new THREE.BoxGeometry(.82,1.42,.055),panelMat);inset.position.set(side*.82,2.02,.205);group.add(inset);
- const sigil=new THREE.Mesh(new THREE.OctahedronGeometry(.27,0),new THREE.MeshStandardMaterial({color:0x8d252d,emissive:0x3a080d,metalness:.35,roughness:.4}));
- sigil.position.set(side*.82,2.02,.28);group.add(sigil);
- const handle=new THREE.Mesh(new THREE.TorusGeometry(.13,.035,8,20),gold);handle.position.set(side*.16,1.82,.29);group.add(handle);
- const hingeMat=new THREE.MeshStandardMaterial({color:0x171a1d,metalness:.82,roughness:.32});
- for(const y of [.55,2.05,3.55]){const hinge=new THREE.Mesh(new THREE.BoxGeometry(.16,.46,.18),hingeMat);hinge.position.set(-side*.04,y,.02);group.add(hinge)}
+ const handle=new THREE.Mesh(new THREE.TorusGeometry(.14,.035,8,20),manorGold);handle.position.set(side*w*.16,2.2,faceZ+.18);group.add(handle);
+ const crest=new THREE.Mesh(new THREE.OctahedronGeometry(.19,0),new THREE.MeshStandardMaterial({color:0x7e3034,emissive:0x28090d,metalness:.3}));crest.position.set(side*w*.5,2.2,faceZ+.18);group.add(crest);
 }
-buildVaultLeaf(leftDoor,1);buildVaultLeaf(rightDoor,-1);
+buildManorDoorLeaf(leftDoor,1);buildManorDoorLeaf(rightDoor,-1);
 let doorsOpen=true,doorAngle=Math.PI/2,doorTarget=Math.PI/2;
-const doorPrompt=document.createElement('button');doorPrompt.id='interactDoor';doorPrompt.textContent='OPEN THE MANOR';doorPrompt.style.cssText='position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 112px);transform:translateX(-50%);display:none;pointer-events:auto;border:1px solid #d7bd83;background:#111820ed;color:#f3e6c9;padding:14px 22px;font:11px Arial,sans-serif;letter-spacing:.16em;box-shadow:0 5px 24px #0009';document.getElementById('hud').appendChild(doorPrompt);
-function toggleManorDoor(){if(state!=='playing')return;doorsOpen=!doorsOpen;doorTarget=doorsOpen?Math.PI/2:0;document.getElementById('message').textContent=doorsOpen?'The ironbound gates grind open.':'The manor gates seal shut.';document.getElementById('message').style.opacity=1;setTimeout(()=>{if(state==='playing')document.getElementById('message').style.opacity=0},2400)}
+leftDoor.rotation.y=-Math.PI/2;rightDoor.rotation.y=Math.PI/2;
+const doorPrompt=document.createElement('button');doorPrompt.id='interactDoor';doorPrompt.textContent='CLOSE THE MANOR';doorPrompt.style.cssText='position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 112px);transform:translateX(-50%);display:none;pointer-events:auto;border:1px solid #d7bd83;background:#111820ed;color:#f3e6c9;padding:14px 22px;font:11px Arial,sans-serif;letter-spacing:.16em;box-shadow:0 5px 24px #0009';document.getElementById('hud').appendChild(doorPrompt);
+function toggleManorDoor(){if(state!=='playing')return;doorsOpen=!doorsOpen;doorTarget=doorsOpen?Math.PI/2:0;document.getElementById('message').textContent=doorsOpen?'The oak gates swing open against the stone returns.':'The manor gates close with a heavy iron thud.';document.getElementById('message').style.opacity=1;setTimeout(()=>{if(state==='playing')document.getElementById('message').style.opacity=0},2400)}
 doorPrompt.addEventListener('click',toggleManorDoor);
 // The entrance hall continues beyond the threshold
 const hallFloor=new THREE.Mesh(new THREE.PlaneGeometry(6,22),mat(0x242321));hallFloor.rotation.x=-Math.PI/2;hallFloor.position.set(0,-.035,-41);scene.add(hallFloor);
@@ -1040,7 +1008,7 @@ const panels=['mainPanel','chapterPanel','chapterTwoPanel','settingsPanel','cred
 function showPanel(id){for(const p of panels)document.getElementById(p).classList.toggle('active',p===id);menu.classList.remove('hidden');if(id==='settingsPanel')showSettingPage('controlsPage')}
 function showSettingPage(id){document.querySelectorAll('.setting-page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.setting-tab').forEach(b=>b.classList.toggle('active',b.dataset.page===id))}
 function clearInput(){moveF=0;moveS=0;running=false;lookPointer=null;stickPointer=null;keys={};const knob=document.getElementById('knob');if(knob)knob.style.transform='translate3d(0,0,0)'}function showTitle(){state='menu';clearInput();hud.classList.remove('active');touch.classList.remove('active');showPanel('mainPanel')}
-function startGame(){$('ghostApproach').checked=true;$('explorationMode').checked=false;$('creatureActivity').value='3';if(Number($('scareFrequency').value)===0)$('scareFrequency').value='2';if(Number($('ghostSpeed').value)===0)$('ghostSpeed').value='140';forestMode=false;forestGroup.visible=false;forestClueFound=false;forestPrompt.style.display='none';hiddenArchiveOpen=false;hiddenArchiveAngle=0;hiddenRelicFound=false;archiveDoor.rotation.y=0;archiveRelic.visible=true;archiveRelicGlow.intensity=1.15;archivePrompt.style.display='none';archiveRelicPrompt.style.display='none';stamina=100;$('staminaFill').style.width='100%';$('staminaMeter').classList.remove('low');$('staminaLabel').textContent='STAMINA';scene.fog.color.setHex(0x111923);scene.fog.density=.021;$('chapterFinale').classList.remove('show');state='playing';clearInput();doorsOpen=true;doorTarget=Math.PI/2;doorAngle=Math.PI/2;leftDoor.visible=true;rightDoor.visible=true;leftDoor.rotation.y=Math.PI/2;rightDoor.rotation.y=-Math.PI/2;cryptKeyFound=false;chestOpened=false;cryptLidAngle=0;journalUnlocked=false;portraitFound=false;chestLid.rotation.x=0;portraitPrompt.style.display='none';journalButton.textContent='JOURNAL · 1';altarKey.visible=true;cryptPrompt.style.display='none';archivePrompt.style.display='none';archiveRelicPrompt.style.display='none';journalButton.style.display='none';journalPanel.style.display='none';doorPrompt.style.display='none';$('objective').textContent='OBJECTIVE · EXPLORE THE MANOR GROUNDS';menu.classList.add('hidden');hud.classList.add('active');touch.classList.add('active');player={x:0,y:1.7,z:13,yaw:0,pitch:0};camera.position.set(player.x,player.y,player.z);camera.rotation.set(0,0,0);document.getElementById('message').textContent='The gates are open. The manor is waiting.';document.getElementById('message').style.opacity=1;setTimeout(()=>{if(state==='playing')document.getElementById('message').style.opacity=0},3200)}
+function startGame(){$('ghostApproach').checked=true;$('explorationMode').checked=false;$('creatureActivity').value='3';if(Number($('scareFrequency').value)===0)$('scareFrequency').value='2';if(Number($('ghostSpeed').value)===0)$('ghostSpeed').value='140';forestMode=false;forestGroup.visible=false;forestClueFound=false;forestPrompt.style.display='none';hiddenArchiveOpen=false;hiddenArchiveAngle=0;hiddenRelicFound=false;archiveDoor.rotation.y=0;archiveRelic.visible=true;archiveRelicGlow.intensity=1.15;archivePrompt.style.display='none';archiveRelicPrompt.style.display='none';stamina=100;$('staminaFill').style.width='100%';$('staminaMeter').classList.remove('low');$('staminaLabel').textContent='STAMINA';scene.fog.color.setHex(0x111923);scene.fog.density=.021;$('chapterFinale').classList.remove('show');state='playing';clearInput();doorsOpen=true;doorTarget=Math.PI/2;doorAngle=Math.PI/2;leftDoor.visible=true;rightDoor.visible=true;leftDoor.rotation.y=-Math.PI/2;rightDoor.rotation.y=Math.PI/2;cryptKeyFound=false;chestOpened=false;cryptLidAngle=0;journalUnlocked=false;portraitFound=false;chestLid.rotation.x=0;portraitPrompt.style.display='none';journalButton.textContent='JOURNAL · 1';altarKey.visible=true;cryptPrompt.style.display='none';archivePrompt.style.display='none';archiveRelicPrompt.style.display='none';journalButton.style.display='none';journalPanel.style.display='none';doorPrompt.style.display='none';$('objective').textContent='OBJECTIVE · EXPLORE THE MANOR GROUNDS';menu.classList.add('hidden');hud.classList.add('active');touch.classList.add('active');player={x:0,y:1.7,z:13,yaw:0,pitch:0};camera.position.set(player.x,player.y,player.z);camera.rotation.set(0,0,0);document.getElementById('message').textContent='The gates are open. The manor is waiting.';document.getElementById('message').style.opacity=1;setTimeout(()=>{if(state==='playing')document.getElementById('message').style.opacity=0},3200)}
 function startForestChapter(){
  $('chapterFinale').classList.remove('show');forestMode=true;forestClueFound=false;forestGroup.visible=true;stamina=100;$('staminaFill').style.width='100%';$('staminaMeter').classList.remove('low');$('staminaLabel').textContent='STAMINA';
  scene.fog.color.setHex(0x17231c);scene.fog.density=.032;scene.background.setHex(0x070e0a);
@@ -1192,7 +1160,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/10
   secretDoor.rotation.y=-secretAngle;
   hiddenArchiveAngle+=( (hiddenArchiveOpen?-1.42:0)-hiddenArchiveAngle)*Math.min(1,dt*1.7);archiveDoor.rotation.y=hiddenArchiveAngle;
   const doorStep=Math.min(1,dt*2.5);doorAngle+=(doorTarget-doorAngle)*doorStep;
-  leftDoor.rotation.y=doorAngle;rightDoor.rotation.y=-doorAngle;
+  leftDoor.rotation.y=-doorAngle;rightDoor.rotation.y=doorAngle;
   // The rebuilt leaves fold flat into the side returns, then clear away from the walking path.
   leftDoor.visible=true;rightDoor.visible=true;
   if(!cryptKeyFound&&!chestOpened){
