@@ -517,6 +517,38 @@ const hallFloor=new THREE.Mesh(new THREE.PlaneGeometry(6,22),mat(0x242321));hall
 addBox(-3.15,2.4,-35.005,.35,4.8,10.01,dark);
 addBox(-3.15,2.4,-45.295,.35,4.8,13.41,dark);
 addBox(3.15,2.4,-41,.35,4.8,22,dark);
+// Rebuilt grand entrance hall: vaulted stone ceiling, paired piers, carved ribs and floor inlay.
+addBox(0,4.92,-41,6.25,.28,22,manorRoof);
+const hallBase=mat(0x34312c,.88),hallTrim=mat(0x8c704a,.62),hallPanel=mat(0x29282a,.82),hallStone=mat(0x4b4d4d,.94);
+const runner=new THREE.Mesh(new THREE.PlaneGeometry(2.5,18),new THREE.MeshStandardMaterial({color:0x302326,roughness:.98}));
+runner.rotation.x=-Math.PI/2;runner.position.set(0,.012,-41);scene.add(runner);
+for(const x of [-2.72,2.72]){
+ addBox(x,.42,-41,.24,.18,21.2,hallTrim);
+ addBox(x,1.42,-41,.12,1.85,20.8,hallPanel);
+ addBox(x,2.38,-41,.22,.18,21,hallTrim);
+ for(const z of [-33.1,-38.2,-43.3,-48.4]){
+  const pier=manorCylinder(x,2.32,z,.34,.42,4.55,hallStone,12);
+  manorCylinder(x,.24,z,.52,.52,.34,manorShadowStone,12);
+  manorCylinder(x,4.55,z,.52,.38,.3,manorAshlar,12);
+  manorBox(x,4.78,z,.72,.16,.72,hallTrim);
+  const sconce=new THREE.Group();sconce.position.set(x*.91,3.25,z);scene.add(sconce);
+  const arm=new THREE.Mesh(new THREE.BoxGeometry(.38,.08,.08),hallTrim);arm.position.x=x<0?.2:-.2;sconce.add(arm);
+  const candle=new THREE.Mesh(new THREE.CylinderGeometry(.065,.075,.3,8),manorGold);candle.position.set(x<0?.38:-.38,.18,0);sconce.add(candle);
+  const flame=new THREE.Mesh(new THREE.SphereGeometry(.075,8,8),new THREE.MeshBasicMaterial({color:0xffd28b}));flame.position.set(x<0?.38:-.38,.38,0);sconce.add(flame);
+  const glow=new THREE.PointLight(0xffbd79,.28,5);glow.position.copy(flame.position);sconce.add(glow);
+ }
+}
+for(const z of [-35.6,-40.8,-46,-51.2]){
+ const curvePoints=[];
+ for(let i=0;i<=24;i++){const a=Math.PI-(i/24)*Math.PI;curvePoints.push(new THREE.Vector3(Math.cos(a)*2.72,3.82+Math.sin(a)*1.02,z));}
+ const curve=new THREE.CatmullRomCurve3(curvePoints);
+ const rib=new THREE.Mesh(new THREE.TubeGeometry(curve,32,.105,8,false),hallStone);rib.castShadow=true;scene.add(rib);
+ const ribBand=new THREE.Mesh(new THREE.TubeGeometry(curve,32,.035,6,false),hallTrim);ribBand.position.y=-.08;scene.add(ribBand);
+}
+for(const z of [-33.5,-38.5,-43.5,-48.5]){
+ addBox(0,.025,z,4.8,.045,.055,hallTrim);
+ for(const x of [-2.35,2.35]){const medallion=new THREE.Mesh(new THREE.CircleGeometry(.12,12),hallTrim);medallion.rotation.x=-Math.PI/2;medallion.position.set(x,.055,z);scene.add(medallion)}
+}
 // The west study: a walk-in room beyond the portrait gallery.
 const studyFloor=new THREE.Mesh(new THREE.PlaneGeometry(5.1,6.4),mat(0x211d19));
 studyFloor.rotation.x=-Math.PI/2;studyFloor.position.set(-5.75,-.035,-39.3);scene.add(studyFloor);
