@@ -761,6 +761,7 @@ addBox(2.2,1.55,-96.5,8.3,.24,8.3,undercryptDark);
 const keeperSarcophagus=new THREE.Mesh(new THREE.BoxGeometry(2.25,.78,3.15),undercryptDark);keeperSarcophagus.position.set(2.2,-1.98,-97.1);scene.add(keeperSarcophagus);
 const sarcophagusLid=new THREE.Mesh(new THREE.BoxGeometry(2.38,.2,3.28),undercryptStone);sarcophagusLid.position.set(2.2,-1.49,-97.1);scene.add(sarcophagusLid);
 let keeperTombOpened=false;
+let keeperAwakeningAt=0;
 const keeperRevealed=new THREE.Group();keeperRevealed.position.set(2.2,-1.12,-97.1);scene.add(keeperRevealed);keeperRevealed.visible=false;
 const keeperShroudMat=new THREE.MeshStandardMaterial({color:0x101719,roughness:1,transparent:true,opacity:.94});
 const keeperBoneMat=new THREE.MeshStandardMaterial({color:0x8b9a91,roughness:.95});
@@ -825,9 +826,9 @@ function playKeeperTombSting(){
 }
 function revealKeeperTomb(){
  if(!undercryptVaultUnlocked||keeperTombOpened)return;
- keeperTombOpened=true;keeperRevealed.visible=true;keeperRevealGlow.intensity=1.8;
+ keeperTombOpened=true;keeperRevealed.visible=true;keeperRevealGlow.intensity=1.8;keeperAwakeningAt=performance.now();
  sarcophagusLid.position.set(2.2,-1.38,-98.05);sarcophagusLid.rotation.x=-.82;
- keeperTombPrompt.style.display='none';$('objective').textContent='OBJECTIVE · THE KEEPER HAS BEEN FOUND';
+ keeperTombPrompt.style.display='none';$('objective').textContent='OBJECTIVE · THE KEEPER IS AWAKE · ESCAPE THE VAULT';
  $('message').textContent='The lid shifts. Two pale eyes open in the darkness. Something beneath the abbey has been waiting for you.';$('message').style.opacity=1;
  playKeeperTombSting();saveGameSlot(1,true);
  setTimeout(()=>{if(state==='playing'){$('message').textContent='A whisper rises from the open tomb: “You brought the stars back.”';$('message').style.opacity=1}},2600);
@@ -1809,16 +1810,28 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/10
  if($('worldEvents').checked&&$('randomAppearances').checked&&Number($('creatureActivity').value)>0){const pulse=.92+Math.sin(now*.0017)*.08;apparitions.forEach(spirit=>{spirit.veilMat.opacity=.78*pulse;spirit.headMat.opacity=.94*pulse;});}
  // The tomb's spectral lights wake only after the vault is opened.
  const tombAwake=undercryptVaultUnlocked;
- const pulse=.5+.5*Math.sin(now*.0022);
+ const keeperAwake=keeperTombOpened;
+ const wakeElapsed=keeperAwake?Math.max(0,(now-keeperAwakeningAt)/1000):0;
+ const wakeBlend=keeperAwake?Math.min(1,wakeElapsed/2.8):0;
+ const pulse=.5+.5*Math.sin(now*(keeperAwake?.008:.0022));
+ if(keeperAwake){
+  keeperRevealed.position.y=-1.12+Math.sin(now*.0028)*.045+.34*wakeBlend;
+  keeperRevealed.rotation.y=Math.atan2(player.x-2.2,player.z+97.1);
+  keeperSkull.rotation.x=Math.sin(now*.0017)*.09;
+  keeperRevealGlow.intensity=1.1+pulse*1.5;
+  vaultLight.intensity=.48+pulse*1.15;
+  keeperLight.intensity=.7+pulse*1.2;
+  keeperSigil.rotation.z=now*.0014;
+ }else{keeperRevealed.position.y=-1.12;}
  keeperLight.intensity=tombAwake?.45+pulse*.38:0;
  keeperSigil.rotation.z=now*.00016;
  keeperWisps.forEach((w,i)=>{
-  const a=now*.00042+w.phase;
+  const a=now*(keeperAwake?.00125:.00042)+w.phase;
   w.group.visible=tombAwake;
   w.group.position.set(2.2+Math.cos(a)*(1.18+.12*Math.sin(now*.001+w.phase)),-.55+Math.sin(now*.0014+w.phase)*.55,-97.1+Math.sin(a)*1.55);
-  w.core.material.opacity=tombAwake?.52+pulse*.28:0;
+  w.core.material.opacity=tombAwake?(keeperAwake?.72:.52)+pulse*.28:0;
   w.halo.material.opacity=tombAwake?.24+pulse*.2:0;
-  w.glow.intensity=tombAwake?.32+pulse*.35:0;
+  w.glow.intensity=tombAwake?(keeperAwake?.75:.32)+pulse*.35:0;
  });
  keeperDust.forEach((m,i)=>{
   const p=now*.00024+m.userData.phase;
