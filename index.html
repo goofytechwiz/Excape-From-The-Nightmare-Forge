@@ -487,9 +487,14 @@ manorBox(-3.25,.2,-30.9,.32,.4,3.05,manorStone);manorBox(3.25,.2,-30.9,.32,.4,3.
 const leftDoor=new THREE.Group(),rightDoor=new THREE.Group();
 leftDoor.position.set(-3.02,0,-32.12);rightDoor.position.set(3.02,0,-32.12);manorRoot.add(leftDoor,rightDoor);
 function buildManorDoorLeaf(group,side){
- const w=3.12,h=4.48;
- const slab=new THREE.Mesh(new THREE.BoxGeometry(w,h,.24),manorOak);slab.position.set(side*w*.5,h*.5,0);slab.castShadow=true;slab.receiveShadow=true;group.add(slab);
- const faceZ=.145;
+ const w=3.12,h=4.92;
+ const slab=new THREE.Mesh(new THREE.BoxGeometry(w,h,.30),manorOak);slab.position.set(side*w*.5,h*.5,0);slab.castShadow=true;slab.receiveShadow=true;group.add(slab);
+ // Continuous outer-edge weather seal: it travels with the leaf, closing the side sightline
+ // without leaving a fixed obstruction when the doors swing open.
+ const outerSeal=new THREE.Mesh(new THREE.BoxGeometry(.34,h,.38),manorOakLight);
+ outerSeal.position.set(-side*.13,h*.5,.015);outerSeal.castShadow=true;group.add(outerSeal);
+ // Full-height inner meeting seal; the two leaves overlap instead of meeting edge-to-edge.
+ const faceZ=.18;
  const edgeMat=manorOakLight;
  for(const x of [.16,w-.16]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.16,h-.18,.12),manorIron);rail.position.set(side*x,h*.5,faceZ);group.add(rail)}
  for(const y of [.18,h-.18]){const rail=new THREE.Mesh(new THREE.BoxGeometry(w-.18,.17,.12),manorIron);rail.position.set(side*w*.5,y,faceZ);group.add(rail)}
@@ -502,8 +507,10 @@ function buildManorDoorLeaf(group,side){
   const hinge=new THREE.Mesh(new THREE.BoxGeometry(.18,.52,.2),manorIron);hinge.position.set(0,y,0);group.add(hinge);
   const pin=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.62,10),manorGold);pin.position.set(0,y,0);group.add(pin);
  }
- const meetingStile=new THREE.Mesh(new THREE.BoxGeometry(.2,h-.12,.13),manorIron);
+ const meetingStile=new THREE.Mesh(new THREE.BoxGeometry(.28,h,.22),manorIron);
  meetingStile.position.set(side*w*.985,h*.5,faceZ+.12);group.add(meetingStile);
+ const innerSeal=new THREE.Mesh(new THREE.BoxGeometry(.22,h,.34),manorOakLight);
+ innerSeal.position.set(side*w*1.015,h*.5,-.015);group.add(innerSeal);
  const meetingRidge=new THREE.Mesh(new THREE.BoxGeometry(.075,h-.2,.045),manorGold);
  meetingRidge.position.set(side*w*.985,h*.5,faceZ+.205);group.add(meetingRidge);
  const handle=new THREE.Mesh(new THREE.TorusGeometry(.14,.035,8,20),manorGold);handle.position.set(side*w*.92,2.2,faceZ+.22);group.add(handle);
