@@ -1135,7 +1135,30 @@ const lookPad=document.getElementById('lookPad');lookPad.addEventListener('point
 canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&state==='playing'){lookPointer=e.pointerId;lastX=e.clientX;lastY=e.clientY}});
 canvas.addEventListener('pointermove',moveLook);canvas.addEventListener('pointerup',endLook);canvas.addEventListener('pointercancel',endLook);
 addEventListener('keydown',e=>{if(state!=='playing')return;keys[e.code]=true;if(e.code==='Escape')pauseGame();if(e.code==='KeyJ'&&journalUnlocked)toggleJournal();if(e.code==='KeyE'){if(forestMode){if(!forestClueFound&&Math.hypot(player.x-100,player.z+18)<3.1)examineForestMarker()}else if(hiddenArchiveOpen&&!hiddenRelicFound&&Math.hypot(player.x+5.75,player.z+59.55)<2.3)findArchiveRelic();else if(chestOpened&&portraitFound&&Math.hypot(player.x+5.75,player.z+52.05)<2.35)toggleHiddenArchive();else if(journalUnlocked&&!portraitFound&&Math.hypot(player.x-1.95,player.z+36.7)<1.75)findForgottenPortrait();else if(Math.hypot(player.x,player.z+29.7)<3.5)toggleManorDoor();else if(Math.hypot(player.x+3.1,player.z+39.3)<2.2)toggleStudyDoor();else if(Math.hypot(player.x+5.75,player.z+41.7)<2.4)toggleSecretDoor();else cryptInteract()}});addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',clearInput);
-function blocked(x,z){if(forestMode){if(x<71||x>129||z< -42||z>42)return true;for(const c of forestColliders){if(Math.hypot(x-c.x,z-c.z)<c.r)return true}return false}if(Math.abs(x)>47.65||z>42.65||z< -64.65)return true;if(!doorsOpen&&Math.abs(x)<2.05&&z< -32.55&&z> -28.9)return true;for(const c of colliders){if(Math.hypot(x-c.x,z-c.z)<c.r+.28)return true}if(z< -32&&Math.abs(x)>2.85&&Math.abs(x)<3.55){const studyGap=studyOpen&&x< -2.85&&z> -40.05&&z< -38.55;if(!studyGap)return true}if(x< -3.5&&x> -8.15&&z> -42.35&&z< -36.25){if(x< -7.95||z< -42.35||z> -36.25)return true}
+// Axis-aligned solid collision volumes for the rebuilt manor architecture.
+const solidBoxes=[
+ // Front facade wall segments leave only the actual central doorway.
+ {minX:-11.55,maxX:-3.12,minZ:-32.55,maxZ:-29.55},
+ {minX:3.12,maxX:11.55,minZ:-32.55,maxZ:-29.55},
+ // Rear and side walls of both wings.
+ {minX:-12.65,maxX:-5.45,minZ:-19.55,maxZ:-19.0},
+ {minX:5.45,maxX:12.65,minZ:-19.55,maxZ:-19.0},
+ {minX:-12.65,maxX:-12.1,minZ:-30.9,maxZ:-19.0},
+ {minX:12.1,maxX:12.65,minZ:-30.9,maxZ:-19.0},
+ // Hall masonry walls, preserving the west-study doorway and crypt route.
+ {minX:-3.36,maxX:-2.94,minZ:-40.0,maxZ:-30.0},
+ {minX:-3.36,maxX:-2.94,minZ:-52.0,maxZ:-40.1},
+ {minX:2.94,maxX:3.36,minZ:-52.0,maxZ:-30.0},
+ // Manor keep side walls beside the main portal.
+ {minX:-4.18,maxX:-3.12,minZ:-33.0,maxZ:-29.0},
+ {minX:3.12,maxX:4.18,minZ:-33.0,maxZ:-29.0}
+];
+function hitsSolidBox(x,z){
+ const r=.29;
+ for(const b of solidBoxes)if(x+r>b.minX&&x-r<b.maxX&&z+r>b.minZ&&z-r<b.maxZ)return true;
+ return false;
+}
+function blocked(x,z){if(forestMode){if(x<71||x>129||z< -42||z>42)return true;for(const c of forestColliders){if(Math.hypot(x-c.x,z-c.z)<c.r)return true}return false}if(Math.abs(x)>47.65||z>42.65||z< -64.65)return true;if(hitsSolidBox(x,z))return true;if(!doorsOpen&&Math.abs(x)<3.12&&z< -32.55&&z> -28.9)return true;for(const c of colliders){if(Math.hypot(x-c.x,z-c.z)<c.r+.28)return true}if(z< -32&&Math.abs(x)>2.85&&Math.abs(x)<3.55){const studyGap=studyOpen&&x< -2.85&&z> -40.05&&z< -38.55;if(!studyGap)return true}if(x< -3.5&&x> -8.15&&z> -42.35&&z< -36.25){if(x< -7.95||z< -42.35||z> -36.25)return true}
  if(z< -42.55&&z> -52.15&&x> -8.18&&x< -3.32){if(!secretOpen&&z< -42.4&&z> -43.2&&x> -6.95&&x< -4.55)return true;if(x< -8.25||x> -3.25)return true}
  if(z< -52.15&&z> -53.25&&(x< -6.9||x> -4.6))return true;
  if(z< -52.15&&z> -64.35&&x> -8.25&&x< -3.25&&!hiddenArchiveOpen)return true;
