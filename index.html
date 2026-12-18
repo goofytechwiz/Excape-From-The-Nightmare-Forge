@@ -72,6 +72,20 @@ h1 span{display:block;color:#c6a66b;font-style:italic;font-size:.9em}
 #interactTouch{min-width:100px;border-radius:8px;background:#9d7b49dd;color:#111;font-weight:bold}
 #message{position:absolute;bottom:22%;left:50%;transform:translateX(-50%);max-width:85%;text-align:center;color:#e5d5b2;font:italic 15px Georgia,serif;text-shadow:0 2px 8px #000;opacity:0;transition:opacity .4s}
 @media(max-width:600px){#menu{padding:14px}.panel{padding:25px 20px}h1{font-size:42px}.action{min-height:48px}.tagline{margin-bottom:22px}.warning{margin-top:18px}}
+
+/* Player systems: pause, saves and field inventory */
+#pausePanel .pause-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}
+#pausePanel .pause-tools button,#inventoryPanel button{min-height:44px;border:1px solid #b99a6280;background:linear-gradient(135deg,#171b20ee,#0a0e13ee);color:#eadbbd;padding:11px 12px;font:10px Arial,sans-serif;letter-spacing:.12em}
+#pausePanel .save-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+#pausePanel .save-slots button{min-height:58px;font-size:9px;line-height:1.5}
+#saveGameStatus{min-height:18px;color:#b7c8c5;font:10px/1.5 Arial,sans-serif;text-align:center;margin:8px 0}
+#inventoryPanel .inventory-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:16px 0}
+#inventoryPanel .inventory-item{border:1px solid #b99a6255;background:#111820;padding:12px;min-height:78px}
+#inventoryPanel .inventory-item strong{display:block;color:#e6d1a4;font:10px Arial,sans-serif;letter-spacing:.12em;margin-bottom:7px}
+#inventoryPanel .inventory-item span{display:block;color:#aeb8b8;font:12px/1.45 Georgia,serif}
+#inventoryPanel .inventory-item.empty{opacity:.45}
+#inventoryButton{position:absolute;left:16px;top:calc(env(safe-area-inset-top) + 12px);z-index:9;pointer-events:auto;border:1px solid #c7a66a88;background:#090d12dd;color:#e9dfc8;padding:11px 14px;font:10px Arial,sans-serif;letter-spacing:.14em}
+@media(max-width:480px){#pausePanel .pause-tools{grid-template-columns:1fr 1fr}#inventoryPanel .inventory-grid{gap:7px}}
 </style>
 </head>
 <body>
@@ -297,12 +311,23 @@ h1 span{display:block;color:#c6a66b;font-style:italic;font-size:.9em}
   </div>
   <div id="pausePanel" class="subpanel">
    <h2>THE NIGHTMARE WAITS</h2>
-   <div class="actions"><button class="action primary" id="resume"><span>RETURN TO THE GROUNDS</span><small>↗</small></button><button class="action" id="title"><span>RETURN TO TITLE</span><small>←</small></button></div>
+   <p class="chapter">YOUR JOURNEY · SAVE SLOTS</p>
+   <div class="save-slots"><button id="saveSlot1">SAVE 01<br>QUICK SAVE</button><button id="saveSlot2">SAVE 02<br>MANUAL</button><button id="saveSlot3">SAVE 03<br>MANUAL</button></div>
+   <div class="save-slots"><button id="loadSlot1">LOAD 01<br>QUICK SAVE</button><button id="loadSlot2">LOAD 02</button><button id="loadSlot3">LOAD 03</button></div>
+   <p id="saveGameStatus">Your progress is stored on this device.</p>
+   <div class="pause-tools"><button id="resume" class="primary">RESUME GAME ↗</button><button id="openInventory">OPEN INVENTORY 🎒</button><button id="newGame">NEW GAME</button><button id="resetGame">RESET ALL SAVES</button></div>
+   <div class="actions"><button class="action" id="title"><span>RETURN TO TITLE</span><small>←</small></button></div>
+  </div>
+  <div id="inventoryPanel" class="subpanel">
+   <h2>YOUR BELONGINGS</h2><p class="chapter">FIELD INVENTORY · ITEMS & DISCOVERIES</p>
+   <div id="inventoryItems" class="inventory-grid"></div>
+   <p id="inventorySummary" class="setting-note">Items and clues you discover will appear here.</p>
+   <div class="actions"><button class="action primary" id="inventoryBack"><span>BACK TO PAUSE MENU</span><small>←</small></button></div>
   </div>
  </section>
 </div>
 <div id="chapterFinale" aria-live="polite"><section class="finale-card"><div class="finale-mark">✧</div><div class="finale-kicker">KAEVORYN STUDIOS · CHAPTER ONE</div><h2 class="finale-title">THE HOUSE<br>REMEMBERS<span>CHAPTER ONE COMPLETE</span></h2><p class="finale-copy">Beneath the manor, the seal breaks. Elias Vane was never laid to rest. Somewhere inside these walls, something has been waiting for you to remember.</p><div class="finale-reveal">THE MANOR GROUNDS · THE FORGOTTEN KEEPER<br>ONE NIGHTMARE ENDS. ANOTHER AWAKENS.</div><p class="finale-signature">“Run, dreamer, run… the nightmare knows your name.”</p><div class="actions" style="justify-content:center"><button class="finale-return" id="finaleNextChapter">DISCOVER CHAPTER TWO</button><button class="finale-return" id="finaleReturn">RETURN TO THE TITLE</button></div></section></div>
-<div id="hud"><div id="objective">OBJECTIVE · EXPLORE THE MANOR GROUNDS</div><div id="staminaMeter"><div id="staminaFill"></div></div><div id="staminaLabel">STAMINA</div><div id="crosshair"></div><button id="pause">PAUSE</button><button id="flashlightButton" style="position:absolute;right:16px;bottom:22px;pointer-events:auto;border:1px solid #c7a66a88;background:#090d12bb;padding:12px 14px;font:10px Arial,sans-serif;letter-spacing:.12em">TORCH: ON</button><div id="message"></div></div>
+<div id="hud"><div id="objective">OBJECTIVE · EXPLORE THE MANOR GROUNDS</div><div id="staminaMeter"><div id="staminaFill"></div></div><div id="staminaLabel">STAMINA</div><div id="crosshair"></div><button id="pause">PAUSE</button><button id="inventoryButton">🎒 INVENTORY</button><button id="flashlightButton" style="position:absolute;right:16px;bottom:22px;pointer-events:auto;border:1px solid #c7a66a88;background:#090d12bb;padding:12px 14px;font:10px Arial,sans-serif;letter-spacing:.12em">TORCH: ON</button><div id="message"></div></div>
 <div id="touch"><div id="lookPad" aria-label="Drag to look around"></div><div id="stick" aria-label="Movement joystick"><div id="knob"></div></div><div id="lookHint">DRAG THIS SIDE TO LOOK</div><div id="touchActions"><button class="touch-action" id="sprintTouch">SPRINT</button><button class="touch-action" id="crouchTouch">CROUCH</button><button class="touch-action" id="interactTouch">INTERACT · E</button></div></div>
 
 <script type="module">
@@ -316,7 +341,7 @@ function showStartupFailure(message){window.__nightmareStartupError=String(messa
 window.addEventListener('error',e=>showStartupFailure(e.message||'A script or graphics error occurred'));
 window.addEventListener('unhandledrejection',e=>showStartupFailure(e.reason?.message||e.reason||'A startup task failed'));
 const $=id=>document.getElementById(id);
-const panels=['mainPanel','chapterPanel','chapterTwoPanel','settingsPanel','creditsPanel','pausePanel'];
+const panels=['mainPanel','chapterPanel','chapterTwoPanel','settingsPanel','creditsPanel','pausePanel','inventoryPanel'];
 function showPanel(id){panels.forEach(x=>$(x)?.classList.toggle('active',x===id));$('menu')?.classList.remove('hidden')}
 function showSettingPage(id){document.querySelectorAll('.setting-page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.setting-tab').forEach(b=>b.classList.toggle('active',b.dataset.page===id))}
 document.addEventListener('click',e=>{
@@ -1116,7 +1141,18 @@ function startForestChapter(){
  $('message').textContent='The manor disappears behind the trees. A voice whispers your name.';$('message').style.opacity=1;
  setTimeout(()=>{if(state==='playing'&&forestMode)$('message').style.opacity=0},3600);
 }
-function pauseGame(){if(state!=='playing')return;state='paused';clearInput();hud.classList.remove('active');touch.classList.remove('active');showPanel('pausePanel')}
+function gameSnapshot(){return {version:1,player:{...player},stamina,forestMode,forestClueFound,cryptKeyFound,chestOpened,cryptLidAngle,journalUnlocked,portraitFound,hiddenArchiveOpen,hiddenArchiveAngle,hiddenRelicFound,doorsOpen,doorAngle,doorTarget,studyOpen,studyAngle,secretOpen,secretAngle,flashlightOn,journalHTML:journalPanel.innerHTML,objective:$('objective').textContent,createdAt:Date.now()};}
+function saveGameSlot(slot,quiet=false){try{const data=gameSnapshot();localStorage.setItem('nightmareForgeSave'+slot,JSON.stringify(data));const msg='SAVE '+slot+' · '+new Date(data.createdAt).toLocaleString();$('saveGameStatus').textContent=quiet?'CHECKPOINT SAVED · '+new Date(data.createdAt).toLocaleTimeString():msg+' · SAVED';return true}catch(e){$('saveGameStatus').textContent='SAVE FAILED · DEVICE STORAGE IS UNAVAILABLE';return false}}
+function loadGameSlot(slot){try{const raw=localStorage.getItem('nightmareForgeSave'+slot);if(!raw){$('saveGameStatus').textContent='SAVE '+slot+' IS EMPTY';return false}const d=JSON.parse(raw);if(!d||d.version!==1||!d.player||!Number.isFinite(d.player.x)||!Number.isFinite(d.player.z))throw Error('Invalid save');Object.assign(player,d.player);stamina=Math.max(0,Math.min(100,Number(d.stamina)||100));forestMode=!!d.forestMode;forestGroup.visible=forestMode;forestClueFound=!!d.forestClueFound;cryptKeyFound=!!d.cryptKeyFound;chestOpened=!!d.chestOpened;cryptLidAngle=Number(d.cryptLidAngle)||0;journalUnlocked=!!d.journalUnlocked;portraitFound=!!d.portraitFound;hiddenArchiveOpen=!!d.hiddenArchiveOpen;hiddenArchiveAngle=Number(d.hiddenArchiveAngle)||0;hiddenRelicFound=!!d.hiddenRelicFound;doorsOpen=!!d.doorsOpen;doorAngle=Number(d.doorAngle)||0;doorTarget=Number(d.doorTarget)||0;studyOpen=!!d.studyOpen;studyAngle=Number(d.studyAngle)||0;secretOpen=!!d.secretOpen;secretAngle=Number(d.secretAngle)||0;flashlightOn=!!d.flashlightOn;flashlight.visible=flashlightOn;flashlightGlow.visible=flashlightOn;flashlightBeam.visible=flashlightOn;$('flashlightEnabled').checked=flashlightOn;$('flashlightButton').textContent='🔦 TORCH: '+(flashlightOn?'ON':'OFF');leftDoor.rotation.y=doorAngle;rightDoor.rotation.y=-doorAngle;studyDoor.rotation.y=studyAngle;secretDoor.rotation.y=secretAngle;archiveDoor.rotation.y=hiddenArchiveAngle;chestLid.rotation.x=cryptLidAngle;altarKey.visible=!cryptKeyFound;archiveRelic.visible=!hiddenRelicFound;archiveRelicGlow.intensity=hiddenRelicFound?0:1.15;journalButton.style.display=journalUnlocked?'block':'none';journalPanel.innerHTML=typeof d.journalHTML==='string'?d.journalHTML:journalPanel.innerHTML;journalPanel.style.display='none';journalButton.textContent='JOURNAL · '+(hiddenRelicFound?3:portraitFound?2:1);portraitPrompt.style.display='none';cryptPrompt.style.display='none';archivePrompt.style.display='none';archiveRelicPrompt.style.display='none';doorPrompt.style.display='none';$('objective').textContent=d.objective||'OBJECTIVE · CONTINUE YOUR JOURNEY';$('staminaFill').style.width=stamina+'%';$('staminaLabel').textContent='STAMINA';$('staminaMeter').classList.toggle('low',stamina<25);scene.fog.color.setHex(forestMode?0x17231c:0x111923);scene.fog.density=forestMode?.032:.021;if(forestMode)scene.background.setHex(0x070e0a);else scene.background.setHex(0x080b10);camera.position.set(player.x,player.y,player.z);camera.rotation.set(player.pitch||0,player.yaw||0,0,'YXZ');state='playing';clearInput();$('chapterFinale').classList.remove('show');menu.classList.add('hidden');hud.classList.add('active');touch.classList.add('active');$('saveGameStatus').textContent='SAVE '+slot+' · JOURNEY RESTORED';return true}catch(e){$('saveGameStatus').textContent='COULD NOT LOAD THIS SAVE';return false}}
+function inventoryItems(){return [{name:'IRON KEY',desc:'A cold key recovered from the crypt altar.',have:cryptKeyFound},{name:'CRYPT FRAGMENT',desc:'The first page hidden inside the ancient chest.',have:chestOpened},{name:'FORGOTTEN PORTRAIT',desc:'The veiled face of Elias Vane.',have:portraitFound},{name:'ARCHIVE RELIC',desc:'A strange relic sealed beyond the hidden passage.',have:hiddenRelicFound},{name:'FOREST CLUE',desc:'A sign discovered among the living trees.',have:forestClueFound},{name:'FIELD JOURNAL',desc:'Your collected writings and discoveries.',have:journalUnlocked}];}
+function renderInventory(){const items=inventoryItems(),found=items.filter(x=>x.have).length;$('inventoryItems').innerHTML=items.map(x=>'<div class="inventory-item '+(x.have?'':'empty')+'"><strong>'+(x.have?'✦ ':'◇ ')+x.name+'</strong><span>'+(x.have?x.desc:'Not discovered yet')+'</span></div>').join('');$('inventorySummary').textContent=found+' of '+items.length+' discoveries collected. Items update as you explore.';}
+function openInventory(){if(state!=='paused'&&state!=='playing')return;if(state==='playing')pauseGame();renderInventory();showPanel('inventoryPanel');}
+function returnToPause(){showPanel('pausePanel');}
+function beginFreshGame(){if(!confirm('Start a new game? Your current unsaved progress will be replaced.'))return;startGame();saveGameSlot(1,true);$('saveGameStatus').textContent='NEW JOURNEY STARTED · QUICK SAVE CREATED';}
+function resetAllSaves(){if(!confirm('Erase all three saved journeys on this device? This cannot be undone.'))return;[1,2,3].forEach(n=>localStorage.removeItem('nightmareForgeSave'+n));$('saveGameStatus').textContent='ALL SAVE SLOTS CLEARED';startGame();}
+let lastAutoSave=0;
+function pauseGame(){if(state!=='playing')return;state='paused';clearInput();hud.classList.remove('active');touch.classList.remove('active');$('saveGameStatus').textContent='PAUSED · YOUR JOURNEY IS SAFE';showPanel('pausePanel')}
+$('pause').addEventListener('click',pauseGame);$('inventoryButton').addEventListener('click',openInventory);$('resume').addEventListener('click',()=>{if(state==='paused'){state='playing';menu.classList.add('hidden');hud.classList.add('active');touch.classList.add('active');clearInput();}});$('saveSlot1').addEventListener('click',()=>saveGameSlot(1));$('saveSlot2').addEventListener('click',()=>saveGameSlot(2));$('saveSlot3').addEventListener('click',()=>saveGameSlot(3));$('loadSlot1').addEventListener('click',()=>loadGameSlot(1));$('loadSlot2').addEventListener('click',()=>loadGameSlot(2));$('loadSlot3').addEventListener('click',()=>loadGameSlot(3));$('openInventory').addEventListener('click',()=>{renderInventory();showPanel('inventoryPanel')});$('inventoryBack').addEventListener('click',returnToPause);$('newGame').addEventListener('click',beginFreshGame);$('resetGame').addEventListener('click',resetAllSaves);document.addEventListener('keydown',e=>{if(e.code==='Escape'&&state==='playing'){e.preventDefault();pauseGame()}else if(e.code==='Escape'&&state==='paused'){e.preventDefault();$('resume').click()}});
 document.getElementById('enter').onclick=startGame;document.getElementById('chapterOne').onclick=startGame;
 document.getElementById('chapterTwoPreview').onclick=()=>showPanel('chapterTwoPanel');document.getElementById('enterForest').onclick=startForestChapter;document.getElementById('backToChapterSelect').onclick=()=>showPanel('chapterPanel');
 document.getElementById('finaleNextChapter').onclick=()=>{$('chapterFinale').classList.remove('show');showPanel('chapterTwoPanel');};
@@ -1263,8 +1299,9 @@ function blocked(x,z){if(forestMode){if(x<71||x>129||z< -42||z>42)return true;if
  if(z< -52.15&&z> -64.35&&(x< -9.4||x> -2.1))return true;
  if(z<=-64.35)return true;
  return false}
-function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;ghostScareCooldown=Math.max(0,ghostScareCooldown-dt);
+function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;if(state==='paused'){renderer.render(scene,camera);return;}ghostScareCooldown=Math.max(0,ghostScareCooldown-dt);
  if(state==='playing'){
+  if(now-lastAutoSave>25000){saveGameSlot(1,true);lastAutoSave=now;}
   // Shared player movement runs in BOTH chapters.
   let f=Number(moveF)||0,s=Number(moveS)||0;
   if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||keys.ArrowDown)f-=1;
