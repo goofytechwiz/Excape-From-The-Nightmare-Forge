@@ -470,7 +470,7 @@ const portalRim=new THREE.Mesh(new THREE.TubeGeometry(portalCurve,44,.065,8,fals
 const portalKeystone=new THREE.Mesh(new THREE.OctahedronGeometry(.38,1),manorWarmGlass);portalKeystone.position.set(0,5.92,-33.16);manorRoot.add(portalKeystone);
 // Broad shallow steps are left clear for walking; the continuous ramp-like treads lead to the door.
 for(let i=0;i<4;i++){const step=manorBox(0,.11+i*.1,-27.85-i*.68,6.4+i*.65,.22,1.35,manorAshlar);step.userData.walkableStep=true;}
-manorBox(0,.055,-31.05,6.15,.18,3.15,manorAshlar);
+const entranceLanding=manorBox(0,.055,-31.05,6.15,.18,3.15,manorAshlar);entranceLanding.userData.walkableStep=true;
 manorBox(-3.25,.2,-30.9,.32,.4,3.05,manorStone);manorBox(3.25,.2,-30.9,.32,.4,3.05,manorStone);
 // Functional twin leaves are retained, but rebuilt as dark ironwood gates with pointed tops.
 const leftDoor=new THREE.Group(),rightDoor=new THREE.Group();
@@ -1231,7 +1231,7 @@ function isExcludedFromWorldCollision(obj){
 }
 scene.updateMatrixWorld(true);
 scene.traverse(obj=>{
- if(!obj.isMesh||isExcludedFromWorldCollision(obj))return;
+ if(!obj.isMesh||obj.userData.walkableStep||isExcludedFromWorldCollision(obj))return;
  const mats=Array.isArray(obj.material)?obj.material:[obj.material];
  if(mats.some(m=>!m||m.transparent||m.opacity<.96))return;
  worldBounds.setFromObject(obj);
