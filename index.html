@@ -511,16 +511,7 @@ function buildManorDoorLeaf(group,side){
  meetingStile.position.set(side*w*.985,h*.5,faceZ+.12);group.add(meetingStile);
  const innerSeal=new THREE.Mesh(new THREE.BoxGeometry(.22,h,.34),manorOakLight);
  innerSeal.position.set(side*w*1.015,h*.5,-.015);group.add(innerSeal);
- // Solid upper door leaf fills the tall portal above the decorated lower panels.
- // It is parented to the moving leaf so the doorway still opens as a complete pair.
- const upperLeaf=new THREE.Mesh(new THREE.BoxGeometry(w+.08,2.35,.32),manorOak);
- upperLeaf.position.set(side*w*.5,6.095,0);upperLeaf.castShadow=true;upperLeaf.receiveShadow=true;group.add(upperLeaf);
- const upperFace=new THREE.Mesh(new THREE.BoxGeometry(w-.12,2.16,.075),manorOakLight);
- upperFace.position.set(side*w*.5,6.095,.19);group.add(upperFace);
- const upperInset=new THREE.Mesh(new THREE.BoxGeometry(w-.48,1.82,.045),manorOak);
- upperInset.position.set(side*w*.5,6.095,.235);group.add(upperInset);
- const upperCrossbar=new THREE.Mesh(new THREE.BoxGeometry(w+.08,.16,.38),manorIron);
- upperCrossbar.position.set(side*w*.5,4.98,0);group.add(upperCrossbar);
+ // The full-height oak slab reaches the stone lintel cleanly; no oversized top box.
  const meetingRidge=new THREE.Mesh(new THREE.BoxGeometry(.075,h-.2,.045),manorGold);
  meetingRidge.position.set(side*w*.985,h*.5,faceZ+.205);group.add(meetingRidge);
  const handle=new THREE.Mesh(new THREE.TorusGeometry(.14,.035,8,20),manorGold);handle.position.set(side*w*.92,2.2,faceZ+.22);group.add(handle);
