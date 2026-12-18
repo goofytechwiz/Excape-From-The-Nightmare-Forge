@@ -142,7 +142,7 @@ h1 span{display:block;color:#c6a66b;font-style:italic;font-size:.9em}
    <div class="setting-page" id="gameplayPage">
     <div class="setting-heading">SURVIVAL OPTIONS</div>
     <label class="setting">Flashlight <input id="flashlightEnabled" type="checkbox" checked></label>
-    <label class="setting">Flashlight power <input id="flashlightPower" type="range" min="50" max="250" value="140"><output id="flashlightValue">140%</output></label>
+    <label class="setting">Flashlight power <input id="flashlightPower" type="range" min="50" max="350" value="220"><output id="flashlightValue">220%</output></label>
     <label class="setting">Camera movement <input id="cameraBob" type="checkbox" checked></label>
     <p class="setting-note">Flashlight toggle: tap the torch button or press F.</p>
    </div>
@@ -359,7 +359,7 @@ const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,180);camer
 scene.add(new THREE.HemisphereLight(0x8b9eaf,0x17130f,.7));
 const moon=new THREE.DirectionalLight(0x9eb9d1,1.25);moon.position.set(-18,30,12);moon.castShadow=!mobileRenderer;moon.shadow.mapSize.set(1024,1024);scene.add(moon);
 const fill=new THREE.AmbientLight(0x9aa4b0,.18);scene.add(fill);
-const flashlight=new THREE.SpotLight(0xe5f2ff,12,42,Math.PI/8,.5,1.05);flashlight.position.set(0,-.04,-.12);flashlight.target.position.set(0,-.08,-1);flashlight.castShadow=false;camera.add(flashlight);camera.add(flashlight.target);let flashlightOn=true;
+const flashlight=new THREE.SpotLight(0xf0f6ff,34,60,Math.PI/6,.42,1.0);flashlight.position.set(0,-.04,-.12);flashlight.target.position.set(0,-.08,-1);flashlight.castShadow=false;camera.add(flashlight);camera.add(flashlight.target);let flashlightOn=true;
 const mat=(color,rough=.9)=>new THREE.MeshStandardMaterial({color,roughness:rough});
 const portraitShadow=mat(0x050709);
 const groundMat=mat(0x202923),stone=mat(0x34383a),dark=mat(0x171b20),roof=mat(0x17191e),wood=mat(0x30241e),gold=mat(0x9c7947),glass=new THREE.MeshStandardMaterial({color:0x8eafbb,emissive:0x315565,emissiveIntensity:.9});
@@ -1087,7 +1087,7 @@ $('moonlight').addEventListener('input',e=>{const v=Number(e.target.value)/100;m
 $('ghostVisible').addEventListener('change',e=>{apparitions.forEach(spirit=>spirit.group.visible=e.target.checked)});
 $('vignetteAmount').addEventListener('input',e=>{$('vignetteValue').textContent=e.target.value+'%';$('vignette').style.background='radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,'+(Number(e.target.value)/100)+') 100%)'});
 $('flashlightEnabled').addEventListener('change',e=>{flashlightOn=e.target.checked;flashlight.visible=flashlightOn;$('flashlightButton').textContent='🔦 TORCH: '+(flashlightOn?'ON':'OFF')});
-$('flashlightPower').addEventListener('input',e=>{flashlight.intensity=12*Number(e.target.value)/140;$('flashlightValue').textContent=e.target.value+'%'});
+$('flashlightPower').addEventListener('input',e=>{flashlight.intensity=34*Number(e.target.value)/220;$('flashlightValue').textContent=e.target.value+'%'});
 $('cameraBob').addEventListener('change',e=>{camera.userData.bob=e.target.checked});
 $('eyeHeight').addEventListener('input',e=>{player.y=Number(e.target.value)/100;$('eyeHeightValue').textContent=e.target.value+' cm'});
 $('cameraSensitivity').addEventListener('input',e=>{$('sensitivity').value=e.target.value;$('sensitivityValue').textContent=e.target.value+'%';$('cameraSensitivityValue').textContent=e.target.value+'%'});
