@@ -1172,27 +1172,34 @@ function hitsSolidBox(x,z){
 // Build collision volumes from the ACTUAL static 3D meshes, not a short hand-picked list.
 const worldSolidBoxes=[];
 const worldBounds=new THREE.Box3();
-function isMovingDoorMesh(obj){
+function isExcludedFromWorldCollision(obj){
  let node=obj;
  while(node){
   if(node===leftDoor||node===rightDoor||node===studyDoor||node===secretDoor)return true;
+  if(apparitions.some(spirit=>spirit.group===node))return true;
+  if(node===camera||node===flashlightBeam)return true;
   node=node.parent;
  }
  return false;
 }
 scene.updateMatrixWorld(true);
 scene.traverse(obj=>{
- if(!obj.isMesh||!obj.castShadow||isMovingDoorMesh(obj))return;
+ if(!obj.isMesh||isExcludedFromWorldCollision(obj))return;
+ const mats=Array.isArray(obj.material)?obj.material:[obj.material];
+ if(mats.some(m=>!m||m.transparent||m.opacity<.96))return;
  worldBounds.setFromObject(obj);
  if(!Number.isFinite(worldBounds.min.x)||!Number.isFinite(worldBounds.min.z))return;
- // Ignore floor/ceiling planes, distant chapter scenery, and oversized background meshes.
- if(worldBounds.max.y<.85||worldBounds.min.y>2.05)return; // Low steps, floor lips and walkable thresholds are not walls.
+ const minY=worldBounds.min.y,maxY=worldBounds.max.y;
+ // A standing player occupies this vertical band. Low step risers remain walkable;
+ // posts, trunks, furniture and walls intersecting the body become solid.
+ if(maxY<.38||minY>1.92)return;
  const width=worldBounds.max.x-worldBounds.min.x;
  const depth=worldBounds.max.z-worldBounds.min.z;
- if(width<.18||depth<.18||width>24||depth>24)return;
+ if(width<.12||depth<.12||width>18||depth>18)return;
+ // Store each actual object's footprint separately so small props don't become giant walls.
  worldSolidBoxes.push({
-  minX:worldBounds.min.x-.06,maxX:worldBounds.max.x+.06,
-  minZ:worldBounds.min.z-.06,maxZ:worldBounds.max.z+.06
+  minX:worldBounds.min.x-.035,maxX:worldBounds.max.x+.035,
+  minZ:worldBounds.min.z-.035,maxZ:worldBounds.max.z+.035
  });
 });
 function hitsWorldGeometry(x,z){
@@ -1202,7 +1209,7 @@ function hitsWorldGeometry(x,z){
  }
  return false;
 }
-function blocked(x,z){if(forestMode){if(x<71||x>129||z< -42||z>42)return true;for(const c of forestColliders){if(Math.hypot(x-c.x,z-c.z)<c.r)return true}return false}if(Math.abs(x)>47.65||z>42.65||z< -64.65)return true;if(hitsSolidBox(x,z)||hitsWorldGeometry(x,z))return true;if(!doorsOpen&&Math.abs(x)<3.12&&z< -32.55&&z> -28.9)return true;for(const c of colliders){if(Math.hypot(x-c.x,z-c.z)<c.r+.28)return true}if(z< -32&&Math.abs(x)>2.85&&Math.abs(x)<3.55){const studyGap=studyOpen&&x< -2.85&&z> -40.05&&z< -38.55;if(!studyGap)return true}if(x< -3.5&&x> -8.15&&z> -42.35&&z< -36.25){if(x< -7.95||z< -42.35||z> -36.25)return true}
+function blocked(x,z){if(forestMode){if(x<71||x>129||z< -42||z>42)return true;if(hitsWorldGeometry(x,z))return true;for(const c of forestColliders){if(Math.hypot(x-c.x,z-c.z)<c.r)return true}return false}if(Math.abs(x)>47.65||z>42.65||z< -64.65)return true;if(hitsSolidBox(x,z)||hitsWorldGeometry(x,z))return true;if(!doorsOpen&&Math.abs(x)<3.12&&z< -32.55&&z> -28.9)return true;for(const c of colliders){if(Math.hypot(x-c.x,z-c.z)<c.r+.28)return true}if(z< -32&&Math.abs(x)>2.85&&Math.abs(x)<3.55){const studyGap=studyOpen&&x< -2.85&&z> -40.05&&z< -38.55;if(!studyGap)return true}if(x< -3.5&&x> -8.15&&z> -42.35&&z< -36.25){if(x< -7.95||z< -42.35||z> -36.25)return true}
  if(z< -42.55&&z> -52.15&&x> -8.18&&x< -3.32){if(!secretOpen&&z< -42.4&&z> -43.2&&x> -6.95&&x< -4.55)return true;if(x< -8.25||x> -3.25)return true}
  if(z< -52.15&&z> -53.25&&(x< -6.9||x> -4.6))return true;
  if(z< -52.15&&z> -64.35&&x> -8.25&&x< -3.25&&!hiddenArchiveOpen)return true;
