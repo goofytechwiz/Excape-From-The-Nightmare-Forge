@@ -566,6 +566,44 @@ for(const z of [-33.5,-38.5,-43.5,-48.5]){
  addBox(0,.025,z,4.8,.045,.055,hallTrim);
  for(const x of [-2.35,2.35]){const medallion=new THREE.Mesh(new THREE.CircleGeometry(.12,12),hallTrim);medallion.rotation.x=-Math.PI/2;medallion.position.set(x,.055,z);scene.add(medallion)}
 }
+// BLACKTHORN ABBEY INTERIOR EXPANSION — a grand, haunted arrival hall.
+// Suspended iron chandelier: warm candle points against the cold stone vault.
+const abbeyChandelier=new THREE.Group();abbeyChandelier.position.set(0,3.95,-39.6);scene.add(abbeyChandelier);
+const chandelierRing=new THREE.Mesh(new THREE.TorusGeometry(1.12,.075,10,40),hallGold||hallTrim);chandelierRing.rotation.x=Math.PI/2;abbeyChandelier.add(chandelierRing);
+const chandelierHub=new THREE.Mesh(new THREE.SphereGeometry(.2,12,10),manorGold);abbeyChandelier.add(chandelierHub);
+for(let i=0;i<8;i++){
+ const a=i*Math.PI/4,x=Math.cos(a)*1.12,z=Math.sin(a)*1.12;
+ const chain=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.48,6),manorIron);chain.position.set(x,.23,z);abbeyChandelier.add(chain);
+ const cup=new THREE.Mesh(new THREE.CylinderGeometry(.11,.14,.12,10),manorGold);cup.position.set(x,-.12,z);abbeyChandelier.add(cup);
+ const wick=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,.22,7),manorOakLight);wick.position.set(x,.04,z);abbeyChandelier.add(wick);
+ const flame=new THREE.Mesh(new THREE.SphereGeometry(.075,8,8),new THREE.MeshBasicMaterial({color:0xffc878}));flame.position.set(x,.19,z);abbeyChandelier.add(flame);
+}
+const chandelierGlow=new THREE.PointLight(0xffbd78,.72,11);chandelierGlow.position.set(0,-.2,0);abbeyChandelier.add(chandelierGlow);
+// Tall colored lancet panels inset into both side walls; kept flush so the route stays clear.
+const glassColors=[0x7a2934,0x315a68,0x9b7840,0x493b68];
+for(const side of [-1,1])for(let j=0;j<3;j++){
+ const z=-35.1-j*6.1,x=side*2.955;
+ const frame=new THREE.Mesh(new THREE.BoxGeometry(.09,2.55,1.12),manorGold);frame.position.set(x,2.75,z);scene.add(frame);
+ const pane=new THREE.Mesh(new THREE.BoxGeometry(.055,2.34,.91),new THREE.MeshStandardMaterial({color:glassColors[j%glassColors.length],emissive:glassColors[j%glassColors.length],emissiveIntensity:.16,roughness:.3,metalness:.18}));pane.position.set(x-side*.055,2.75,z);scene.add(pane);
+ const mullion=new THREE.Mesh(new THREE.BoxGeometry(.08,2.32,.055),hallTrim);mullion.position.set(x-side*.09,2.75,z);scene.add(mullion);
+ const crossbar=new THREE.Mesh(new THREE.BoxGeometry(.08,.055,.88),hallTrim);crossbar.position.set(x-side*.09,2.75,z);scene.add(crossbar);
+ const point=new THREE.PointLight(glassColors[j%glassColors.length],.12,3);point.position.set(x-side*.22,2.7,z);scene.add(point);
+}
+// Two wall-hung abbey standards and carved stone plinths mark the inner threshold.
+for(const side of [-1,1]){
+ const banner=new THREE.Group();banner.position.set(side*2.82,3.35,-49.4);scene.add(banner);
+ const rod=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,1.45,8),manorGold);rod.rotation.z=Math.PI/2;banner.add(rod);
+ const cloth=new THREE.Mesh(new THREE.BoxGeometry(.045,1.15,.78),new THREE.MeshStandardMaterial({color:side<0?0x51242c:0x243a42,roughness:1,side:THREE.DoubleSide}));cloth.position.y=-.66;banner.add(cloth);
+ const sigil=new THREE.Mesh(new THREE.OctahedronGeometry(.22,0),manorGold);sigil.position.set(side<0?-.035:.035,-.58,0);banner.add(sigil);
+}
+// A large compass rose in the runner: purely decorative and level with the floor.
+const floorRose=new THREE.Group();floorRose.position.set(0,.045,-45.6);scene.add(floorRose);
+const roseOuter=new THREE.Mesh(new THREE.RingGeometry(.72,.79,48),hallTrim);roseOuter.rotation.x=-Math.PI/2;floorRose.add(roseOuter);
+for(let i=0;i<8;i++){
+ const a=i*Math.PI/4;const shape=new THREE.Shape();shape.moveTo(0,0);shape.lineTo(Math.cos(a)*.72,Math.sin(a)*.72);shape.lineTo(Math.cos(a+.16)*.2,Math.sin(a+.16)*.2);shape.closePath();
+ const mark=new THREE.Mesh(new THREE.ShapeGeometry(shape),i%2?manorGold:hallTrim);mark.rotation.x=-Math.PI/2;floorRose.add(mark);
+}
+const roseCore=new THREE.Mesh(new THREE.SphereGeometry(.13,12,8),manorWarmGlass);roseCore.position.y=.02;floorRose.add(roseCore);
 // The west study: a walk-in room beyond the portrait gallery.
 const studyFloor=new THREE.Mesh(new THREE.PlaneGeometry(5.1,6.4),mat(0x211d19));
 studyFloor.rotation.x=-Math.PI/2;studyFloor.position.set(-5.75,-.035,-39.3);scene.add(studyFloor);
@@ -1279,7 +1317,8 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/10
   secretDoor.rotation.y=-secretAngle;
   hiddenArchiveAngle+=( (hiddenArchiveOpen?-1.42:0)-hiddenArchiveAngle)*Math.min(1,dt*1.7);archiveDoor.rotation.y=hiddenArchiveAngle;
   const doorStep=Math.min(1,dt*2.5);doorAngle+=(doorTarget-doorAngle)*doorStep;
-  leftDoor.rotation.y=-doorAngle;rightDoor.rotation.y=doorAngle;
+  leftDoor.rotation.y=doorAngle;rightDoor.rotation.y=-doorAngle;
+  // Both leaves now swing inward, folding against the interior side returns.
   // The rebuilt leaves fold flat into the side returns, then clear away from the walking path.
   leftDoor.visible=true;rightDoor.visible=true;
   if(!cryptKeyFound&&!chestOpened){
