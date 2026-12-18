@@ -501,7 +501,7 @@ function buildManorDoorLeaf(group,side){
  // Full-height inner meeting seal; the two leaves overlap instead of meeting edge-to-edge.
  const faceZ=.18;
  const edgeMat=manorOakLight;
- for(const x of [.16,w-.16]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.16,h-.18,.12),manorIron);rail.position.set(side*x,h*.5,faceZ);group.add(rail)}
+ for(const x of [.16,w-.16]){const railHeight=x<w*.5?4.12:4.68;const rail=new THREE.Mesh(new THREE.BoxGeometry(.16,railHeight,.12),manorIron);rail.position.set(side*x,railHeight*.5,faceZ);group.add(rail)}
  {const rail=new THREE.Mesh(new THREE.BoxGeometry(w-.18,.17,.12),manorIron);rail.position.set(side*w*.5,.18,faceZ);group.add(rail)}
  for(const y of [1.08,2.2,3.32]){
   const panel=new THREE.Mesh(new THREE.BoxGeometry(w*.66,.82,.09),edgeMat);panel.position.set(side*w*.5,y,faceZ+.06);group.add(panel);
