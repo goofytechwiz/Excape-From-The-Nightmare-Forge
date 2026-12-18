@@ -837,6 +837,17 @@ for(const side of [-1,1]){
  const lantern=new THREE.Mesh(new THREE.BoxGeometry(.34,.48,.34),approachGold);lantern.position.y=2.75;lampPost.add(lantern);
  const bulb=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),new THREE.MeshBasicMaterial({color:0xffd8a0}));bulb.position.y=2.75;lampPost.add(bulb);
  const glow=new THREE.PointLight(0xffc98a,1.15,10);glow.position.y=2.65;lampPost.add(glow);approachLights.push(glow);
+ // Visible lantern bloom, soft downward light shaft, and a warm pool on the path.
+ const lampAura=new THREE.Mesh(new THREE.SphereGeometry(.48,16,12),new THREE.MeshBasicMaterial({color:0xffc879,transparent:true,opacity:.13,depthWrite:false,blending:THREE.AdditiveBlending}));
+ lampAura.position.y=2.72;lampPost.add(lampAura);
+ const lampHalo=new THREE.Mesh(new THREE.TorusGeometry(.29,.035,8,24),new THREE.MeshBasicMaterial({color:0xffd99a,transparent:true,opacity:.72}));
+ lampHalo.position.y=2.75;lampHalo.rotation.x=Math.PI/2;lampPost.add(lampHalo);
+ const lampShaft=new THREE.Mesh(new THREE.ConeGeometry(1.02,2.45,24,1,true),new THREE.MeshBasicMaterial({color:0xffcf8b,transparent:true,opacity:.095,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
+ lampShaft.rotation.x=Math.PI;lampShaft.position.y=1.48;lampPost.add(lampShaft);
+ const lampPool=new THREE.Mesh(new THREE.CircleGeometry(1.25,28),new THREE.MeshBasicMaterial({color:0xd9a967,transparent:true,opacity:.105,depthWrite:false,side:THREE.DoubleSide}));
+ lampPool.rotation.x=-Math.PI/2;lampPool.position.y=.018;lampPost.add(lampPool);
+ // A solid circular footprint prevents walking through the lamp's pole.
+ colliders.push({x:side*5.7,z:7.2,r:.43});
 }
 // A broken carriage abandoned beside the path, with a tilted wheel and torn canopy.
 const carriage=new THREE.Group();carriage.position.set(9.4,0,3.5);carriage.rotation.y=-.32;scene.add(carriage);
@@ -1175,7 +1186,7 @@ scene.traverse(obj=>{
  worldBounds.setFromObject(obj);
  if(!Number.isFinite(worldBounds.min.x)||!Number.isFinite(worldBounds.min.z))return;
  // Ignore floor/ceiling planes, distant chapter scenery, and oversized background meshes.
- if(worldBounds.max.y<.12||worldBounds.min.y>2.05)return;
+ if(worldBounds.max.y<.85||worldBounds.min.y>2.05)return; // Low steps, floor lips and walkable thresholds are not walls.
  const width=worldBounds.max.x-worldBounds.min.x;
  const depth=worldBounds.max.z-worldBounds.min.z;
  if(width<.18||depth<.18||width>24||depth>24)return;
