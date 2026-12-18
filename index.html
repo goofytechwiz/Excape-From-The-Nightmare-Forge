@@ -777,9 +777,11 @@ for(const z of [-34,-40,-46])for(const x of [-2.65,2.65]){
 const stairWood=mat(0x241b18),stairEdge=mat(0x80613b),portraitCanvas=mat(0x11171a);
 for(let i=0;i<10;i++){
  const z=-48.8+i*1.05,y=.16+i*.285;
+ // Stair treads and nosings are traversable surfaces, not body-height wall colliders.
  const step=addBox(-1.72,y,z,1.72,.32,1.12,stairWood);
- step.receiveShadow=true;
- addBox(-1.72,y+.17,z-.48,1.82,.09,.08,stairEdge);
+ step.receiveShadow=true;step.userData.walkableStep=true;
+ const nosing=addBox(-1.72,y+.17,z-.48,1.82,.09,.08,stairEdge);
+ nosing.userData.walkableStep=true;
 }
 for(const side of [-1,1]){
  const rail=addBox(-1.72+side*.98,1.62,-43.55,.14,.18,10.2,stairEdge);
