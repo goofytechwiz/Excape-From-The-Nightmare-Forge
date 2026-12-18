@@ -502,7 +502,7 @@ function buildManorDoorLeaf(group,side){
   const hinge=new THREE.Mesh(new THREE.BoxGeometry(.18,.52,.2),manorIron);hinge.position.set(0,y,0);group.add(hinge);
   const pin=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.62,10),manorGold);pin.position.set(0,y,0);group.add(pin);
  }
- const handle=new THREE.Mesh(new THREE.TorusGeometry(.14,.035,8,20),manorGold);handle.position.set(side*w*.16,2.2,faceZ+.18);group.add(handle);
+ const handle=new THREE.Mesh(new THREE.TorusGeometry(.14,.035,8,20),manorGold);handle.position.set(side*w*.91,2.2,faceZ+.18);group.add(handle);
  const crest=new THREE.Mesh(new THREE.OctahedronGeometry(.19,0),new THREE.MeshStandardMaterial({color:0x7e3034,emissive:0x28090d,metalness:.3}));crest.position.set(side*w*.5,2.2,faceZ+.18);group.add(crest);
 }
 buildManorDoorLeaf(leftDoor,1);buildManorDoorLeaf(rightDoor,-1);
