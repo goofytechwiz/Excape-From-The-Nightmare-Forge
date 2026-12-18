@@ -557,7 +557,7 @@ makeDoorLeaf(leftDoor,1);makeDoorLeaf(rightDoor,-1);
 for(let i=0;i<3;i++)addBox(0,.12+i*.12,-29.45-i*.72,5.7+i*.8,.24,1.42,stone);
 let doorsOpen=false,doorAngle=0,doorTarget=0;
 const doorPrompt=document.createElement('button');doorPrompt.id='interactDoor';doorPrompt.textContent='OPEN THE MANOR';doorPrompt.style.cssText='position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 112px);transform:translateX(-50%);display:none;pointer-events:auto;border:1px solid #d7bd83;background:#111820ed;color:#f3e6c9;padding:14px 22px;font:11px Arial,sans-serif;letter-spacing:.16em;box-shadow:0 5px 24px #0009';document.getElementById('hud').appendChild(doorPrompt);
-function toggleManorDoor(){if(state!=='playing')return;doorsOpen=!doorsOpen;doorTarget=doorsOpen?1.18:0;document.getElementById('message').textContent=doorsOpen?'The manor has opened its mouth.':'The doors close behind you.';document.getElementById('message').style.opacity=1;setTimeout(()=>{if(state==='playing')document.getElementById('message').style.opacity=0},2400)}
+function toggleManorDoor(){if(state!=='playing')return;doorsOpen=!doorsOpen;doorTarget=doorsOpen?Math.PI/2:0;document.getElementById('message').textContent=doorsOpen?'The manor has opened its mouth.':'The doors close behind you.';document.getElementById('message').style.opacity=1;setTimeout(()=>{if(state==='playing')document.getElementById('message').style.opacity=0},2400)}
 doorPrompt.addEventListener('click',toggleManorDoor);
 // The entrance hall continues beyond the threshold
 const hallFloor=new THREE.Mesh(new THREE.PlaneGeometry(6,22),mat(0x242321));hallFloor.rotation.x=-Math.PI/2;hallFloor.position.set(0,-.035,-41);scene.add(hallFloor);
@@ -1207,7 +1207,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/10
   secretAngle+=( (secretOpen?1.48:0)-secretAngle)*Math.min(1,dt*1.8);
   secretDoor.rotation.y=-secretAngle;
   hiddenArchiveAngle+=( (hiddenArchiveOpen?-1.42:0)-hiddenArchiveAngle)*Math.min(1,dt*1.7);archiveDoor.rotation.y=hiddenArchiveAngle;
-  const doorStep=Math.min(1,dt*1.8);doorAngle+=(doorTarget-doorAngle)*doorStep;
+  const doorStep=Math.min(1,dt*2.5);doorAngle+=(doorTarget-doorAngle)*doorStep;
   leftDoor.rotation.y=doorAngle;rightDoor.rotation.y=-doorAngle;
   if(!cryptKeyFound&&!chestOpened){
    if(player.z> -32)$('objective').textContent='OBJECTIVE · ENTER THE MANOR';
