@@ -558,7 +558,9 @@ const hallFloor=new THREE.Mesh(new THREE.PlaneGeometry(6,22),mat(0x242321));hall
 // Hall walls leave one real doorway into the west study.
 addBox(-3.15,2.4,-35.005,.35,4.8,10.01,dark);
 addBox(-3.15,2.4,-45.295,.35,4.8,13.41,dark);
-addBox(3.15,2.4,-41,.35,4.8,22,dark);
+// East hall wall is split around the new refectory doorway.
+addBox(3.15,2.4,-34.8,.35,4.8,9.6,dark);
+addBox(3.15,2.4,-46.2,.35,4.8,11.6,dark);
 // Rebuilt grand entrance hall: vaulted stone ceiling, paired piers, carved ribs and floor inlay.
 addBox(0,4.92,-41,6.25,.28,22,manorRoof);
 const hallBase=mat(0x34312c,.88),hallTrim=mat(0x8c704a,.62),hallPanel=mat(0x29282a,.82),hallStone=mat(0x4b4d4d,.94);
@@ -621,6 +623,48 @@ for(const side of [-1,1]){
  const cloth=new THREE.Mesh(new THREE.BoxGeometry(.045,1.15,.78),new THREE.MeshStandardMaterial({color:side<0?0x51242c:0x243a42,roughness:1,side:THREE.DoubleSide}));cloth.position.y=-.66;banner.add(cloth);
  const sigil=new THREE.Mesh(new THREE.OctahedronGeometry(.22,0),manorGold);sigil.position.set(side<0?-.035:.035,-.58,0);banner.add(sigil);
 }
+// THE EAST REFECTORY — a complete walk-in abbey wing branching from the entrance hall.
+const refectoryFloor=new THREE.Mesh(new THREE.PlaneGeometry(5.1,6.4),mat(0x29251f));
+refectoryFloor.rotation.x=-Math.PI/2;refectoryFloor.position.set(5.78,-.035,-39.3);scene.add(refectoryFloor);
+const refectoryStone=mat(0x55534b,.95),refectoryDark=mat(0x242321,.9),refectoryWood=mat(0x33251b,.9),refectoryGold=mat(0x94784e,.65);
+addBox(8.35,2.35,-39.3,.3,4.7,6.6,refectoryStone);
+addBox(5.85,2.35,-36.05,5.3,4.7,.3,refectoryStone);
+addBox(5.85,2.35,-42.55,5.3,4.7,.3,refectoryStone);
+addBox(3.55,2.25,-36.85,.3,4.5,1.9,refectoryStone);
+addBox(3.55,2.25,-41.75,.3,4.5,1.6,refectoryStone);
+addBox(3.55,4.35,-39.3,.3,.5,3.4,refectoryStone);
+addBox(5.85,4.72,-39.3,5.3,.22,6.6,manorRoof);
+// Carved jambs and a pointed stone arch.
+for(const z of [-40.12,-38.48]){
+ addBox(3.39,2.12,z,.22,4.1,.22,refectoryGold);
+ addBox(3.32,.22,z,.48,.42,.5,refectoryStone);
+ addBox(3.32,4.18,z,.48,.24,.5,refectoryGold);
+}
+const refectoryArchPts=[];
+for(let i=0;i<=18;i++){const a=Math.PI-(i/18)*Math.PI;refectoryArchPts.push(new THREE.Vector3(3.38,3.15+Math.sin(a)*.82,-39.3+Math.cos(a)*.82));}
+const refectoryArch=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(refectoryArchPts),28,.095,8,false),refectoryGold);scene.add(refectoryArch);
+// Long oak table, carved edge and two heavy benches.
+addBox(6,.92,-39.3,1.45,.18,4.15,refectoryWood);addBox(6,1.035,-39.3,1.55,.08,4.25,refectoryGold);
+for(const x of [5.43,6.57])for(const z of [-40.85,-37.75])addBox(x,.45,z,.14,.9,.14,refectoryWood);
+for(const x of [4.88,7.12]){addBox(x,.53,-39.3,.42,.18,3.85,refectoryWood);for(const z of [-40.75,-37.85])addBox(x,.27,z,.12,.54,.12,refectoryWood)}
+for(const z of [-40.65,-39.3,-37.95]){addBox(6,1.135,z,.62,.035,.42,refectoryGold);const goblet=new THREE.Mesh(new THREE.CylinderGeometry(.09,.055,.2,8),manorIron);goblet.position.set(5.48,1.23,z);scene.add(goblet)}
+const refectoryCandelabrum=new THREE.Group();refectoryCandelabrum.position.set(6,1.12,-39.3);scene.add(refectoryCandelabrum);
+for(let i=0;i<5;i++){const a=i*Math.PI*2/5,x=Math.cos(a)*.38,z=Math.sin(a)*.38;const arm=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,.32,7),refectoryGold);arm.position.set(x,.22,z);refectoryCandelabrum.add(arm);const candle=new THREE.Mesh(new THREE.CylinderGeometry(.045,.055,.24,8),manorOakLight);candle.position.set(x,.48,z);refectoryCandelabrum.add(candle);const flame=new THREE.Mesh(new THREE.SphereGeometry(.055,8,6),new THREE.MeshBasicMaterial({color:0xffc77b}));flame.position.set(x,.63,z);refectoryCandelabrum.add(flame)}
+const refectoryGlow=new THREE.PointLight(0xffbd78,.7,8);refectoryGlow.position.set(6,2.05,-39.3);scene.add(refectoryGlow);
+// A deep hearth with an iron grate and warm firelight.
+addBox(8.05,1.35,-39.3,.42,2.35,1.9,refectoryDark);addBox(7.82,.32,-39.3,.18,.14,1.35,refectoryGold);addBox(7.82,1.15,-39.3,.12,1.25,.12,refectoryGold);
+for(let i=0;i<4;i++)addBox(7.73,.72,-39.78+i*.32,.12,.9,.045,manorIron);
+const hearthFire=new THREE.Mesh(new THREE.SphereGeometry(.34,12,8),new THREE.MeshBasicMaterial({color:0xff8a42}));hearthFire.position.set(7.78,.72,-39.3);hearthFire.scale.set(.45,1.25,.7);scene.add(hearthFire);
+const hearthGlow=new THREE.PointLight(0xff8a48,1.05,7);hearthGlow.position.set(7.35,1.1,-39.3);scene.add(hearthGlow);
+// Family banners, wall sconces and a stained-glass triptych.
+for(const side of [-1,1]){
+ const x=side<0?3.78:8.13;const banner=new THREE.Group();banner.position.set(x,3.42,-39.3);scene.add(banner);
+ const cloth=new THREE.Mesh(new THREE.BoxGeometry(.045,1.3,.72),new THREE.MeshStandardMaterial({color:side<0?0x51242c:0x263d43,roughness:1,side:THREE.DoubleSide}));banner.add(cloth);
+ const crest=new THREE.Mesh(new THREE.OctahedronGeometry(.2,0),refectoryGold);crest.position.y=-.1;banner.add(crest);
+ for(const z of [-37.15,-41.45]){const sconce=new THREE.Group();sconce.position.set(x,3.05,z);scene.add(sconce);const arm=new THREE.Mesh(new THREE.BoxGeometry(.38,.08,.08),refectoryGold);arm.position.x=side<0?.18:-.18;sconce.add(arm);const flame=new THREE.Mesh(new THREE.SphereGeometry(.075,8,6),new THREE.MeshBasicMaterial({color:0xffca7b}));flame.position.set(side<0?.36:-.36,.18,0);sconce.add(flame);const light=new THREE.PointLight(0xffbd78,.28,4);light.position.copy(flame.position);sconce.add(light)}
+}
+for(let i=0;i<3;i++){const z=-37.25-i*1.95;addBox(5.85,2.85,z,1.2,2.45,.08,refectoryGold);addBox(5.85,2.85,z,1.02,2.25,.045,mat([0x67303a,0x31545c,0x887044][i],.35));addBox(5.85,2.85,z,.045,2.2,.07,refectoryGold);addBox(5.85,2.85,z,1,.045,.07,refectoryGold)}
+const refectoryRunner=new THREE.Mesh(new THREE.PlaneGeometry(1.15,5.4),mat(0x39262a));refectoryRunner.rotation.x=-Math.PI/2;refectoryRunner.position.set(6,.012,-39.3);scene.add(refectoryRunner);
 // A large compass rose in the runner: purely decorative and level with the floor.
 const floorRose=new THREE.Group();floorRose.position.set(0,.045,-45.6);scene.add(floorRose);
 const roseOuter=new THREE.Mesh(new THREE.RingGeometry(.72,.79,48),hallTrim);roseOuter.rotation.x=-Math.PI/2;floorRose.add(roseOuter);
@@ -1303,7 +1347,7 @@ function hitsWorldGeometry(x,z){
  return false;
 }
 function onGrandStair(x,z){return !forestMode&&x>-2.82&&x<-.62&&z< -38.75&&z> -50.75}
- function blocked(x,z){if(onGrandStair(x,z))return false;if(forestMode){if(x<71||x>129||z< -42||z>42)return true;if(hitsWorldGeometry(x,z))return true;for(const c of forestColliders){if(Math.hypot(x-c.x,z-c.z)<c.r)return true}return false}if(Math.abs(x)>47.65||z>42.65||z< -64.65)return true;if(hitsSolidBox(x,z)||hitsWorldGeometry(x,z))return true;if(!doorsOpen&&Math.abs(x)<3.12&&z< -32.55&&z> -28.9)return true;for(const c of colliders){if(Math.hypot(x-c.x,z-c.z)<c.r+.28)return true}if(z< -32&&Math.abs(x)>2.85&&Math.abs(x)<3.55){const studyGap=studyOpen&&x< -2.85&&z> -40.05&&z< -38.55;if(!studyGap)return true}if(x< -3.5&&x> -8.15&&z> -42.35&&z< -36.25){if(x< -7.95||z< -42.35||z> -36.25)return true}
+ function blocked(x,z){if(onGrandStair(x,z))return false;if(forestMode){if(x<71||x>129||z< -42||z>42)return true;if(hitsWorldGeometry(x,z))return true;for(const c of forestColliders){if(Math.hypot(x-c.x,z-c.z)<c.r)return true}return false}if(Math.abs(x)>47.65||z>42.65||z< -64.65)return true;if(hitsSolidBox(x,z)||hitsWorldGeometry(x,z))return true;if(!doorsOpen&&Math.abs(x)<3.12&&z< -32.55&&z> -28.9)return true;for(const c of colliders){if(Math.hypot(x-c.x,z-c.z)<c.r+.28)return true}if(z< -32&&Math.abs(x)>2.85&&Math.abs(x)<3.55){const studyGap=studyOpen&&x< -2.85&&z> -40.05&&z< -38.55;const refectoryGap=x>2.85&&z> -40.12&&z< -38.48;if(!studyGap&&!refectoryGap)return true}if(x< -3.5&&x> -8.15&&z> -42.35&&z< -36.25){if(x< -7.95||z< -42.35||z> -36.25)return true}
  if(z< -42.55&&z> -52.15&&x> -8.18&&x< -3.32){if(!secretOpen&&z< -42.4&&z> -43.2&&x> -6.95&&x< -4.55)return true;if(x< -8.25||x> -3.25)return true}
  if(z< -52.15&&z> -53.25&&(x< -6.9||x> -4.6))return true;
  if(z< -52.15&&z> -64.35&&x> -8.25&&x< -3.25&&!hiddenArchiveOpen)return true;
