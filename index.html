@@ -474,55 +474,82 @@ for(const x of [-3.12,3.12]){
  const hood=new THREE.Mesh(new THREE.ConeGeometry(.32,.22,4),manorIron);hood.position.y=.39;hood.rotation.y=Math.PI/4;lantern.add(hood);
  const glow=new THREE.PointLight(0xffbd72,.62,9);glow.position.set(x,3.45,-31.25);manorRoot.add(glow);
 }
-const portalArch=new THREE.Mesh(new THREE.TorusGeometry(2.98,.22,12,40,Math.PI),manorAshlar);
-portalArch.position.set(0,2.35,-32.48);portalArch.rotation.z=Math.PI;manorRoot.add(portalArch);
-manorBox(0,4.98,-32.4,6.05,.34,.76,manorAshlar);
-const portalCrest=new THREE.Mesh(new THREE.OctahedronGeometry(.42,1),manorGold);portalCrest.position.set(0,5.55,-32.86);manorRoot.add(portalCrest);
+// COMPLETE REBUILT GOTHIC ENTRANCE: new stone portal, pointed crown and twin ironbound gates.
+const gateStone=manorAshlar;
+const gateShadow=new THREE.MeshStandardMaterial({color:0x242329,roughness:.88,metalness:.12});
+const gateOak=new THREE.MeshStandardMaterial({color:0x24151a,roughness:.72,metalness:.12});
+const gateOakRaised=new THREE.MeshStandardMaterial({color:0x42242a,roughness:.62,metalness:.18});
+const gateIron=new THREE.MeshStandardMaterial({color:0x171b20,roughness:.42,metalness:.78});
+const gateGold=new THREE.MeshStandardMaterial({color:0xb58a4b,roughness:.34,metalness:.78,emissive:0x241506});
+const gateGlow=new THREE.MeshStandardMaterial({color:0x72c9c3,emissive:0x1a7774,emissiveIntensity:.8,metalness:.35,roughness:.3});
+// Deep recessed surround and two heavy jambs make the entrance read as a new castle portal.
+manorBox(0,2.55,-32.62,6.72,5.25,.62,gateShadow);
+for(const side of [-1,1]){
+ manorBox(side*3.22,2.38,-32.94,.58,4.76,.9,gateStone);
+ manorBox(side*3.22,.34,-32.88,.88,.68,1.12,gateShadow);
+ manorBox(side*3.22,.42,-32.28,.72,.16,.18,gateGold);
+ manorBox(side*3.22,4.28,-32.88,.82,.34,1.08,gateStone);
+ manorBox(side*3.22,4.52,-32.88,.68,.12,.92,gateGold);
+ // Carved vertical pilaster and inset dark channel.
+ manorBox(side*2.86,2.38,-32.43,.12,4.18,.12,gateGold);
+}
+// Pointed Gothic arch, built as a true peaked curve rather than a half-round ring.
+const archCurve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(-3.18,4.58,-32.94),new THREE.Vector3(0,6.35,-32.94),new THREE.Vector3(3.18,4.58,-32.94));
+const archTube=new THREE.Mesh(new THREE.TubeGeometry(archCurve,48,.24,12,false),gateStone);archTube.castShadow=true;manorRoot.add(archTube);
+const archAccent=new THREE.Mesh(new THREE.TubeGeometry(archCurve,48,.055,8,false),gateGold);archAccent.position.z=.18;manorRoot.add(archAccent);
+const crownShield=new THREE.Mesh(new THREE.OctahedronGeometry(.48,1),gateGold);crownShield.position.set(0,5.78,-33.12);manorRoot.add(crownShield);
+const crownGem=new THREE.Mesh(new THREE.OctahedronGeometry(.19,1),gateGlow);crownGem.position.set(0,5.78,-32.72);manorRoot.add(crownGem);
 // Broad worn approach steps and a single continuous threshold.
 for(let i=0;i<4;i++)manorBox(0,.12+i*.12,-28.1-i*.62,6.2+i*.72,.24,1.25,manorAshlar);
 manorBox(0,.055,-31.05,6.15,.18,3.15,manorAshlar);
 manorBox(-3.25,.2,-30.9,.32,.4,3.05,manorStone);manorBox(3.25,.2,-30.9,.32,.4,3.05,manorStone);
-// Door leaves are hinged at the OUTER jambs. Open leaves fold against the exterior returns,
-// remaining visible from the forecourt while the full central passage stays clear.
+// New door pivots remain at the outer jambs so the existing open/close interaction is preserved.
 const leftDoor=new THREE.Group(),rightDoor=new THREE.Group();
 leftDoor.position.set(-3.02,0,-32.12);rightDoor.position.set(3.02,0,-32.12);manorRoot.add(leftDoor,rightDoor);
 function buildManorDoorLeaf(group,side){
- const w=3.12,h=4.92;
- // New Gothic leaf: a single solid silhouette rises toward the centre meeting point.
- // The curved crown is part of the door itself, not a box added above it.
+ const w=3.02;
  const leafShape=new THREE.Shape();
- // Both leaves start at their outer hinge (x=0) and extend toward the centre.
- // The right leaf uses negative local X so the two solid slabs meet with no centre gap.
- leafShape.moveTo(0,0);leafShape.lineTo(side*w,0);leafShape.lineTo(side*w,h);
- leafShape.quadraticCurveTo(side*w*.52,5.02,0,4.38);leafShape.closePath();
- const slab=new THREE.Mesh(new THREE.ExtrudeGeometry(leafShape,{depth:.42,bevelEnabled:false,curveSegments:24}),manorOak);
- slab.position.z=-.21;slab.castShadow=true;slab.receiveShadow=true;group.add(slab);
- // Thick outer weather edge follows the lower shoulder of the Gothic crown.
- const outerSeal=new THREE.Mesh(new THREE.BoxGeometry(.34,4.30,.38),manorOakLight);
- outerSeal.position.set(-side*.13,2.15,.015);outerSeal.castShadow=true;group.add(outerSeal);
- // Full-height inner meeting seal; the two leaves overlap instead of meeting edge-to-edge.
- const faceZ=.18;
- const edgeMat=manorOakLight;
- for(const x of [.16,w-.16]){const railHeight=x<w*.5?4.12:4.68;const rail=new THREE.Mesh(new THREE.BoxGeometry(.16,railHeight,.12),manorIron);rail.position.set(side*x,railHeight*.5,faceZ);group.add(rail)}
- {const rail=new THREE.Mesh(new THREE.BoxGeometry(w-.18,.17,.12),manorIron);rail.position.set(side*w*.5,.18,faceZ);group.add(rail)}
- for(const y of [1.08,2.2,3.32]){
-  const panel=new THREE.Mesh(new THREE.BoxGeometry(w*.66,.82,.09),edgeMat);panel.position.set(side*w*.5,y,faceZ+.06);group.add(panel);
-  const inset=new THREE.Mesh(new THREE.BoxGeometry(w*.54,.66,.045),manorOak);inset.position.set(side*w*.5,y,faceZ+.12);group.add(inset);
-  const stud=new THREE.Mesh(new THREE.SphereGeometry(.055,10,8),manorGold);stud.position.set(side*w*.5,y,faceZ+.17);group.add(stud);
+ leafShape.moveTo(0,0);leafShape.lineTo(side*w,0);leafShape.lineTo(side*w,4.58);
+ leafShape.quadraticCurveTo(side*w*.52,5.42,0,4.28);leafShape.closePath();
+ const slab=new THREE.Mesh(new THREE.ExtrudeGeometry(leafShape,{depth:.48,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.035,bevelThickness:.035}),gateOak);
+ slab.position.z=-.24;slab.castShadow=true;slab.receiveShadow=true;group.add(slab);
+ const faceZ=.27;
+ // Raised vertical oak ribs and three deeply inset Gothic panels.
+ for(const x of [.20,w-.20]){
+  const railHeight=x<w*.5?4.08:4.72;
+  const rail=new THREE.Mesh(new THREE.BoxGeometry(.19,railHeight,.16),gateIron);
+  rail.position.set(side*x,railHeight*.5,faceZ);group.add(rail);
  }
- for(const y of [.48,2.22,3.98]){
-  const hinge=new THREE.Mesh(new THREE.BoxGeometry(.18,.52,.2),manorIron);hinge.position.set(0,y,0);group.add(hinge);
-  const pin=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.62,10),manorGold);pin.position.set(0,y,0);group.add(pin);
+ for(const y of [.20,1.38,2.62,3.72]){
+  const rail=new THREE.Mesh(new THREE.BoxGeometry(w-.22,.13,.14),gateIron);
+  rail.position.set(side*w*.5,y,faceZ);group.add(rail);
  }
- const meetingStile=new THREE.Mesh(new THREE.BoxGeometry(.28,h,.22),manorIron);
- meetingStile.position.set(side*w*.985,h*.5,faceZ+.12);group.add(meetingStile);
- const innerSeal=new THREE.Mesh(new THREE.BoxGeometry(.22,h,.34),manorOakLight);
- innerSeal.position.set(side*w*1.015,h*.5,-.015);group.add(innerSeal);
- // A fine brass meeting ridge follows the centre edge without crossing the crown.
- const meetingRidge=new THREE.Mesh(new THREE.BoxGeometry(.075,4.72,.045),manorGold);
- meetingRidge.position.set(side*w*.985,2.36,faceZ+.205);group.add(meetingRidge);
- const handle=new THREE.Mesh(new THREE.TorusGeometry(.14,.035,8,20),manorGold);handle.position.set(side*w*.92,2.2,faceZ+.22);group.add(handle);
- const crest=new THREE.Mesh(new THREE.OctahedronGeometry(.19,0),new THREE.MeshStandardMaterial({color:0x7e3034,emissive:0x28090d,metalness:.3}));crest.position.set(side*w*.5,2.2,faceZ+.18);group.add(crest);
+ for(const y of [1.0,2.48,3.76]){
+  const panel=new THREE.Mesh(new THREE.BoxGeometry(w*.68,.92,.12),gateOakRaised);
+  panel.position.set(side*w*.5,y,faceZ+.035);group.add(panel);
+  const inset=new THREE.Mesh(new THREE.BoxGeometry(w*.56,.76,.07),gateOak);
+  inset.position.set(side*w*.5,y,faceZ+.105);group.add(inset);
+  const boss=new THREE.Mesh(new THREE.OctahedronGeometry(.16,0),gateGold);
+  boss.position.set(side*w*.5,y,faceZ+.17);group.add(boss);
+ }
+ // Iron strap hinges and visible hinge pins at the outer edge.
+ for(const y of [.52,2.22,4.02]){
+  const strap=new THREE.Mesh(new THREE.BoxGeometry(.92,.15,.13),gateIron);
+  strap.position.set(side*.48,y,faceZ+.10);group.add(strap);
+  const pin=new THREE.Mesh(new THREE.CylinderGeometry(.065,.065,.66,12),gateGold);
+  pin.position.set(0,y,0);group.add(pin);
+ }
+ // Reinforced overlapping centre astragal closes the sightline between both leaves.
+ const meeting=new THREE.Mesh(new THREE.BoxGeometry(.24,4.48,.28),gateIron);
+ meeting.position.set(side*w*.985,2.24,faceZ+.12);group.add(meeting);
+ const seal=new THREE.Mesh(new THREE.BoxGeometry(.16,4.48,.34),gateOakRaised);
+ seal.position.set(side*w*1.015,2.24,.02);group.add(seal);
+ const handle=new THREE.Mesh(new THREE.TorusGeometry(.17,.045,10,24),gateGold);
+ handle.position.set(side*w*.89,2.28,faceZ+.24);group.add(handle);
+ const handlePlate=new THREE.Mesh(new THREE.CircleGeometry(.28,8),gateIron);
+ handlePlate.position.set(side*w*.89,2.28,faceZ+.19);group.add(handlePlate);
+ const rune=new THREE.Mesh(new THREE.OctahedronGeometry(.13,1),gateGlow);
+ rune.position.set(side*w*.5,4.34,faceZ+.15);group.add(rune);
 }
 buildManorDoorLeaf(leftDoor,1);buildManorDoorLeaf(rightDoor,-1);
 let doorsOpen=false,doorAngle=0,doorTarget=0;
