@@ -569,7 +569,7 @@ for(const z of [-33.5,-38.5,-43.5,-48.5]){
 // BLACKTHORN ABBEY INTERIOR EXPANSION — a grand, haunted arrival hall.
 // Suspended iron chandelier: warm candle points against the cold stone vault.
 const abbeyChandelier=new THREE.Group();abbeyChandelier.position.set(0,3.95,-39.6);scene.add(abbeyChandelier);
-const chandelierRing=new THREE.Mesh(new THREE.TorusGeometry(1.12,.075,10,40),hallGold||hallTrim);chandelierRing.rotation.x=Math.PI/2;abbeyChandelier.add(chandelierRing);
+const chandelierRing=new THREE.Mesh(new THREE.TorusGeometry(1.12,.075,10,40),hallTrim);chandelierRing.rotation.x=Math.PI/2;abbeyChandelier.add(chandelierRing);
 const chandelierHub=new THREE.Mesh(new THREE.SphereGeometry(.2,12,10),manorGold);abbeyChandelier.add(chandelierHub);
 for(let i=0;i<8;i++){
  const a=i*Math.PI/4,x=Math.cos(a)*1.12,z=Math.sin(a)*1.12;
