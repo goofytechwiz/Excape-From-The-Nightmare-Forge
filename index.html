@@ -1457,7 +1457,7 @@ function hitsWorldGeometry(x,z){
  return false;
 }
 function onGrandStair(x,z){return !forestMode&&x>-2.82&&x<-.62&&z< -38.75&&z> -50.75}
- function onUpperGallery(x,z){return !forestMode&&x>-3.82&&x<3.82&&z< -50.35&&z> -76.05}
+ function onUpperGallery(x,z){return !forestMode&&((z< -50.35&&z> -63.45&&x>-2.92&&x<2.92)||(z<=-63.45&&z>=-64.15&&x>-1.55&&x<1.55)||(z< -64.15&&z> -76.05&&x>-3.82&&x<3.82))}
  function blocked(x,z){if(onGrandStair(x,z)||onUpperGallery(x,z))return false;if(forestMode){if(x<71||x>129||z< -42||z>42)return true;if(hitsWorldGeometry(x,z))return true;for(const c of forestColliders){if(Math.hypot(x-c.x,z-c.z)<c.r)return true}return false}if(Math.abs(x)>47.65||z>42.65||z< -64.65)return true;if(hitsSolidBox(x,z)||hitsWorldGeometry(x,z))return true;// Keep the entrance physically sealed until both heavy leaves have swung clear.
  if(doorAngle<1.05&&Math.abs(x)<3.12&&z< -31.48&&z> -32.78)return true;for(const c of colliders){if(Math.hypot(x-c.x,z-c.z)<c.r+.28)return true}if(z< -32&&Math.abs(x)>2.85&&Math.abs(x)<3.55){const studyGap=studyOpen&&x< -2.85&&z> -40.05&&z< -38.55;const refectoryGap=x>2.85&&z> -40.12&&z< -38.48;if(!studyGap&&!refectoryGap)return true}if(x< -3.5&&x> -8.15&&z> -42.35&&z< -36.25){if(x< -7.95||z< -42.35||z> -36.25)return true}
  if(z< -42.55&&z> -52.15&&x> -8.18&&x< -3.32){if(!secretOpen&&z< -42.4&&z> -43.2&&x> -6.95&&x< -4.55)return true;if(x< -8.25||x> -3.25)return true}
