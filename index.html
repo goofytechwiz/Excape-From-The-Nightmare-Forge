@@ -487,7 +487,7 @@ manorBox(-3.25,.2,-30.9,.32,.4,3.05,manorStone);manorBox(3.25,.2,-30.9,.32,.4,3.
 const leftDoor=new THREE.Group(),rightDoor=new THREE.Group();
 leftDoor.position.set(-3.02,0,-32.12);rightDoor.position.set(3.02,0,-32.12);manorRoot.add(leftDoor,rightDoor);
 function buildManorDoorLeaf(group,side){
- const w=2.98,h=4.48;
+ const w=3.12,h=4.48;
  const slab=new THREE.Mesh(new THREE.BoxGeometry(w,h,.24),manorOak);slab.position.set(side*w*.5,h*.5,0);slab.castShadow=true;slab.receiveShadow=true;group.add(slab);
  const faceZ=.145;
  const edgeMat=manorOakLight;
@@ -502,7 +502,11 @@ function buildManorDoorLeaf(group,side){
   const hinge=new THREE.Mesh(new THREE.BoxGeometry(.18,.52,.2),manorIron);hinge.position.set(0,y,0);group.add(hinge);
   const pin=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.62,10),manorGold);pin.position.set(0,y,0);group.add(pin);
  }
- const handle=new THREE.Mesh(new THREE.TorusGeometry(.14,.035,8,20),manorGold);handle.position.set(side*w*.91,2.2,faceZ+.18);group.add(handle);
+ const meetingStile=new THREE.Mesh(new THREE.BoxGeometry(.2,h-.12,.13),manorIron);
+ meetingStile.position.set(side*w*.985,h*.5,faceZ+.12);group.add(meetingStile);
+ const meetingRidge=new THREE.Mesh(new THREE.BoxGeometry(.075,h-.2,.045),manorGold);
+ meetingRidge.position.set(side*w*.985,h*.5,faceZ+.205);group.add(meetingRidge);
+ const handle=new THREE.Mesh(new THREE.TorusGeometry(.14,.035,8,20),manorGold);handle.position.set(side*w*.92,2.2,faceZ+.22);group.add(handle);
  const crest=new THREE.Mesh(new THREE.OctahedronGeometry(.19,0),new THREE.MeshStandardMaterial({color:0x7e3034,emissive:0x28090d,metalness:.3}));crest.position.set(side*w*.5,2.2,faceZ+.18);group.add(crest);
 }
 buildManorDoorLeaf(leftDoor,1);buildManorDoorLeaf(rightDoor,-1);
