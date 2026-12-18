@@ -665,6 +665,74 @@ for(const side of [-1,1]){
 }
 for(let i=0;i<3;i++){const z=-37.25-i*1.95;addBox(5.85,2.85,z,1.2,2.45,.08,refectoryGold);addBox(5.85,2.85,z,1.02,2.25,.045,mat([0x67303a,0x31545c,0x887044][i],.35));addBox(5.85,2.85,z,.045,2.2,.07,refectoryGold);addBox(5.85,2.85,z,1,.045,.07,refectoryGold)}
 const refectoryRunner=new THREE.Mesh(new THREE.PlaneGeometry(1.15,5.4),mat(0x39262a));refectoryRunner.rotation.x=-Math.PI/2;refectoryRunner.position.set(6,.012,-39.3);scene.add(refectoryRunner);
+// THE UPPER GALLERY — a climbable second level beyond the grand staircase.
+const upperGalleryStone=mat(0x555750,.96),upperGalleryTrim=mat(0x92784f,.62),upperGalleryDark=mat(0x242627,.94),upperGalleryFloor=mat(0x38332c,.94);
+const upperGalleryDeck=new THREE.Mesh(new THREE.PlaneGeometry(6.05,13.25),upperGalleryFloor);
+upperGalleryDeck.rotation.x=-Math.PI/2;upperGalleryDeck.position.set(0,1.79,-57.05);upperGalleryDeck.receiveShadow=true;scene.add(upperGalleryDeck);
+// Heavy side masonry and a vaulted roof enclose the upper passage.
+addBox(-3.12,4.02,-57.05,.28,4.45,13.55,upperGalleryStone);
+addBox(3.12,4.02,-57.05,.28,4.45,13.55,upperGalleryStone);
+addBox(0,6.28,-57.05,6.25,.24,13.55,manorRoof);
+addBox(0,4.02,-63.82,6.25,4.45,.28,upperGalleryStone);
+// A raised stone threshold and gold-edged runner lead away from the stair landing.
+addBox(0,1.88,-50.82,5.95,.16,.48,upperGalleryTrim);
+const galleryRunner=new THREE.Mesh(new THREE.PlaneGeometry(1.65,11.8),mat(0x302326,.98));
+galleryRunner.rotation.x=-Math.PI/2;galleryRunner.position.set(0,1.815,-57.05);scene.add(galleryRunner);
+for(const x of [-.91,.91])addBox(x,1.825,-57.05,.035,.018,11.65,upperGalleryTrim);
+for(let i=0;i<10;i++)addBox(0,1.824,-51.9-i*1.08,1.65,.018,.035,upperGalleryTrim);
+// Stone piers, carved capitals and iron balustrades create a believable gallery rhythm.
+for(const z of [-52.5,-55.7,-58.9,-62.1]){
+ for(const x of [-2.78,2.78]){
+  addBox(x,3.82,z,.42,4.05,.42,upperGalleryStone);
+  addBox(x,5.9,z,.64,.18,.64,upperGalleryTrim);
+  addBox(x,1.98,z,.62,.24,.62,upperGalleryTrim);
+ }
+}
+for(const side of [-1,1]){
+ const railX=side*2.48;
+ addBox(railX,2.42,-57.55,.12,.12,10.9,upperGalleryTrim);
+ for(let i=0;i<18;i++){const z=-52.45-i*.59;addBox(railX,2.2,z,.075,.68,.075,manorIron)}
+ // Wall sconces cast warm pools down the stone corridor.
+ for(const z of [-53.7,-57.1,-60.5]){
+  const bracket=new THREE.Group();bracket.position.set(side*2.91,4.0,z);scene.add(bracket);
+  const arm=new THREE.Mesh(new THREE.BoxGeometry(.42,.08,.09),upperGalleryTrim);arm.position.x=-side*.19;bracket.add(arm);
+  const cup=new THREE.Mesh(new THREE.CylinderGeometry(.11,.14,.12,8),manorGold);cup.position.set(-side*.34,.12,0);bracket.add(cup);
+  const flame=new THREE.Mesh(new THREE.SphereGeometry(.075,8,6),new THREE.MeshBasicMaterial({color:0xffcb82}));flame.position.set(-side*.34,.28,0);bracket.add(flame);
+  const glow=new THREE.PointLight(0xffbd7b,.32,5);glow.position.copy(flame.position);bracket.add(glow);
+ }
+}
+// Recessed reading alcoves, narrow oak cabinets and old portraits line the walls.
+for(let i=0;i<3;i++){
+ const z=-53.7-i*3.05;
+ for(const side of [-1,1]){
+  const x=side*2.88;
+  addBox(x,3.55,z,.12,2.45,1.5,upperGalleryDark);
+  addBox(x-side*.08,3.55,z,.08,2.2,1.25,upperGalleryStone);
+  addBox(x-side*.14,4.68,z,.08,.12,1.42,upperGalleryTrim);
+  addBox(x-side*.14,2.42,z,.08,.12,1.42,upperGalleryTrim);
+  const canvas=addBox(x-side*.17,3.58,z,.045,1.28,.76,mat(i%2?0x253c43:0x4b2930,.8));
+  const portraitFace=new THREE.Mesh(new THREE.SphereGeometry(.19,10,8),new THREE.MeshStandardMaterial({color:0x303437,roughness:1}));
+  portraitFace.position.set(x-side*.22,3.65,z);scene.add(portraitFace);
+  for(const dz of [-.075,.075]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.022,6,5),new THREE.MeshBasicMaterial({color:0xb7a17b}));eye.position.set(x-side*.24,3.7,z+dz);scene.add(eye)}
+ }
+}
+// A small upper reading table, stacked books and a brass astrolabe.
+addBox(0,2.55,-60.15,1.35,.14,1.75,upperGalleryDark);
+for(const x of [-.52,.52])for(const z of [-60.78,-59.52])addBox(x,2.17,z,.12,.76,.12,upperGalleryDark);
+for(let i=0;i<4;i++)addBox(-.18+i*.12,2.67,-60.15,.42,.08,.62,mat([0x4a2426,0x263b3b,0x51432d,0x30283c][i],.9));
+const astrolabe=new THREE.Mesh(new THREE.TorusGeometry(.28,.025,8,24),upperGalleryTrim);astrolabe.position.set(.38,2.83,-60.15);astrolabe.rotation.x=.45;scene.add(astrolabe);
+const astrolabeCore=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),manorWarmGlass);astrolabeCore.position.set(.38,2.83,-60.15);scene.add(astrolabeCore);
+// A tall stained-glass end window and a sealed iron gate mark the far end.
+addBox(0,4.0,-63.55,2.35,3.15,.12,upperGalleryTrim);
+addBox(0,4.0,-63.47,2.08,2.9,.06,mat(0x344b55,.35));
+for(const x of [-.68,0,.68])addBox(x,4.0,-63.4,.055,2.85,.08,upperGalleryTrim);
+addBox(0,4.0,-63.4,2.05,.055,.08,upperGalleryTrim);
+for(const x of [-.95,-.62,-.29,.04,.37,.7,.95])addBox(x,3.8,-63.2,.045,2.9,.045,manorIron);
+addBox(0,2.35,-63.18,2.25,.14,.18,upperGalleryTrim);
+const galleryEndGlow=new THREE.PointLight(0x668c9a,.32,6);galleryEndGlow.position.set(0,4.2,-62.7);scene.add(galleryEndGlow);
+// A low iron gate at the end is scenery for now; the gallery itself remains fully explorable.
+for(const x of [-1.12,1.12])addBox(x,3.0,-63.15,.09,2.2,.09,manorIron);
+for(const y of [2.1,3.0,3.9])addBox(0,y,-63.15,2.25,.08,.08,manorIron);
 // A large compass rose in the runner: purely decorative and level with the floor.
 const floorRose=new THREE.Group();floorRose.position.set(0,.045,-45.6);scene.add(floorRose);
 const roseOuter=new THREE.Mesh(new THREE.RingGeometry(.72,.79,48),hallTrim);roseOuter.rotation.x=-Math.PI/2;floorRose.add(roseOuter);
@@ -874,7 +942,7 @@ for(let i=0;i<6;i++){
  const glow=new THREE.PointLight(0xc6a77a,.2,3);glow.position.copy(bulb.position);chandelier.add(glow);
 }
 // Upper gallery partition: a broad, centered opening aligned with the rebuilt grand stair.
-addBox(-3.42,1.5,-51,.56,3,.3,wood);addBox(1.67,1.5,-51,4.46,3,.3,wood);addBox(0,3.05,-51,6.1,.18,.5,gold);
+addBox(-3.42,1.5,-51,.56,3,.3,wood);addBox(1.67,1.5,-51,4.46,3,.3,wood);addBox(-3.42,3.05,-51,.56,.18,.5,gold);addBox(1.67,3.05,-51,4.46,.18,.5,gold);
 for(const x of [-8,-4.5,4.5,8]){addBox(x,3.8,-29.82,1.15,2.3,.16,glass);addBox(x,3.8,-29.7,1.35,.12,.22,gold);addBox(x,3.8,-29.7,.12,2.5,.22,gold)}
 for(const x of [-10.8,-7.2,7.2,10.8]){addBox(x,2.7,-19.7,.22,5.4,.22,stone)}
 // Roof peaks
@@ -1347,7 +1415,8 @@ function hitsWorldGeometry(x,z){
  return false;
 }
 function onGrandStair(x,z){return !forestMode&&x>-2.82&&x<-.62&&z< -38.75&&z> -50.75}
- function blocked(x,z){if(onGrandStair(x,z))return false;if(forestMode){if(x<71||x>129||z< -42||z>42)return true;if(hitsWorldGeometry(x,z))return true;for(const c of forestColliders){if(Math.hypot(x-c.x,z-c.z)<c.r)return true}return false}if(Math.abs(x)>47.65||z>42.65||z< -64.65)return true;if(hitsSolidBox(x,z)||hitsWorldGeometry(x,z))return true;if(!doorsOpen&&Math.abs(x)<3.12&&z< -32.55&&z> -28.9)return true;for(const c of colliders){if(Math.hypot(x-c.x,z-c.z)<c.r+.28)return true}if(z< -32&&Math.abs(x)>2.85&&Math.abs(x)<3.55){const studyGap=studyOpen&&x< -2.85&&z> -40.05&&z< -38.55;const refectoryGap=x>2.85&&z> -40.12&&z< -38.48;if(!studyGap&&!refectoryGap)return true}if(x< -3.5&&x> -8.15&&z> -42.35&&z< -36.25){if(x< -7.95||z< -42.35||z> -36.25)return true}
+ function onUpperGallery(x,z){return !forestMode&&x>-2.92&&x<2.92&&z< -50.35&&z> -63.55}
+ function blocked(x,z){if(onGrandStair(x,z)||onUpperGallery(x,z))return false;if(forestMode){if(x<71||x>129||z< -42||z>42)return true;if(hitsWorldGeometry(x,z))return true;for(const c of forestColliders){if(Math.hypot(x-c.x,z-c.z)<c.r)return true}return false}if(Math.abs(x)>47.65||z>42.65||z< -64.65)return true;if(hitsSolidBox(x,z)||hitsWorldGeometry(x,z))return true;if(!doorsOpen&&Math.abs(x)<3.12&&z< -32.55&&z> -28.9)return true;for(const c of colliders){if(Math.hypot(x-c.x,z-c.z)<c.r+.28)return true}if(z< -32&&Math.abs(x)>2.85&&Math.abs(x)<3.55){const studyGap=studyOpen&&x< -2.85&&z> -40.05&&z< -38.55;const refectoryGap=x>2.85&&z> -40.12&&z< -38.48;if(!studyGap&&!refectoryGap)return true}if(x< -3.5&&x> -8.15&&z> -42.35&&z< -36.25){if(x< -7.95||z< -42.35||z> -36.25)return true}
  if(z< -42.55&&z> -52.15&&x> -8.18&&x< -3.32){if(!secretOpen&&z< -42.4&&z> -43.2&&x> -6.95&&x< -4.55)return true;if(x< -8.25||x> -3.25)return true}
  if(z< -52.15&&z> -53.25&&(x< -6.9||x> -4.6))return true;
  if(z< -52.15&&z> -64.35&&x> -8.25&&x< -3.25&&!hiddenArchiveOpen)return true;
@@ -1372,7 +1441,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/10
   const nx=player.x+(fx*f+rx*s)*speed,nz=player.z+(fz*f+rz*s)*speed;
   if(len>0){if(!blocked(nx,player.z))player.x=nx;if(!blocked(player.x,nz))player.z=nz}
    // Smoothly raise the player along the stair incline and level them on either landing.
-   if(onGrandStair(player.x,player.z)){const climb=Math.max(0,Math.min(1,(-player.z-39.0)/9.6));player.y=1.7+climb*1.8}else player.y=1.7;
+   if(onGrandStair(player.x,player.z)){const climb=Math.max(0,Math.min(1,(-player.z-39.0)/9.6));player.y=1.7+climb*1.8}else if(onUpperGallery(player.x,player.z)){player.y=3.5}else player.y=1.7;
   const bob=$('cameraBob').checked&&len>0?Math.sin(now*.012)*(Number($('bobStrength').value)/100)*.055:0;
   camera.position.set(player.x,player.y-(crouching?.55:0)+bob,player.z);camera.rotation.set(player.pitch,player.yaw,0,'YXZ');
   if(forestMode){
