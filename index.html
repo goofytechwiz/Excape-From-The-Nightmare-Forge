@@ -505,54 +505,43 @@ for(let i=0;i<3;i++)addBox(0,.12+i*.12,-28.25-i*.62,5.7+i*.8,.24,1.28,stone);
 // A broad landing closes the gap between the final step and the actual threshold.
 addBox(0,.055,-31.05,5.65,.18,3.05,stone);
 addBox(-2.95,.18,-30.85,.35,.36,3.1,stone);addBox(2.95,.18,-30.85,.35,.36,3.1,stone);
-// The entrance surround, doors and threshold share the same wall plane.
-addBox(-1.9,2.35,-32.12,.34,4.7,.52,stone);addBox(1.9,2.35,-32.12,.34,4.7,.52,stone);
-addBox(-2.05,4.78,-32.12,.64,.34,.68,gold);addBox(2.05,4.78,-32.12,.64,.34,.68,gold);
-addBox(0,5.12,-32.12,4.25,.42,.72,stone);
-addBox(0,5.34,-32.5,3.7,.12,.16,gold);
-const crest=new THREE.Mesh(new THREE.OctahedronGeometry(.62,0),gold);crest.position.set(0,6.05,-32.55);scene.add(crest);
-// REBUILT MANOR ENTRANCE: two independent oak leaves on true outer-edge hinges.
+// NEW MANOR GATE: replace the old rectangular oak pair with a pointed, iron-bound Gothic portal.
+addBox(-1.88,2.32,-32.18,.22,4.64,.42,stone);
+addBox(1.88,2.32,-32.18,.22,4.64,.42,stone);
+addBox(0,4.67,-32.18,3.98,.24,.44,gold);
+const portalCrown=new THREE.Mesh(new THREE.ConeGeometry(2.02,1.38,4),stone);
+portalCrown.position.set(0,5.38,-32.18);portalCrown.rotation.y=Math.PI/4;portalCrown.scale.set(1,.72,.24);scene.add(portalCrown);
+const portalRune=new THREE.Mesh(new THREE.OctahedronGeometry(.28,0),gold);
+portalRune.position.set(0,5.56,-32.43);scene.add(portalRune);
 const leftDoor=new THREE.Group(),rightDoor=new THREE.Group();
-leftDoor.position.set(-1.72,0,-32.12);rightDoor.position.set(1.72,0,-32.12);
+leftDoor.position.set(-1.68,0,-32.12);rightDoor.position.set(1.68,0,-32.12);
 scene.add(leftDoor,rightDoor);
-function newDoorPiece(group,x,y,z,w,h,d,material){
- const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
- mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh;
+function buildVaultLeaf(group,side){
+ const shape=new THREE.Shape();
+ shape.moveTo(0,0);shape.lineTo(side*1.64,0);shape.lineTo(side*1.64,4.05);
+ shape.lineTo(side*.82,4.68);shape.lineTo(0,4.05);shape.closePath();
+ const slab=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.24,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.035,bevelThickness:.035}),new THREE.MeshStandardMaterial({color:0x241d1b,metalness:.48,roughness:.62}));
+ slab.position.z=-.12;slab.castShadow=true;slab.receiveShadow=true;group.add(slab);
+ const panelMat=new THREE.MeshStandardMaterial({color:0x10171a,metalness:.78,roughness:.38});
+ for(const x of [side*.38,side*1.24]){
+  const rib=new THREE.Mesh(new THREE.BoxGeometry(.095,3.65,.09),iron);rib.position.set(x,2.02,.19);group.add(rib);
+  const stud=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),gold);stud.position.set(x,2.02,.25);group.add(stud);
+ }
+ for(const y of [.38,3.58]){
+  const strap=new THREE.Mesh(new THREE.BoxGeometry(1.48,.14,.1),iron);strap.position.set(side*.82,y,.22);group.add(strap);
+  for(let i=0;i<5;i++){const pin=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),gold);pin.position.set(side*(.22+i*.3),y,.29);group.add(pin)}
+ }
+ const inset=new THREE.Mesh(new THREE.BoxGeometry(.82,1.42,.055),panelMat);inset.position.set(side*.82,2.02,.205);group.add(inset);
+ const sigil=new THREE.Mesh(new THREE.OctahedronGeometry(.27,0),new THREE.MeshStandardMaterial({color:0x8d252d,emissive:0x3a080d,metalness:.35,roughness:.4}));
+ sigil.position.set(side*.82,2.02,.28);group.add(sigil);
+ const handle=new THREE.Mesh(new THREE.TorusGeometry(.13,.035,8,20),gold);handle.position.set(side*.16,1.82,.29);group.add(handle);
+ const hingeMat=new THREE.MeshStandardMaterial({color:0x171a1d,metalness:.82,roughness:.32});
+ for(const y of [.55,2.05,3.55]){const hinge=new THREE.Mesh(new THREE.BoxGeometry(.16,.46,.18),hingeMat);hinge.position.set(-side*.04,y,.02);group.add(hinge)}
 }
-function buildNewDoorLeaf(group,side){
- const cx=side*.86;
- // Solid oak slab and raised outer/inner rails.
- newDoorPiece(group,cx,2,0,1.72,4,.22,oak);
- for(const x of [cx-side*.76,cx+side*.76])newDoorPiece(group,x,2,.135,.13,3.94,.09,oakEdge);
- for(const y of [.16,.48,3.52,3.84])newDoorPiece(group,cx,y,.14,1.62,.12,.09,oakEdge);
- // Two recessed panels with warm brass center inlays.
- for(const y of [1.25,2.72]){
-  newDoorPiece(group,cx,y,.13,1.28,1.12,.035,panelDark);
-  newDoorPiece(group,cx,y,.155,1.08,.92,.035,oakEdge);
-  newDoorPiece(group,cx,y,.18,.88,.72,.025,oak);
-  newDoorPiece(group,cx,y,.198,.075,.62,.025,gold);
- }
- // Forged straps, rivets and outer hinge plates.
- for(const y of [.38,3.62]){
-  newDoorPiece(group,cx,y,.19,1.56,.13,.07,iron);
-  for(let i=0;i<5;i++){
-   const rivet=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),gold);
-   rivet.position.set(cx-.58+i*.29,y,.235);group.add(rivet);
-  }
- }
- for(const y of [.48,2,3.52]){
-  newDoorPiece(group,-side*.04,y,.18,.16,.48,.12,iron);
-  newDoorPiece(group,-side*.14,y,.2,.28,.12,.14,gold);
- }
- const ring=new THREE.Mesh(new THREE.TorusGeometry(.105,.026,8,18),gold);
- ring.position.set(-side*.2,1.85,.22);group.add(ring);
- const boss=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),iron);
- boss.position.set(-side*.2,1.85,.2);group.add(boss);
-}
-buildNewDoorLeaf(leftDoor,1);buildNewDoorLeaf(rightDoor,-1);
+buildVaultLeaf(leftDoor,1);buildVaultLeaf(rightDoor,-1);
 let doorsOpen=false,doorAngle=0,doorTarget=0;
 const doorPrompt=document.createElement('button');doorPrompt.id='interactDoor';doorPrompt.textContent='OPEN THE MANOR';doorPrompt.style.cssText='position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 112px);transform:translateX(-50%);display:none;pointer-events:auto;border:1px solid #d7bd83;background:#111820ed;color:#f3e6c9;padding:14px 22px;font:11px Arial,sans-serif;letter-spacing:.16em;box-shadow:0 5px 24px #0009';document.getElementById('hud').appendChild(doorPrompt);
-function toggleManorDoor(){if(state!=='playing')return;doorsOpen=!doorsOpen;doorTarget=doorsOpen?Math.PI/2:0;document.getElementById('message').textContent=doorsOpen?'The manor has opened its mouth.':'The doors close behind you.';document.getElementById('message').style.opacity=1;setTimeout(()=>{if(state==='playing')document.getElementById('message').style.opacity=0},2400)}
+function toggleManorDoor(){if(state!=='playing')return;doorsOpen=!doorsOpen;doorTarget=doorsOpen?Math.PI/2:0;document.getElementById('message').textContent=doorsOpen?'The ironbound gates grind open.':'The manor gates seal shut.';document.getElementById('message').style.opacity=1;setTimeout(()=>{if(state==='playing')document.getElementById('message').style.opacity=0},2400)}
 doorPrompt.addEventListener('click',toggleManorDoor);
 // The entrance hall continues beyond the threshold
 const hallFloor=new THREE.Mesh(new THREE.PlaneGeometry(6,22),mat(0x242321));hallFloor.rotation.x=-Math.PI/2;hallFloor.position.set(0,-.035,-41);scene.add(hallFloor);
