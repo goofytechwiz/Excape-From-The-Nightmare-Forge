@@ -673,7 +673,12 @@ upperGalleryDeck.rotation.x=-Math.PI/2;upperGalleryDeck.position.set(0,1.79,-57.
 addBox(-3.12,4.02,-57.05,.28,4.45,13.55,upperGalleryStone);
 addBox(3.12,4.02,-57.05,.28,4.45,13.55,upperGalleryStone);
 addBox(0,6.28,-57.05,6.25,.24,13.55,manorRoof);
-addBox(0,4.02,-63.82,6.25,4.45,.28,upperGalleryStone);
+// The gallery opens through a broad central arch into the observatory.
+addBox(-2.55,4.02,-63.82,1.15,4.45,.28,upperGalleryStone);
+addBox(2.55,4.02,-63.82,1.15,4.45,.28,upperGalleryStone);
+addBox(0,5.92,-63.82,3.95,.65,.28,upperGalleryStone);
+for(const x of [-1.42,1.42]){addBox(x,3.9,-63.68,.16,4.0,.34,upperGalleryTrim);addBox(x,1.98,-63.68,.42,.18,.5,upperGalleryTrim)}
+addBox(0,5.82,-63.68,3.0,.18,.5,upperGalleryTrim);
 // A raised stone threshold and gold-edged runner lead away from the stair landing.
 addBox(0,1.88,-50.82,5.95,.16,.48,upperGalleryTrim);
 const galleryRunner=new THREE.Mesh(new THREE.PlaneGeometry(1.65,11.8),mat(0x302326,.98));
@@ -722,17 +727,54 @@ for(const x of [-.52,.52])for(const z of [-60.78,-59.52])addBox(x,2.17,z,.12,.76
 for(let i=0;i<4;i++)addBox(-.18+i*.12,2.67,-60.15,.42,.08,.62,mat([0x4a2426,0x263b3b,0x51432d,0x30283c][i],.9));
 const astrolabe=new THREE.Mesh(new THREE.TorusGeometry(.28,.025,8,24),upperGalleryTrim);astrolabe.position.set(.38,2.83,-60.15);astrolabe.rotation.x=.45;scene.add(astrolabe);
 const astrolabeCore=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),manorWarmGlass);astrolabeCore.position.set(.38,2.83,-60.15);scene.add(astrolabeCore);
-// A tall stained-glass end window and a sealed iron gate mark the far end.
-addBox(0,4.0,-63.55,2.35,3.15,.12,upperGalleryTrim);
-addBox(0,4.0,-63.47,2.08,2.9,.06,mat(0x344b55,.35));
-for(const x of [-.68,0,.68])addBox(x,4.0,-63.4,.055,2.85,.08,upperGalleryTrim);
-addBox(0,4.0,-63.4,2.05,.055,.08,upperGalleryTrim);
-for(const x of [-.95,-.62,-.29,.04,.37,.7,.95])addBox(x,3.8,-63.2,.045,2.9,.045,manorIron);
-addBox(0,2.35,-63.18,2.25,.14,.18,upperGalleryTrim);
-const galleryEndGlow=new THREE.PointLight(0x668c9a,.32,6);galleryEndGlow.position.set(0,4.2,-62.7);scene.add(galleryEndGlow);
-// A low iron gate at the end is scenery for now; the gallery itself remains fully explorable.
-for(const x of [-1.12,1.12])addBox(x,3.0,-63.15,.09,2.2,.09,manorIron);
-for(const y of [2.1,3.0,3.9])addBox(0,y,-63.15,2.25,.08,.08,manorIron);
+// The old barred end is replaced by a walk-through portal into a complete upper observatory.
+const observatoryFloor=new THREE.Mesh(new THREE.PlaneGeometry(8.1,12.35),upperGalleryFloor);
+observatoryFloor.rotation.x=-Math.PI/2;observatoryFloor.position.set(0,1.79,-70.05);observatoryFloor.receiveShadow=true;scene.add(observatoryFloor);
+addBox(-4.18,4.02,-70.05,.3,4.45,12.75,upperGalleryStone);
+addBox(4.18,4.02,-70.05,.3,4.45,12.75,upperGalleryStone);
+addBox(0,6.28,-70.05,8.55,.24,12.75,manorRoof);
+addBox(0,4.02,-76.42,8.55,4.45,.3,upperGalleryStone);
+addBox(0,1.88,-64.12,3.05,.16,.62,upperGalleryTrim);
+// A high lancet window glows at the back of the chamber.
+addBox(0,4.12,-76.22,3.15,3.35,.12,upperGalleryTrim);
+addBox(0,4.12,-76.13,2.88,3.08,.06,mat(0x344b55,.35));
+for(const x of [-.94,-.47,0,.47,.94])addBox(x,4.12,-76.04,.055,3.0,.08,upperGalleryTrim);
+addBox(0,4.12,-76.04,2.86,.055,.08,upperGalleryTrim);
+const starGlow=new THREE.PointLight(0x7899b8,.48,10);starGlow.position.set(0,4.7,-74.9);scene.add(starGlow);
+// Tall book cabinets, carved lower panels and brass wall lights.
+for(const side of [-1,1]){
+ const x=side*3.72;
+ addBox(x,3.55,-69.9,.38,3.15,3.35,upperGalleryDark);
+ for(const z of [-71.0,-69.9,-68.8])addBox(x-side*.22,3.0,z,.12,.09,2.95,upperGalleryTrim);
+ for(const z of [-72.1,-67.75]){
+  const sconce=new THREE.Group();sconce.position.set(side*3.98,4.05,z);scene.add(sconce);
+  const arm=new THREE.Mesh(new THREE.BoxGeometry(.35,.08,.09),upperGalleryTrim);arm.position.x=-side*.15;sconce.add(arm);
+  const flame=new THREE.Mesh(new THREE.SphereGeometry(.085,8,6),new THREE.MeshBasicMaterial({color:0xffc77c}));flame.position.set(-side*.29,.2,0);sconce.add(flame);
+  const glow=new THREE.PointLight(0xffbd7b,.3,5);glow.position.copy(flame.position);sconce.add(glow);
+ }
+}
+// A central brass orrery on a raised circular plinth.
+const orreryBase=new THREE.Mesh(new THREE.CylinderGeometry(1.02,1.18,.38,32),upperGalleryDark);orreryBase.position.set(0,2.0,-70.1);scene.add(orreryBase);
+const orreryRim=new THREE.Mesh(new THREE.TorusGeometry(.92,.065,10,40),upperGalleryTrim);orreryRim.position.set(0,2.23,-70.1);orreryRim.rotation.x=Math.PI/2;scene.add(orreryRim);
+const orreryStem=new THREE.Mesh(new THREE.CylinderGeometry(.09,.16,1.0,12),upperGalleryTrim);orreryStem.position.set(0,2.82,-70.1);scene.add(orreryStem);
+for(let i=0;i<3;i++){
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(.42+i*.22,.028,8,32),upperGalleryTrim);
+ ring.position.set(0,3.35,-70.1);ring.rotation.set(.35+i*.42,.2+i*.55,.15);scene.add(ring);
+}
+const orrerySun=new THREE.Mesh(new THREE.SphereGeometry(.22,16,12),manorWarmGlass);orrerySun.position.set(0,3.35,-70.1);scene.add(orrerySun);
+const orreryLight=new THREE.PointLight(0xffc77c,.42,5);orreryLight.position.set(0,3.55,-70.1);scene.add(orreryLight);
+// A long scholar's desk with an open star atlas and brass instruments.
+addBox(0,2.42,-73.15,2.25,.16,1.05,upperGalleryDark);
+for(const x of [-.94,.94])for(const z of [-73.52,-72.78])addBox(x,2.03,z,.13,.78,.13,upperGalleryDark);
+addBox(-.32,2.53,-73.15,.72,.045,.62,mat(0x49343a,.9));
+addBox(.42,2.55,-73.15,.58,.045,.62,mat(0x263c43,.9));
+const deskAstrolabe=new THREE.Mesh(new THREE.TorusGeometry(.24,.025,8,24),upperGalleryTrim);deskAstrolabe.position.set(.68,2.75,-73.1);deskAstrolabe.rotation.x=.55;scene.add(deskAstrolabe);
+// Star-chart medallion set into the stone floor at the room's entrance.
+const chart=new THREE.Group();chart.position.set(0,1.815,-66.1);scene.add(chart);
+const chartRing=new THREE.Mesh(new THREE.RingGeometry(1.05,1.12,48),upperGalleryTrim);chartRing.rotation.x=-Math.PI/2;chart.add(chartRing);
+for(let i=0;i<8;i++){const a=i*Math.PI/4;const ray=new THREE.Mesh(new THREE.BoxGeometry(.045,.018,1.95),upperGalleryTrim);ray.position.set(Math.sin(a)*.48,0,Math.cos(a)*.48);ray.rotation.y=-a;chart.add(ray)}
+const observatoryRunner=new THREE.Mesh(new THREE.PlaneGeometry(1.45,8.5),mat(0x302326,.98));observatoryRunner.rotation.x=-Math.PI/2;observatoryRunner.position.set(0,1.812,-70.0);scene.add(observatoryRunner);
+const observatoryGlow=new THREE.PointLight(0x668c9a,.22,8);observatoryGlow.position.set(0,4.8,-65.5);scene.add(observatoryGlow);
 // A large compass rose in the runner: purely decorative and level with the floor.
 const floorRose=new THREE.Group();floorRose.position.set(0,.045,-45.6);scene.add(floorRose);
 const roseOuter=new THREE.Mesh(new THREE.RingGeometry(.72,.79,48),hallTrim);roseOuter.rotation.x=-Math.PI/2;floorRose.add(roseOuter);
@@ -1415,7 +1457,7 @@ function hitsWorldGeometry(x,z){
  return false;
 }
 function onGrandStair(x,z){return !forestMode&&x>-2.82&&x<-.62&&z< -38.75&&z> -50.75}
- function onUpperGallery(x,z){return !forestMode&&x>-2.92&&x<2.92&&z< -50.35&&z> -63.55}
+ function onUpperGallery(x,z){return !forestMode&&x>-3.82&&x<3.82&&z< -50.35&&z> -76.05}
  function blocked(x,z){if(onGrandStair(x,z)||onUpperGallery(x,z))return false;if(forestMode){if(x<71||x>129||z< -42||z>42)return true;if(hitsWorldGeometry(x,z))return true;for(const c of forestColliders){if(Math.hypot(x-c.x,z-c.z)<c.r)return true}return false}if(Math.abs(x)>47.65||z>42.65||z< -64.65)return true;if(hitsSolidBox(x,z)||hitsWorldGeometry(x,z))return true;// Keep the entrance physically sealed until both heavy leaves have swung clear.
  if(doorAngle<1.05&&Math.abs(x)<3.12&&z< -31.48&&z> -32.78)return true;for(const c of colliders){if(Math.hypot(x-c.x,z-c.z)<c.r+.28)return true}if(z< -32&&Math.abs(x)>2.85&&Math.abs(x)<3.55){const studyGap=studyOpen&&x< -2.85&&z> -40.05&&z< -38.55;const refectoryGap=x>2.85&&z> -40.12&&z< -38.48;if(!studyGap&&!refectoryGap)return true}if(x< -3.5&&x> -8.15&&z> -42.35&&z< -36.25){if(x< -7.95||z< -42.35||z> -36.25)return true}
  if(z< -42.55&&z> -52.15&&x> -8.18&&x< -3.32){if(!secretOpen&&z< -42.4&&z> -43.2&&x> -6.95&&x< -4.55)return true;if(x< -8.25||x> -3.25)return true}
