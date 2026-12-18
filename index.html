@@ -822,7 +822,8 @@ for(let i=0;i<6;i++){
  bulb.position.set(Math.cos(a)*.72,-.25,Math.sin(a)*.72);chandelier.add(bulb);
  const glow=new THREE.PointLight(0xc6a77a,.2,3);glow.position.copy(bulb.position);chandelier.add(glow);
 }
-addBox(0,1.5,-51,5.8,3,.3,wood);addBox(0,3.05,-51,6.1,.18,.5,gold);
+// Keep the crypt partition solid, but cut a clear doorway into the staircase instead of sealing its foot.
+addBox(-2.82,1.5,-51,.16,3,.3,wood);addBox(1.2,1.5,-51,3.4,3,.3,wood);addBox(0,3.05,-51,6.1,.18,.5,gold);
 for(const x of [-8,-4.5,4.5,8]){addBox(x,3.8,-29.82,1.15,2.3,.16,glass);addBox(x,3.8,-29.7,1.35,.12,.22,gold);addBox(x,3.8,-29.7,.12,2.5,.22,gold)}
 for(const x of [-10.8,-7.2,7.2,10.8]){addBox(x,2.7,-19.7,.22,5.4,.22,stone)}
 // Roof peaks
