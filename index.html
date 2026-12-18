@@ -327,7 +327,7 @@ document.addEventListener('click',e=>{
  if(nav[id]){e.preventDefault();e.stopImmediatePropagation();showPanel(nav[id]);if(id==='settings')showSettingPage('controlsPage');return}
  if(id==='resetSettings'){
   e.preventDefault();e.stopImmediatePropagation();
-  const defaults={fearIntensity:55,scareFrequency:'2',explorationMode:false,screenShake:true,distortion:15,weatherType:'mist',rainIntensity:35,windStrength:20,movingFog:true,creatureActivity:'2',creatureSpeed:100,creatureDistance:45,randomAppearances:true,footstepSway:true,heartbeatEffect:false,breathingEffect:false,interactionHints:true,letterbox:false,masterVolume:80,musicVolume:55,ambienceVolume:75,effectsVolume:85,muteAll:false,settingsProfile:'custom',autoSaveSettings:true,nightmarePreset:'balanced',worldEvents:true,ghostApproach:true,hideHints:false,sensitivity:100,speed:'4.5',invertLook:false,stickSize:'normal',lookArea:'right',fov:72,quality:'high',crosshairSetting:true,objectiveSetting:true,brightness:100,fogAmount:21,lanternGlow:100,moonlight:100,ghostVisible:true,vignetteAmount:32,flashlightEnabled:true,flashlightPower:140,cameraBob:true,sprintEnabled:true,sprintBoost:'1.35',crouchEnabled:true,crouchSpeed:50,deadZone:8,bobStrength:35,flashlightDistance:32,ghostOpacity:42,shadowSetting:true,nightColor:'default',flickerSetting:true,eyeHeight:170,cameraSensitivity:100,hudOpacity:100,crosshairSize:5,touchHint:true,torchButtonVisible:true,pauseButtonVisible:true,ghostSpeed:100,fogColor:'blue',worldFog:21,moonVisible:true,reducedMotion:false,largeText:false,highContrast:false};
+  const defaults={fearIntensity:55,scareFrequency:'2',explorationMode:false,screenShake:true,distortion:15,weatherType:'mist',rainIntensity:35,windStrength:20,movingFog:true,creatureActivity:'2',creatureSpeed:100,creatureDistance:45,randomAppearances:true,footstepSway:true,heartbeatEffect:false,breathingEffect:false,interactionHints:true,letterbox:false,masterVolume:80,musicVolume:55,ambienceVolume:75,effectsVolume:85,muteAll:false,settingsProfile:'custom',autoSaveSettings:true,nightmarePreset:'balanced',worldEvents:true,ghostApproach:true,hideHints:false,sensitivity:100,speed:'4.5',invertLook:false,stickSize:'normal',lookArea:'right',fov:72,quality:'high',crosshairSetting:true,objectiveSetting:true,brightness:100,fogAmount:21,lanternGlow:100,moonlight:100,ghostVisible:true,vignetteAmount:32,flashlightEnabled:true,flashlightPower:220,cameraBob:true,sprintEnabled:true,sprintBoost:'1.35',crouchEnabled:true,crouchSpeed:50,deadZone:8,bobStrength:35,flashlightDistance:32,ghostOpacity:42,shadowSetting:true,nightColor:'default',flickerSetting:true,eyeHeight:170,cameraSensitivity:100,hudOpacity:100,crosshairSize:5,touchHint:true,torchButtonVisible:true,pauseButtonVisible:true,ghostSpeed:100,fogColor:'blue',worldFog:21,moonVisible:true,reducedMotion:false,largeText:false,highContrast:false};
   Object.entries(defaults).forEach(([id,v])=>{const el=$(id);if(!el)return;if(el.type==='checkbox')el.checked=v;else el.value=v;el.dispatchEvent(new Event(el.type==='checkbox'?'change':'input',{bubbles:true}))});
   return;
  }
@@ -359,7 +359,14 @@ const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,180);camer
 scene.add(new THREE.HemisphereLight(0x8b9eaf,0x17130f,.7));
 const moon=new THREE.DirectionalLight(0x9eb9d1,1.25);moon.position.set(-18,30,12);moon.castShadow=!mobileRenderer;moon.shadow.mapSize.set(1024,1024);scene.add(moon);
 const fill=new THREE.AmbientLight(0x9aa4b0,.18);scene.add(fill);
-const flashlight=new THREE.SpotLight(0xf0f6ff,34,60,Math.PI/6,.42,1.0);flashlight.position.set(0,-.04,-.12);flashlight.target.position.set(0,-.08,-1);flashlight.castShadow=false;camera.add(flashlight);camera.add(flashlight.target);let flashlightOn=true;
+const flashlight=new THREE.SpotLight(0xf4f8ff,72,60,Math.PI/5,.34,1.0);flashlight.position.set(0,-.035,-.12);flashlight.target.position.set(0,-.08,-1);flashlight.castShadow=false;camera.add(flashlight);camera.add(flashlight.target);
+const flashlightGlow=new THREE.PointLight(0xdcecff,2.2,8,1.8);flashlightGlow.position.set(0,-.04,-.18);camera.add(flashlightGlow);
+const flashlightBeam=new THREE.Group();camera.add(flashlightBeam);
+const beamOuter=new THREE.Mesh(new THREE.ConeGeometry(3.9,17,40,1,true),new THREE.MeshBasicMaterial({color:0xb9d8ff,transparent:true,opacity:.075,depthWrite:false,side:THREE.DoubleSide,fog:false,blending:THREE.AdditiveBlending}));
+beamOuter.rotation.x=-Math.PI/2;beamOuter.position.set(0,-.08,-8.6);flashlightBeam.add(beamOuter);
+const beamCore=new THREE.Mesh(new THREE.ConeGeometry(1.8,14,32,1,true),new THREE.MeshBasicMaterial({color:0xe5f2ff,transparent:true,opacity:.055,depthWrite:false,side:THREE.DoubleSide,fog:false,blending:THREE.AdditiveBlending}));
+beamCore.rotation.x=-Math.PI/2;beamCore.position.set(0,-.08,-7.1);flashlightBeam.add(beamCore);
+let flashlightOn=true;
 const mat=(color,rough=.9)=>new THREE.MeshStandardMaterial({color,roughness:rough});
 const portraitShadow=mat(0x050709);
 const groundMat=mat(0x202923),stone=mat(0x34383a),dark=mat(0x171b20),roof=mat(0x17191e),wood=mat(0x30241e),gold=mat(0x9c7947),glass=new THREE.MeshStandardMaterial({color:0x8eafbb,emissive:0x315565,emissiveIntensity:.9});
@@ -1077,7 +1084,7 @@ $('lookArea').addEventListener('change',e=>{$('lookHint').textContent=e.target.v
 $('crosshairSetting').addEventListener('change',e=>{$('crosshair').style.display=e.target.checked?'block':'none'});
 $('objectiveSetting').addEventListener('change',e=>{$('objective').style.display=e.target.checked?'block':'none'});
 $('lanternGlow').addEventListener('input',e=>{$('lanternValue').textContent=e.target.value+'%';lanterns.forEach(l=>l.userData.base=Number(e.target.value)/100)});
-$('flashlightDistance').addEventListener('input',e=>{flashlight.distance=Number(e.target.value);$('flashlightDistanceValue').textContent=e.target.value+'m'});
+$('flashlightDistance').addEventListener('input',e=>{flashlight.distance=Number(e.target.value);flashlightBeam.scale.setScalar(Number(e.target.value)/32);$('flashlightDistanceValue').textContent=e.target.value+'m'});
 $('ghostOpacity').addEventListener('input',e=>{const v=Number(e.target.value)/100;apparitions.forEach(spirit=>{spirit.veilMat.opacity=v*.78;spirit.headMat.opacity=v;});$('ghostOpacityValue').textContent=e.target.value+'%'});
 $('shadowSetting').addEventListener('change',e=>{renderer.shadowMap.enabled=e.target.checked});
 $('nightColor').addEventListener('change',e=>{const colors={default:0x080d16,green:0x09140f,red:0x16090d,black:0x030406};scene.background.setHex(colors[e.target.value]);scene.fog.color.setHex(e.target.value==='green'?0x101a14:e.target.value==='red'?0x1b0d12:e.target.value==='black'?0x050608:0x111923)});
@@ -1086,8 +1093,8 @@ $('crouchSpeed').addEventListener('input',e=>$('crouchSpeedValue').textContent=e
 $('moonlight').addEventListener('input',e=>{const v=Number(e.target.value)/100;moon.intensity=1.25*v;$('moonValue').textContent=e.target.value+'%'});
 $('ghostVisible').addEventListener('change',e=>{apparitions.forEach(spirit=>spirit.group.visible=e.target.checked)});
 $('vignetteAmount').addEventListener('input',e=>{$('vignetteValue').textContent=e.target.value+'%';$('vignette').style.background='radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,'+(Number(e.target.value)/100)+') 100%)'});
-$('flashlightEnabled').addEventListener('change',e=>{flashlightOn=e.target.checked;flashlight.visible=flashlightOn;$('flashlightButton').textContent='🔦 TORCH: '+(flashlightOn?'ON':'OFF')});
-$('flashlightPower').addEventListener('input',e=>{flashlight.intensity=34*Number(e.target.value)/220;$('flashlightValue').textContent=e.target.value+'%'});
+$('flashlightEnabled').addEventListener('change',e=>{flashlightOn=e.target.checked;flashlight.visible=flashlightOn;flashlightGlow.visible=flashlightOn;flashlightBeam.visible=flashlightOn;$('flashlightButton').textContent='🔦 TORCH: '+(flashlightOn?'ON':'OFF')});
+$('flashlightPower').addEventListener('input',e=>{flashlight.intensity=72*Number(e.target.value)/220;flashlightGlow.intensity=2.2*Number(e.target.value)/220;$('flashlightValue').textContent=e.target.value+'%'});
 $('cameraBob').addEventListener('change',e=>{camera.userData.bob=e.target.checked});
 $('eyeHeight').addEventListener('input',e=>{player.y=Number(e.target.value)/100;$('eyeHeightValue').textContent=e.target.value+' cm'});
 $('cameraSensitivity').addEventListener('input',e=>{$('sensitivity').value=e.target.value;$('sensitivityValue').textContent=e.target.value+'%';$('cameraSensitivityValue').textContent=e.target.value+'%'});
@@ -1104,7 +1111,7 @@ $('moonVisible').addEventListener('change',e=>{moonBall.visible=e.target.checked
 $('reducedMotion').addEventListener('change',e=>{document.body.dataset.reduced=e.target.checked?'true':'false'});
 $('largeText').addEventListener('change',e=>{$('menu').classList.toggle('large-text',e.target.checked)});
 $('highContrast').addEventListener('change',e=>{$('menu').classList.toggle('high-contrast',e.target.checked)});
-function toggleFlashlight(){flashlightOn=!flashlightOn;flashlight.visible=flashlightOn;$('flashlightEnabled').checked=flashlightOn;$('flashlightButton').textContent='🔦 TORCH: '+(flashlightOn?'ON':'OFF')}
+function toggleFlashlight(){flashlightOn=!flashlightOn;flashlight.visible=flashlightOn;flashlightGlow.visible=flashlightOn;flashlightBeam.visible=flashlightOn;$('flashlightEnabled').checked=flashlightOn;$('flashlightButton').textContent='🔦 TORCH: '+(flashlightOn?'ON':'OFF')}
 $('flashlightButton').onclick=toggleFlashlight;
 document.addEventListener('keydown',e=>{if(e.code==='KeyF'&&state==='playing')toggleFlashlight()});
 document.getElementById('resetSettings').onclick=()=>{
