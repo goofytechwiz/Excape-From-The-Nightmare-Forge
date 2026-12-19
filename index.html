@@ -830,7 +830,7 @@ function initNightmareAudio(){
    const windGain=ctx.createGain();windGain.gain.value=.12;
    wind.connect(windFilter);windFilter.connect(windPan);windPan.connect(windGain);windGain.connect(ambience);wind.start();
    const drone=ctx.createOscillator(),droneGain=ctx.createGain(),droneFilter=ctx.createBiquadFilter();
-   drone.type='sine';drone.frequency.value= fortyNine();droneGain.gain.value=.045;droneFilter.type='lowpass';droneFilter.frequency.value=115;
+   drone.type='sine';drone.frequency.value=49;droneGain.gain.value=.045;droneFilter.type='lowpass';droneFilter.frequency.value=115;
    drone.connect(droneFilter);droneFilter.connect(droneGain);droneGain.connect(ambience);drone.start();
    nightmareAudio={ctx,master,ambience,effects,windPan,drone,droneGain,noiseBuffer};
   }
@@ -838,7 +838,6 @@ function initNightmareAudio(){
   updateNightmareMix();
  }catch(_){}
 }
-function fortyNine(){return 49;}
 function updateNightmareMix(){
  if(!nightmareAudio)return;const a=nightmareAudio;
  const muted=$('muteAll').checked?0:1;
@@ -864,7 +863,7 @@ function updateNightmareAudio(dt,len,now){
  if(!nightmareAudio||state!=='playing')return;
  const a=nightmareAudio,windSide=Math.sin(now*.00013+player.x*.025);
  a.windPan.pan.setTargetAtTime(Math.max(-.8,Math.min(.8,windSide)),a.ctx.currentTime,.8);
- if(len>0){footstepClock+=dt;const interval=keys.ShiftLeft?.31:keys.KeyC?.72:.48;if(footstepClock>=interval){footstepClock=0;playSpatialFootstep(forestMode||player.z> -30);}}
+ if(len>0){footstepClock+=dt;const interval=keys.ShiftLeft ? 0.31 : keys.KeyC ? 0.72 : 0.48;if(footstepClock>=interval){footstepClock=0;playSpatialFootstep(forestMode||player.z> -30);}}
  else footstepClock=0;
  whisperClock+=dt;if(whisperClock>24+Math.sin(now*.00019)*7){whisperClock=0;playDistantWhisper();}
 }
@@ -1910,6 +1909,7 @@ $('distortion').addEventListener('input',e=>{setText('distortion',e.target.value
 $('weatherType').addEventListener('change',e=>{rainField.visible=e.target.value==='rain'||e.target.value==='storm';scene.fog.density=e.target.value==='clear'?0:e.target.value==='mist'?.018:e.target.value==='rain'?.024:.03;});
 $('rainIntensity').addEventListener('input',e=>{setText('rainIntensity',e.target.value+'%');rainField.material.opacity=Number(e.target.value)/100*.65});
 $('windStrength').addEventListener('input',e=>setText('windStrength',e.target.value+'%'));
+['masterVolume','ambienceVolume','effectsVolume','muteAll'].forEach(id=>$(id).addEventListener('input',updateNightmareMix));
 $('creatureSpeed').addEventListener('input',e=>{setText('creatureSpeed',e.target.value+'%');$('ghostSpeed').value=e.target.value;$('ghostSpeed').dispatchEvent(new Event('input'))});
 $('creatureDistance').addEventListener('input',e=>{setText('creatureDistance',e.target.value+'m');apparitions.forEach(spirit=>spirit.group.visible=Number(e.target.value)>0&&$('randomAppearances').checked)});
 $('creatureActivity').addEventListener('change',e=>{const v=Number(e.target.value);$('ghostSpeed').value=[0,65,120,175][v];$('ghostSpeed').dispatchEvent(new Event('input'));apparitions.forEach(spirit=>spirit.group.visible=v!==0&&$('randomAppearances').checked)});
