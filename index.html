@@ -1447,17 +1447,12 @@ const labHazard=labMat(0x8d242a,.8,.3,0x39080b,.45);
 for(const side of [-1,1]){labBox(100+side*13.2,.03,1,.12,.06,70,labHazard);for(let z=-30;z<32;z+=6)labBox(100+side*13.2,.05,z,.3,.08,.8,labYellow);}
 const labFlickerLights=[labLight(100,4.1,25,0x9be9ed,1.1,10),labLight(100,4.1,4,0xff3544,.8,9),labLight(100,4.1,-18,0x8bdce6,1,10),labLight(100,4.1,-32,0xff2637,.9,9)];
 /* Retire the old manor/forest geometry while retaining the camera and its flashlight. */
-const legacyGhostGroups=new Set(apparitions.map(a=>a.group));
 for(const child of [...scene.children]){
- if(child===camera||child.isLight||legacyGhostGroups.has(child))continue;
+ if(child===camera||child.isLight)continue;
  child.visible=false;
 }
 scene.background.setHex(0x080d12);scene.fog.color.setHex(0x10191e);scene.fog.density=.025;
 labRoot.visible=true;
-const labGhostSpots=[[96.4,-5],[103.5,-18],[98.4,-29]];
-apparitions.forEach((spirit,i)=>{
- const p=labGhostSpots[i];spirit.originX=p[0];spirit.originZ=p[1];spirit.group.position.set(p[0],.12,p[1]);spirit.group.visible=true;
-});
 forestMode=true;forestGroup.visible=false;
 forestPrompt.textContent='ACCESS THE CONTAINMENT LOG';
 const labAnimStart=performance.now();
@@ -1769,6 +1764,10 @@ function makeApparition(x,z,phase,scale=1,role='lost'){
 makeApparition(-2.25,8.2,.4,1.28,'lost');
 makeApparition(3.1,3.2,2.3,1.12,'silent');
 makeApparition(-4.2,-1.5,4.2,1.18,'weeping');
+const labGhostSpots=[[96.4,-5],[103.5,-18],[98.4,-29]];
+apparitions.forEach((spirit,i)=>{
+ const p=labGhostSpots[i];spirit.originX=p[0];spirit.originZ=p[1];spirit.group.position.set(p[0],.12,p[1]);spirit.group.visible=true;
+});
  const ghost=apparitions[0].group,ghostTwo=apparitions[1].group,ghostThree=apparitions[2].group;
  const veil={material:apparitions[0].veilMat},head={material:apparitions[0].headMat};
 let state='menu',player={x:0,y:1.7,z:13,yaw:0,pitch:0},moveF=0,moveS=0,running=false,keys={},last=performance.now(),lookPointer=null,lastX=0,lastY=0,stickPointer=null,ghostScareCooldown=0,stamina=100;
