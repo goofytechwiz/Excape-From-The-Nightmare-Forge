@@ -856,14 +856,14 @@ function playNightmareVoice(position,distance,role='lost'){
   const source=ctx.createBufferSource(),pan=ctx.createStereoPanner(),gain=ctx.createGain();
   source.buffer=buffer;source.playbackRate.value=.94+Math.random()*.12;
   pan.pan.value=Math.max(-.95,Math.min(.95,(position.x-player.x)/Math.max(3,distance*.72)));
-  gain.gain.value=(role==='silent'?.20:.36)*(.28+proximity*.72);
+  gain.gain.value=(role==='silent'?.16:role==='weeping'?.13:.14)*(.28+proximity*.72);
   source.connect(gain);gain.connect(pan);pan.connect(a.effects);source.start();
   return;
  }
  // Fallback playback works even when the sound host blocks cross-origin decoding.
  const audio=new Audio(url);
  audio.preload='auto';
- audio.volume=Math.max(0,Math.min(1,(role==='silent'?.18:.34)*(.28+proximity*.72)*Number($('masterVolume').value)/100*Number($('effectsVolume').value)/100));
+ audio.volume=Math.max(0,Math.min(1,(role==='silent'?.14:role==='weeping'?.12:.13)*(.28+proximity*.72)*Number($('masterVolume').value)/100*Number($('effectsVolume').value)/100));
  audio.play().catch(()=>{});
 }
 
@@ -1002,7 +1002,7 @@ function updateNightmareAudio(dt,distance,now){
  if(ghostAudioClock>1&&ghostAudioCooldown<=0&&apparitions?.length){
   ghostAudioClock=0;let nearest=null,dist=1e9;
   for(const spirit of apparitions){if(!spirit.group.visible)continue;const p=spirit.group.position,d=Math.hypot(p.x-player.x,p.z-player.z);if(d<dist){dist=d;nearest=spirit;}}
-  if(nearest&&dist<14){playNightmareVoice(nearest.group.position,dist,nearest.role||'lost');ghostAudioCooldown=nearest.role==='silent'?5.2:nearest.role==='weeping'?4.4:4.8;}
+  if(nearest&&dist<11){playNightmareVoice(nearest.group.position,dist,nearest.role||'lost');ghostAudioCooldown=12+Math.random()*5;}
  }
 }
 function playKeeperTombSting(){
