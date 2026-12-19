@@ -1560,7 +1560,7 @@ function makeApparition(x,z,phase,scale=1,role='lost'){
     arms.push({upper,lower,fingers,side,shoulderJoint,elbowJoint,wristJoint,palm});
   }
   const aura=new THREE.PointLight(0xb4c5c7,1.7,6);aura.position.set(0,1.75,.25);ghost.add(aura);
-  apparitions.push({group:ghost,veilMat,headMat:faceMat,aura,phase,originX:x,originZ:z,role,arms,head});
+  apparitions.push({group:ghost,veilMat,headMat:faceMat,aura,phase,originX:x,originZ:z,role,arms,head,baseScale:scale});
 }
 makeApparition(-2.25,8.2,.4,1.28,'lost');
 makeApparition(3.1,3.2,2.3,1.12,'silent');
@@ -1898,9 +1898,21 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/10
      spirit.aura.intensity=2.2*fade;
     }
     if(spirit.arms)for(const arm of spirit.arms){
-     arm.upper.rotation.z=Math.sin(now*.0015+phase+arm.side)*.12;
-     arm.lower.rotation.x=Math.sin(now*.0019+phase)*.12;
+     arm.upper.rotation.z=Math.sin(now*.0011+phase+arm.side)*.075;
+     arm.lower.rotation.x=Math.sin(now*.0014+phase+arm.side*.7)*.085;
     }
+    // Subtle, unsettling human-like motion: a delayed head turn, uneven tilt,
+    // and a slow weight shift instead of a continuously bobbing game character.
+    if(spirit.head){
+     const lookX=player.x-g.position.x,lookZ=player.z-g.position.z;
+     const lookYaw=Math.atan2(lookX,lookZ)-g.rotation.y;
+     spirit.head.rotation.y=Math.sin(lookYaw)*.16+Math.sin(now*.00037+phase)*.045;
+     spirit.head.rotation.x=-.045+Math.sin(now*.00053+phase*1.7)*.035;
+     spirit.head.rotation.z=Math.sin(now*.00041+phase)*.055;
+    }
+    g.rotation.z=Math.sin(now*.00062+phase)*.018;
+    g.scale.y=(spirit.baseScale||1)*(1+Math.sin(now*.00072+phase)*.012);
+    if(spirit.aura)spirit.aura.intensity=.72+Math.sin(now*.00105+phase)*.18;
    });
  if($('worldEvents').checked&&$('randomAppearances').checked&&Number($('creatureActivity').value)>0){const pulse=.92+Math.sin(now*.0017)*.08;apparitions.forEach(spirit=>{spirit.veilMat.opacity=.78*pulse;spirit.headMat.opacity=.94*pulse;});}
  // The tomb's spectral lights wake only after the vault is opened.
