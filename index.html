@@ -920,12 +920,12 @@ function playSpatialFootstep(surface='stone'){
  const thump=ctx.createOscillator(),thumpGain=ctx.createGain(),thumpFilter=ctx.createBiquadFilter();
  thump.type='sine';thump.frequency.setValueAtTime((surface==='wood'?78:surface==='grass'?58:52)+(side?5:0),t);thump.frequency.exponentialRampToValueAtTime(surface==='wood'?38:30,t+.14);
  thumpFilter.type='lowpass';thumpFilter.frequency.value=surface==='wood'?155:105;
- thumpGain.gain.setValueAtTime(.0001,t);thumpGain.gain.linearRampToValueAtTime(surface==='grass'?.085:.16,t+.016);thumpGain.gain.exponentialRampToValueAtTime(.0001,t+.22);
+ thumpGain.gain.setValueAtTime(.0001,t);thumpGain.gain.linearRampToValueAtTime(surface==='grass'?.045:.075,t+.016);thumpGain.gain.exponentialRampToValueAtTime(.0001,t+.22);
  thump.connect(thumpFilter);thumpFilter.connect(thumpGain);thumpGain.connect(a.effects);thump.start(t);thump.stop(t+.23);
- audioNoiseBurst(ctx,surface==='grass'?.18:.13,'lowpass',surface==='grass'?980:surface==='wood'?540:360,.65,surface==='grass'?.07:.085,a.effects,(Math.random()-.5)*.12);
+ audioNoiseBurst(ctx,surface==='grass'?.18:.13,'lowpass',surface==='grass'?980:surface==='wood'?540:360,.65,surface==='grass'?.035:.042,a.effects,(Math.random()-.5)*.12);
  // Phone speakers lose the low thump, so add a crisp, clearly audible heel/toe contact.
- audioNoiseBurst(ctx,.075,'highpass',surface==='wood'?1250:1750,.7,.19,a.effects,(side?1:-1)*.12);
- audioNoiseBurst(ctx,.11,'bandpass',surface==='wood'?720:980,1.1,.105,a.effects,(side?1:-1)*.12);
+ audioNoiseBurst(ctx,.075,'highpass',surface==='wood'?1050:1450,.7,.045,a.effects,(side?1:-1)*.12);
+ audioNoiseBurst(ctx,.11,'bandpass',surface==='wood'?620:820,1.1,.035,a.effects,(side?1:-1)*.12);
  if(surface==='wood'){
   const creak=ctx.createOscillator(),cg=ctx.createGain(),cf=ctx.createBiquadFilter();creak.type='triangle';creak.frequency.setValueAtTime(118+Math.random()*16,t+.035);creak.frequency.exponentialRampToValueAtTime(88,t+.19);cf.type='bandpass';cf.frequency.value=205;cf.Q.value=1.5;cg.gain.setValueAtTime(.0001,t);cg.gain.linearRampToValueAtTime(.022,t+.045);cg.gain.exponentialRampToValueAtTime(.0001,t+.22);creak.connect(cf);cf.connect(cg);cg.connect(a.effects);creak.start(t);creak.stop(t+.23);
  }
@@ -938,7 +938,7 @@ function playGhostBreath(position,distance,role='lost'){
  const profile=role==='weeping'
   ?{duration:5.8,low:390,high:245,peak:.105,breath:.28,rumble:.16,kind:'sob'}
   :role==='silent'
-   ?{duration:2.8,low:980,high:620,peak:.082,breath:.78,rumble:.035,kind:'whisper'}
+   ?{duration:3.6,low:560,high:310,peak:.19,breath:.58,rumble:.025,kind:'whisper'}
    :{duration:4.9,low:285,high:185,peak:.12,breath:.24,rumble:.22,kind:'moan'};
  const duration=profile.duration*(.9+Math.random()*.2);
  const peak=(profile.peak+proximity*.075)*(role==='silent'?.88:1);
@@ -955,12 +955,12 @@ function playGhostBreath(position,distance,role='lost'){
  noise.buffer=buffer;
  const f1=ctx.createBiquadFilter(),f2=ctx.createBiquadFilter(),f3=ctx.createBiquadFilter(),breath=ctx.createBiquadFilter();
  f1.type='bandpass';f2.type='bandpass';f3.type='bandpass';breath.type='highpass';
- f1.frequency.setValueAtTime(profile.low,t);f1.frequency.exponentialRampToValueAtTime(profile.high,t+duration*.9);f1.Q.value=role==='silent'?4.2:2.4;
+ f1.frequency.setValueAtTime(profile.low,t);f1.frequency.exponentialRampToValueAtTime(profile.high,t+duration*.9);f1.Q.value=role==='silent'?2.2:2.4;
  f2.frequency.setValueAtTime(profile.low*2.15,t);f2.frequency.exponentialRampToValueAtTime(profile.high*1.9,t+duration*.78);f2.Q.value=3.5;
- f3.frequency.setValueAtTime(role==='silent'?3100:1700,t);f3.frequency.exponentialRampToValueAtTime(role==='silent'?2100:1120,t+duration*.82);f3.Q.value=2.8;
+ f3.frequency.setValueAtTime(role==='silent'?1850:1700,t);f3.frequency.exponentialRampToValueAtTime(role==='silent'?1050:1120,t+duration*.82);f3.Q.value=2.8;
  breath.frequency.value=role==='silent'?1150:760;
  const g1=ctx.createGain(),g2=ctx.createGain(),g3=ctx.createGain(),gBreath=ctx.createGain();
- g1.gain.value=role==='silent'?.42:1;g2.gain.value=role==='weeping'?.68:.46;g3.gain.value=role==='silent'?.5:.24;gBreath.gain.value=profile.breath;
+ g1.gain.value=role==='silent'?.85:1;g2.gain.value=role==='weeping'?.68:role==='silent'?.72:.46;g3.gain.value=role==='silent'?.7:.24;gBreath.gain.value=profile.breath;
  noise.connect(f1);noise.connect(f2);noise.connect(f3);noise.connect(breath);
  f1.connect(g1);f2.connect(g2);f3.connect(g3);breath.connect(gBreath);
  g1.connect(voiceGain);g2.connect(voiceGain);g3.connect(voiceGain);gBreath.connect(voiceGain);
@@ -994,10 +994,10 @@ function updateNightmareAudio(dt,distance,now){
  // Keep the facility alive with occasional distant whispers, even when no apparition is close.
  if(forestMode&&ambientWhisperClock<=0){
   const side=Math.random()<.5?-1:1;
-  const whisperPosition={x:player.x+side*(5+Math.random()*2),z:player.z-4};
+  const whisperPosition={x:player.x+side*(2.5+Math.random()*1.5),z:player.z-2};
   // Use the built-in synthesized whisper so it does not depend on a third-party audio host.
-  playGhostBreath(whisperPosition,7+Math.random()*2,'silent');
-  ambientWhisperClock=9+Math.random()*6;
+  playGhostBreath(whisperPosition,3.5+Math.random()*1.5,'silent');
+  ambientWhisperClock=5+Math.random()*4;
  }
  if(ghostAudioClock>1&&ghostAudioCooldown<=0&&apparitions?.length){
   ghostAudioClock=0;let nearest=null,dist=1e9;
