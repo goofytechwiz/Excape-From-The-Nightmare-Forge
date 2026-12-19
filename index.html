@@ -995,8 +995,8 @@ function updateNightmareAudio(dt,distance,now){
  if(forestMode&&ambientWhisperClock<=0){
   const side=Math.random()<.5?-1:1;
   const whisperPosition={x:player.x+side*(2.5+Math.random()*1.5),z:player.z-2};
-  // Use the built-in synthesized whisper so it does not depend on a third-party audio host.
-  playGhostBreath(whisperPosition,3.5+Math.random()*1.5,'silent');
+  // Restore the distinct whispered voice track; fallback playback remains available if decoding is blocked.
+  playNightmareVoice(whisperPosition,3.5+Math.random()*1.5,'silent');
   ambientWhisperClock=5+Math.random()*4;
  }
  if(ghostAudioClock>1&&ghostAudioCooldown<=0&&apparitions?.length){
