@@ -1908,6 +1908,7 @@ const worldBounds=new THREE.Box3();
 function isExcludedFromWorldCollision(obj){
  let node=obj;
  while(node){
+  if(!node.visible)return true;
   if(node===leftDoor||node===rightDoor||node===studyDoor||node===secretDoor||node===vaultLeft||node===vaultRight)return true;
   if(apparitions.some(spirit=>spirit.group===node))return true;
   if(node===camera||node===flashlightBeam)return true;
