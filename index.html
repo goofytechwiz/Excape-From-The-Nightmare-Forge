@@ -863,34 +863,41 @@ function playAudioTest(){
   if(ctx.state!=='running')ctx.resume().then(test).catch(()=>{$('audioStatus').textContent='Browser audio is blocked. Check site sound permissions.';});else test();
  }catch(err){$('audioStatus').textContent='Audio test could not start. Check browser sound permissions.';}
 }
+let footstepSide=0;
 function playSpatialFootstep(surface='stone'){
  if(!nightmareAudio||$('muteAll').checked||nightmareAudio.ctx.state!=='running')return;
- const a=nightmareAudio,ctx=a.ctx,t=ctx.currentTime;
+ const a=nightmareAudio,ctx=a.ctx,t=ctx.currentTime,side=footstepSide++%2;
  const thump=ctx.createOscillator(),thumpGain=ctx.createGain(),thumpFilter=ctx.createBiquadFilter();
- thump.type='sine';thump.frequency.setValueAtTime(surface==='wood'?92:surface==='grass'?68:62,t);thump.frequency.exponentialRampToValueAtTime(surface==='wood'?42:34,t+.105);
- thumpFilter.type='lowpass';thumpFilter.frequency.value=surface==='wood'?190:125;
- thumpGain.gain.setValueAtTime(.0001,t);thumpGain.gain.linearRampToValueAtTime(surface==='grass'?.12:.22,t+.009);thumpGain.gain.exponentialRampToValueAtTime(.0001,t+.17);
- thump.connect(thumpFilter);thumpFilter.connect(thumpGain);thumpGain.connect(a.effects);thump.start(t);thump.stop(t+.18);
- const grit=surface==='grass'?1450:surface==='wood'?780:520;
- audioNoiseBurst(ctx,surface==='grass'?.22:.16,'lowpass',grit,.7,surface==='grass'?.105:.14,a.effects,(Math.random()-.5)*.18);
+ thump.type='sine';thump.frequency.setValueAtTime((surface==='wood'?78:surface==='grass'?58:52)+(side?5:0),t);thump.frequency.exponentialRampToValueAtTime(surface==='wood'?38:30,t+.14);
+ thumpFilter.type='lowpass';thumpFilter.frequency.value=surface==='wood'?155:105;
+ thumpGain.gain.setValueAtTime(.0001,t);thumpGain.gain.linearRampToValueAtTime(surface==='grass'?.085:.16,t+.016);thumpGain.gain.exponentialRampToValueAtTime(.0001,t+.22);
+ thump.connect(thumpFilter);thumpFilter.connect(thumpGain);thumpGain.connect(a.effects);thump.start(t);thump.stop(t+.23);
+ audioNoiseBurst(ctx,surface==='grass'?.18:.13,'lowpass',surface==='grass'?980:surface==='wood'?540:360,.65,surface==='grass'?.07:.085,a.effects,(Math.random()-.5)*.12);
  if(surface==='wood'){
-  const creak=ctx.createOscillator(),cg=ctx.createGain(),cf=ctx.createBiquadFilter();creak.type='triangle';creak.frequency.setValueAtTime(155+Math.random()*35,t+.025);creak.frequency.exponentialRampToValueAtTime(105,t+.16);cf.type='bandpass';cf.frequency.value=260;cf.Q.value=2.2;cg.gain.setValueAtTime(.0001,t);cg.gain.linearRampToValueAtTime(.035,t+.035);cg.gain.exponentialRampToValueAtTime(.0001,t+.2);creak.connect(cf);cf.connect(cg);cg.connect(a.effects);creak.start(t);creak.stop(t+.21);
+  const creak=ctx.createOscillator(),cg=ctx.createGain(),cf=ctx.createBiquadFilter();creak.type='triangle';creak.frequency.setValueAtTime(118+Math.random()*16,t+.035);creak.frequency.exponentialRampToValueAtTime(88,t+.19);cf.type='bandpass';cf.frequency.value=205;cf.Q.value=1.5;cg.gain.setValueAtTime(.0001,t);cg.gain.linearRampToValueAtTime(.022,t+.045);cg.gain.exponentialRampToValueAtTime(.0001,t+.22);creak.connect(cf);cf.connect(cg);cg.connect(a.effects);creak.start(t);creak.stop(t+.23);
  }
 }
 function playGhostBreath(position,distance){
- const a=nightmareAudio,ctx=a.ctx,t=ctx.currentTime,pan=Math.max(-.9,Math.min(.9,(position.x-player.x)/6)),level=Math.max(.035,.12-distance*.008);
- audioNoiseBurst(ctx,2.15,'bandpass',360+Math.random()*160,2.1,level,a.effects,pan);
- audioNoiseBurst(ctx,1.65,'bandpass',920+Math.random()*260,3.2,level*.48,a.effects,pan*.9);
- const low=ctx.createOscillator(),lg=ctx.createGain(),lf=ctx.createBiquadFilter(),lfo=ctx.createOscillator(),lfoGain=ctx.createGain();
- low.type='sine';low.frequency.setValueAtTime(68+Math.random()*18,t);lf.type='lowpass';lf.frequency.value=115;lfo.frequency.value=.22+Math.random()*.12;lfoGain.gain.value=.045;lfo.connect(lfoGain);lfoGain.connect(lg.gain);
- lg.gain.setValueAtTime(.0001,t);lg.gain.linearRampToValueAtTime(level*.55,t+.42);lg.gain.linearRampToValueAtTime(.0001,t+2.1);low.connect(lf);lf.connect(lg);lg.connect(a.effects);low.start(t);lfo.start(t);low.stop(t+2.15);lfo.stop(t+2.15);
+ const a=nightmareAudio,ctx=a.ctx,t=ctx.currentTime,pan=Math.max(-.9,Math.min(.9,(position.x-player.x)/6)),level=Math.max(.025,.075-distance*.004);
+ // A distant, wavering, breathy moan rather than a close-up breathing/panting sound.
+ const voice=ctx.createOscillator(),voice2=ctx.createOscillator(),vibrato=ctx.createOscillator(),vg=ctx.createGain(),formant=ctx.createBiquadFilter(),formant2=ctx.createBiquadFilter(),gain=ctx.createGain(),stereo=ctx.createStereoPanner();
+ voice.type='sine';voice.frequency.setValueAtTime(178+Math.random()*24,t);voice.frequency.exponentialRampToValueAtTime(112+Math.random()*15,t+2.8);
+ voice2.type='triangle';voice2.frequency.setValueAtTime(356,t);voice2.frequency.exponentialRampToValueAtTime(224,t+2.8);
+ vibrato.frequency.value=.32;vg.gain.value=5;vibrato.connect(vg);vg.connect(voice.frequency);
+ formant.type='bandpass';formant.frequency.setValueAtTime(480,t);formant.frequency.linearRampToValueAtTime(330,t+2.7);formant.Q.value=1.2;
+ formant2.type='bandpass';formant2.frequency.value=860;formant2.Q.value=2.2;
+ gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(level,t+.65);gain.gain.setValueAtTime(level*.8,t+1.25);gain.gain.exponentialRampToValueAtTime(.0001,t+3.1);
+ stereo.pan.setValueAtTime(pan,t);stereo.pan.linearRampToValueAtTime(pan*.55,t+2.8);
+ voice.connect(formant);voice2.connect(formant2);formant.connect(gain);formant2.connect(gain);gain.connect(stereo);stereo.connect(a.effects);
+ voice.start(t);voice2.start(t);vibrato.start(t);voice.stop(t+3.15);voice2.stop(t+3.15);vibrato.stop(t+3.15);
+ audioNoiseBurst(ctx,2.6,'bandpass',620,1.1,level*.22,a.effects,pan);
 }
 function updateNightmareAudio(dt,distance,now){
  if(!nightmareAudio||state!=='playing')return;
  const a=nightmareAudio,ctx=a.ctx;if(ctx.state!=='running'){ctx.resume().catch(()=>{});return;}
  const surface=forestMode?'grass':player.z> -30?'wood':'stone';
  stepDistance+=Math.max(0,distance||0);
- const interval=keys.ShiftLeft?.46:keys.KeyC?1.0:.58;
+ const interval=keys.ShiftLeft?.52:keys.KeyC?1.28:.94;
  if(stepDistance>=interval){stepDistance%=interval;playSpatialFootstep(surface);}
  a.windPan.pan.setTargetAtTime(Math.max(-.65,Math.min(.65,Math.sin(now*.00016+player.x*.02))),ctx.currentTime,.65);
  const room=forestMode?'forest':player.z< -76?'vault':player.z< -63?'observatory':player.z< -42?'crypt':'manor';
