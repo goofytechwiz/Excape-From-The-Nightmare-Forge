@@ -868,11 +868,15 @@ function playAudioTest(){
  }catch(e){$('audioStatus').textContent='Audio test could not start. Check browser sound permissions.';}
 }
 function playSpatialFootstep(surface='stone'){
- if(!nightmareAudio||$('muteAll').checked)return;const a=nightmareAudio,ctx=a.ctx,t=ctx.currentTime;
- const osc=ctx.createOscillator(),gain=ctx.createGain(),pan=ctx.createStereoPanner();
- const grass=surface==='grass',wood=surface==='wood';osc.type=grass?'triangle':'sine';osc.frequency.setValueAtTime(grass?112:wood?84:62,t);osc.frequency.exponentialRampToValueAtTime(grass?62:wood?49:34,t+.11);
- gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(grass?.09:wood?.13:.17,t+.008);gain.gain.exponentialRampToValueAtTime(.0001,t+(grass?.12:wood?.19:.23));
- pan.pan.value=(Math.random()-.5)*.48;osc.connect(gain);gain.connect(pan);pan.connect(a.effects);osc.start(t);osc.stop(t+.25);
+ if(!nightmareAudio||$('muteAll').checked||nightmareAudio.ctx.state!=='running')return;
+ const a=nightmareAudio,ctx=a.ctx,t=ctx.currentTime,grass=surface==='grass',wood=surface==='wood';
+ // A short broadband impact makes each step audible on small phone speakers.
+ const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),noiseGain=ctx.createGain(),pan=ctx.createStereoPanner();
+ src.buffer=a.noiseBuffer;filter.type='bandpass';filter.frequency.value=grass?1250:wood?820:560;filter.Q.value=.72;
+ noiseGain.gain.setValueAtTime(.0001,t);noiseGain.gain.linearRampToValueAtTime(grass?.105:wood?.17:.22,t+.012);noiseGain.gain.exponentialRampToValueAtTime(.0001,t+.16);
+ pan.pan.value=(Math.random()-.5)*.55;src.connect(filter);filter.connect(noiseGain);noiseGain.connect(pan);pan.connect(a.effects);src.start(t);src.stop(t+.18);
+ const osc=ctx.createOscillator(),body=ctx.createGain();osc.type='sine';osc.frequency.setValueAtTime(grass?145:wood?105:78,t);osc.frequency.exponentialRampToValueAtTime(grass?78:wood?58:46,t+.12);
+ body.gain.setValueAtTime(.0001,t);body.gain.linearRampToValueAtTime(grass?.12:wood?.16:.2,t+.01);body.gain.exponentialRampToValueAtTime(.0001,t+.2);osc.connect(body);body.connect(a.effects);osc.start(t);osc.stop(t+.22);
 }
 function playDistantWhisper(){
  if(!nightmareAudio||$('muteAll').checked||state!=='playing')return;const a=nightmareAudio,ctx=a.ctx,t=ctx.currentTime;
@@ -884,7 +888,8 @@ function playDistantWhisper(){
 let ghostAudioClock=0,ghostAudioCooldown=0,lastRoomAudio='';
 function updateNightmareAudio(dt,len,now){
  if(!nightmareAudio||state!=='playing')return;
- const a=nightmareAudio,windSide=Math.sin(now*.00013+player.x*.025);
+ const a=nightmareAudio;if(a.ctx.state==='suspended')a.ctx.resume().catch(()=>{});if(a.ctx.state!=='running')return;
+ const windSide=Math.sin(now*.00013+player.x*.025);
  a.windPan.pan.setTargetAtTime(Math.max(-.8,Math.min(.8,windSide)),a.ctx.currentTime,.8);
  const surface=forestMode||player.z> -30?'grass':player.z> -42?'wood':'stone';
  const room=forestMode?'forest':player.z< -76?'vault':player.z< -63?'observatory':player.z< -42?'crypt':'manor';
@@ -892,7 +897,7 @@ function updateNightmareAudio(dt,len,now){
  if(len>0){footstepClock+=dt;const interval=keys.ShiftLeft ? 0.31 : keys.KeyC ? 0.72 : 0.48;if(footstepClock>=interval){footstepClock=0;playSpatialFootstep(surface);}}
  else footstepClock=0;
  whisperClock+=dt;if(whisperClock>24+Math.sin(now*.00019)*7){whisperClock=0;playDistantWhisper();}
- ghostAudioClock+=dt;ghostAudioCooldown=Math.max(0,ghostAudioCooldown-dt);if(ghostAudioClock>.7&&ghostAudioCooldown<=0&&apparitions?.length){ghostAudioClock=0;let nearest=null,dist=1e9;for(const spirit of apparitions){if(!spirit.group.visible)continue;const p=spirit.group.position,d=Math.hypot(p.x-player.x,p.z-player.z);if(d<dist){dist=d;nearest=p;}}if(nearest&&dist<9){const t=a.ctx.currentTime,pan=a.ctx.createStereoPanner(),osc=a.ctx.createOscillator(),gain=a.ctx.createGain(),filter=a.ctx.createBiquadFilter();pan.pan.value=Math.max(-.95,Math.min(.95,(nearest.x-player.x)/7));osc.type='sine';osc.frequency.value=dist<4?174:118;filter.type='lowpass';filter.frequency.value=360;gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime((9-dist)*.008,t+.28);gain.gain.linearRampToValueAtTime(.0001,t+1.8);osc.connect(filter);filter.connect(gain);gain.connect(pan);pan.connect(a.effects);osc.start(t);osc.stop(t+1.9);ghostAudioCooldown=5;}}
+ ghostAudioClock+=dt;ghostAudioCooldown=Math.max(0,ghostAudioCooldown-dt);if(ghostAudioClock>.7&&ghostAudioCooldown<=0&&apparitions?.length){ghostAudioClock=0;let nearest=null,dist=1e9;for(const spirit of apparitions){if(!spirit.group.visible)continue;const p=spirit.group.position,d=Math.hypot(p.x-player.x,p.z-player.z);if(d<dist){dist=d;nearest=p;}}if(nearest&&dist<12&&a.ctx.state==='running'){const t=a.ctx.currentTime,pan=a.ctx.createStereoPanner(),osc= a.ctx.createOscillator(),undertone=a.ctx.createOscillator(),gain=a.ctx.createGain(),undertoneGain=a.ctx.createGain(),filter=a.ctx.createBiquadFilter(),lfo=a.ctx.createOscillator(),lfoGain=a.ctx.createGain();pan.pan.value=Math.max(-.95,Math.min(.95,(nearest.x-player.x)/7));osc.type='sawtooth';osc.frequency.setValueAtTime(310,t);osc.frequency.exponentialRampToValueAtTime(185,t+1.65);undertone.type='sine';undertone.frequency.value=92;filter.type='lowpass';filter.frequency.value=1050;gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(Math.min(.2,.12+(12-dist)*.012),t+.22);gain.gain.linearRampToValueAtTime(.0001,t+2.1);undertoneGain.gain.setValueAtTime(.0001,t);undertoneGain.gain.linearRampToValueAtTime(.09,t+.2);undertoneGain.gain.linearRampToValueAtTime(.0001,t+2.1);lfo.frequency.value=5.2;lfoGain.gain.value=95;lfo.connect(lfoGain);lfoGain.connect(osc.frequency);osc.connect(filter);filter.connect(gain);gain.connect(pan);undertone.connect(undertoneGain);undertoneGain.connect(pan);pan.connect(a.effects);osc.start(t);undertone.start(t);lfo.start(t);osc.stop(t+2.2);undertone.stop(t+2.2);lfo.stop(t+2.2);ghostAudioCooldown=3.5;}}
 }
 function playKeeperTombSting(){
  try{
