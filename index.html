@@ -972,6 +972,24 @@ function playGhostBreath(position,distance,role='lost'){
  voiceGain.gain.exponentialRampToValueAtTime(.0001,t+duration);
  stereo.pan.setValueAtTime(pan,t);stereo.pan.linearRampToValueAtTime(Math.max(-1,Math.min(1,pan+(Math.random()-.5)*.16)),t+duration);
  voiceGain.connect(stereo);stereo.connect(a.effects);noise.start(t);noise.stop(t+duration+.03);
+ // Add a voiced, throat-like fundamental so apparition sounds are unmistakable moans,
+ // while the silent role remains a breathy whisper only.
+ if(role!=='silent'){
+  const throat=ctx.createOscillator(),throatGain=ctx.createGain(),throatFilter=ctx.createBiquadFilter();
+  throat.type='sawtooth';
+  const base=role==='weeping'?142:108;
+  throat.frequency.setValueAtTime(base*1.18,t);
+  throat.frequency.exponentialRampToValueAtTime(base*.78,t+duration*.72);
+  throat.frequency.setValueAtTime(base*.9,t+duration*.72);
+  throat.frequency.exponentialRampToValueAtTime(base*.62,t+duration);
+  throatFilter.type='lowpass';throatFilter.frequency.value=role==='weeping'?680:520;throatFilter.Q.value=1.1;
+  throatGain.gain.setValueAtTime(.0001,t);
+  throatGain.gain.linearRampToValueAtTime(peak*(role==='weeping'?.42:.5),t+duration*.2);
+  throatGain.gain.setValueAtTime(peak*(role==='weeping'?.3:.36),t+duration*.58);
+  throatGain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+  throat.connect(throatFilter);throatFilter.connect(throatGain);throatGain.connect(stereo);
+  throat.start(t);throat.stop(t+duration+.03);
+ }
  if(profile.rumble>.05){
   const rumble=ctx.createBufferSource(),rb=ctx.createBuffer(1,Math.floor(ctx.sampleRate*duration),ctx.sampleRate),rd=rb.getChannelData(0);
   for(let i=0;i<rd.length;i++)rd[i]=(Math.random()*2-1)*Math.pow(Math.max(0,Math.sin(Math.PI*i/rd.length)),1.4);
