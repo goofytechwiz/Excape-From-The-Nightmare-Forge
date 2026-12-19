@@ -1349,6 +1349,7 @@ for(const x of [-9,0,9]){const g=new THREE.ConeGeometry(5.1,4.5,4);const p=new T
 const colliders=[{x:-9,z:-25,r:4},{x:9,z:-25,r:4}];
 colliders.push({x:-5.75,z:-50.85,r:1.05});
 let forestMode=false,forestClueFound=false;
+const labRoot=new THREE.Group();scene.add(labRoot);
 const forestGroup=new THREE.Group();scene.add(forestGroup);forestGroup.visible=false;
 const forestGround=new THREE.Mesh(new THREE.PlaneGeometry(58,88),mat(0x18231c));forestGround.rotation.x=-Math.PI/2;forestGround.position.set(100,-.075,0);forestGround.receiveShadow=true;forestGroup.add(forestGround);
 const forestPath=new THREE.Mesh(new THREE.PlaneGeometry(5.2,70),mat(0x282a22));forestPath.rotation.x=-Math.PI/2;forestPath.position.set(100,-.035,1);forestGroup.add(forestPath);
@@ -1365,7 +1366,6 @@ const markerGlow=new THREE.PointLight(0x9b7651,1.1,9);markerGlow.position.set(10
 for(const side of [-1,1])for(let i=0;i<5;i++){const lamp=new THREE.PointLight(0x9a7954,.42,7);lamp.position.set(100+side*(4.8+i*.35),1.5,22-i*8);forestGroup.add(lamp);const orb=new THREE.Mesh(new THREE.SphereGeometry(.11,8,8),new THREE.MeshBasicMaterial({color:0xc4a16a}));orb.position.copy(lamp.position);forestGroup.add(orb)}
 const forestPrompt=document.createElement('button');forestPrompt.id='forestPrompt';forestPrompt.textContent='ACCESS THE CONTAINMENT LOG';forestPrompt.style.cssText='position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 216px);transform:translateX(-50%);display:none;pointer-events:auto;border:1px solid #b4c28d;background:#101a14ed;color:#e8edda;padding:14px 20px;font:11px Arial,sans-serif;letter-spacing:.12em;max-width:90%;white-space:nowrap';$('hud').appendChild(forestPrompt);
 /* SECRET LABORATORY — Chapter One replacement environment. */
-const labRoot=new THREE.Group();scene.add(labRoot);
 function labMat(color,roughness=.82,metalness=.18,emissive=0x000000,emissiveIntensity=0){
  return new THREE.MeshStandardMaterial({color,roughness,metalness,emissive,emissiveIntensity});
 }
