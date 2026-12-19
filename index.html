@@ -972,12 +972,12 @@ function playGhostBreath(position,distance,role='lost'){
 function updateNightmareAudio(dt,distance,now){
  if(!nightmareAudio||state!=='playing')return;
  const a=nightmareAudio,ctx=a.ctx;if(ctx.state!=='running'){ctx.resume().catch(()=>{});return;}
- const surface=forestMode?'grass':player.z> -30?'wood':'stone';
+ const surface=forestMode?'stone':player.z> -30?'wood':'stone';
  stepDistance+=Math.max(0,distance||0);
  const interval=keys.ShiftLeft?.52:keys.KeyC?1.28:.94;
  if(stepDistance>=interval){stepDistance%=interval;playSpatialFootstep(surface);}
  a.windPan.pan.setTargetAtTime(Math.max(-.65,Math.min(.65,Math.sin(now*.00016+player.x*.02))),ctx.currentTime,.65);
- const room=forestMode?'forest':player.z< -76?'vault':player.z< -63?'observatory':player.z< -42?'crypt':'manor';
+ const room=forestMode?'facility':player.z< -76?'vault':player.z< -63?'observatory':player.z< -42?'crypt':'manor';
  if(room!==lastRoomAudio){lastRoomAudio=room;a.delay.delayTime.setTargetAtTime(room==='vault'?.48:room==='observatory'?.36:room==='crypt'?.25:room==='forest'?.14:.3,ctx.currentTime,.3);a.feedback.gain.setTargetAtTime(room==='vault'?.2:.12,ctx.currentTime,.3);a.wet.gain.setTargetAtTime(room==='vault'?.16:.09,ctx.currentTime,.3);}
  ghostAudioClock+=dt;ghostAudioCooldown=Math.max(0,ghostAudioCooldown-dt);
  if(ghostAudioClock>1&&ghostAudioCooldown<=0&&apparitions?.length){
@@ -1679,7 +1679,7 @@ function clearInput(){moveF=0;moveS=0;running=false;lookPointer=null;stickPointe
 function startGame(){initNightmareAudio();$('ghostApproach').checked=true;$('explorationMode').checked=false;$('creatureActivity').value='3';if(Number($('scareFrequency').value)===0)$('scareFrequency').value='2';if(Number($('ghostSpeed').value)===0)$('ghostSpeed').value='140';forestMode=false;forestGroup.visible=false;forestClueFound=false;forestPrompt.style.display='none';hiddenArchiveOpen=false;hiddenArchiveAngle=0;hiddenRelicFound=false;archiveDoor.rotation.y=0;archiveRelic.visible=true;archiveRelicGlow.intensity=1.15;archivePrompt.style.display='none';archiveRelicPrompt.style.display='none';studyOpen=false;studyAngle=0;studyDoor.rotation.y=0;secretOpen=false;secretAngle=0;secretDoor.rotation.y=0;archiveDoor.rotation.y=0;stamina=100;$('staminaFill').style.width='100%';$('staminaMeter').classList.remove('low');$('staminaLabel').textContent='STAMINA';scene.fog.color.setHex(0x111923);scene.fog.density=.021;$('chapterFinale').classList.remove('show');state='playing';clearInput();doorsOpen=false;doorTarget=0;doorAngle=0;leftDoor.visible=true;rightDoor.visible=true;leftDoor.rotation.y=0;rightDoor.rotation.y=0;cryptKeyFound=false;chestOpened=false;cryptLidAngle=0;journalUnlocked=false;archiveCodexFound=false;starChartFound=false;undercryptHatchOpen=false;undercryptVaultUnlocked=false;keeperTombOpened=false;keeperRevealed.visible=false;keeperRevealGlow.intensity=0;sarcophagusLid.rotation.x=0;sarcophagusLid.position.set(2.2,-1.49,-97.1);undercryptHatch.rotation.x=0;hatchGlow.intensity=0;vaultLeft.rotation.y=0;vaultRight.rotation.y=0;vaultSeal.visible=true;vaultSealCore.visible=true;vaultLight.intensity=0;keeperLight.intensity=0;archiveCodex.visible=true;starChart.visible=true;codexGlow.intensity=.45;chartGlow.intensity=.38;portraitFound=false;chestLid.rotation.x=0;portraitPrompt.style.display='none';journalButton.textContent='JOURNAL · 1';altarKey.visible=true;cryptPrompt.style.display='none';archivePrompt.style.display='none';archiveRelicPrompt.style.display='none';journalButton.style.display='none';journalPanel.style.display='none';doorPrompt.style.display='none';$('objective').textContent='OBJECTIVE · EXPLORE THE RESEARCH FACILITY';menu.classList.add('hidden');hud.classList.add('active');touch.classList.add('active');player={x:0,y:1.7,z:13,yaw:0,pitch:0};camera.position.set(player.x,player.y,player.z);camera.rotation.set(0,0,0);document.getElementById('message').textContent='The elevator doors part. The facility has not been abandoned.';document.getElementById('message').style.opacity=1;setTimeout(()=>{if(state==='playing')document.getElementById('message').style.opacity=0},3200)}
 function startForestChapter(){
  initNightmareAudio();$('chapterFinale').classList.remove('show');forestMode=true;forestClueFound=false;forestGroup.visible=false;if(typeof labRoot!=='undefined')labRoot.visible=true;stamina=100;$('staminaFill').style.width='100%';$('staminaMeter').classList.remove('low');$('staminaLabel').textContent='STAMINA';
- scene.fog.color.setHex(0x17231c);scene.fog.density=.032;scene.background.setHex(0x070e0a);
+ scene.fog.color.setHex(0x10191e);scene.fog.density=.025;scene.background.setHex(0x080d12);
  state='playing';clearInput();menu.classList.add('hidden');hud.classList.add('active');touch.classList.add('active');
  player={x:100,y:1.7,z:31,yaw:0,pitch:0};camera.position.set(player.x,player.y,player.z);camera.rotation.set(0,0,0);
  $('objective').textContent='OBJECTIVE · REACH THE CONTAINMENT CONTROL ROOM';
@@ -1848,8 +1848,8 @@ function onGrandStair(x,z){return !forestMode&&x>-2.82&&x<-.62&&z< -38.75&&z> -5
  if(hitsWorldGeometry(x,z))return true;
  for(const c of forestColliders){if(Math.hypot(x-c.x,z-c.z)<c.r)return true}
  // Main corridor side walls; leave the research-bay door openings clear.
- if(z>-5&&z<31&&x>95.95&&x<96.72&&!(z>12.5&&z<27.2))return true;
- if(z>-5&&z<31&&x>103.28&&x<104.05&&!(z>12.5&&z<27.2))return true;
+ if(z>-5&&z<31&&x>95.95&&x<96.72&&!((z>12.5&&z<27.2)||(z>-9.2&&z<5.4)))return true;
+ if(z>-5&&z<31&&x>103.28&&x<104.05&&!((z>12.5&&z<27.2)||(z>-9.2&&z<5.4)))return true;
  // Exterior walls of the laboratory and rear control room.
  if((x<87.1||x>112.9)&&z< -36&&z> -58)return true;
  if(z< -57.2)return true;
@@ -2139,7 +2139,7 @@ function labDoorFrame(x,z){
  labBox(x,2.35,z,.08,3.8,.12,labRed);
 }
 labRoom(100,1,28,74);
-labBox(100,2.35,-36,28,4.7,.3,labWall);
+labBox(91.8,2.35,-36,11.6,4.7,.3,labWall);labBox(108.2,2.35,-36,11.6,4.7,.3,labWall);
 labBox(86,2.35,1,.3,4.7,74,labWall);labBox(114,2.35,1,.3,4.7,74,labWall);
 /* Central sterile corridor with two accessible research bays. */
 labBox(96.35,2.35,13,.24,4.7,36,labWall);labBox(103.65,2.35,13,.24,4.7,36,labWall);
@@ -2218,7 +2218,7 @@ requestAnimationFrame(animateLaboratory);
 
 
 /* Laboratory progression: terminal -> keycard -> sealed containment wing. */
-const labKeycardHint=new THREE.Group();labKeycardHint.position.set(91.5,1.95,-3);labRoot.add(labKeycardHint);
+const labKeycardHint=new THREE.Group();labKeycardHint.position.set(91.5,1.95,-3);labKeycardHint.visible=false;labRoot.add(labKeycardHint);
 const keyHintRing=new THREE.Mesh(new THREE.TorusGeometry(.48,.035,8,24),new THREE.MeshBasicMaterial({color:0x6af2ff}));keyHintRing.rotation.x=Math.PI/2;labKeycardHint.add(keyHintRing);
 const controlRoom= new THREE.Group();controlRoom.position.set(100,0,-47);labRoot.add(controlRoom);
 labBox(0,-.12,0,27.5,.24,22,labFloor,controlRoom);
