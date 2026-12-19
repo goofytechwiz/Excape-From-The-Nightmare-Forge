@@ -970,7 +970,7 @@ function playGhostBreath(position,distance,role='lost'){
  }
 }
 // Shared apparition registry must exist before the first animation frame.
-const apparitions=[];
+var apparitions=[];
 function updateNightmareAudio(dt,distance,now){
  if(!nightmareAudio||state!=='playing')return;
  const a=nightmareAudio,ctx=a.ctx;if(ctx.state!=='running'){ctx.resume().catch(()=>{});return;}
@@ -1351,7 +1351,7 @@ for(const x of [-9,0,9]){const g=new THREE.ConeGeometry(5.1,4.5,4);const p=new T
 const colliders=[{x:-9,z:-25,r:4},{x:9,z:-25,r:4}];
 colliders.push({x:-5.75,z:-50.85,r:1.05});
 let forestMode=false,forestClueFound=false;
-const labRoot=new THREE.Group();scene.add(labRoot);
+var labRoot=new THREE.Group();scene.add(labRoot);
 const forestGroup=new THREE.Group();scene.add(forestGroup);forestGroup.visible=false;
 const forestGround=new THREE.Mesh(new THREE.PlaneGeometry(58,88),mat(0x18231c));forestGround.rotation.x=-Math.PI/2;forestGround.position.set(100,-.075,0);forestGround.receiveShadow=true;forestGroup.add(forestGround);
 const forestPath=new THREE.Mesh(new THREE.PlaneGeometry(5.2,70),mat(0x282a22));forestPath.rotation.x=-Math.PI/2;forestPath.position.set(100,-.035,1);forestGroup.add(forestPath);
