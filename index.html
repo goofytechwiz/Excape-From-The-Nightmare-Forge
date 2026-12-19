@@ -2304,6 +2304,22 @@ function wakeExperiment07(){
  $('objective').textContent='OBJECTIVE · SURVIVE EXPERIMENT 07 AND REACH THE SECURITY LIFT';
  alarmGlow.intensity=2.4;labAlarm.scale.setScalar(1.35);
 }
+function playExperiment07AttackSound(){
+ if(!nightmareAudio||$('muteAll').checked)return;
+ const a=nightmareAudio,ctx=a.ctx;if(ctx.state!=='running')return;
+ const t=ctx.currentTime,master=ctx.createGain(),pan=ctx.createStereoPanner();
+ master.gain.setValueAtTime(.0001,t);master.gain.exponentialRampToValueAtTime(.72,t+.035);master.gain.exponentialRampToValueAtTime(.0001,t+1.35);
+ pan.pan.value=0;master.connect(pan);pan.connect(a.effects);
+ const low=ctx.createOscillator(),lowGain=ctx.createGain(),lowFilter=ctx.createBiquadFilter();
+ low.type='sawtooth';low.frequency.setValueAtTime(92,t);low.frequency.exponentialRampToValueAtTime(31,t+.92);
+ lowFilter.type='lowpass';lowFilter.frequency.setValueAtTime(420,t);lowFilter.frequency.exponentialRampToValueAtTime(95,t+1.1);
+ lowGain.gain.value=.62;low.connect(lowFilter);lowFilter.connect(lowGain);lowGain.connect(master);low.start(t);low.stop(t+1.38);
+ const shriek=ctx.createOscillator(),sg=ctx.createGain(),sf=ctx.createBiquadFilter();
+ shriek.type='triangle';shriek.frequency.setValueAtTime(680,t+.025);shriek.frequency.exponentialRampToValueAtTime(1180,t+.19);shriek.frequency.exponentialRampToValueAtTime(260,t+.78);
+ sf.type='bandpass';sf.frequency.value=860;sf.Q.value=1.2;sg.gain.setValueAtTime(.0001,t);sg.gain.linearRampToValueAtTime(.24,t+.055);sg.gain.exponentialRampToValueAtTime(.0001,t+.82);
+ shriek.connect(sf);sf.connect(sg);sg.connect(master);shriek.start(t+.02);shriek.stop(t+.85);
+ audioNoiseBurst(ctx,.48,'bandpass',520,.9,.22,a.effects,0);
+}
 function animateExperiment07(dt,now){
  if(!s07Status.awake||state!=='playing')return;
  s07Status.phase+=dt;
@@ -2336,7 +2352,7 @@ function animateExperiment07(dt,now){
   const scare=$('ghostScare');scare.classList.remove('show');void scare.offsetWidth;scare.classList.add('show');scare.setAttribute('data-ghost','silent');
   document.body.classList.add('ghost-shake');
   $('message').textContent='EXPERIMENT 07 HAS FOUND YOU.';$('message').style.opacity=1;
-  try{playKeeperTombSting()}catch(e){}
+  try{playKeeperTombSting();playExperiment07AttackSound()}catch(e){}
   setTimeout(()=>{scare.classList.remove('show');document.body.classList.remove('ghost-shake');if(state==='playing')$('message').style.opacity=0},950);
   subject07.position.x=100+Math.sin(now*.00042)*.85;subject07.position.z=-49+Math.cos(now*.00031)*.7;
  }
