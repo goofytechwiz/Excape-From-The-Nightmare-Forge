@@ -1007,7 +1007,7 @@ function revealKeeperTomb(){
   if(forestMode){
    if(labDoorUnlocked&&blastDoor.position.y<4.7){blastDoor.position.y=Math.min(4.7,blastDoor.position.y+dt*3.8);}
    const nearLog=Math.hypot(player.x-100,player.z+18)<3.2&&!labLogFound;
-   const nearKey=labLogFound&&!labKeycardFound&&Math.hypot(player.x-91.5,player.z+3)<2.8;
+   const nearKey=labLogFound&&!labKeycardFound&&Math.hypot(player.x-89.5,player.z+3)<2.8;
    const nearDoor=labKeycardFound&&!labDoorUnlocked&&Math.hypot(player.x-100,player.z+33)<3.5;
    forestPrompt.style.display=nearLog?'block':'none';
    labDoorPrompt.style.display=nearDoor?'block':'none';
@@ -1378,7 +1378,7 @@ labBox(0,.68,0,1.25,1.25,.72,labSteel,labConsole);labBox(0,1.12,-.39,1.08,.64,.0
 const labConsoleScreen=labBox(0,1.12,-.425,.9,.46,.018,labCyan,labConsole);
 labBox(0,1.48,-.2,.22,.08,.12,labRed,labConsole);
 const consoleGlow=labLight(0,1.4,-.7,0x5be8f0,.85,4,labConsole);
-const keycardGroup=new THREE.Group();keycardGroup.position.set(91.5,1.15,-3);labRoot.add(keycardGroup);
+const keycardGroup=new THREE.Group();keycardGroup.position.set(89.5,1.15,-3);labRoot.add(keycardGroup);
 const keycard=labBox(0,0,0,.62,.07,.92,labMat(0x20b9c9,.35,.4,0x0b5260,.75),keycardGroup);
 const keyStripe=labBox(0,.045,-.2,.42,.018,.08,labYellow,keycardGroup);
 const keyGlow=labLight(0,.35,0,0x39dce8,.7,3,keycardGroup);
@@ -2218,7 +2218,7 @@ requestAnimationFrame(animateLaboratory);
 
 
 /* Laboratory progression: terminal -> keycard -> sealed containment wing. */
-const labKeycardHint=new THREE.Group();labKeycardHint.position.set(91.5,1.95,-3);labKeycardHint.visible=false;labRoot.add(labKeycardHint);
+const labKeycardHint=new THREE.Group();labKeycardHint.position.set(89.5,1.95,-3);labKeycardHint.visible=false;labRoot.add(labKeycardHint);
 const keyHintRing=new THREE.Mesh(new THREE.TorusGeometry(.48,.035,8,24),new THREE.MeshBasicMaterial({color:0x6af2ff}));keyHintRing.rotation.x=Math.PI/2;labKeycardHint.add(keyHintRing);
 const controlRoom= new THREE.Group();controlRoom.position.set(100,0,-47);labRoot.add(controlRoom);
 labBox(0,-.12,0,27.5,.24,22,labFloor,controlRoom);
