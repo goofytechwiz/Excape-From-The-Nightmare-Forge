@@ -1975,8 +1975,9 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/10
    const nearKey=labLogFound&&!labKeycardFound&&Math.hypot(player.x-89.5,player.z+3)<2.8;
    const nearDoor=labKeycardFound&&!labDoorUnlocked&&Math.hypot(player.x-100,player.z+33)<3.5;
    forestPrompt.style.display=nearLog?'block':'none';
+   labKeycardPrompt.style.display=nearKey?'block':'none';
    labDoorPrompt.style.display=nearDoor?'block':'none';
-   if(nearKey){$('message').textContent='SECURITY KEYCARD · PRESS INTERACT';$('message').style.opacity=1;}
+   if(nearKey){$('message').textContent='SECURITY KEYCARD · TAP COLLECT';$('message').style.opacity=1;}
   }
   if(now-lastAutoSave>25000){saveGameSlot(1,true);lastAutoSave=now;}
   // Shared player movement runs in BOTH chapters.
@@ -2255,6 +2256,8 @@ function unlockLabBlastDoor(){
 }
 const labDoorPrompt=document.createElement('button');labDoorPrompt.id='labDoorPrompt';labDoorPrompt.textContent='USE SECURITY KEYCARD';labDoorPrompt.style.cssText=forestPrompt.style.cssText;$('hud').appendChild(labDoorPrompt);
 labDoorPrompt.addEventListener('click',unlockLabBlastDoor);
+const labKeycardPrompt=document.createElement('button');labKeycardPrompt.id='labKeycardPrompt';labKeycardPrompt.textContent='COLLECT SECURITY KEYCARD';labKeycardPrompt.style.cssText=forestPrompt.style.cssText;$('hud').appendChild(labKeycardPrompt);
+labKeycardPrompt.addEventListener('click',collectLabKeycard);
 
 
 /* EXPERIMENT 07 — an escaped, physically animated containment subject. */
