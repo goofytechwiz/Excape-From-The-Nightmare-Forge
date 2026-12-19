@@ -995,9 +995,18 @@ function updateNightmareAudio(dt,distance,now){
  if(forestMode&&ambientWhisperClock<=0){
   const side=Math.random()<.5?-1:1;
   const whisperPosition={x:player.x+side*(2.5+Math.random()*1.5),z:player.z-2};
-  // Restore the distinct whispered voice track; fallback playback remains available if decoding is blocked.
-  playNightmareVoice(whisperPosition,3.5+Math.random()*1.5,'silent');
-  ambientWhisperClock=5+Math.random()*4;
+  // Layer a close, breathy whisper with a quiet spoken phrase so it remains audible
+  // even when the external voice sample host is unavailable.
+  playGhostBreath(whisperPosition,3.5+Math.random()*1.5,'silent');
+  if('speechSynthesis' in window && typeof SpeechSynthesisUtterance!=='undefined' && !window.__labWhisperSpeaking){
+   const phrases=["Don't turn around.","I can hear you.","Keep your voice down.","It's still here.","You shouldn't be here.","Behind you..."];
+   const utterance=new SpeechSynthesisUtterance(phrases[Math.floor(Math.random()*phrases.length)]);
+   utterance.volume=.24;utterance.rate=.78;utterance.pitch=.62;
+   window.__labWhisperSpeaking=true;
+   utterance.onend=utterance.onerror=()=>{window.__labWhisperSpeaking=false;};
+   try{window.speechSynthesis.speak(utterance);}catch(e){window.__labWhisperSpeaking=false;}
+  }
+  ambientWhisperClock=7+Math.random()*5;
  }
  if(ghostAudioClock>1&&ghostAudioCooldown<=0&&apparitions?.length){
   ghostAudioClock=0;let nearest=null,dist=1e9;
