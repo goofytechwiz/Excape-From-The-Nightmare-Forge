@@ -2282,11 +2282,22 @@ const s07FootR=s07Mesh(new THREE.BoxGeometry(.28,.16,.52),s07Shadow,.2,.12,.18);
 const s07Veins=[];
 for(let i=0;i<7;i++){const vein=s07Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(-.25+i*.08,2.35,.18),new THREE.Vector3(-.12+i*.07,2.12,.35),new THREE.Vector3(-.18+i*.09,1.92,.35)]),8,.018,5,false),labRed,0,0,0);s07Veins.push(vein);}
 const s07GlassShardMat=new THREE.MeshStandardMaterial({color:0x91cbd0,transparent:true,opacity:.24,roughness:.12,metalness:.2,side:THREE.DoubleSide});
+const s07ShardGroup=new THREE.Group();s07ShardGroup.position.set(100,0,-49);labRoot.add(s07ShardGroup);
+const s07ShardMat=new THREE.MeshStandardMaterial({color:0x9bdde1,transparent:true,opacity:.38,roughness:.08,metalness:.25,side:THREE.DoubleSide});
+const s07Shards=[];
+for(let i=0;i<13;i++){
+ const shard=new THREE.Mesh(new THREE.TetrahedronGeometry(.18+Math.random()*.22,0),s07ShardMat);
+ const a=i/13*Math.PI*2;shard.position.set(Math.cos(a)*1.45,1.1+(i%5)*.48,Math.sin(a)*1.45);
+ shard.visible=false;shard.userData={vx:Math.cos(a)*(.7+Math.random()),vy:1.2+Math.random()*2,vz:Math.sin(a)*(.7+Math.random()),spin:(Math.random()-.5)*5};
+ s07ShardGroup.add(shard);s07Shards.push(shard);
+}
 const s07Status={awake:false,escaped:false,lastLunge:0,phase:0};
 subject07.visible=false;
 function wakeExperiment07(){
  if(s07Status.awake)return;s07Status.awake=true;subject07.visible=true;
+ apparitions.forEach(spirit=>{spirit.group.visible=false;spirit.behindSince=0;});
  chamberPod.visible=false;subjectSilhouette.visible=false;subjectEyes.visible=false;
+ s07Shards.forEach(shard=>{shard.visible=true;shard.position.y=1.1+Math.random()*1.8;});
  $('message').textContent='CONTAINMENT BREACH. SUBJECT 07 IS LOOSE. DO NOT LET IT GET CLOSE.';$('message').style.opacity=1;
  $('objective').textContent='OBJECTIVE · SURVIVE EXPERIMENT 07 AND REACH THE SECURITY LIFT';
  alarmGlow.intensity=2.4;labAlarm.scale.setScalar(1.35);
@@ -2311,6 +2322,8 @@ function animateExperiment07(dt,now){
  s07ArmL.rotation.z=-.18+Math.sin(now*.002)*.06;s07ArmR.rotation.z=.18-Math.sin(now*.002)*.06;
  s07Head.rotation.x=Math.sin(now*.0018)*.08;s07Jaw.rotation.x=.08+Math.sin(now*.004)*.12;
  s07Chest.scale.y=1.0+Math.sin(now*.003)*.035;
+ s07Shards.forEach(shard=>{if(!shard.visible)return;const v=shard.userData;shard.position.x+=v.vx*dt;shard.position.y+=v.vy*dt;shard.position.z+=v.vz*dt;v.vy-=4.8*dt;shard.rotation.x+=v.spin*dt;shard.rotation.y+=v.spin*.7*dt;if(shard.position.y<.05){shard.position.y=.05;v.vy=Math.abs(v.vy)*.28;v.vx*=.72;v.vz*=.72;}});
+ apparitions.forEach(spirit=>{spirit.group.visible=false;});
  if(dist<2.15&&now-s07Status.lastLunge>8500){
   s07Status.lastLunge=now;subject07.position.x=px-dx/Math.max(.001,dist)*1.35;subject07.position.z=pz-dz/Math.max(.001,dist)*1.35;
   const scare=$('ghostScare');scare.classList.remove('show');void scare.offsetWidth;scare.classList.add('show');scare.setAttribute('data-ghost','silent');
