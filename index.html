@@ -1004,15 +1004,7 @@ function revealKeeperTomb(){
  $('message').textContent='The lid shifts. Two pale eyes open in the darkness. Something beneath the abbey has been waiting for you.';$('message').style.opacity=1;
  playKeeperTombSting();saveGameSlot(1,true);
  setTimeout(()=>{if(state==='playing'){
-  if(forestMode){
-   if(labDoorUnlocked&&blastDoor.position.y<4.7){blastDoor.position.y=Math.min(4.7,blastDoor.position.y+dt*3.8);}
-   const nearLog=Math.hypot(player.x-100,player.z+18)<3.2&&!labLogFound;
-   const nearKey=labLogFound&&!labKeycardFound&&Math.hypot(player.x-89.5,player.z+3)<2.8;
-   const nearDoor=labKeycardFound&&!labDoorUnlocked&&Math.hypot(player.x-100,player.z+33)<3.5;
-   forestPrompt.style.display=nearLog?'block':'none';
-   labDoorPrompt.style.display=nearDoor?'block':'none';
-   if(nearKey){$('message').textContent='SECURITY KEYCARD · PRESS INTERACT';$('message').style.opacity=1;}
-  }$('message').textContent='A whisper rises from the open tomb: “You brought the stars back.”';$('message').style.opacity=1}},2600);
+$('message').textContent='A whisper rises from the open tomb: “You brought the stars back.”';$('message').style.opacity=1}},2600);
 }
 keeperTombPrompt.addEventListener('click',revealKeeperTomb);
 
@@ -1865,6 +1857,15 @@ function onGrandStair(x,z){return !forestMode&&x>-2.82&&x<-.62&&z< -38.75&&z> -5
  return false}
 function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;if(state==='paused'){renderer.render(scene,camera);return;}ghostScareCooldown=Math.max(0,ghostScareCooldown-dt);
  if(state==='playing'){
+  if(forestMode){
+   if(labDoorUnlocked&&blastDoor.position.y<4.7){blastDoor.position.y=Math.min(4.7,blastDoor.position.y+dt*3.8);}
+   const nearLog=Math.hypot(player.x-100,player.z+18)<3.2&&!labLogFound;
+   const nearKey=labLogFound&&!labKeycardFound&&Math.hypot(player.x-89.5,player.z+3)<2.8;
+   const nearDoor=labKeycardFound&&!labDoorUnlocked&&Math.hypot(player.x-100,player.z+33)<3.5;
+   forestPrompt.style.display=nearLog?'block':'none';
+   labDoorPrompt.style.display=nearDoor?'block':'none';
+   if(nearKey){$('message').textContent='SECURITY KEYCARD · PRESS INTERACT';$('message').style.opacity=1;}
+  }
   if(now-lastAutoSave>25000){saveGameSlot(1,true);lastAutoSave=now;}
   // Shared player movement runs in BOTH chapters.
   let f=Number(moveF)||0,s=Number(moveS)||0;
