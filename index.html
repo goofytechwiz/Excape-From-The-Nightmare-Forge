@@ -1364,6 +1364,115 @@ const markerRune=new THREE.Mesh(new THREE.BoxGeometry(.07,.72,.045),forestRune);
 const markerGlow=new THREE.PointLight(0x9b7651,1.1,9);markerGlow.position.set(100,2.1,-18);forestGroup.add(markerGlow);
 for(const side of [-1,1])for(let i=0;i<5;i++){const lamp=new THREE.PointLight(0x9a7954,.42,7);lamp.position.set(100+side*(4.8+i*.35),1.5,22-i*8);forestGroup.add(lamp);const orb=new THREE.Mesh(new THREE.SphereGeometry(.11,8,8),new THREE.MeshBasicMaterial({color:0xc4a16a}));orb.position.copy(lamp.position);forestGroup.add(orb)}
 const forestPrompt=document.createElement('button');forestPrompt.id='forestPrompt';forestPrompt.textContent='ACCESS THE CONTAINMENT LOG';forestPrompt.style.cssText='position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 216px);transform:translateX(-50%);display:none;pointer-events:auto;border:1px solid #b4c28d;background:#101a14ed;color:#e8edda;padding:14px 20px;font:11px Arial,sans-serif;letter-spacing:.12em;max-width:90%;white-space:nowrap';$('hud').appendChild(forestPrompt);
+/* SECRET LABORATORY — Chapter One replacement environment. */
+const labRoot=new THREE.Group();scene.add(labRoot);
+function labMat(color,roughness=.82,metalness=.18,emissive=0x000000,emissiveIntensity=0){
+ return new THREE.MeshStandardMaterial({color,roughness,metalness,emissive,emissiveIntensity});
+}
+const labConcrete=labMat(0x30383c,.96,.12),labFloor=labMat(0x20282d,.86,.28),labWall=labMat(0x414a50,.88,.32),labDark=labMat(0x11191f,.78,.48),labSteel=labMat(0x66737a,.42,.72),labGlass=new THREE.MeshStandardMaterial({color:0x6ca9b4,roughness:.16,metalness:.3,transparent:true,opacity:.24,emissive:0x17434d,emissiveIntensity:.35}),labRed=new THREE.MeshBasicMaterial({color:0xff2635}),labCyan=new THREE.MeshBasicMaterial({color:0x66e5ee}),labYellow=labMat(0xc18a32,.48,.55,0x6a3d08,.35);
+function labBox(x,y,z,w,h,d,m,parent=labRoot){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
+function labLight(x,y,z,color,intensity,range,parent=labRoot){const l=new THREE.PointLight(color,intensity,range,1.7);l.position.set(x,y,z);parent.add(l);return l;}
+function labRoom(x,z,w,d){
+ labBox(x,-.12,z,w,.24,d,labFloor);
+ labBox(x,4.75,z,w,.24,d,labDark);
+ for(const side of [-1,1])labBox(x+side*w/2,2.35,z,.28,4.7,d,labWall);
+ labBox(x,2.35,z-d/2,w,4.7,.28,labWall);
+ labBox(x,2.35,z+d/2,w,4.7,.28,labWall);
+}
+function labPod(x,z,scale=1){
+ const pod=new THREE.Group();pod.position.set(x,0,z);labRoot.add(pod);
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(.9*scale,.98*scale,.28,20),labSteel);base.position.y=.18;pod.add(base);
+ const top=new THREE.Mesh(new THREE.CylinderGeometry(.82*scale,.9*scale,.2,20),labSteel);top.position.y=3.3*scale;pod.add(top);
+ const glassTube=new THREE.Mesh(new THREE.CylinderGeometry(.72*scale,.72*scale,2.95*scale,24,1,true),labGlass);glassTube.position.y=1.78*scale;pod.add(glassTube);
+ for(let j=0;j<4;j++){const rib=new THREE.Mesh(new THREE.BoxGeometry(.09*scale,3.05*scale,.09*scale),labSteel);rib.position.set(Math.cos(j*Math.PI/2)*.74*scale,1.78*scale,Math.sin(j*Math.PI/2)*.74*scale);pod.add(rib);}
+ const fluid=new THREE.Mesh(new THREE.CylinderGeometry(.64*scale,.64*scale,1.45*scale,20),new THREE.MeshStandardMaterial({color:0x245a60,transparent:true,opacity:.28,roughness:.15,emissive:0x123c42,emissiveIntensity:.5}));fluid.position.y=1.15*scale;pod.add(fluid);
+ const core=new THREE.Mesh(new THREE.SphereGeometry(.28*scale,16,12),new THREE.MeshBasicMaterial({color:0x9de8e1,transparent:true,opacity:.7}));core.position.y=1.7*scale;pod.add(core);
+ labLight(x,1.7*scale,z,0x50dce4,.65,4,pod);
+}
+function labDoorFrame(x,z){
+ labBox(x,2.35,z,.22,4.7,.3,labSteel);
+ labBox(x,4.55,z,4.8,.22,.3,labSteel);
+ labBox(x,2.35,z,.08,3.8,.12,labRed);
+}
+labRoom(100,1,28,74);
+labBox(91.8,2.35,-36,11.6,4.7,.3,labWall);labBox(108.2,2.35,-36,11.6,4.7,.3,labWall);
+labBox(86,2.35,1,.3,4.7,74,labWall);labBox(114,2.35,1,.3,4.7,74,labWall);
+/* Central sterile corridor with two accessible research bays. */
+labBox(96.35,2.35,13,.24,4.7,36,labWall);labBox(103.65,2.35,13,.24,4.7,36,labWall);
+for(const z of [25,18,11,4,-3,-10,-17,-24,-31]){
+ labBox(100,4.55,z,7.5,.18,.18,labSteel);
+ const strip=labBox(100,4.39,z,4.6,.035,.11,z%2?labCyan:labRed);
+ if(z%2===0)labLight(100,4.1,z,0xb7f5ff,1.15,9);
+}
+for(const side of [-1,1]){
+ const roomX=100+side*8.8;
+ for(const z of [20,-2,-24]){
+  labRoom(roomX,z,5.1,14);
+  labDoorFrame(100+side*3.7,z+7.05);
+  labBox(roomX,3.85,z-6.85,4.5,.16,.16,labSteel);
+  labBox(roomX,2.35,z-6.7,4.25,3.4,.12,labGlass);
+  labLight(roomX,3.8,z,side<0?0x4ac9d8:0xff3945,.75,8);
+ }
+}
+labPod(91.5,19,.88);labPod(91.5,-3,.88);labPod(108.5,19,.88);labPod(108.5,-3,.88);
+labPod(108.5,-25,.95);
+/* Observation monitors, consoles and hazard markings. */
+for(const [x,z] of [[94.6,15],[105.4,15],[94.6,-7],[105.4,-7],[94.6,-29],[105.4,-29]]){
+ labBox(x,.78,z,1.2,1.45,.68,labDark);
+ const screen=labBox(x,.98,z-.36,.92,.58,.035,labCyan);
+ labBox(x,.18,z,.95,.08,.48,labSteel);
+}
+for(let i=0;i<16;i++){
+ const z=29-i*4.2;
+ for(const side of [-1,1]){
+  const stripe=labBox(100+side*3.48,.015,z,.16,.025,2.4,i%2?labYellow:labRed);
+ }
+}
+for(const z of [28,6,-16,-34]){
+ labBox(100,4.48,z,6.6,.12,.24,labDark);
+ labLight(100,4.15,z,0xb4e9ef,.9,7);
+}
+const blastDoor=new THREE.Group();blastDoor.position.set(100,0,-35.5);labRoot.add(blastDoor);
+labBox(0,2.25,0,6.8,4.5,.28,labSteel,blastDoor);
+labBox(0,2.25,-.18,5.8,3.55,.12,labDark,blastDoor);
+labBox(0,4.35,-.26,4.7,.12,.05,labRed,blastDoor);
+for(const x of [-2.5,2.5])labBox(x,2.2,-.3,.12,4,.1,labYellow,blastDoor);
+labLight(0,3.9,-1,0xff283c,1.3,8,blastDoor);
+const labAlarm=new THREE.Group();labAlarm.position.set(100,4.15,26);labRoot.add(labAlarm);
+const alarmBulb=new THREE.Mesh(new THREE.SphereGeometry(.18,12,8),labRed);labAlarm.add(alarmBulb);
+const alarmGlow=new THREE.PointLight(0xff1828,.8,12);labAlarm.add(alarmGlow);
+const labParticles=new THREE.Group();labRoot.add(labParticles);
+for(let i=0;i<38;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.018+(i%3)*.008,6,5),new THREE.MeshBasicMaterial({color:0x9bbcc0,transparent:true,opacity:.22}));p.position.set(94+Math.random()*12,.4+Math.random()*3.2,-31+Math.random()*62);labParticles.add(p);}
+const labHazard=labMat(0x8d242a,.8,.3,0x39080b,.45);
+for(const side of [-1,1]){labBox(100+side*13.2,.03,1,.12,.06,70,labHazard);for(let z=-30;z<32;z+=6)labBox(100+side*13.2,.05,z,.3,.08,.8,labYellow);}
+const labFlickerLights=[labLight(100,4.1,25,0x9be9ed,1.1,10),labLight(100,4.1,4,0xff3544,.8,9),labLight(100,4.1,-18,0x8bdce6,1,10),labLight(100,4.1,-32,0xff2637,.9,9)];
+/* Retire the old manor/forest geometry while retaining the camera and its flashlight. */
+const legacyGhostGroups=new Set(apparitions.map(a=>a.group));
+for(const child of [...scene.children]){
+ if(child===camera||child.isLight||legacyGhostGroups.has(child))continue;
+ child.visible=false;
+}
+scene.background.setHex(0x080d12);scene.fog.color.setHex(0x10191e);scene.fog.density=.025;
+labRoot.visible=true;
+const labGhostSpots=[[96.4,-5],[103.5,-18],[98.4,-29]];
+apparitions.forEach((spirit,i)=>{
+ const p=labGhostSpots[i];spirit.originX=p[0];spirit.originZ=p[1];spirit.group.position.set(p[0],.12,p[1]);spirit.group.visible=true;
+});
+forestMode=true;forestGroup.visible=false;
+forestPrompt.textContent='ACCESS THE CONTAINMENT LOG';
+const labAnimStart=performance.now();
+function animateLaboratory(now){
+ if(!labRoot.visible)return;
+ const pulse=.5+.5*Math.sin(now*.0048);
+ alarmBulb.material.color.setHex(Math.sin(now*.008)>0?0xff1525:0x431017);
+ alarmGlow.intensity=.25+pulse*1.15;
+ labFlickerLights.forEach((l,i)=>{l.intensity=(i===1||i===3?(.48+pulse*.55):(.82+Math.sin(now*.003+i*2)*.12));});
+ labParticles.children.forEach((p,i)=>{p.position.y=.35+((now*.00012+i*.19)%1)*3.4;p.position.x=94+((i*17)%12)+Math.sin(now*.0005+i)*.16;});
+ requestAnimationFrame(animateLaboratory);
+}
+requestAnimationFrame(animateLaboratory);
+
+
 let labLogFound=false,labKeycardFound=false,labDoorUnlocked=false;
 const labConsole=new THREE.Group();labConsole.position.set(101.75,.05,-18.4);labRoot.add(labConsole);
 labBox(0,.68,0,1.25,1.25,.72,labSteel,labConsole);labBox(0,1.12,-.39,1.08,.64,.045,labDark,labConsole);
@@ -2111,113 +2220,6 @@ loadPreferences();
 $('ghostVisible').checked=true;apparitions.forEach(spirit=>spirit.group.visible=true);
 
 
-/* SECRET LABORATORY — Chapter One replacement environment. */
-const labRoot=new THREE.Group();scene.add(labRoot);
-function labMat(color,roughness=.82,metalness=.18,emissive=0x000000,emissiveIntensity=0){
- return new THREE.MeshStandardMaterial({color,roughness,metalness,emissive,emissiveIntensity});
-}
-const labConcrete=labMat(0x30383c,.96,.12),labFloor=labMat(0x20282d,.86,.28),labWall=labMat(0x414a50,.88,.32),labDark=labMat(0x11191f,.78,.48),labSteel=labMat(0x66737a,.42,.72),labGlass=new THREE.MeshStandardMaterial({color:0x6ca9b4,roughness:.16,metalness:.3,transparent:true,opacity:.24,emissive:0x17434d,emissiveIntensity:.35}),labRed=new THREE.MeshBasicMaterial({color:0xff2635}),labCyan=new THREE.MeshBasicMaterial({color:0x66e5ee}),labYellow=labMat(0xc18a32,.48,.55,0x6a3d08,.35);
-function labBox(x,y,z,w,h,d,m,parent=labRoot){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
-function labLight(x,y,z,color,intensity,range,parent=labRoot){const l=new THREE.PointLight(color,intensity,range,1.7);l.position.set(x,y,z);parent.add(l);return l;}
-function labRoom(x,z,w,d){
- labBox(x,-.12,z,w,.24,d,labFloor);
- labBox(x,4.75,z,w,.24,d,labDark);
- for(const side of [-1,1])labBox(x+side*w/2,2.35,z,.28,4.7,d,labWall);
- labBox(x,2.35,z-d/2,w,4.7,.28,labWall);
- labBox(x,2.35,z+d/2,w,4.7,.28,labWall);
-}
-function labPod(x,z,scale=1){
- const pod=new THREE.Group();pod.position.set(x,0,z);labRoot.add(pod);
- const base=new THREE.Mesh(new THREE.CylinderGeometry(.9*scale,.98*scale,.28,20),labSteel);base.position.y=.18;pod.add(base);
- const top=new THREE.Mesh(new THREE.CylinderGeometry(.82*scale,.9*scale,.2,20),labSteel);top.position.y=3.3*scale;pod.add(top);
- const glassTube=new THREE.Mesh(new THREE.CylinderGeometry(.72*scale,.72*scale,2.95*scale,24,1,true),labGlass);glassTube.position.y=1.78*scale;pod.add(glassTube);
- for(let j=0;j<4;j++){const rib=new THREE.Mesh(new THREE.BoxGeometry(.09*scale,3.05*scale,.09*scale),labSteel);rib.position.set(Math.cos(j*Math.PI/2)*.74*scale,1.78*scale,Math.sin(j*Math.PI/2)*.74*scale);pod.add(rib);}
- const fluid=new THREE.Mesh(new THREE.CylinderGeometry(.64*scale,.64*scale,1.45*scale,20),new THREE.MeshStandardMaterial({color:0x245a60,transparent:true,opacity:.28,roughness:.15,emissive:0x123c42,emissiveIntensity:.5}));fluid.position.y=1.15*scale;pod.add(fluid);
- const core=new THREE.Mesh(new THREE.SphereGeometry(.28*scale,16,12),new THREE.MeshBasicMaterial({color:0x9de8e1,transparent:true,opacity:.7}));core.position.y=1.7*scale;pod.add(core);
- labLight(x,1.7*scale,z,0x50dce4,.65,4,pod);
-}
-function labDoorFrame(x,z){
- labBox(x,2.35,z,.22,4.7,.3,labSteel);
- labBox(x,4.55,z,4.8,.22,.3,labSteel);
- labBox(x,2.35,z,.08,3.8,.12,labRed);
-}
-labRoom(100,1,28,74);
-labBox(91.8,2.35,-36,11.6,4.7,.3,labWall);labBox(108.2,2.35,-36,11.6,4.7,.3,labWall);
-labBox(86,2.35,1,.3,4.7,74,labWall);labBox(114,2.35,1,.3,4.7,74,labWall);
-/* Central sterile corridor with two accessible research bays. */
-labBox(96.35,2.35,13,.24,4.7,36,labWall);labBox(103.65,2.35,13,.24,4.7,36,labWall);
-for(const z of [25,18,11,4,-3,-10,-17,-24,-31]){
- labBox(100,4.55,z,7.5,.18,.18,labSteel);
- const strip=labBox(100,4.39,z,4.6,.035,.11,z%2?labCyan:labRed);
- if(z%2===0)labLight(100,4.1,z,0xb7f5ff,1.15,9);
-}
-for(const side of [-1,1]){
- const roomX=100+side*8.8;
- for(const z of [20,-2,-24]){
-  labRoom(roomX,z,5.1,14);
-  labDoorFrame(100+side*3.7,z+7.05);
-  labBox(roomX,3.85,z-6.85,4.5,.16,.16,labSteel);
-  labBox(roomX,2.35,z-6.7,4.25,3.4,.12,labGlass);
-  labLight(roomX,3.8,z,side<0?0x4ac9d8:0xff3945,.75,8);
- }
-}
-labPod(91.5,19,.88);labPod(91.5,-3,.88);labPod(108.5,19,.88);labPod(108.5,-3,.88);
-labPod(108.5,-25,.95);
-/* Observation monitors, consoles and hazard markings. */
-for(const [x,z] of [[94.6,15],[105.4,15],[94.6,-7],[105.4,-7],[94.6,-29],[105.4,-29]]){
- labBox(x,.78,z,1.2,1.45,.68,labDark);
- const screen=labBox(x,.98,z-.36,.92,.58,.035,labCyan);
- labBox(x,.18,z,.95,.08,.48,labSteel);
-}
-for(let i=0;i<16;i++){
- const z=29-i*4.2;
- for(const side of [-1,1]){
-  const stripe=labBox(100+side*3.48,.015,z,.16,.025,2.4,i%2?labYellow:labRed);
- }
-}
-for(const z of [28,6,-16,-34]){
- labBox(100,4.48,z,6.6,.12,.24,labDark);
- labLight(100,4.15,z,0xb4e9ef,.9,7);
-}
-const blastDoor=new THREE.Group();blastDoor.position.set(100,0,-35.5);labRoot.add(blastDoor);
-labBox(0,2.25,0,6.8,4.5,.28,labSteel,blastDoor);
-labBox(0,2.25,-.18,5.8,3.55,.12,labDark,blastDoor);
-labBox(0,4.35,-.26,4.7,.12,.05,labRed,blastDoor);
-for(const x of [-2.5,2.5])labBox(x,2.2,-.3,.12,4,.1,labYellow,blastDoor);
-labLight(0,3.9,-1,0xff283c,1.3,8,blastDoor);
-const labAlarm=new THREE.Group();labAlarm.position.set(100,4.15,26);labRoot.add(labAlarm);
-const alarmBulb=new THREE.Mesh(new THREE.SphereGeometry(.18,12,8),labRed);labAlarm.add(alarmBulb);
-const alarmGlow=new THREE.PointLight(0xff1828,.8,12);labAlarm.add(alarmGlow);
-const labParticles=new THREE.Group();labRoot.add(labParticles);
-for(let i=0;i<38;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.018+(i%3)*.008,6,5),new THREE.MeshBasicMaterial({color:0x9bbcc0,transparent:true,opacity:.22}));p.position.set(94+Math.random()*12,.4+Math.random()*3.2,-31+Math.random()*62);labParticles.add(p);}
-const labHazard=labMat(0x8d242a,.8,.3,0x39080b,.45);
-for(const side of [-1,1]){labBox(100+side*13.2,.03,1,.12,.06,70,labHazard);for(let z=-30;z<32;z+=6)labBox(100+side*13.2,.05,z,.3,.08,.8,labYellow);}
-const labFlickerLights=[labLight(100,4.1,25,0x9be9ed,1.1,10),labLight(100,4.1,4,0xff3544,.8,9),labLight(100,4.1,-18,0x8bdce6,1,10),labLight(100,4.1,-32,0xff2637,.9,9)];
-/* Retire the old manor/forest geometry while retaining the camera and its flashlight. */
-const legacyGhostGroups=new Set(apparitions.map(a=>a.group));
-for(const child of [...scene.children]){
- if(child===camera||child.isLight||legacyGhostGroups.has(child))continue;
- child.visible=false;
-}
-scene.background.setHex(0x080d12);scene.fog.color.setHex(0x10191e);scene.fog.density=.025;
-labRoot.visible=true;
-const labGhostSpots=[[96.4,-5],[103.5,-18],[98.4,-29]];
-apparitions.forEach((spirit,i)=>{
- const p=labGhostSpots[i];spirit.originX=p[0];spirit.originZ=p[1];spirit.group.position.set(p[0],.12,p[1]);spirit.group.visible=true;
-});
-forestMode=true;forestGroup.visible=false;
-forestPrompt.textContent='ACCESS THE CONTAINMENT LOG';
-const labAnimStart=performance.now();
-function animateLaboratory(now){
- if(!labRoot.visible)return;
- const pulse=.5+.5*Math.sin(now*.0048);
- alarmBulb.material.color.setHex(Math.sin(now*.008)>0?0xff1525:0x431017);
- alarmGlow.intensity=.25+pulse*1.15;
- labFlickerLights.forEach((l,i)=>{l.intensity=(i===1||i===3?(.48+pulse*.55):(.82+Math.sin(now*.003+i*2)*.12));});
- labParticles.children.forEach((p,i)=>{p.position.y=.35+((now*.00012+i*.19)%1)*3.4;p.position.x=94+((i*17)%12)+Math.sin(now*.0005+i)*.16;});
- requestAnimationFrame(animateLaboratory);
-}
-requestAnimationFrame(animateLaboratory);
 
 
 /* Laboratory progression: terminal -> keycard -> sealed containment wing. */
