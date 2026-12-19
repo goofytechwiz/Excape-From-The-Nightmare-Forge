@@ -830,14 +830,14 @@ function initNightmareAudio(){
    const wind=ctx.createBufferSource();wind.buffer=noiseBuffer;wind.loop=true;
    const windFilter=ctx.createBiquadFilter();windFilter.type='lowpass';windFilter.frequency.value=390;
    const windPan=ctx.createStereoPanner();windPan.pan.value=-.12;
-   const windGain=ctx.createGain();windGain.gain.value=.12;
+   const windGain=ctx.createGain();windGain.gain.value=.22;
    wind.connect(windFilter);windFilter.connect(windPan);windPan.connect(windGain);windGain.connect(ambience);wind.start();
    const drone=ctx.createOscillator(),droneGain=ctx.createGain(),droneFilter=ctx.createBiquadFilter();
-   drone.type='sine';drone.frequency.value=49;droneGain.gain.value=.045;droneFilter.type='lowpass';droneFilter.frequency.value=115;
+   drone.type='sine';drone.frequency.value=49;droneGain.gain.value=.075;droneFilter.type='lowpass';droneFilter.frequency.value=115;
    drone.connect(droneFilter);droneFilter.connect(droneGain);droneGain.connect(ambience);drone.start();
    nightmareAudio={ctx,master,ambience,effects,windPan,drone,droneGain,noiseBuffer,echo,echoFeedback,echoWet};
   }
-  if(nightmareAudio.ctx.state==='suspended')nightmareAudio.ctx.resume();
+  if(nightmareAudio.ctx.state==='suspended')nightmareAudio.ctx.resume().catch(()=>{});
   updateNightmareMix();
  }catch(_){}
 }
@@ -1717,7 +1717,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/10
   let f=Number(moveF)||0,s=Number(moveS)||0;
   if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||keys.ArrowDown)f-=1;
   if(keys.KeyD||keys.ArrowRight)s+=1;if(keys.KeyA||keys.ArrowLeft)s-=1;
-  const len=Math.hypot(f,s);if(len>1){f/=len;s/=len}
+  const len=Math.hypot(f,s);updateNightmareAudio(dt,len,now);if(len>1){f/=len;s/=len}
   let sprinting=!!keys.ShiftLeft&&$('sprintEnabled').checked&&stamina>0;const crouching=!!keys.KeyC&&$('crouchEnabled').checked;
   if(sprinting&&len>0)stamina=Math.max(0,stamina-dt*34);else stamina=Math.min(100,stamina+dt*21);
   if(stamina<=0)sprinting=false;
