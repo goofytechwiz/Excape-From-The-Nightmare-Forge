@@ -859,7 +859,7 @@ function playAudioTest(){
   if($('muteAll').checked){$('muteAll').checked=false;updateNightmareMix();}
   initNightmareAudio();if(!nightmareAudio){$('audioStatus').textContent='This browser did not provide an audio engine.';return;}
   const a=nightmareAudio,ctx=a.ctx;
-  const test=()=>{playSpatialFootstep('stone');audioNoiseBurst(ctx,1.35,'bandpass',430,1.1,.11,a.effects,.28);$('audioStatus').textContent='Audio check: a stone step and a distant breath texture. Walk to test movement sounds.';};
+  const test=()=>{playSpatialFootstep('stone');playGhostBreath({x:player.x+4},5);$('audioStatus').textContent='Audio check: a stone step and a layered distant spirit vocal. Walk near an apparition to hear its voice move around you.';};
   if(ctx.state!=='running')ctx.resume().then(test).catch(()=>{$('audioStatus').textContent='Browser audio is blocked. Check site sound permissions.';});else test();
  }catch(err){$('audioStatus').textContent='Audio test could not start. Check browser sound permissions.';}
 }
@@ -878,19 +878,49 @@ function playSpatialFootstep(surface='stone'){
  }
 }
 function playGhostBreath(position,distance){
- const a=nightmareAudio,ctx=a.ctx,t=ctx.currentTime,pan=Math.max(-.9,Math.min(.9,(position.x-player.x)/6)),level=Math.max(.035,.095-distance*.0045);
- // A distant, wavering, breathy moan rather than a close-up breathing/panting sound.
- const voice=ctx.createOscillator(),voice2=ctx.createOscillator(),vibrato=ctx.createOscillator(),vg=ctx.createGain(),formant=ctx.createBiquadFilter(),formant2=ctx.createBiquadFilter(),gain=ctx.createGain(),stereo=ctx.createStereoPanner();
- voice.type='sine';voice.frequency.setValueAtTime(154+Math.random()*20,t);voice.frequency.exponentialRampToValueAtTime(96+Math.random()*12,t+3.0);
- voice2.type='triangle';voice2.frequency.setValueAtTime(308+Math.random()*18,t);voice2.frequency.exponentialRampToValueAtTime(192+Math.random()*12,t+3.0);
- vibrato.frequency.value=.24;vg.gain.value=7;vibrato.connect(vg);vg.connect(voice.frequency);
- formant.type='bandpass';formant.frequency.setValueAtTime(390,t);formant.frequency.linearRampToValueAtTime(275,t+2.9);formant.Q.value=1.2;
- formant2.type='bandpass';formant2.frequency.value=690;formant2.Q.value=1.7;
- gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(level,t+.9);gain.gain.setValueAtTime(level*.86,t+1.55);gain.gain.exponentialRampToValueAtTime(.0001,t+3.35);
- stereo.pan.setValueAtTime(pan,t);stereo.pan.linearRampToValueAtTime(pan*.55,t+2.8);
- voice.connect(formant);voice2.connect(formant2);formant.connect(gain);formant2.connect(gain);gain.connect(stereo);stereo.connect(a.effects);
- voice.start(t);voice2.start(t);vibrato.start(t);voice.stop(t+3.4);voice2.stop(t+3.4);vibrato.stop(t+3.4);
- audioNoiseBurst(ctx,2.9,'bandpass',470,0.8,level*.38,a.effects,pan);
+ const a=nightmareAudio,ctx=a.ctx,t=ctx.currentTime;
+ const pan=Math.max(-.95,Math.min(.95,(position.x-player.x)/Math.max(3,distance*.72)));
+ const proximity=Math.max(0,Math.min(1,1-distance/14));
+ const kind=Math.random();
+ const duration=kind<.48?4.8:kind<.78?3.7:3.2;
+ const peak=(.075+proximity*.105)*(kind<.48?1:.82);
+ const stereo=ctx.createStereoPanner(),voiceGain=ctx.createGain(),noise=ctx.createBufferSource();
+ const length=Math.floor(ctx.sampleRate*duration),buffer=ctx.createBuffer(1,length,ctx.sampleRate),samples=buffer.getChannelData(0);
+ // Irregular breath pressure creates a less mechanical, voiced-noise texture.
+ const pulseA=.5+Math.random()*.22,pulseB=.13+Math.random()*.1,phase=Math.random()*6.28;
+ for(let i=0;i<length;i++){
+  const x=i/length;
+  const swell=Math.pow(Math.max(0,Math.sin(Math.PI*x)),kind<.48?.72:1.15);
+  const flutter=.72+.18*Math.sin(i/ctx.sampleRate*2*Math.PI*pulseA+phase)+.10*Math.sin(i/ctx.sampleRate*2*Math.PI*pulseB);
+  samples[i]=(Math.random()*2-1)*swell*Math.max(.25,flutter);
+ }
+ noise.buffer=buffer;
+ const f1=ctx.createBiquadFilter(),f2=ctx.createBiquadFilter(),f3=ctx.createBiquadFilter(),breath=ctx.createBiquadFilter();
+ f1.type='bandpass';f2.type='bandpass';f3.type='bandpass';breath.type='highpass';
+ // Moving vocal-formant bands suggest a mouth shaping a distant vowel.
+ const lowStart=kind<.48?300:kind<.78?520:760;
+ f1.frequency.setValueAtTime(lowStart,t);f1.frequency.exponentialRampToValueAtTime(kind<.48?205:kind<.78?340:490,t+duration*.88);f1.Q.value=kind<.48?2.1:3.2;
+ f2.frequency.setValueAtTime(lowStart*2.35,t);f2.frequency.exponentialRampToValueAtTime(lowStart*1.72,t+duration*.76);f2.Q.value=3.8;
+ f3.frequency.setValueAtTime(kind<.78?1850:2600,t);f3.frequency.exponentialRampToValueAtTime(kind<.78?1250:1850,t+duration*.8);f3.Q.value=2.6;
+ breath.frequency.value=kind<.78?850:1450;
+ const g1=ctx.createGain(),g2=ctx.createGain(),g3=ctx.createGain(),gBreath=ctx.createGain();
+ g1.gain.value=kind<.48?1:.58;g2.gain.value=.48;g3.gain.value=kind<.78?.22:.42;gBreath.gain.value=kind<.78?.24:.68;
+ noise.connect(f1);noise.connect(f2);noise.connect(f3);noise.connect(breath);
+ f1.connect(g1);f2.connect(g2);f3.connect(g3);breath.connect(gBreath);
+ g1.connect(voiceGain);g2.connect(voiceGain);g3.connect(voiceGain);gBreath.connect(voiceGain);
+ voiceGain.gain.setValueAtTime(.0001,t);voiceGain.gain.linearRampToValueAtTime(peak,t+.42);
+ voiceGain.gain.setValueAtTime(peak*(kind<.48?.82:.58),t+duration*.48);
+ voiceGain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+ stereo.pan.setValueAtTime(pan,t);stereo.pan.linearRampToValueAtTime(pan*.72,t+duration);
+ voiceGain.connect(stereo);stereo.connect(a.effects);noise.start(t);noise.stop(t+duration+.03);
+ // A quiet subharmonic rumble adds body without an obvious synthetic note.
+ if(kind<.62){
+  const rumble=ctx.createBufferSource(),rb=ctx.createBuffer(1,Math.floor(ctx.sampleRate*duration),ctx.sampleRate),rd=rb.getChannelData(0);
+  for(let i=0;i<rd.length;i++)rd[i]=(Math.random()*2-1)*Math.pow(Math.max(0,Math.sin(Math.PI*i/rd.length)),1.5);
+  rumble.buffer=rb;const rf=ctx.createBiquadFilter(),rg=ctx.createGain(),rp=ctx.createStereoPanner();
+  rf.type='lowpass';rf.frequency.value=kind<.48?125:175;rg.gain.setValueAtTime(.0001,t);rg.gain.linearRampToValueAtTime(peak*.17,t+.6);rg.gain.exponentialRampToValueAtTime(.0001,t+duration);
+  rp.pan.value=pan;rumble.connect(rf);rf.connect(rg);rg.connect(rp);rp.connect(a.effects);rumble.start(t);rumble.stop(t+duration+.03);
+ }
 }
 function updateNightmareAudio(dt,distance,now){
  if(!nightmareAudio||state!=='playing')return;
