@@ -94,6 +94,70 @@ h1 span{display:block;color:#c6a66b;font-style:italic;font-size:.9em}
 #inventoryPanel .inventory-item.empty{opacity:.45}
 #inventoryButton{position:absolute;left:16px;top:calc(env(safe-area-inset-top) + 12px);z-index:9;pointer-events:auto;border:1px solid #c7a66a88;background:#090d12dd;color:#e9dfc8;padding:11px 14px;font:10px Arial,sans-serif;letter-spacing:.14em}
 @media(max-width:480px){#pausePanel .pause-tools{grid-template-columns:1fr 1fr}#inventoryPanel .inventory-grid{gap:7px}}
+
+/* CINEMATIC REDESIGN · PHASE 1
+   Presentation-only overrides: preserve the existing game engine, scenes,
+   collision map, controls, saves, audio logic and menu event handlers. */
+#menu{
+  justify-items:start;
+  padding:clamp(12px,3vw,42px);
+  background:
+    linear-gradient(90deg,rgba(2,5,9,.78) 0%,rgba(3,7,12,.48) 28%,rgba(3,7,12,.10) 58%,transparent 100%),
+    radial-gradient(ellipse at 18% 50%,rgba(102,20,29,.16),transparent 48%);
+  isolation:isolate;
+}
+#menu:before{
+  content:"";
+  position:fixed;inset:0;pointer-events:none;z-index:-1;
+  background:linear-gradient(180deg,rgba(0,0,0,.24),transparent 24%,transparent 76%,rgba(0,0,0,.32));
+}
+#menu .panel{
+  width:min(410px,43vw);
+  max-height:min(88dvh,860px);
+  padding:clamp(19px,2.4vw,30px);
+  border:1px solid rgba(191,153,105,.54);
+  border-left:2px solid rgba(190,65,65,.72);
+  background:linear-gradient(145deg,rgba(7,12,19,.78),rgba(5,8,13,.56));
+  backdrop-filter:blur(9px) saturate(1.12);
+  -webkit-backdrop-filter:blur(9px) saturate(1.12);
+  box-shadow:0 24px 90px rgba(0,0,0,.48),inset 0 0 38px rgba(150,36,42,.055);
+  animation:forgePanelArrival .75s cubic-bezier(.2,.75,.2,1) both;
+}
+#menu .eyebrow{letter-spacing:.31em;color:#d1b17b}
+#menu .kicker{color:#c28c88;letter-spacing:.3em}
+#menu h1{font-size:clamp(31px,4.3vw,53px);line-height:.94;margin:10px 0 14px;text-shadow:0 5px 30px #000}
+#menu h1 span{color:#d1ad75}
+#menu .tagline{font-size:clamp(13px,1.45vw,16px);margin-bottom:22px;color:#d0d1d0}
+#menu .chapter{color:#d2ad76;letter-spacing:.17em}
+#menu .action{min-height:47px;border-color:rgba(190,156,111,.43);background:linear-gradient(100deg,rgba(120,77,54,.19),rgba(13,20,28,.32));letter-spacing:.1em}
+#menu .action:hover,#menu .action:focus-visible{border-color:#e4c48c;background:linear-gradient(100deg,rgba(151,65,55,.32),rgba(190,151,91,.16));box-shadow:0 0 24px rgba(156,54,49,.13)}
+#menu .action.primary{background:linear-gradient(105deg,#a64e49,#d1ad75);border-color:#e0c28e;color:#100d0d;box-shadow:0 5px 26px rgba(135,47,43,.2)}
+#menu .warning{color:#c18d88;letter-spacing:.14em}
+#menu .subpanel h2{color:#e5d7bd}
+#menu .setting-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+#menu .setting-tab{border-color:#65534a;background:rgba(8,14,20,.75)}
+#menu .setting-tab.active{border-color:#d2ad76;background:rgba(133,75,59,.28);color:#f0d8ad}
+#menu .setting{border-bottom-color:rgba(219,204,178,.12)}
+@keyframes forgePanelArrival{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:translateX(0)}}
+@media(max-width:760px){
+  #menu{justify-items:center;align-items:center;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom));background:linear-gradient(90deg,rgba(2,5,9,.58),rgba(2,5,9,.25)),linear-gradient(0deg,rgba(2,5,9,.24),transparent 45%,rgba(2,5,9,.18))}
+  #menu .panel{width:min(430px,calc(100vw - 24px));max-height:84dvh;padding:clamp(15px,4vw,23px);border-left:1px solid rgba(190,65,65,.62)}
+  #menu h1{font-size:clamp(29px,8vw,43px)}
+  #menu .tagline{margin-bottom:16px}
+  #menu .action{min-height:44px}
+  #menu .setting-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-height:620px) and (orientation:landscape){
+  #menu{justify-items:start;padding:8px 14px}
+  #menu .panel{width:min(390px,48vw);max-height:94dvh;padding:12px 18px}
+  #menu .eyebrow{font-size:9px}
+  #menu .kicker{margin:8px 0 5px}
+  #menu h1{font-size:clamp(25px,5vw,38px);margin:6px 0 8px}
+  #menu .tagline{margin-bottom:10px}
+  #menu .action{min-height:36px}
+  #menu .warning{margin-top:10px}
+}
+
 </style>
 </head>
 <body>
