@@ -878,19 +878,19 @@ function playSpatialFootstep(surface='stone'){
  }
 }
 function playGhostBreath(position,distance){
- const a=nightmareAudio,ctx=a.ctx,t=ctx.currentTime,pan=Math.max(-.9,Math.min(.9,(position.x-player.x)/6)),level=Math.max(.025,.075-distance*.004);
+ const a=nightmareAudio,ctx=a.ctx,t=ctx.currentTime,pan=Math.max(-.9,Math.min(.9,(position.x-player.x)/6)),level=Math.max(.035,.095-distance*.0045);
  // A distant, wavering, breathy moan rather than a close-up breathing/panting sound.
  const voice=ctx.createOscillator(),voice2=ctx.createOscillator(),vibrato=ctx.createOscillator(),vg=ctx.createGain(),formant=ctx.createBiquadFilter(),formant2=ctx.createBiquadFilter(),gain=ctx.createGain(),stereo=ctx.createStereoPanner();
- voice.type='sine';voice.frequency.setValueAtTime(178+Math.random()*24,t);voice.frequency.exponentialRampToValueAtTime(112+Math.random()*15,t+2.8);
- voice2.type='triangle';voice2.frequency.setValueAtTime(356,t);voice2.frequency.exponentialRampToValueAtTime(224,t+2.8);
- vibrato.frequency.value=.32;vg.gain.value=5;vibrato.connect(vg);vg.connect(voice.frequency);
- formant.type='bandpass';formant.frequency.setValueAtTime(480,t);formant.frequency.linearRampToValueAtTime(330,t+2.7);formant.Q.value=1.2;
- formant2.type='bandpass';formant2.frequency.value=860;formant2.Q.value=2.2;
- gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(level,t+.65);gain.gain.setValueAtTime(level*.8,t+1.25);gain.gain.exponentialRampToValueAtTime(.0001,t+3.1);
+ voice.type='sine';voice.frequency.setValueAtTime(154+Math.random()*20,t);voice.frequency.exponentialRampToValueAtTime(96+Math.random()*12,t+3.0);
+ voice2.type='triangle';voice2.frequency.setValueAtTime(308+Math.random()*18,t);voice2.frequency.exponentialRampToValueAtTime(192+Math.random()*12,t+3.0);
+ vibrato.frequency.value=.24;vg.gain.value=7;vibrato.connect(vg);vg.connect(voice.frequency);
+ formant.type='bandpass';formant.frequency.setValueAtTime(390,t);formant.frequency.linearRampToValueAtTime(275,t+2.9);formant.Q.value=1.2;
+ formant2.type='bandpass';formant2.frequency.value=690;formant2.Q.value=1.7;
+ gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(level,t+.9);gain.gain.setValueAtTime(level*.86,t+1.55);gain.gain.exponentialRampToValueAtTime(.0001,t+3.35);
  stereo.pan.setValueAtTime(pan,t);stereo.pan.linearRampToValueAtTime(pan*.55,t+2.8);
  voice.connect(formant);voice2.connect(formant2);formant.connect(gain);formant2.connect(gain);gain.connect(stereo);stereo.connect(a.effects);
- voice.start(t);voice2.start(t);vibrato.start(t);voice.stop(t+3.15);voice2.stop(t+3.15);vibrato.stop(t+3.15);
- audioNoiseBurst(ctx,2.6,'bandpass',620,1.1,level*.22,a.effects,pan);
+ voice.start(t);voice2.start(t);vibrato.start(t);voice.stop(t+3.4);voice2.stop(t+3.4);vibrato.stop(t+3.4);
+ audioNoiseBurst(ctx,2.9,'bandpass',470,0.8,level*.38,a.effects,pan);
 }
 function updateNightmareAudio(dt,distance,now){
  if(!nightmareAudio||state!=='playing')return;
@@ -906,7 +906,7 @@ function updateNightmareAudio(dt,distance,now){
  if(ghostAudioClock>1&&ghostAudioCooldown<=0&&apparitions?.length){
   ghostAudioClock=0;let nearest=null,dist=1e9;
   for(const spirit of apparitions){if(!spirit.group.visible)continue;const p=spirit.group.position,d=Math.hypot(p.x-player.x,p.z-player.z);if(d<dist){dist=d;nearest=p;}}
-  if(nearest&&dist<10){playGhostBreath(nearest,dist);ghostAudioCooldown=4.2;}
+  if(nearest&&dist<12){playGhostBreath(nearest,dist);ghostAudioCooldown=3.8;}
  }
 }
 function playKeeperTombSting(){
