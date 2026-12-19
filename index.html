@@ -54,6 +54,11 @@ h1 span{display:block;color:#c6a66b;font-style:italic;font-size:.9em}
 #hud{position:fixed;inset:0;z-index:9;pointer-events:none;display:none;font:11px Arial,sans-serif;letter-spacing:.13em}
 #hud.active{display:block}
 #objective{position:absolute;top:calc(env(safe-area-inset-top) + 92px);left:50%;transform:translateX(-50%);width:94vw;max-width:760px;color:#e7dfcd;text-shadow:0 2px 8px #000;text-align:center;white-space:normal;line-height:1.35;overflow-wrap:anywhere;z-index:5;pointer-events:none}
+#labWayfinder{position:absolute;top:calc(env(safe-area-inset-top) + 174px);left:50%;transform:translateX(-50%);display:none;align-items:center;gap:10px;min-width:190px;max-width:88vw;padding:8px 13px;border:1px solid #8bd7d488;border-radius:7px;background:linear-gradient(110deg,#071218eF,#10191de8);box-shadow:0 4px 18px #0009;color:#d9eeee;pointer-events:none;z-index:6}
+#labWayfinder .way-arrow{font:26px Arial,sans-serif;color:#8be7e7;text-shadow:0 0 12px #49d7df;display:inline-block;line-height:1;flex:none}
+#labWayfinder .way-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+#labWayfinder strong{font:9px Arial,sans-serif;letter-spacing:.16em;color:#d8e9df}
+#labWayfinder small{font:8px Arial,sans-serif;letter-spacing:.1em;color:#9fb7b4}
 #staminaMeter{position:absolute;top:calc(env(safe-area-inset-top) + 142px);left:50%;transform:translateX(-50%);width:138px;height:5px;border:1px solid #d0bc8a88;background:#080b10bb;box-shadow:0 2px 8px #0008;z-index:5;pointer-events:none}
 #staminaFill{height:100%;width:100%;background:linear-gradient(90deg,#8d9c72,#d6c58d);transition:width .12s linear,background .2s}#staminaLabel{position:absolute;top:calc(env(safe-area-inset-top) + 151px);left:50%;transform:translateX(-50%);font:7px Arial,sans-serif;letter-spacing:.2em;color:#c8c0ad;text-shadow:0 2px 6px #000;z-index:5;pointer-events:none}#staminaMeter.low #staminaFill{background:#a84b45}
 #crosshair{position:absolute;left:50%;top:50%;width:5px;height:5px;border:1px solid #e6e1d3;border-radius:50%;transform:translate(-50%,-50%);opacity:.75}
@@ -1491,6 +1496,21 @@ function examineForestMarker(){
  forestPrompt.style.display='none';
 }
 forestPrompt.addEventListener('click',examineForestMarker);
+const labWayfinder=document.createElement('div');labWayfinder.id='labWayfinder';labWayfinder.innerHTML='<span class="way-arrow">▲</span><span class="way-copy"><strong>WAYFINDER</strong><small>LOCATING NEXT OBJECTIVE</small></span>';$('hud').appendChild(labWayfinder);
+function updateLabWayfinder(){
+ if(!forestMode||state!=='playing'){labWayfinder.style.display='none';return;}
+ let target,label,detail;
+ if(!labLogFound){target={x:100,z:-18};label='CONTAINMENT ACCESS LOG';detail='FOLLOW THE MAIN HALLWAY';}
+ else if(!labKeycardFound){target={x:89.5,z:-3};label='SECURITY KEYCARD · BAY A';detail='TURN LEFT INTO RESEARCH BAY A';}
+ else if(!labDoorUnlocked){target={x:100,z:-33};label='CONTAINMENT BLAST DOOR';detail='RETURN TO THE MAIN HALLWAY';}
+ else if(!s07Status.awake){target={x:100,z:-48};label='CONTAINMENT CONTROL ROOM';detail='MOVE THROUGH THE OPEN BLAST DOOR';}
+ else{target={x:100,z:31};label='ENTRY ELEVATOR · RETREAT';detail='KEEP MOVING — DO NOT LET IT CATCH YOU';}
+ const dx=target.x-player.x,dz=target.z-player.z,dist=Math.hypot(dx,dz);
+ const bearing=Math.atan2(dx,dz),relative=Math.atan2(Math.sin(bearing-(player.yaw||0)),Math.cos(bearing-(player.yaw||0)));
+ const arrow=labWayfinder.querySelector('.way-arrow');arrow.style.transform='rotate('+relative+'rad)';
+ const copy=labWayfinder.querySelector('.way-copy');copy.innerHTML='<strong>'+label+'</strong><small>'+detail+' · '+Math.round(dist)+' M</small>';
+ labWayfinder.style.display='flex';
+}
 
 function tree(x,z,h=8){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.32,h*.36,7),mat(0x28231d));trunk.position.set(x,h*.18,z);trunk.castShadow=true;scene.add(trunk);for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(1.6-i*.22,h*.36,7),mat(0x17231f));c.position.set(x,h*.42+i*h*.19,z);c.castShadow=true;scene.add(c)}}
 for(let i=0;i<34;i++){const side=i%2?1:-1;const z=-4-Math.floor(i/2)*3.3;tree(side*(9+(i%3)*3),z,6+(i%4)*1.3)}
@@ -1970,6 +1990,7 @@ function onGrandStair(x,z){return !forestMode&&x>-2.82&&x<-.62&&z< -38.75&&z> -5
 function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;if(state==='paused'){renderer.render(scene,camera);return;}ghostScareCooldown=Math.max(0,ghostScareCooldown-dt);
  if(state==='playing'){
   if(forestMode){
+   updateLabWayfinder();
    if(labDoorUnlocked&&player.z< -42)wakeExperiment07();
    animateExperiment07(dt,now);
    if(labDoorUnlocked&&blastDoor.position.y<4.7){blastDoor.position.y=Math.min(4.7,blastDoor.position.y+dt*3.8);}
@@ -2307,7 +2328,7 @@ function wakeExperiment07(){
  chamberPod.visible=false;subjectSilhouette.visible=false;subjectEyes.visible=false;
  s07Shards.forEach(shard=>{shard.visible=true;shard.position.y=1.1+Math.random()*1.8;});
  $('message').textContent='CONTAINMENT BREACH. SUBJECT 07 IS LOOSE. DO NOT LET IT GET CLOSE.';$('message').style.opacity=1;
- $('objective').textContent='OBJECTIVE · SURVIVE EXPERIMENT 07 AND REACH THE SECURITY LIFT';
+ $('objective').textContent='OBJECTIVE · SURVIVE EXPERIMENT 07 AND RETREAT TO THE ENTRY ELEVATOR';
  alarmGlow.intensity=2.4;labAlarm.scale.setScalar(1.35);
 }
 function playExperiment07AttackSound(){
