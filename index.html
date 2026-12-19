@@ -1981,16 +1981,19 @@ function onGrandStair(x,z){return !forestMode&&x>-2.82&&x<-.62&&z< -38.75&&z> -5
  function onUpperGallery(x,z){return !forestMode&&((z< -50.35&&z> -63.45&&x>-2.92&&x<2.92)||(z<=-63.45&&z>=-64.15&&x>-1.55&&x<1.55)||(z< -64.15&&z> -76.05&&x>-3.82&&x<3.82)||(x>3.95&&x<9.35&&z< -69.65&&z> -76.05)||(x< -3.95&&x> -9.35&&z< -69.65&&z> -76.05)||(Math.abs(x)>3.82&&Math.abs(x)<4.45&&z< -71.85&&z> -74.3))}
  function blocked(x,z){if(onGrandStair(x,z))return false;if(onUpperGallery(x,z)||onUndercrypt(x,z))return hitsWorldGeometry(x,z);if(forestMode){
  if(x<86.7||x>113.3||z>37||z< -58)return true;
- const inMainLabCorridor=x>94.8&&x<105.2&&z>-34&&z<35;
- if(!inMainLabCorridor&&hitsWorldGeometry(x,z))return true;
- if(!inMainLabCorridor){for(const c of forestColliders){if(Math.hypot(x-c.x,z-c.z)<c.r)return true}}
- // Main corridor side walls; leave the research-bay door openings clear.
- if(z>-5&&z<31&&x>95.95&&x<96.72&&!((z>12.5&&z<27.2)||(z>-9.2&&z<5.4)))return true;
- if(z>-5&&z<31&&x>103.28&&x<104.05&&!((z>12.5&&z<27.2)||(z>-9.2&&z<5.4)))return true;
+ // The central passage is a deliberately clear walking lane. Ignore generated
+ // mesh/collider footprints here so invisible props cannot seal the hallway.
+ const inMainLabCorridor=x>94.2&&x<105.8&&z>-34&&z<35;
+ if(inMainLabCorridor){
+  // The containment blast door remains locked until the security keycard is used.
+  if(!labDoorUnlocked&&Math.abs(x-100)<3.2&&z< -34.2&&z> -37.2)return true;
+  return false;
+ }
+ if(hitsWorldGeometry(x,z))return true;
+ for(const c of forestColliders){if(Math.hypot(x-c.x,z-c.z)<c.r)return true}
  // Exterior walls of the laboratory and rear control room.
  if((x<87.1||x>112.9)&&z< -36&&z> -58)return true;
  if(z< -57.2)return true;
- if(!labDoorUnlocked&&Math.abs(x-100)<3.2&&z< -34.2&&z> -37.2)return true;
  return false
 }if(Math.abs(x)>47.65||z>42.65||z< -64.65)return true;if(hitsSolidBox(x,z)||hitsWorldGeometry(x,z))return true;// Keep the entrance physically sealed until both heavy leaves have swung clear.
  if(doorAngle<1.05&&Math.abs(x)<3.12&&z< -31.48&&z> -32.78)return true;for(const c of colliders){if(Math.hypot(x-c.x,z-c.z)<c.r+.28)return true}if(z< -32&&Math.abs(x)>2.85&&Math.abs(x)<3.55){const studyGap=studyOpen&&x< -2.85&&z> -40.05&&z< -38.55;const refectoryGap=x>2.85&&z> -40.12&&z< -38.48;if(!studyGap&&!refectoryGap)return true}if(x< -3.5&&x> -8.15&&z> -42.35&&z< -36.25){if(x< -7.95||z< -42.35||z> -36.25)return true}
