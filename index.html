@@ -1005,7 +1005,12 @@ function updateNightmareAudio(dt,distance,now){
  if(ghostAudioClock>1&&ghostAudioCooldown<=0&&apparitions?.length){
   ghostAudioClock=0;let nearest=null,dist=1e9;
   for(const spirit of apparitions){if(!spirit.group.visible)continue;const p=spirit.group.position,d=Math.hypot(p.x-player.x,p.z-player.z);if(d<dist){dist=d;nearest=spirit;}}
-  if(nearest&&dist<11){playNightmareVoice(nearest.group.position,dist,nearest.role||'lost');ghostAudioCooldown=12+Math.random()*5;}
+  if(nearest&&dist<11){
+   // Use the built-in synthesized apparition vocal so moans and sobs remain audible
+   // even when external voice files fail to load. Keep ambient whispers separate.
+   playGhostBreath(nearest.group.position,dist,nearest.role||'lost');
+   ghostAudioCooldown=12+Math.random()*5;
+  }
  }
 }
 function playKeeperTombSting(){
