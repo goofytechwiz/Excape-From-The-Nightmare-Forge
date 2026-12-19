@@ -818,6 +818,50 @@ const undercryptPrompt=document.createElement('button');undercryptPrompt.id='und
 const keeperTombPrompt=document.createElement('button');keeperTombPrompt.id='keeperTombPrompt';keeperTombPrompt.textContent='EXAMINE THE KEEPER’S SARCOPHAGUS';keeperTombPrompt.style.cssText=undercryptPrompt.style.cssText;$('hud').appendChild(keeperTombPrompt);
 // Rebuilt minimal nightmare audio engine. Keep it event-driven and mobile-safe.
 let nightmareAudio=null,stepDistance=0,ghostAudioClock=0,ghostAudioCooldown=0,lastRoomAudio='';
+
+const nightmareVoiceAssets={
+ lost:'https://bigsoundbank.com/UPLOAD/mp3/2046.mp3',
+ weeping:'https://bigsoundbank.com/UPLOAD/mp3/2050.mp3',
+ silent:'https://bigsoundbank.com/UPLOAD/mp3/3255.mp3'
+};
+const nightmareVoiceBuffers={};
+let nightmareVoiceLoadStarted=false;
+function loadNightmareVoiceAssets(){
+ if(nightmareVoiceLoadStarted||!nightmareAudio)return;
+ nightmareVoiceLoadStarted=true;
+ const ctx=nightmareAudio.ctx;
+ Object.entries(nightmareVoiceAssets).forEach(async([role,url])=>{
+  try{
+   const response=await fetch(url,{mode:'cors',cache:'force-cache'});
+   if(!response.ok)throw new Error('Voice asset unavailable');
+   const bytes=await response.arrayBuffer();
+   nightmareVoiceBuffers[role]=await ctx.decodeAudioData(bytes);
+  }catch(err){
+   // Direct media playback remains available if the host does not permit Web Audio CORS access.
+   nightmareVoiceBuffers[role]=null;
+  }
+ });
+}
+function playNightmareVoice(position,distance,role='lost'){
+ if(!nightmareAudio||$('muteAll').checked)return;
+ const a=nightmareAudio,ctx=a.ctx,proximity=Math.max(0,Math.min(1,1-distance/14));
+ const url=nightmareVoiceAssets[role]||nightmareVoiceAssets.lost;
+ const buffer=nightmareVoiceBuffers[role];
+ if(buffer&&ctx.state==='running'){
+  const source=ctx.createBufferSource(),pan=ctx.createStereoPanner(),gain=ctx.createGain();
+  source.buffer=buffer;source.playbackRate.value=.94+Math.random()*.12;
+  pan.pan.value=Math.max(-.95,Math.min(.95,(position.x-player.x)/Math.max(3,distance*.72)));
+  gain.gain.value=(role==='silent'?.20:.36)*(.28+proximity*.72);
+  source.connect(gain);gain.connect(pan);pan.connect(a.effects);source.start();
+  return;
+ }
+ // Fallback playback works even when the sound host blocks cross-origin decoding.
+ const audio=new Audio(url);
+ audio.preload='auto';
+ audio.volume=Math.max(0,Math.min(1,(role==='silent'?.18:.34)*(.28+proximity*.72)*Number($('masterVolume').value)/100*Number($('effectsVolume').value)/100));
+ audio.play().catch(()=>{});
+}
+
 function initNightmareAudio(){
  try{
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
@@ -836,6 +880,7 @@ function initNightmareAudio(){
   }
   if(nightmareAudio.ctx.state!=='running')nightmareAudio.ctx.resume().catch(()=>{});
   updateNightmareMix();
+  loadNightmareVoiceAssets();
  }catch(err){const status=$('audioStatus');if(status)status.textContent='Audio setup failed. Close and reopen the game to retry.';}
 }
 document.addEventListener('pointerdown',()=>{if(nightmareAudio&&nightmareAudio.ctx.state!=='running')nightmareAudio.ctx.resume().catch(()=>{});},{capture:true,passive:true});
@@ -859,7 +904,7 @@ function playAudioTest(){
   if($('muteAll').checked){$('muteAll').checked=false;updateNightmareMix();}
   initNightmareAudio();if(!nightmareAudio){$('audioStatus').textContent='This browser did not provide an audio engine.';return;}
   const a=nightmareAudio,ctx=a.ctx;
-  const test=()=>{playSpatialFootstep('stone');playGhostBreath({x:player.x+4},5);$('audioStatus').textContent='Audio check: a stone step and a layered distant spirit vocal. Walk near an apparition to hear its voice move around you.';};
+  const test=()=>{playSpatialFootstep('stone');playNightmareVoice({x:player.x+4},5,'lost');$('audioStatus').textContent='Audio check: a stone step and a layered distant spirit vocal. Walk near an apparition to hear its voice move around you.';};
   if(ctx.state!=='running')ctx.resume().then(test).catch(()=>{$('audioStatus').textContent='Browser audio is blocked. Check site sound permissions.';});else test();
  }catch(err){$('audioStatus').textContent='Audio test could not start. Check browser sound permissions.';}
 }
@@ -938,7 +983,7 @@ function updateNightmareAudio(dt,distance,now){
  if(ghostAudioClock>1&&ghostAudioCooldown<=0&&apparitions?.length){
   ghostAudioClock=0;let nearest=null,dist=1e9;
   for(const spirit of apparitions){if(!spirit.group.visible)continue;const p=spirit.group.position,d=Math.hypot(p.x-player.x,p.z-player.z);if(d<dist){dist=d;nearest=spirit;}}
-  if(nearest&&dist<14){playGhostBreath(nearest.group.position,dist,nearest.role||'lost');ghostAudioCooldown=nearest.role==='silent'?5.2:nearest.role==='weeping'?4.4:4.8;}
+  if(nearest&&dist<14){playNightmareVoice(nearest.group.position,dist,nearest.role||'lost');ghostAudioCooldown=nearest.role==='silent'?5.2:nearest.role==='weeping'?4.4:4.8;}
  }
 }
 function playKeeperTombSting(){
