@@ -94,13 +94,13 @@ h1 span{display:block;color:#c6a66b;font-style:italic;font-size:.9em}
 <div id="menu">
  <section class="panel">
   <div class="eyebrow">KAEVORYN STUDIOS PRESENTS</div>
-  <div class="kicker">THE HOUSE IS AWAKE</div>
+  <div class="kicker">THE FACILITY IS STILL ALIVE</div>
   <h1>EXCAPE <span>FROM THE</span> NIGHTMARE FORGE</h1>
   <p class="tagline">Run, dreamer, run… the nightmare knows your name.</p>
   <div id="mainPanel" class="subpanel active">
-   <p class="chapter">CHAPTER ONE · THE MANOR GROUNDS</p>
+   <p class="chapter">CHAPTER ONE · THE FORGOTTEN EXPERIMENT</p>
    <div class="actions">
-    <button class="action primary" id="enter"><span>ENTER THE ESTATE</span><small>01 ↗</small></button>
+    <button class="action primary" id="enter"><span>ENTER THE FACILITY</span><small>01 ↗</small></button>
     <button class="action" id="chapters"><span>CHAPTER SELECT</span><small>02</small></button>
     <button class="action" id="settings"><span>SETTINGS</span><small>03</small></button>
     <button class="action" id="credits"><span>CREDITS</span><small>04</small></button>
@@ -110,12 +110,12 @@ h1 span{display:block;color:#c6a66b;font-style:italic;font-size:.9em}
   <div id="chapterPanel" class="subpanel">
    <h2>CHAPTER SELECT</h2>
    <p class="chapter">AVAILABLE NIGHTMARE</p>
-   <div class="actions"><button class="action primary" id="chapterOne"><span>01 · THE MANOR GROUNDS</span><small>PLAY ↗</small></button><button class="action" id="chapterTwoPreview"><span>02 · THE LIVING FOREST</span><small>DISCOVER ↗</small></button><button class="action" id="backChapters"><span>BACK</span><small>←</small></button></div>
+   <div class="actions"><button class="action primary" id="chapterOne"><span>01 · THE FORGOTTEN EXPERIMENT</span><small>PLAY ↗</small></button><button class="action" id="chapterTwoPreview"><span>02 · THE CONTAINMENT WING</span><small>DISCOVER ↗</small></button><button class="action" id="backChapters"><span>BACK</span><small>←</small></button></div>
   </div>
   <div id="chapterTwoPanel" class="subpanel">
-   <p class="chapter">CHAPTER TWO · THE LIVING FOREST</p>
-   <h2 class="forest-heading">THE TREES KNOW<br>YOUR NAME</h2>
-   <p class="forest-intro">The manor's seal has broken. Beyond the garden wall, a forest that should not exist has begun to grow.</p>
+   <p class="chapter">CHAPTER ONE · THE FORGOTTEN EXPERIMENT</p>
+   <h2 class="forest-heading">THE EXPERIMENT KNOWS<br>YOUR NAME</h2>
+   <p class="forest-intro">The containment system failed. The research team vanished. Something inside the facility is still moving.</p>
    <div class="forest-clues">
     <div><span>01 · THE CALL</span><strong>A voice from the dark</strong><p>Someone calls you by a name you have never told anyone.</p></div>
     <div><span>02 · THE PATH</span><strong>Footsteps behind the trees</strong><p>Every trail leads back to the same crooked marker.</p></div>
@@ -329,7 +329,7 @@ h1 span{display:block;color:#c6a66b;font-style:italic;font-size:.9em}
  </section>
 </div>
 <div id="chapterFinale" aria-live="polite"><section class="finale-card"><div class="finale-mark">✧</div><div class="finale-kicker">KAEVORYN STUDIOS · CHAPTER ONE</div><h2 class="finale-title">THE HOUSE<br>REMEMBERS<span>CHAPTER ONE COMPLETE</span></h2><p class="finale-copy">Beneath the manor, the seal breaks. Elias Vane was never laid to rest. Somewhere inside these walls, something has been waiting for you to remember.</p><div class="finale-reveal">THE MANOR GROUNDS · THE FORGOTTEN KEEPER<br>ONE NIGHTMARE ENDS. ANOTHER AWAKENS.</div><p class="finale-signature">“Run, dreamer, run… the nightmare knows your name.”</p><div class="actions" style="justify-content:center"><button class="finale-return" id="finaleNextChapter">DISCOVER CHAPTER TWO</button><button class="finale-return" id="finaleReturn">RETURN TO THE TITLE</button></div></section></div>
-<div id="hud"><div id="objective">OBJECTIVE · EXPLORE THE MANOR GROUNDS</div><div id="staminaMeter"><div id="staminaFill"></div></div><div id="staminaLabel">STAMINA</div><div id="crosshair"></div><button id="pause">PAUSE</button><button id="inventoryButton">🎒 INVENTORY</button><button id="flashlightButton" style="position:absolute;right:16px;bottom:22px;pointer-events:auto;border:1px solid #c7a66a88;background:#090d12bb;padding:12px 14px;font:10px Arial,sans-serif;letter-spacing:.12em">TORCH: ON</button><div id="message"></div></div>
+<div id="hud"><div id="objective">OBJECTIVE · EXPLORE THE RESEARCH FACILITY</div><div id="staminaMeter"><div id="staminaFill"></div></div><div id="staminaLabel">STAMINA</div><div id="crosshair"></div><button id="pause">PAUSE</button><button id="inventoryButton">🎒 INVENTORY</button><button id="flashlightButton" style="position:absolute;right:16px;bottom:22px;pointer-events:auto;border:1px solid #c7a66a88;background:#090d12bb;padding:12px 14px;font:10px Arial,sans-serif;letter-spacing:.12em">TORCH: ON</button><div id="message"></div></div>
 <div id="touch"><div id="lookPad" aria-label="Drag to look around"></div><div id="stick" aria-label="Movement joystick"><div id="knob"></div></div><div id="lookHint">DRAG THIS SIDE TO LOOK</div><div id="touchActions"><button class="touch-action" id="sprintTouch">SPRINT</button><button class="touch-action" id="crouchTouch">CROUCH</button><button class="touch-action" id="interactTouch">INTERACT · E</button></div></div>
 
 <script type="module">
@@ -1362,8 +1362,8 @@ const marker=new THREE.Mesh(new THREE.BoxGeometry(.48,2.4,.38),forestStone);mark
 const markerRune=new THREE.Mesh(new THREE.BoxGeometry(.07,.72,.045),forestRune);markerRune.position.set(100,1.7,-17.78);forestGroup.add(markerRune);
 const markerGlow=new THREE.PointLight(0x9b7651,1.1,9);markerGlow.position.set(100,2.1,-18);forestGroup.add(markerGlow);
 for(const side of [-1,1])for(let i=0;i<5;i++){const lamp=new THREE.PointLight(0x9a7954,.42,7);lamp.position.set(100+side*(4.8+i*.35),1.5,22-i*8);forestGroup.add(lamp);const orb=new THREE.Mesh(new THREE.SphereGeometry(.11,8,8),new THREE.MeshBasicMaterial({color:0xc4a16a}));orb.position.copy(lamp.position);forestGroup.add(orb)}
-const forestPrompt=document.createElement('button');forestPrompt.id='forestPrompt';forestPrompt.textContent='EXAMINE THE ROOTBOUND MARKER';forestPrompt.style.cssText='position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 216px);transform:translateX(-50%);display:none;pointer-events:auto;border:1px solid #b4c28d;background:#101a14ed;color:#e8edda;padding:14px 20px;font:11px Arial,sans-serif;letter-spacing:.12em;max-width:90%;white-space:nowrap';$('hud').appendChild(forestPrompt);
-function examineForestMarker(){if(state!=='playing'||!forestMode||forestClueFound)return;forestClueFound=true;markerRune.material=new THREE.MeshBasicMaterial({color:0xd9a86b});markerGlow.color.setHex(0xd9a86b);markerGlow.intensity=2.8;$('message').textContent='ELIAS VANE. The same name from the manor. Something answers from deep between the trees.';$('message').style.opacity=1;$('objective').textContent='OBJECTIVE · FOLLOW THE WHISPER INTO THE FOREST';forestPrompt.style.display='none'}
+const forestPrompt=document.createElement('button');forestPrompt.id='forestPrompt';forestPrompt.textContent='ACCESS THE CONTAINMENT LOG';forestPrompt.style.cssText='position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 216px);transform:translateX(-50%);display:none;pointer-events:auto;border:1px solid #b4c28d;background:#101a14ed;color:#e8edda;padding:14px 20px;font:11px Arial,sans-serif;letter-spacing:.12em;max-width:90%;white-space:nowrap';$('hud').appendChild(forestPrompt);
+function examineForestMarker(){if(state!=='playing'||!forestMode||forestClueFound)return;forestClueFound=true;markerRune.material=new THREE.MeshBasicMaterial({color:0xd9a86b});markerGlow.color.setHex(0xd9a86b);markerGlow.intensity=2.8;$('message').textContent='RESEARCH LOG RECOVERED. CONTAINMENT SUBJECT 07 IS UNACCOUNTED FOR.';$('message').style.opacity=1;$('objective').textContent='OBJECTIVE · FOLLOW THE WHISPER INTO THE FOREST';forestPrompt.style.display='none'}
 forestPrompt.addEventListener('click',examineForestMarker);
 
 function tree(x,z,h=8){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.32,h*.36,7),mat(0x28231d));trunk.position.set(x,h*.18,z);trunk.castShadow=true;scene.add(trunk);for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(1.6-i*.22,h*.36,7),mat(0x17231f));c.position.set(x,h*.42+i*h*.19,z);c.castShadow=true;scene.add(c)}}
@@ -1650,14 +1650,14 @@ const panels=['mainPanel','chapterPanel','chapterTwoPanel','settingsPanel','cred
 function showPanel(id){for(const p of panels)document.getElementById(p).classList.toggle('active',p===id);menu.classList.remove('hidden');if(id==='settingsPanel')showSettingPage('controlsPage')}
 function showSettingPage(id){document.querySelectorAll('.setting-page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.setting-tab').forEach(b=>b.classList.toggle('active',b.dataset.page===id))}
 function clearInput(){moveF=0;moveS=0;running=false;lookPointer=null;stickPointer=null;keys={};const knob=document.getElementById('knob');if(knob)knob.style.transform='translate3d(0,0,0)'}function showTitle(){state='menu';clearInput();hud.classList.remove('active');touch.classList.remove('active');showPanel('mainPanel')}
-function startGame(){initNightmareAudio();$('ghostApproach').checked=true;$('explorationMode').checked=false;$('creatureActivity').value='3';if(Number($('scareFrequency').value)===0)$('scareFrequency').value='2';if(Number($('ghostSpeed').value)===0)$('ghostSpeed').value='140';forestMode=false;forestGroup.visible=false;forestClueFound=false;forestPrompt.style.display='none';hiddenArchiveOpen=false;hiddenArchiveAngle=0;hiddenRelicFound=false;archiveDoor.rotation.y=0;archiveRelic.visible=true;archiveRelicGlow.intensity=1.15;archivePrompt.style.display='none';archiveRelicPrompt.style.display='none';studyOpen=false;studyAngle=0;studyDoor.rotation.y=0;secretOpen=false;secretAngle=0;secretDoor.rotation.y=0;archiveDoor.rotation.y=0;stamina=100;$('staminaFill').style.width='100%';$('staminaMeter').classList.remove('low');$('staminaLabel').textContent='STAMINA';scene.fog.color.setHex(0x111923);scene.fog.density=.021;$('chapterFinale').classList.remove('show');state='playing';clearInput();doorsOpen=false;doorTarget=0;doorAngle=0;leftDoor.visible=true;rightDoor.visible=true;leftDoor.rotation.y=0;rightDoor.rotation.y=0;cryptKeyFound=false;chestOpened=false;cryptLidAngle=0;journalUnlocked=false;archiveCodexFound=false;starChartFound=false;undercryptHatchOpen=false;undercryptVaultUnlocked=false;keeperTombOpened=false;keeperRevealed.visible=false;keeperRevealGlow.intensity=0;sarcophagusLid.rotation.x=0;sarcophagusLid.position.set(2.2,-1.49,-97.1);undercryptHatch.rotation.x=0;hatchGlow.intensity=0;vaultLeft.rotation.y=0;vaultRight.rotation.y=0;vaultSeal.visible=true;vaultSealCore.visible=true;vaultLight.intensity=0;keeperLight.intensity=0;archiveCodex.visible=true;starChart.visible=true;codexGlow.intensity=.45;chartGlow.intensity=.38;portraitFound=false;chestLid.rotation.x=0;portraitPrompt.style.display='none';journalButton.textContent='JOURNAL · 1';altarKey.visible=true;cryptPrompt.style.display='none';archivePrompt.style.display='none';archiveRelicPrompt.style.display='none';journalButton.style.display='none';journalPanel.style.display='none';doorPrompt.style.display='none';$('objective').textContent='OBJECTIVE · EXPLORE THE MANOR GROUNDS';menu.classList.add('hidden');hud.classList.add('active');touch.classList.add('active');player={x:0,y:1.7,z:13,yaw:0,pitch:0};camera.position.set(player.x,player.y,player.z);camera.rotation.set(0,0,0);document.getElementById('message').textContent='The gates are open. The manor is waiting.';document.getElementById('message').style.opacity=1;setTimeout(()=>{if(state==='playing')document.getElementById('message').style.opacity=0},3200)}
+function startGame(){initNightmareAudio();$('ghostApproach').checked=true;$('explorationMode').checked=false;$('creatureActivity').value='3';if(Number($('scareFrequency').value)===0)$('scareFrequency').value='2';if(Number($('ghostSpeed').value)===0)$('ghostSpeed').value='140';forestMode=false;forestGroup.visible=false;forestClueFound=false;forestPrompt.style.display='none';hiddenArchiveOpen=false;hiddenArchiveAngle=0;hiddenRelicFound=false;archiveDoor.rotation.y=0;archiveRelic.visible=true;archiveRelicGlow.intensity=1.15;archivePrompt.style.display='none';archiveRelicPrompt.style.display='none';studyOpen=false;studyAngle=0;studyDoor.rotation.y=0;secretOpen=false;secretAngle=0;secretDoor.rotation.y=0;archiveDoor.rotation.y=0;stamina=100;$('staminaFill').style.width='100%';$('staminaMeter').classList.remove('low');$('staminaLabel').textContent='STAMINA';scene.fog.color.setHex(0x111923);scene.fog.density=.021;$('chapterFinale').classList.remove('show');state='playing';clearInput();doorsOpen=false;doorTarget=0;doorAngle=0;leftDoor.visible=true;rightDoor.visible=true;leftDoor.rotation.y=0;rightDoor.rotation.y=0;cryptKeyFound=false;chestOpened=false;cryptLidAngle=0;journalUnlocked=false;archiveCodexFound=false;starChartFound=false;undercryptHatchOpen=false;undercryptVaultUnlocked=false;keeperTombOpened=false;keeperRevealed.visible=false;keeperRevealGlow.intensity=0;sarcophagusLid.rotation.x=0;sarcophagusLid.position.set(2.2,-1.49,-97.1);undercryptHatch.rotation.x=0;hatchGlow.intensity=0;vaultLeft.rotation.y=0;vaultRight.rotation.y=0;vaultSeal.visible=true;vaultSealCore.visible=true;vaultLight.intensity=0;keeperLight.intensity=0;archiveCodex.visible=true;starChart.visible=true;codexGlow.intensity=.45;chartGlow.intensity=.38;portraitFound=false;chestLid.rotation.x=0;portraitPrompt.style.display='none';journalButton.textContent='JOURNAL · 1';altarKey.visible=true;cryptPrompt.style.display='none';archivePrompt.style.display='none';archiveRelicPrompt.style.display='none';journalButton.style.display='none';journalPanel.style.display='none';doorPrompt.style.display='none';$('objective').textContent='OBJECTIVE · EXPLORE THE RESEARCH FACILITY';menu.classList.add('hidden');hud.classList.add('active');touch.classList.add('active');player={x:0,y:1.7,z:13,yaw:0,pitch:0};camera.position.set(player.x,player.y,player.z);camera.rotation.set(0,0,0);document.getElementById('message').textContent='The elevator doors part. The facility has not been abandoned.';document.getElementById('message').style.opacity=1;setTimeout(()=>{if(state==='playing')document.getElementById('message').style.opacity=0},3200)}
 function startForestChapter(){
- initNightmareAudio();$('chapterFinale').classList.remove('show');forestMode=true;forestClueFound=false;forestGroup.visible=true;stamina=100;$('staminaFill').style.width='100%';$('staminaMeter').classList.remove('low');$('staminaLabel').textContent='STAMINA';
+ initNightmareAudio();$('chapterFinale').classList.remove('show');forestMode=true;forestClueFound=false;forestGroup.visible=false;if(typeof labRoot!=='undefined')labRoot.visible=true;stamina=100;$('staminaFill').style.width='100%';$('staminaMeter').classList.remove('low');$('staminaLabel').textContent='STAMINA';
  scene.fog.color.setHex(0x17231c);scene.fog.density=.032;scene.background.setHex(0x070e0a);
  state='playing';clearInput();menu.classList.add('hidden');hud.classList.add('active');touch.classList.add('active');
  player={x:100,y:1.7,z:31,yaw:0,pitch:0};camera.position.set(player.x,player.y,player.z);camera.rotation.set(0,0,0);
- $('objective').textContent='OBJECTIVE · FOLLOW THE LANTERNS INTO THE LIVING FOREST';
- $('message').textContent='The manor disappears behind the trees. A voice whispers your name.';$('message').style.opacity=1;
+ $('objective').textContent='OBJECTIVE · REACH THE CONTAINMENT CONTROL ROOM';
+ $('message').textContent='The elevator seals behind you. Somewhere below, a containment alarm begins to pulse.';$('message').style.opacity=1;
  setTimeout(()=>{if(state==='playing'&&forestMode)$('message').style.opacity=0},3600);
 }
 function gameSnapshot(){return {version:1,player:{...player},stamina,forestMode,forestClueFound,cryptKeyFound,chestOpened,cryptLidAngle,journalUnlocked,portraitFound,hiddenArchiveOpen,hiddenArchiveAngle,hiddenRelicFound,archiveCodexFound,starChartFound,undercryptHatchOpen,undercryptVaultUnlocked,keeperTombOpened,doorsOpen,doorAngle,doorTarget,studyOpen,studyAngle,secretOpen,secretAngle,flashlightOn,journalHTML:journalPanel.innerHTML,objective:$('objective').textContent,createdAt:Date.now()};}
@@ -1672,7 +1672,7 @@ function resetAllSaves(){if(!confirm('Erase all three saved journeys on this dev
 let lastAutoSave=0;
 function pauseGame(){if(state!=='playing')return;state='paused';clearInput();hud.classList.remove('active');touch.classList.remove('active');$('saveGameStatus').textContent='PAUSED · YOUR JOURNEY IS SAFE';showPanel('pausePanel')}
 $('pause').addEventListener('click',pauseGame);$('inventoryButton').addEventListener('click',openInventory);$('resume').addEventListener('click',()=>{if(state==='paused'){state='playing';menu.classList.add('hidden');hud.classList.add('active');touch.classList.add('active');clearInput();}});$('saveSlot1').addEventListener('click',()=>saveGameSlot(1));$('saveSlot2').addEventListener('click',()=>saveGameSlot(2));$('saveSlot3').addEventListener('click',()=>saveGameSlot(3));$('loadSlot1').addEventListener('click',()=>loadGameSlot(1));$('loadSlot2').addEventListener('click',()=>loadGameSlot(2));$('loadSlot3').addEventListener('click',()=>loadGameSlot(3));$('openInventory').addEventListener('click',()=>{renderInventory();showPanel('inventoryPanel')});$('inventoryBack').addEventListener('click',returnToPause);$('newGame').addEventListener('click',beginFreshGame);$('resetGame').addEventListener('click',resetAllSaves);document.addEventListener('keydown',e=>{if(e.code==='Escape'&&state==='playing'){e.preventDefault();pauseGame()}else if(e.code==='Escape'&&state==='paused'){e.preventDefault();$('resume').click()}});
-document.getElementById('enter').onclick=startGame;document.getElementById('chapterOne').onclick=startGame;
+document.getElementById('enter').onclick=startForestChapter;document.getElementById('chapterOne').onclick=startForestChapter;
 document.getElementById('chapterTwoPreview').onclick=()=>showPanel('chapterTwoPanel');document.getElementById('enterForest').onclick=startForestChapter;document.getElementById('backToChapterSelect').onclick=()=>showPanel('chapterPanel');
 document.getElementById('finaleNextChapter').onclick=()=>{$('chapterFinale').classList.remove('show');showPanel('chapterTwoPanel');};
 document.getElementById('chapters').onclick=()=>showPanel('chapterPanel');document.getElementById('settings').onclick=()=>showPanel('settingsPanel');document.getElementById('credits').onclick=()=>showPanel('creditsPanel');
@@ -2064,6 +2064,115 @@ document.querySelectorAll('#settingsPanel input,#settingsPanel select').forEach(
 document.querySelectorAll('#settingsPanel input[type=range]').forEach(el=>el.addEventListener('input',()=>{if($('autoSaveSettings').checked)savePreferences()}));
 loadPreferences();
 $('ghostVisible').checked=true;apparitions.forEach(spirit=>spirit.group.visible=true);
+
+
+/* SECRET LABORATORY — Chapter One replacement environment. */
+const labRoot=new THREE.Group();scene.add(labRoot);
+function labMat(color,roughness=.82,metalness=.18,emissive=0x000000,emissiveIntensity=0){
+ return new THREE.MeshStandardMaterial({color,roughness,metalness,emissive,emissiveIntensity});
+}
+const labConcrete=labMat(0x30383c,.96,.12),labFloor=labMat(0x20282d,.86,.28),labWall=labMat(0x414a50,.88,.32),labDark=labMat(0x11191f,.78,.48),labSteel=labMat(0x66737a,.42,.72),labGlass=new THREE.MeshStandardMaterial({color:0x6ca9b4,roughness:.16,metalness:.3,transparent:true,opacity:.24,emissive:0x17434d,emissiveIntensity:.35}),labRed=new THREE.MeshBasicMaterial({color:0xff2635}),labCyan=new THREE.MeshBasicMaterial({color:0x66e5ee}),labYellow=labMat(0xc18a32,.48,.55,0x6a3d08,.35);
+function labBox(x,y,z,w,h,d,m,parent=labRoot){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
+function labLight(x,y,z,color,intensity,range,parent=labRoot){const l=new THREE.PointLight(color,intensity,range,1.7);l.position.set(x,y,z);parent.add(l);return l;}
+function labRoom(x,z,w,d){
+ labBox(x,-.12,z,w,.24,d,labFloor);
+ labBox(x,4.75,z,w,.24,d,labDark);
+ for(const side of [-1,1])labBox(x+side*w/2,2.35,z,.28,4.7,d,labWall);
+ labBox(x,2.35,z-d/2,w,4.7,.28,labWall);
+ labBox(x,2.35,z+d/2,w,4.7,.28,labWall);
+}
+function labPod(x,z,scale=1){
+ const pod=new THREE.Group();pod.position.set(x,0,z);labRoot.add(pod);
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(.9*scale,.98*scale,.28,20),labSteel);base.position.y=.18;pod.add(base);
+ const top=new THREE.Mesh(new THREE.CylinderGeometry(.82*scale,.9*scale,.2,20),labSteel);top.position.y=3.3*scale;pod.add(top);
+ const glassTube=new THREE.Mesh(new THREE.CylinderGeometry(.72*scale,.72*scale,2.95*scale,24,1,true),labGlass);glassTube.position.y=1.78*scale;pod.add(glassTube);
+ for(let j=0;j<4;j++){const rib=new THREE.Mesh(new THREE.BoxGeometry(.09*scale,3.05*scale,.09*scale),labSteel);rib.position.set(Math.cos(j*Math.PI/2)*.74*scale,1.78*scale,Math.sin(j*Math.PI/2)*.74*scale);pod.add(rib);}
+ const fluid=new THREE.Mesh(new THREE.CylinderGeometry(.64*scale,.64*scale,1.45*scale,20),new THREE.MeshStandardMaterial({color:0x245a60,transparent:true,opacity:.28,roughness:.15,emissive:0x123c42,emissiveIntensity:.5}));fluid.position.y=1.15*scale;pod.add(fluid);
+ const core=new THREE.Mesh(new THREE.SphereGeometry(.28*scale,16,12),new THREE.MeshBasicMaterial({color:0x9de8e1,transparent:true,opacity:.7}));core.position.y=1.7*scale;pod.add(core);
+ labLight(x,1.7*scale,z,0x50dce4,.65,4,pod);
+}
+function labDoorFrame(x,z){
+ labBox(x,2.35,z,.22,4.7,.3,labSteel);
+ labBox(x,4.55,z,4.8,.22,.3,labSteel);
+ labBox(x,2.35,z,.08,3.8,.12,labRed);
+}
+labRoom(100,1,28,74);
+labBox(100,2.35,-36,28,4.7,.3,labWall);
+labBox(86,2.35,1,.3,4.7,74,labWall);labBox(114,2.35,1,.3,4.7,74,labWall);
+/* Central sterile corridor with two accessible research bays. */
+labBox(96.35,2.35,13,.24,4.7,36,labWall);labBox(103.65,2.35,13,.24,4.7,36,labWall);
+for(const z of [25,18,11,4,-3,-10,-17,-24,-31]){
+ labBox(100,4.55,z,7.5,.18,.18,labSteel);
+ const strip=labBox(100,4.39,z,4.6,.035,.11,z%2?labCyan:labRed);
+ if(z%2===0)labLight(100,4.1,z,0xb7f5ff,1.15,9);
+}
+for(const side of [-1,1]){
+ const roomX=100+side*8.8;
+ for(const z of [20,-2,-24]){
+  labRoom(roomX,z,5.1,14);
+  labDoorFrame(100+side*3.7,z+7.05);
+  labBox(roomX,3.85,z-6.85,4.5,.16,.16,labSteel);
+  labBox(roomX,2.35,z-6.7,4.25,3.4,.12,labGlass);
+  labLight(roomX,3.8,z,side<0?0x4ac9d8:0xff3945,.75,8);
+ }
+}
+labPod(91.5,19,.88);labPod(91.5,-3,.88);labPod(108.5,19,.88);labPod(108.5,-3,.88);
+labPod(108.5,-25,.95);
+/* Observation monitors, consoles and hazard markings. */
+for(const [x,z] of [[94.6,15],[105.4,15],[94.6,-7],[105.4,-7],[94.6,-29],[105.4,-29]]){
+ labBox(x,.78,z,1.2,1.45,.68,labDark);
+ const screen=labBox(x,.98,z-.36,.92,.58,.035,labCyan);
+ labBox(x,.18,z,.95,.08,.48,labSteel);
+}
+for(let i=0;i<16;i++){
+ const z=29-i*4.2;
+ for(const side of [-1,1]){
+  const stripe=labBox(100+side*3.48,.015,z,.16,.025,2.4,i%2?labYellow:labRed);
+ }
+}
+for(const z of [28,6,-16,-34]){
+ labBox(100,4.48,z,6.6,.12,.24,labDark);
+ labLight(100,4.15,z,0xb4e9ef,.9,7);
+}
+const blastDoor=new THREE.Group();blastDoor.position.set(100,0,-35.5);labRoot.add(blastDoor);
+labBox(0,2.25,0,6.8,4.5,.28,labSteel,blastDoor);
+labBox(0,2.25,-.18,5.8,3.55,.12,labDark,blastDoor);
+labBox(0,4.35,-.26,4.7,.12,.05,labRed,blastDoor);
+for(const x of [-2.5,2.5])labBox(x,2.2,-.3,.12,4,.1,labYellow,blastDoor);
+labLight(0,3.9,-1,0xff283c,1.3,8,blastDoor);
+const labAlarm=new THREE.Group();labAlarm.position.set(100,4.15,26);labRoot.add(labAlarm);
+const alarmBulb=new THREE.Mesh(new THREE.SphereGeometry(.18,12,8),labRed);labAlarm.add(alarmBulb);
+const alarmGlow=new THREE.PointLight(0xff1828,.8,12);labAlarm.add(alarmGlow);
+const labParticles=new THREE.Group();labRoot.add(labParticles);
+for(let i=0;i<38;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.018+(i%3)*.008,6,5),new THREE.MeshBasicMaterial({color:0x9bbcc0,transparent:true,opacity:.22}));p.position.set(94+Math.random()*12,.4+Math.random()*3.2,-31+Math.random()*62);labParticles.add(p);}
+const labHazard=labMat(0x8d242a,.8,.3,0x39080b,.45);
+for(const side of [-1,1]){labBox(100+side*13.2,.03,1,.12,.06,70,labHazard);for(let z=-30;z<32;z+=6)labBox(100+side*13.2,.05,z,.3,.08,.8,labYellow);}
+const labFlickerLights=[labLight(100,4.1,25,0x9be9ed,1.1,10),labLight(100,4.1,4,0xff3544,.8,9),labLight(100,4.1,-18,0x8bdce6,1,10),labLight(100,4.1,-32,0xff2637,.9,9)];
+/* Retire the old manor/forest geometry while retaining the camera and its flashlight. */
+const legacyGhostGroups=new Set(apparitions.map(a=>a.group));
+for(const child of [...scene.children]){
+ if(child===camera||child.isLight||legacyGhostGroups.has(child))continue;
+ child.visible=false;
+}
+scene.background.setHex(0x080d12);scene.fog.color.setHex(0x10191e);scene.fog.density=.025;
+labRoot.visible=true;
+const labGhostSpots=[[96.4,-5],[103.5,-18],[98.4,-29]];
+apparitions.forEach((spirit,i)=>{
+ const p=labGhostSpots[i];spirit.originX=p[0];spirit.originZ=p[1];spirit.group.position.set(p[0],.12,p[1]);spirit.group.visible=true;
+});
+forestMode=true;forestGroup.visible=false;
+forestPrompt.textContent='ACCESS THE CONTAINMENT LOG';
+const labAnimStart=performance.now();
+function animateLaboratory(now){
+ if(!labRoot.visible)return;
+ const pulse=.5+.5*Math.sin(now*.0048);
+ alarmBulb.material.color.setHex(Math.sin(now*.008)>0?0xff1525:0x431017);
+ alarmGlow.intensity=.25+pulse*1.15;
+ labFlickerLights.forEach((l,i)=>{l.intensity=(i===1||i===3?(.48+pulse*.55):(.82+Math.sin(now*.003+i*2)*.12));});
+ labParticles.children.forEach((p,i)=>{p.position.y=.35+((now*.00012+i*.19)%1)*3.4;p.position.x=94+((i*17)%12)+Math.sin(now*.0005+i)*.16;});
+ requestAnimationFrame(animateLaboratory);
+}
+requestAnimationFrame(animateLaboratory);
 
 window.__nightmareEngineReady=true;
 requestAnimationFrame(frame);
