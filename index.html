@@ -1858,6 +1858,8 @@ function onGrandStair(x,z){return !forestMode&&x>-2.82&&x<-.62&&z< -38.75&&z> -5
 function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;if(state==='paused'){renderer.render(scene,camera);return;}ghostScareCooldown=Math.max(0,ghostScareCooldown-dt);
  if(state==='playing'){
   if(forestMode){
+   if(labDoorUnlocked&&player.z< -42)wakeExperiment07();
+   animateExperiment07(dt,now);
    if(labDoorUnlocked&&blastDoor.position.y<4.7){blastDoor.position.y=Math.min(4.7,blastDoor.position.y+dt*3.8);}
    const nearLog=Math.hypot(player.x-100,player.z+18)<3.2&&!labLogFound;
    const nearKey=labLogFound&&!labKeycardFound&&Math.hypot(player.x-89.5,player.z+3)<2.8;
@@ -2250,6 +2252,75 @@ function unlockLabBlastDoor(){
 }
 const labDoorPrompt=document.createElement('button');labDoorPrompt.id='labDoorPrompt';labDoorPrompt.textContent='USE SECURITY KEYCARD';labDoorPrompt.style.cssText=forestPrompt.style.cssText;$('hud').appendChild(labDoorPrompt);
 labDoorPrompt.addEventListener('click',unlockLabBlastDoor);
+
+
+/* EXPERIMENT 07 — an escaped, physically animated containment subject. */
+const subject07=new THREE.Group();subject07.position.set(100,0,-49);labRoot.add(subject07);
+const s07Skin=labMat(0x343b3d,.96,.04),s07Shadow=labMat(0x111719,.98,.02),s07Wet=labMat(0x53666a,.3,.16,0x10282b,.22);
+function s07Mesh(geo,material,x,y,z,scaleX=1,scaleY=1,scaleZ=1){
+ const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.scale.set(scaleX,scaleY,scaleZ);m.castShadow=true;m.receiveShadow=true;subject07.add(m);return m;
+}
+const s07Torso=s07Mesh(new THREE.CapsuleGeometry(.43,.95,7,12),s07Skin,0,1.65,0,.92,1.12,.72);
+const s07Chest=s07Mesh(new THREE.SphereGeometry(.49,16,12),s07Wet,0,2.08,.06,1,.72,.78);
+const s07Neck=s07Mesh(new THREE.CylinderGeometry(.16,.25,.45,10),s07Skin,0,2.62,.02);
+const s07Head=s07Mesh(new THREE.SphereGeometry(.34,16,12),s07Skin,0,2.98,.04,.88,1.18,.82);
+const s07Jaw=s07Mesh(new THREE.BoxGeometry(.42,.18,.36),s07Shadow,0,2.72,.23);
+const s07EyeL=s07Mesh(new THREE.SphereGeometry(.065,10,8),labRed,-.13,3.02,.32);
+const s07EyeR=s07Mesh(new THREE.SphereGeometry(.065,10,8),labRed,.13,3.02,.32);
+const s07ArmL=new THREE.Group();s07ArmL.position.set(-.42,2.28,0);subject07.add(s07ArmL);
+const s07ArmR=new THREE.Group();s07ArmR.position.set(.42,2.28,0);subject07.add(s07ArmR);
+function s07Limb(parent,x,y,z,len,r){const m=new THREE.Mesh(new THREE.CapsuleGeometry(r,len,5,9),s07Skin);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;}
+const s07UpperL=s07Limb(s07ArmL,-.05,-.43,0,.72,.16),s07ForeL=s07Limb(s07ArmL,-.09,-1.05,.03,.72,.115);
+const s07UpperR=s07Limb(s07ArmR,.05,-.43,0,.72,.16),s07ForeR=s07Limb(s07ArmR,.09,-1.05,.03,.72,.115);
+const s07HandL=s07Limb(s07ArmL,-.1,-1.57,.07,.25,.105),s07HandR=s07Limb(s07ArmR,.1,-1.57,.07,.25,.105);
+const s07LegL=new THREE.Group();s07LegL.position.set(-.2,.95,0);subject07.add(s07LegL);
+const s07LegR=new THREE.Group();s07LegR.position.set(.2,.95,0);subject07.add(s07LegR);
+const s07ThighL=s07Limb(s07LegL,0,-.36,0,.68,.19),s07ShinL=s07Limb(s07LegL,0,-.98,.03,.66,.13);
+const s07ThighR=s07Limb(s07LegR,0,-.36,0,.68,.19),s07ShinR=s07Limb(s07LegR,0,-.98,.03,.66,.13);
+const s07FootL=s07Mesh(new THREE.BoxGeometry(.28,.16,.52),s07Shadow,-.2,.12,.18);
+const s07FootR=s07Mesh(new THREE.BoxGeometry(.28,.16,.52),s07Shadow,.2,.12,.18);
+const s07Veins=[];
+for(let i=0;i<7;i++){const vein=s07Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(-.25+i*.08,2.35,.18),new THREE.Vector3(-.12+i*.07,2.12,.35),new THREE.Vector3(-.18+i*.09,1.92,.35)]),8,.018,5,false),labRed,0,0,0);s07Veins.push(vein);}
+const s07GlassShardMat=new THREE.MeshStandardMaterial({color:0x91cbd0,transparent:true,opacity:.24,roughness:.12,metalness:.2,side:THREE.DoubleSide});
+const s07Status={awake:false,escaped:false,lastLunge:0,phase:0};
+subject07.visible=false;
+function wakeExperiment07(){
+ if(s07Status.awake)return;s07Status.awake=true;subject07.visible=true;
+ chamberPod.visible=false;subjectSilhouette.visible=false;subjectEyes.visible=false;
+ $('message').textContent='CONTAINMENT BREACH. SUBJECT 07 IS LOOSE. DO NOT LET IT GET CLOSE.';$('message').style.opacity=1;
+ $('objective').textContent='OBJECTIVE · SURVIVE EXPERIMENT 07 AND REACH THE SECURITY LIFT';
+ alarmGlow.intensity=2.4;labAlarm.scale.setScalar(1.35);
+}
+function animateExperiment07(dt,now){
+ if(!s07Status.awake||state!=='playing')return;
+ s07Status.phase+=dt;
+ const px=player.x,pz=player.z,dx=px-subject07.position.x,dz=pz-subject07.position.z,dist=Math.hypot(dx,dz);
+ const targetYaw=Math.atan2(dx,dz);
+ let yawDelta=((targetYaw-subject07.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;
+ subject07.rotation.y+=yawDelta*Math.min(1,dt*3.4);
+ if(dist<13){
+  const speed=dist>4?1.15:dist>2.1?.42:0;
+  if(speed){subject07.position.x+=dx/Math.max(.001,dist)*speed*dt;subject07.position.z+=dz/Math.max(.001,dist)*speed*dt;}
+ }else{
+  subject07.position.x=100+Math.sin(now*.00042)*.85;
+  subject07.position.z=-49+Math.cos(now*.00031)*.7;
+ }
+ const stride=Math.sin(now*.0085)*(dist<13?1:.22);
+ s07LegL.rotation.x=stride;s07LegR.rotation.x=-stride;
+ s07ArmL.rotation.x=-stride*.7-.12;s07ArmR.rotation.x=stride*.7-.12;
+ s07ArmL.rotation.z=-.18+Math.sin(now*.002)*.06;s07ArmR.rotation.z=.18-Math.sin(now*.002)*.06;
+ s07Head.rotation.x=Math.sin(now*.0018)*.08;s07Jaw.rotation.x=.08+Math.sin(now*.004)*.12;
+ s07Chest.scale.y=1.0+Math.sin(now*.003)*.035;
+ if(dist<2.15&&now-s07Status.lastLunge>8500){
+  s07Status.lastLunge=now;subject07.position.x=px-dx/Math.max(.001,dist)*1.35;subject07.position.z=pz-dz/Math.max(.001,dist)*1.35;
+  const scare=$('ghostScare');scare.classList.remove('show');void scare.offsetWidth;scare.classList.add('show');scare.setAttribute('data-ghost','silent');
+  document.body.classList.add('ghost-shake');
+  $('message').textContent='EXPERIMENT 07 HAS FOUND YOU.';$('message').style.opacity=1;
+  try{playKeeperTombSting()}catch(e){}
+  setTimeout(()=>{scare.classList.remove('show');document.body.classList.remove('ghost-shake');if(state==='playing')$('message').style.opacity=0},950);
+  subject07.position.x=100+Math.sin(now*.00042)*.85;subject07.position.z=-49+Math.cos(now*.00031)*.7;
+ }
+}
 
 window.__nightmareEngineReady=true;
 requestAnimationFrame(frame);
