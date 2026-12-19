@@ -825,7 +825,7 @@ for(const x of [-2.35,6.75])for(const z of [-83.2,-89.8]){const flame=new THREE.
 const undercryptPrompt=document.createElement('button');undercryptPrompt.id='undercryptPrompt';undercryptPrompt.textContent='ALIGN THE STAR SEAL';undercryptPrompt.style.cssText='position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 216px);transform:translateX(-50%);display:none;pointer-events:auto;border:1px solid #9bb7b0;background:#101a1aed;color:#e4eeea;padding:14px 18px;font:10px Arial,sans-serif;letter-spacing:.12em;max-width:92vw';$('hud').appendChild(undercryptPrompt);
 const keeperTombPrompt=document.createElement('button');keeperTombPrompt.id='keeperTombPrompt';keeperTombPrompt.textContent='EXAMINE THE KEEPER’S SARCOPHAGUS';keeperTombPrompt.style.cssText=undercryptPrompt.style.cssText;$('hud').appendChild(keeperTombPrompt);
 // Rebuilt minimal nightmare audio engine. Keep it event-driven and mobile-safe.
-let nightmareAudio=null,stepDistance=0,ghostAudioClock=0,ghostAudioCooldown=0,ambientWhisperClock=8,lastRoomAudio='';
+let nightmareAudio=null,stepDistance=0,ghostAudioClock=0,ghostAudioCooldown=0,ambientWhisperClock=8,ambientMoanClock=4,lastRoomAudio='';
 
 const nightmareVoiceAssets={
  lost:'https://bigsoundbank.com/UPLOAD/mp3/2046.mp3',
@@ -1016,9 +1016,17 @@ function updateNightmareAudio(dt,distance,now){
  if(forestMode&&ambientWhisperClock<=0){
   const side=Math.random()<.5?-1:1;
   const whisperPosition={x:player.x+side*(2.5+Math.random()*1.5),z:player.z-2};
-  // Use only the game's spatial breath-whisper effect; never use robotic browser TTS.
+  // Keep a clearly audible, close spatial whisper independent of apparition distance.
   playGhostBreath(whisperPosition,3.5+Math.random()*1.5,'silent');
-  ambientWhisperClock=7+Math.random()*5;
+  ambientWhisperClock=8+Math.random()*4;
+ }
+ // A separate nearby apparition moan guarantees the laboratory never falls silent
+ // when the wandering ghosts are outside the short proximity trigger.
+ if(forestMode&&ambientMoanClock<=0){
+  const side=Math.random()<.5?-1:1;
+  const moanPosition={x:player.x+side*(4+Math.random()*2),z:player.z-3};
+  playGhostBreath(moanPosition,5+Math.random()*2,Math.random()<.35?'weeping':'lost');
+  ambientMoanClock=11+Math.random()*5;
  }
  if(ghostAudioClock>1&&ghostAudioCooldown<=0&&apparitions?.length){
   ghostAudioClock=0;let nearest=null,dist=1e9;
@@ -1841,7 +1849,7 @@ function startGame(){initNightmareAudio();$('ghostApproach').checked=true;$('exp
 function startForestChapter(){
  // Stop any queued legacy browser narration before entering the laboratory.
  try{if(window.speechSynthesis)window.speechSynthesis.cancel();}catch(e){}
- initNightmareAudio();ambientWhisperClock=7;stepDistance=0;$('chapterFinale').classList.remove('show');forestMode=true;forestClueFound=false;labLogFound=false;labKeycardFound=false;labDoorUnlocked=false;labConsoleScreen.material=labCyan;consoleGlow.color.setHex(0x5be8f0);consoleGlow.intensity=.85;labKeycardHint.visible=false;keycardGroup.visible=false;blastDoor.position.y=0;forestGroup.visible=false;if(typeof labRoot!=='undefined')labRoot.visible=true;stamina=100;$('staminaFill').style.width='100%';$('staminaMeter').classList.remove('low');$('staminaLabel').textContent='STAMINA';
+ initNightmareAudio();ambientWhisperClock=3;ambientMoanClock=5;stepDistance=0;$('chapterFinale').classList.remove('show');forestMode=true;forestClueFound=false;labLogFound=false;labKeycardFound=false;labDoorUnlocked=false;labConsoleScreen.material=labCyan;consoleGlow.color.setHex(0x5be8f0);consoleGlow.intensity=.85;labKeycardHint.visible=false;keycardGroup.visible=false;blastDoor.position.y=0;forestGroup.visible=false;if(typeof labRoot!=='undefined')labRoot.visible=true;stamina=100;$('staminaFill').style.width='100%';$('staminaMeter').classList.remove('low');$('staminaLabel').textContent='STAMINA';
  scene.fog.color.setHex(0x10191e);scene.fog.density=.025;scene.background.setHex(0x080d12);
  state='playing';clearInput();menu.classList.add('hidden');hud.classList.add('active');touch.classList.add('active');
  player={x:100,y:1.7,z:24,yaw:0,pitch:0};camera.position.set(player.x,player.y,player.z);camera.rotation.set(0,0,0);
