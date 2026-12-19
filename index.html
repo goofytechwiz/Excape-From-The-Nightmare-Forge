@@ -1816,7 +1816,7 @@ function startForestChapter(){
  initNightmareAudio();ambientWhisperClock=7;stepDistance=0;$('chapterFinale').classList.remove('show');forestMode=true;forestClueFound=false;labLogFound=false;labKeycardFound=false;labDoorUnlocked=false;labConsoleScreen.material=labCyan;consoleGlow.color.setHex(0x5be8f0);consoleGlow.intensity=.85;labKeycardHint.visible=false;keycardGroup.visible=false;blastDoor.position.y=0;forestGroup.visible=false;if(typeof labRoot!=='undefined')labRoot.visible=true;stamina=100;$('staminaFill').style.width='100%';$('staminaMeter').classList.remove('low');$('staminaLabel').textContent='STAMINA';
  scene.fog.color.setHex(0x10191e);scene.fog.density=.025;scene.background.setHex(0x080d12);
  state='playing';clearInput();menu.classList.add('hidden');hud.classList.add('active');touch.classList.add('active');
- player={x:100,y:1.7,z:31,yaw:0,pitch:0};camera.position.set(player.x,player.y,player.z);camera.rotation.set(0,0,0);
+ player={x:100,y:1.7,z:24,yaw:0,pitch:0};camera.position.set(player.x,player.y,player.z);camera.rotation.set(0,0,0);
  $('objective').textContent='OBJECTIVE · REACH THE CONTAINMENT CONTROL ROOM';
  $('message').textContent='The elevator seals behind you. Somewhere below, a containment alarm begins to pulse.';$('message').style.opacity=1;
  setTimeout(()=>{if(state==='playing'&&forestMode)$('message').style.opacity=0},3600);
@@ -1980,12 +1980,11 @@ function hitsWorldGeometry(x,z){
 function onGrandStair(x,z){return !forestMode&&x>-2.82&&x<-.62&&z< -38.75&&z> -50.75}
  function onUpperGallery(x,z){return !forestMode&&((z< -50.35&&z> -63.45&&x>-2.92&&x<2.92)||(z<=-63.45&&z>=-64.15&&x>-1.55&&x<1.55)||(z< -64.15&&z> -76.05&&x>-3.82&&x<3.82)||(x>3.95&&x<9.35&&z< -69.65&&z> -76.05)||(x< -3.95&&x> -9.35&&z< -69.65&&z> -76.05)||(Math.abs(x)>3.82&&Math.abs(x)<4.45&&z< -71.85&&z> -74.3))}
  function blocked(x,z){if(onGrandStair(x,z))return false;if(onUpperGallery(x,z)||onUndercrypt(x,z))return hitsWorldGeometry(x,z);if(forestMode){
- if(x<86.7||x>113.3||z>37||z< -58)return true;
- // The central passage is a deliberately clear walking lane. Ignore generated
- // mesh/collider footprints here so invisible props cannot seal the hallway.
- const inMainLabCorridor=x>87.25&&x<112.75&&z>-34&&z<35.5;
+ if(x<84||x>116||z>37||z< -58)return true;
+ // Keep the entire elevator-to-laboratory approach clear of stray generated
+ // scenery colliders. The blast door is handled as its own deliberate barrier.
+ const inMainLabCorridor=x>84.35&&x<115.65&&z>-38&&z<35.5;
  if(inMainLabCorridor){
-  // The containment blast door remains locked until the security keycard is used.
   if(!labDoorUnlocked&&Math.abs(x-100)<3.2&&z< -34.2&&z> -37.2)return true;
   return false;
  }
