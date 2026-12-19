@@ -1983,7 +1983,7 @@ function onGrandStair(x,z){return !forestMode&&x>-2.82&&x<-.62&&z< -38.75&&z> -5
  if(x<86.7||x>113.3||z>37||z< -58)return true;
  // The central passage is a deliberately clear walking lane. Ignore generated
  // mesh/collider footprints here so invisible props cannot seal the hallway.
- const inMainLabCorridor=x>94.2&&x<105.8&&z>-34&&z<35;
+ const inMainLabCorridor=x>87.25&&x<112.75&&z>-34&&z<35.5;
  if(inMainLabCorridor){
   // The containment blast door remains locked until the security keycard is used.
   if(!labDoorUnlocked&&Math.abs(x-100)<3.2&&z< -34.2&&z> -37.2)return true;
@@ -2031,8 +2031,22 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/10
   const baseSpeed=Number($('speed').value)||4.5;
   const speed=baseSpeed*(crouching?Number($('crouchSpeed').value)/100:1)*(sprinting?Number($('sprintBoost').value):1)*dt;
   const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw),rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw);
-  const nx=player.x+(fx*f+rx*s)*speed,nz=player.z+(fz*f+rz*s)*speed;
-  const beforeX=player.x,beforeZ=player.z;if(len>0){if(!blocked(nx,player.z))player.x=nx;if(!blocked(player.x,nz))player.z=nz}updateNightmareAudio(dt,Math.hypot(player.x-beforeX,player.z-beforeZ),now);
+  const dx=(fx*f+rx*s)*speed,dz=(fz*f+rz*s)*speed;
+  const beforeX=player.x,beforeZ=player.z;
+  if(len>0){
+   // Swept, axis-separated movement: small collision steps prevent snagging on
+   // mesh edges and let the player slide along walls instead of freezing.
+   const moveAxis=(axis,delta)=>{
+    const steps=Math.max(1,Math.ceil(Math.abs(delta)/.075)),step=delta/steps;
+    for(let i=0;i<steps;i++){
+     const tx=player.x+(axis==='x'?step:0),tz=player.z+(axis==='z'?step:0);
+     if(!blocked(tx,tz)){player.x=tx;player.z=tz;}
+     else break;
+    }
+   };
+   moveAxis('x',dx);moveAxis('z',dz);
+  }
+  updateNightmareAudio(dt,Math.hypot(player.x-beforeX,player.z-beforeZ),now);
    // Smoothly raise the player along the stair incline and level them on either landing.
    if(onGrandStair(player.x,player.z)){const climb=Math.max(0,Math.min(1,(-player.z-39.0)/9.6));player.y=1.7+climb*1.8}else if(onUpperGallery(player.x,player.z)){player.y=3.5}else if(onUndercrypt(player.x,player.z)){if(player.z> -81.65){const descent=Math.max(0,Math.min(1,(-player.z-76.0)/5.65));player.y=3.5-descent*4.3}else player.y=-.8}else player.y=1.7;
   const bob=$('cameraBob').checked&&len>0?Math.sin(now*.012)*(Number($('bobStrength').value)/100)*.055:0;
