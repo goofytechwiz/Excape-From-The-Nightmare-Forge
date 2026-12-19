@@ -1765,7 +1765,7 @@ function makeApparition(x,z,phase,scale=1,role='lost'){
 makeApparition(-2.25,8.2,.4,1.28,'lost');
 makeApparition(3.1,3.2,2.3,1.12,'silent');
 makeApparition(-4.2,-1.5,4.2,1.18,'weeping');
-const labGhostSpots=[[96.4,-5],[103.5,-18],[98.4,-29]];
+const labGhostSpots=[[99.15,-5],[101.05,-18],[99.25,-29]];
 apparitions.forEach((spirit,i)=>{
  const p=labGhostSpots[i];spirit.originX=p[0];spirit.originZ=p[1];spirit.group.position.set(p[0],.12,p[1]);spirit.group.visible=true;
 });
