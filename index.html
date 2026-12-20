@@ -252,6 +252,33 @@ for(const z of [-8,-21,-34,-44]){
   add(new THREE.BoxGeometry(43,.18,.28),cellSteel,0,6.4,z);
   for(const x of [-19,-13,-7,0,7,13,19])add(new THREE.CylinderGeometry(.035,.035,6.2,7),cellRust,x,9.2,z);
 }
+// Security network: heavy wall-mounted PTZ cameras watch the cell-block spine.
+const securityCameras=[];
+for(const side of [-1,1]){
+  for(const z of [-9,-19,-29,-39]){
+    const mount=new THREE.Group();mount.position.set(side*19.05,5.35,z);mount.rotation.y=side===-1?-Math.PI/2:Math.PI/2;scene.add(mount);
+    add(new THREE.BoxGeometry(.5,.34,.62),cellSteel,0,0,0,0,0,0,mount);
+    add(new THREE.CylinderGeometry(.09,.12,.24,10),rust,0,-.27,0,Math.PI/2,0,0,mount);
+    const head=new THREE.Group();head.position.set(0,-.42,-.16);mount.add(head);
+    add(new THREE.BoxGeometry(.48,.34,.48),edge,0,0,0,0,0,0,head);
+    add(new THREE.CylinderGeometry(.13,.13,.12,16),cellSteel,0,0,-.27,Math.PI/2,0,0,head);
+    const lensMat=new THREE.MeshStandardMaterial({color:0x240606,emissive:0xff1608,emissiveIntensity:1.8,roughness:.2,metalness:.35});
+    add(new THREE.SphereGeometry(.075,12,8),lensMat,0,0,-.345,0,0,0,head);
+    const ledMat=new THREE.MeshBasicMaterial({color:0xff2416});
+    add(new THREE.SphereGeometry(.035,8,6),ledMat,.17,.1,-.25,0,0,0,head);
+    const led=new THREE.PointLight(0xff2416,.22,2);led.position.set(.17,.1,-.4);head.add(led);
+    securityCameras.push({mount,head,led,ledMat,side,z,base:mount.rotation.y,phase:Math.random()*6});
+  }
+}
+// Emergency strobes above the central passage and heavy steel warning housings.
+const emergencyBeacons=[];
+for(const z of [-11,-24,-37]){
+  const housing=add(new THREE.BoxGeometry(1.35,.34,.62),cellSteel,0,8.35,z);
+  const redMat=new THREE.MeshStandardMaterial({color:0x3a0805,emissive:0xff1b0b,emissiveIntensity:.35});
+  const red=add(new THREE.BoxGeometry(.92,.13,.3),redMat,0,8.12,z);
+  const beacon=new THREE.PointLight(0xff2a12,0,13);beacon.position.set(0,7.9,z);scene.add(beacon);
+  emergencyBeacons.push({red,redMat,beacon,phase:Math.random()*4});
+}
 const apparitionRoots=[];
 const apparitionMats=[];
 function buildApparition(index,x,z){
@@ -584,7 +611,21 @@ moveWithCollision(dx,dz);camera.position.y=1.7;
 const moving=Math.hypot(dx,dz)>.008;
 if(moving){footstepClock+=dt*(keys.ShiftLeft?1.35:1);if(footstepClock>(keys.ShiftLeft?.29:.43)){footstepClock=0;footstepSound(!!keys.ShiftLeft);if(Math.random()<.035)metalClang()}}
 camera.rotation.set(pitch,yaw,0,'YXZ');updateNear();
-lamps.forEach(o=>{o.l.intensity=(o.p+elapsed*2)%7<.3?.2:1.2+Math.sin(elapsed*4+o.p)*.25});corelight.intensity=20+Math.sin(elapsed*3)*3;core.rotation.y=elapsed*.08;stations.forEach(s=>{if(!s.done)s.light.intensity=2.1+Math.sin(elapsed*4+s.index)*.65});const p=emberGeo.attributes.position;for(let i=0;i<emberCount;i++){p.array[i*3+1]+=(.4+Math.random()*.5)*dt;if(p.array[i*3+1]>13)p.array[i*3+1]=0}p.needsUpdate=true;
+lamps.forEach(o=>{o.l.intensity=(o.p+elapsed*2)%7<.3?.2:1.2+Math.sin(elapsed*4+o.p)*.25});
+ // Cameras pan toward the player in restrained, mechanical increments.
+ securityCameras.forEach(cam=>{
+   const dx=camera.position.x-cam.mount.position.x,dz=camera.position.z-cam.mount.position.z;
+   const target=Math.atan2(-dx,-dz),relative=THREE.MathUtils.clamp(THREE.MathUtils.euclideanModulo(target-cam.base+Math.PI,Math.PI*2)-Math.PI,-.62,.62);
+   cam.mount.rotation.y=THREE.MathUtils.damp(cam.mount.rotation.y,cam.base+relative,.7,dt);
+   const blink=Math.sin(elapsed*2.8+cam.phase)>.35;
+   cam.led.intensity=blink?.42:.035;cam.ledMat.color.setHex(blink?0xff2416:0x510905);
+ });
+ // A failed containment circuit periodically throws a short red emergency pulse.
+ emergencyBeacons.forEach(b=>{
+   const pulse=Math.sin(elapsed*1.7+b.phase)>.88?1:0;
+   b.beacon.intensity=THREE.MathUtils.damp(b.beacon.intensity,pulse?3.2:0,.8,dt);
+   b.redMat.emissiveIntensity=THREE.MathUtils.damp(b.redMat.emissiveIntensity,pulse?3.8:.22,1.8,dt);
+ });corelight.intensity=20+Math.sin(elapsed*3)*3;core.rotation.y=elapsed*.08;stations.forEach(s=>{if(!s.done)s.light.intensity=2.1+Math.sin(elapsed*4+s.index)*.65});const p=emberGeo.attributes.position;for(let i=0;i<emberCount;i++){p.array[i*3+1]+=(.4+Math.random()*.5)*dt;if(p.array[i*3+1]>13)p.array[i*3+1]=0}p.needsUpdate=true;
 const steamAttr=steamGeo.attributes.position;for(let i=0;i<steamCount;i++){const d=steamData[i],k=i*3;steamAttr.array[k]=d.x+Math.sin(elapsed*.8+d.phase)*.16;steamAttr.array[k+1]+=d.speed*dt;if(steamAttr.array[k+1]>6.2)steamAttr.array[k+1]=0;steamAttr.array[k+2]=d.z+Math.cos(elapsed*.65+d.phase)*.14}steamAttr.needsUpdate=true;steamCloud.material.opacity=.27+Math.sin(elapsed*.55)*.055;
 // Each apparition has a distinct encounter rhythm, not just a different silhouette.
 apparitionRoots.forEach((g,i)=>{
