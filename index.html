@@ -1761,9 +1761,9 @@ for(const child of [...scene.children]){
  if(child===camera||child.isLight)continue;
  child.visible=false;
 }
-scene.background.setHex(0x080d12);scene.fog.color.setHex(0x10191e);scene.fog.density=.025;
-labRoot.visible=true;
-forestMode=true;forestGroup.visible=false;
+scene.background.setHex(0x100b15);scene.fog.color.setHex(0x1b111b);scene.fog.density=.012;
+labRoot.visible=false;carnivalRoot.visible=true;
+forestMode=false;forestGroup.visible=false;
 forestPrompt.textContent='ACCESS THE CONTAINMENT LOG';
 const labAnimStart=performance.now();
 function animateLaboratory(now){
@@ -2110,8 +2110,8 @@ function startForestChapter(){
  const launchNotice=$('startupNotice');if(launchNotice)launchNotice.textContent='';
  // Stop any queued legacy browser narration before entering the laboratory.
  try{if(window.speechSynthesis)window.speechSynthesis.cancel();}catch(e){}
- initNightmareAudio();ambientWhisperClock=3;ambientMoanClock=5;stepDistance=0;carnivalMode=true;carnivalRoot.visible=true;labRoot.visible=false;$('chapterFinale').classList.remove('show');forestMode=false;forestClueFound=false;labLogFound=false;labKeycardFound=false;labDoorUnlocked=false;labConsoleScreen.material=labCyan;consoleGlow.color.setHex(0x5be8f0);consoleGlow.intensity=.85;labKeycardHint.visible=false;keycardGroup.visible=false;blastDoor.position.y=0;forestGroup.visible=false;if(typeof labRoot!=='undefined')labRoot.visible=true;stamina=100;$('staminaFill').style.width='100%';$('staminaMeter').classList.remove('low');$('staminaLabel').textContent='STAMINA';
- scene.fog.color.setHex(0x10191e);scene.fog.density=.025;scene.background.setHex(0x080d12);
+ initNightmareAudio();ambientWhisperClock=3;ambientMoanClock=5;stepDistance=0;carnivalMode=true;carnivalRoot.visible=true;labRoot.visible=false;$('chapterFinale').classList.remove('show');forestMode=false;forestClueFound=false;labLogFound=false;labKeycardFound=false;labDoorUnlocked=false;labConsoleScreen.material=labCyan;consoleGlow.color.setHex(0x5be8f0);consoleGlow.intensity=.85;labKeycardHint.visible=false;keycardGroup.visible=false;blastDoor.position.y=0;forestGroup.visible=false;if(typeof labRoot!=='undefined')labRoot.visible=false;stamina=100;$('staminaFill').style.width='100%';$('staminaMeter').classList.remove('low');$('staminaLabel').textContent='STAMINA';
+ scene.fog.color.setHex(0x1b111b);scene.fog.density=.012;scene.background.setHex(0x100b15);
  state='playing';clearInput();menu.classList.add('hidden');hud.classList.add('active');touch.classList.add('active');
  player={x:100,y:1.7,z:24,yaw:0,pitch:0};camera.position.set(player.x,player.y,player.z);camera.rotation.set(0,0,0);
  $('objective').textContent='OBJECTIVE · FIND THE MIDNIGHT TICKET BOOTH';
