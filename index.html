@@ -137,6 +137,83 @@ for(let i=0;i<8;i++){const a=i*Math.PI/4,x=Math.cos(a)*7.4,z=-22+Math.sin(a)*7.4
 // overhead gantry, chains, pipes
 for(const z of [-7,-17,-27,-37]){add(new THREE.BoxGeometry(34,.4,.5),wall,0,12,z);for(const x of [-13,-7,0,7,13]){add(new THREE.CylinderGeometry(.035,.035,5,6),edge,x,9.3,z);add(new THREE.TorusGeometry(.22,.045,6,14),rust,x,6.8,z,Math.PI/2)}}
 for(let s of [-1,1])for(let i=0;i<3;i++){const x=s*(11+i*1.2);add(new THREE.CylinderGeometry(.16,.16,54,12),i===1?rust:wall,x,3,-22,Math.PI/2)}
+// THE BLACK FOUNDRY INTERIOR: a vast enclosed production hall
+// Tall riveted side walls close the chamber around the furnace heart.
+const innerWall=mat(0x1b2022,.9,.62),innerRib=mat(0x394044,.72,.72),grate=mat(0x111719,.78,.75),hazard=mat(0xb66a32,.7,.48);
+for(const side of [-1,1]){
+  add(new THREE.BoxGeometry(1.5,18,48),innerWall,side*25,8.5,-23);
+  for(let z=-2;z>=-46;z-=8){
+    add(new THREE.BoxGeometry(2.1,18.8,.8),innerRib,side*24.1,8.6,z);
+    add(new THREE.BoxGeometry(2.8,.28,1.1),hazard,side*24.1,17.6,z);
+    // recessed furnace inspection bays, each lit from within
+    add(new THREE.BoxGeometry(.18,5.2,4.6),edge,side*24.15,7,z);
+    add(new THREE.BoxGeometry(.12,4.4,3.8),windowGlass,side*24.03,7,z);
+    const bayLight=new THREE.PointLight(0xff4d1e,1.6,8);
+    bayLight.position.set(side*22.7,7,z);scene.add(bayLight);
+    for(let y=4.5;y<=9.5;y+=1.25)add(new THREE.BoxGeometry(.3,.1,4.2),brass,side*23.9,y,z);
+  }
+  // Raised maintenance galleries and their guard rails
+  add(new THREE.BoxGeometry(5,.38,43),grate,side*20.5,5.3,-23);
+  add(new THREE.BoxGeometry(5.2,.18,43),innerRib,side*20.5,5.52,-23);
+  for(let z=-2;z>=-44;z-=2.5){
+    add(new THREE.BoxGeometry(.13,.95,.13),brass,side*18.1,6,z);
+    add(new THREE.BoxGeometry(.13,.95,.13),brass,side*22.9,6,z);
+  }
+  add(new THREE.BoxGeometry(5,.12,43),rust,side*20.5,6.45,-23);
+  // Heavy diagonal braces under the galleries
+  for(let z=-5;z>=-42;z-=8)add(new THREE.BoxGeometry(.22,4.8,.22),rust,side*20.5,2.9,z,0,0,side*.48);
+}
+// Rear bulkhead, blast shutters and a high observation window
+add(new THREE.BoxGeometry(50,18,1.4),innerWall,0,8.5,-47);
+for(let x=-18;x<=18;x+=6){
+  add(new THREE.BoxGeometry(3.8,7,.25),edge,x,7.5,-46.1);
+  add(new THREE.BoxGeometry(3.3,6.4,.12),windowGlass,x,7.5,-45.94);
+  add(new THREE.BoxGeometry(4,.22,.3),brass,x,4,-45.8);
+}
+add(new THREE.BoxGeometry(18,2,.5),innerRib,0,16.3,-46.1);
+// Overhead travelling crane spanning the furnace hall
+const crane= new THREE.Group();scene.add(crane);crane.position.set(0,13,-22);
+add(new THREE.BoxGeometry(31,.75,1.1),innerRib,0,0,0,0,0,0,crane);
+add(new THREE.BoxGeometry(4,.35,2.2),hazard,0,-.55,0,0,0,0,crane);
+for(const x of [-14,-10,-6,-2,2,6,10,14]){
+  add(new THREE.BoxGeometry(.22,1.5,.22),brass,x,-1.05,0,0,0,0,crane);
+}
+add(new THREE.BoxGeometry(.3,3,.3),edge,0,-2.1,0,0,0,0,crane);
+add(new THREE.TorusGeometry(.42,.09,8,20),hazard,0,-3.65,0,Math.PI/2,0,0,crane);
+// Floor-level production lines, cable trenches and warning-striped crossings
+for(const side of [-1,1]){
+  add(new THREE.BoxGeometry(3,.12,36),grate,side*15,.02,-23);
+  for(let z=-6;z>=-40;z-=2.2){
+    add(new THREE.BoxGeometry(2.8,.08,.12),hazard,side*15,.1,z);
+  }
+  // Large pressure pipes feed the furnace from the outer walls
+  for(let p=0;p<3;p++){
+    const px=side*(12.1+p*.75);
+    add(new THREE.CylinderGeometry(.22,.22,42,12),p===1?rust:innerRib,px,9,-23,Math.PI/2);
+    for(let z=-5;z>=-43;z-=7)add(new THREE.TorusGeometry(.34,.08,8,18),brass,px,9,z,Math.PI/2);
+  }
+}
+// Operator stations: battered control desks with illuminated status panels
+for(const x of [-13,13]){
+  const desk=new THREE.Group();desk.position.set(x,0,-10);scene.add(desk);
+  add(new THREE.BoxGeometry(4,1.35,1.25),edge,0,1,0,0,0,0,desk);
+  add(new THREE.BoxGeometry(3.55,.12,.95),brass,0,1.72,-.04,0,0,0,desk);
+  for(let i=0;i<4;i++){
+    const panelMat=new THREE.MeshStandardMaterial({color:i%2?0x173b39:0x4d2116,emissive:i%2?0x0c9d80:0xe34b18,emissiveIntensity:1.4});
+    add(new THREE.BoxGeometry(.58,.42,.08),panelMat,-1.25+i*.83,2.05,-.58,0,0,0,desk);
+  }
+  for(const dx of [-1.5,1.5])add(new THREE.BoxGeometry(.18,1.5,.18),innerRib,dx,.75,.35,0,0,0,desk);
+  const deskLamp=new THREE.PointLight(0xff7136,1.4,6);deskLamp.position.set(0,2.4,-.6);desk.add(deskLamp);
+}
+// Hanging industrial work lights cast pools of warm light through the smoke.
+for(let z=-5;z>=-43;z-=9){
+  for(const x of [-16,0,16]){
+    add(new THREE.BoxGeometry(1.3,.18,.55),brass,x,11.35,z);
+    const workLight=new THREE.PointLight(0xffa05a,x===0?2.2:1.4,13);
+    workLight.position.set(x,10.9,z);scene.add(workLight);
+  }
+}
+
 // service bridges and three glowing seal stations
 const stations=[];const stationAngles=[-Math.PI/2,Math.PI/6,5*Math.PI/6];
 stationAngles.forEach((a,i)=>{const x=Math.cos(a)*11,z=-22+Math.sin(a)*11;add(new THREE.BoxGeometry(5,.35,3.2),wall,x,.1,z,0,-a,0);const g=new THREE.Group();g.position.set(x,1.35,z);scene.add(g);add(new THREE.BoxGeometry(1.2,2.5,.55),edge,0,0,0,0,0,0,g);add(new THREE.TorusGeometry(.42,.09,8,24),brass,0,.35,.34,0,0,0,g);const orb=add(new THREE.SphereGeometry(.22,16,12),glow,0,.35,.34,0,0,0,g);const l=new THREE.PointLight(0xff632b,2.5,6);l.position.set(0,.5,.6);g.add(l);stations.push({g,orb,light:l,done:false,index:i})});
