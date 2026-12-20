@@ -335,7 +335,7 @@ html body #menu .warning{color:#d5a7a0}
   <div id="chapterPanel" class="subpanel">
    <h2>CHAPTER SELECT</h2>
    <p class="chapter">AVAILABLE NIGHTMARE</p>
-   <div class="actions"><button class="action primary" id="chapterOne"><span>01 · THE MIDNIGHT MIDWAY</span><small>PLAY ↗</small></button><button class="action" id="chapterTwoPreview"><span>02 · THE CONTAINMENT WING</span><small>DISCOVER ↗</small></button><button class="action" id="backChapters"><span>BACK</span><small>←</small></button></div>
+   <div class="actions"><button class="action primary" id="chapterOne"><span>01 · THE MIDNIGHT MIDWAY</span><small>PLAY ↗</small></button><button class="action" id="chapterTwoPreview"><span>02 · THE FUNHOUSE</span><small>DISCOVER ↗</small></button><button class="action" id="backChapters"><span>BACK</span><small>←</small></button></div>
   </div>
   <div id="chapterTwoPanel" class="subpanel">
    <p class="chapter">CHAPTER ONE · THE FORGOTTEN EXPERIMENT</p>
@@ -1219,18 +1219,18 @@ function playGhostBreath(position,distance,role='lost'){
 var apparitions=[];
 function updateNightmareAudio(dt,distance,now){
  if(!nightmareAudio||state!=='playing')return;
- const a=nightmareAudio,ctx=a.ctx;if(ctx.state!=='running'){ctx.resume().catch(()=>{});return;}
- const surface=forestMode?'stone':player.z> -30?'wood':'stone';
+ const a=nightmareAudio,ctx=a.ctx;if(ctx.state!=='running'){ctx.resume().catch(()=>{});return;}if(carnivalMode){carnivalMusicClock-=dt;if(carnivalMusicClock<=0){playCarnivalCalliope();carnivalMusicClock=1.05;}}
+ const surface=carnivalMode?'wood':forestMode?'stone':player.z> -30?'wood':'stone';
  stepDistance+=Math.max(0,distance||0);
  const interval=keys.ShiftLeft?.48:keys.KeyC?1.05:.62;
  if(stepDistance>=interval){stepDistance%=interval;playSpatialFootstep(surface);}
  a.windPan.pan.setTargetAtTime(Math.max(-.65,Math.min(.65,Math.sin(now*.00016+player.x*.02))),ctx.currentTime,.65);
- const room=forestMode?'facility':player.z< -76?'vault':player.z< -63?'observatory':player.z< -42?'crypt':'manor';
- if(room!==lastRoomAudio){lastRoomAudio=room;a.delay.delayTime.setTargetAtTime(room==='vault'?.48:room==='observatory'?.36:room==='crypt'?.25:room==='forest'?.14:.3,ctx.currentTime,.3);a.feedback.gain.setTargetAtTime(room==='vault'?.2:.12,ctx.currentTime,.3);a.wet.gain.setTargetAtTime(room==='vault'?.16:.09,ctx.currentTime,.3);}
+ const room=carnivalMode?'midway':forestMode?'facility':player.z< -76?'vault':player.z< -63?'observatory':player.z< -42?'crypt':'manor';
+ if(room!==lastRoomAudio){lastRoomAudio=room;a.delay.delayTime.setTargetAtTime(room==='vault'?.48:room==='observatory'?.36:room==='crypt'?.25:room==='forest'?.14:room==='midway'?.42:.3,ctx.currentTime,.3);a.feedback.gain.setTargetAtTime(room==='vault'?.2:.12,ctx.currentTime,.3);a.wet.gain.setTargetAtTime(room==='vault'?.16:.09,ctx.currentTime,.3);}
  ghostAudioClock+=dt;ghostAudioCooldown=Math.max(0,ghostAudioCooldown-dt);
  ambientWhisperClock-=dt;
  // Keep the facility alive with occasional distant whispers, even when no apparition is close.
- if(forestMode&&ambientWhisperClock<=0){
+ if((forestMode||carnivalMode)&&ambientWhisperClock<=0){
   const side=Math.random()<.5?-1:1;
   const whisperPosition={x:player.x+side*(2.5+Math.random()*1.5),z:player.z-2};
   // Keep a clearly audible, close spatial whisper independent of apparition distance.
@@ -1255,6 +1255,17 @@ function updateNightmareAudio(dt,distance,now){
    ghostAudioCooldown=12+Math.random()*5;
   }
  }
+}
+let carnivalMusicClock=1.5,carnivalMusicIndex=0;
+function playCarnivalCalliope(){
+ if(!nightmareAudio||nightmareAudio.ctx.state!=='running')return;
+ const ctx=nightmareAudio.ctx,now=ctx.currentTime;
+ const notes=[392,494,587,494,440,330,392,294,370,440,370,262];
+ const freq=notes[carnivalMusicIndex%notes.length];carnivalMusicIndex++;
+ const osc=ctx.createOscillator(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();
+ osc.type='sine';osc.frequency.setValueAtTime(freq,now);osc.frequency.exponentialRampToValueAtTime(freq*.997,now+1.05);
+ filter.type='lowpass';filter.frequency.value=1250;gain.gain.setValueAtTime(.0001,now);gain.gain.linearRampToValueAtTime(.022,now+.08);gain.gain.exponentialRampToValueAtTime(.0001,now+1.2);
+ osc.connect(filter);filter.connect(gain);gain.connect(nightmareAudio.ambience);osc.start(now);osc.stop(now+1.22);
 }
 function playKeeperTombSting(){
  try{
@@ -2137,7 +2148,7 @@ function startForestChapter(){
  player={x:100,y:1.7,z:24,yaw:0,pitch:0};camera.position.set(player.x,player.y,player.z);camera.rotation.set(0,0,0);
  $('objective').textContent='OBJECTIVE · FIND THE MIDNIGHT TICKET BOOTH';
  $('message').textContent='The carnival gates swing shut behind you. The midway lights begin to wake.';$('message').style.opacity=1;
- setTimeout(()=>{if(state==='playing'&&forestMode)$('message').style.opacity=0},3600);
+ setTimeout(()=>{if(state==='playing'&&carnivalMode)$('message').style.opacity=0},3600);
 }
 function gameSnapshot(){return {version:1,player:{...player},stamina,forestMode,forestClueFound,labLogFound,labKeycardFound,labDoorUnlocked,cryptKeyFound,chestOpened,cryptLidAngle,journalUnlocked,portraitFound,hiddenArchiveOpen,hiddenArchiveAngle,hiddenRelicFound,archiveCodexFound,starChartFound,undercryptHatchOpen,undercryptVaultUnlocked,keeperTombOpened,doorsOpen,doorAngle,doorTarget,studyOpen,studyAngle,secretOpen,secretAngle,flashlightOn,journalHTML:journalPanel.innerHTML,objective:$('objective').textContent,createdAt:Date.now()};}
 function saveGameSlot(slot,quiet=false){try{const data=gameSnapshot();localStorage.setItem('nightmareForgeSave'+slot,JSON.stringify(data));const msg='SAVE '+slot+' · '+new Date(data.createdAt).toLocaleString();$('saveGameStatus').textContent=quiet?'CHECKPOINT SAVED · '+new Date(data.createdAt).toLocaleTimeString():msg+' · SAVED';return true}catch(e){$('saveGameStatus').textContent='SAVE FAILED · DEVICE STORAGE IS UNAVAILABLE';return false}}
