@@ -110,13 +110,16 @@ for(const x of [-10.5,-6.5,6.5,10.5]){
   add(new THREE.CylinderGeometry(.95,.95,.32,12),facadeRib,x,21.45,-12,0,0,0,facade);
   const smokeGlow=new THREE.PointLight(0xff5420,2.4,9);smokeGlow.position.set(x,21.8,-12);facade.add(smokeGlow);
 }
-// Large illuminated foundry nameplate, made as a real texture on the facade
-const signCanvas=document.createElement('canvas');signCanvas.width=1024;signCanvas.height=192;
-const signCtx=signCanvas.getContext('2d');signCtx.fillStyle='#090d0f';signCtx.fillRect(0,0,1024,192);
-signCtx.strokeStyle='#bd7548';signCtx.lineWidth=5;signCtx.strokeRect(10,10,1004,172);
-signCtx.font='900 76px Georgia';signCtx.textAlign='center';signCtx.textBaseline='middle';signCtx.fillStyle='#ffb16d';signCtx.shadowColor='#ff4b1d';signCtx.shadowBlur=24;signCtx.fillText('NIGHTMARE FORGE',512,96);
-const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;
-add(new THREE.PlaneGeometry(10.8,2.02),new THREE.MeshBasicMaterial({map:signTexture}),0,11.05,-1.42,0,0,0,facade);
+// Oversized, front-mounted illuminated nameplate: positioned in front of the roof gantry so it cannot be hidden by the facade
+add(new THREE.BoxGeometry(14.8,3.05,.42),facadeSteel,0,11.55,1.72,0,0,0,facade);
+add(new THREE.BoxGeometry(14.45,2.72,.12),edge,0,11.55,1.48,0,0,0,facade);
+const signCanvas=document.createElement('canvas');signCanvas.width=1600;signCanvas.height=320;
+const signCtx=signCanvas.getContext('2d');signCtx.fillStyle='#05090b';signCtx.fillRect(0,0,1600,320);
+signCtx.strokeStyle='#ff9a42';signCtx.lineWidth=12;signCtx.strokeRect(18,18,1564,284);
+signCtx.font='900 142px Arial Black, Impact, sans-serif';signCtx.textAlign='center';signCtx.textBaseline='middle';signCtx.fillStyle='#fff0cf';signCtx.shadowColor='#ff4b1d';signCtx.shadowBlur=34;signCtx.fillText('NIGHTMARE FORGE',800,160,1480);
+const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;signTexture.anisotropy=8;
+add(new THREE.PlaneGeometry(14.1,2.82),new THREE.MeshBasicMaterial({map:signTexture,toneMapped:false}),0,11.55,1.39,0,0,0,facade);
+const signGlow=new THREE.PointLight(0xff6a2b,5.5,24);signGlow.position.set(0,11.55,3.1);facade.add(signGlow);
 // Warning lamps and hazard stripes around the threshold
 for(let side of [-1,1]){
   for(let i=0;i<4;i++){
