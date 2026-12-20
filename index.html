@@ -289,23 +289,73 @@ function moveWithCollision(dx,dz){
 
 const lamps=[];for(let i=0;i<12;i++){const a=i*Math.PI/6,x=Math.cos(a)*22,z=-22+Math.sin(a)*22;const l=new THREE.PointLight(i%3===0?0xff5726:0x8aa0ad,i%3===0?2.3:1.2,12);l.position.set(x,4,z);scene.add(l);lamps.push({l,p:Math.random()*7})}
 let started=false,dead=false,won=false,yaw=0,pitch=0,moveF=0,moveS=0,monsterActive=false,monsterSpeed=0,elapsed=0,heartbeat=0,footstepClock=0,clankClock=0,effectClock=0;const clock=new THREE.Clock();const keys={};let audio=null,master=null;
-function audioStart(){if(audio)return;audio=new (window.AudioContext||window.webkitAudioContext)();master=audio.createGain();master.gain.value=.34;master.connect(audio.destination);const o=audio.createOscillator(),g=audio.createGain(),f=audio.createBiquadFilter();o.type='sawtooth';o.frequency.value=37;f.type='lowpass';f.frequency.value=105;g.gain.value=.055;o.connect(f).connect(g).connect(master);o.start();const n=audio.createBufferSource(),b=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*.25;n.buffer=b;n.loop=true;const nf=audio.createBiquadFilter();nf.type='lowpass';nf.frequency.value=190;const ng=audio.createGain();ng.gain.value=.035;n.connect(nf).connect(ng).connect(master);n.start()}
-function thump(freq=55,dur=.55,vol=.22){if(!audio)return;const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.setValueAtTime(freq,audio.currentTime);o.frequency.exponentialRampToValueAtTime(24,audio.currentTime+dur);g.gain.setValueAtTime(vol,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(g).connect(master);o.start();o.stop(audio.currentTime+dur)}
+function noiseBuffer(seconds){
+ const length=Math.max(1,Math.floor(audio.sampleRate*seconds)),buffer=audio.createBuffer(1,length,audio.sampleRate),data=buffer.getChannelData(0);
+ for(let i=0;i<length;i++)data[i]=(Math.random()*2-1);
+ return buffer;
+}
+function audioStart(){
+ if(audio)return;
+ audio=new (window.AudioContext||window.webkitAudioContext)();
+ master=audio.createGain();master.gain.value=.24;master.connect(audio.destination);
+ // Deep, layered foundry room tone: detuned machinery, distant air and structural vibration.
+ const bus=audio.createGain();bus.gain.value=.48;bus.connect(master);
+ [31,38.7,52].forEach((hz,i)=>{
+  const osc=audio.createOscillator(),gain=audio.createGain(),filter=audio.createBiquadFilter();
+  osc.type=i===1?'triangle':'sine';osc.frequency.value=hz;osc.detune.value=i===1?-7:5;
+  filter.type='lowpass';filter.frequency.value= i===2?115:72;
+  gain.gain.value=[.075,.025,.012][i];osc.connect(filter).connect(gain).connect(bus);osc.start();
+ });
+ const air=audio.createBufferSource(),airFilter=audio.createBiquadFilter(),airGain=audio.createGain();
+ air.buffer=noiseBuffer(4);air.loop=true;airFilter.type='lowpass';airFilter.frequency.value=260;airGain.gain.value=.018;
+ air.connect(airFilter).connect(airGain).connect(bus);air.start();
+ const pulse=audio.createOscillator(),pulseGain=audio.createGain();
+ pulse.type='sine';pulse.frequency.value=.16;pulseGain.gain.value=.012;
+ const pulseDepth=audio.createGain();pulseDepth.gain.value=16;pulse.connect(pulseDepth).connect(airFilter.frequency);pulse.start();
+}
+function thump(freq=55,dur=.55,vol=.22){
+ if(!audio)return;
+ const now=audio.currentTime,o=audio.createOscillator(),g=audio.createGain(),f=audio.createBiquadFilter();
+ o.type='sine';o.frequency.setValueAtTime(freq,now);o.frequency.exponentialRampToValueAtTime(Math.max(22,freq*.42),now+dur);
+ f.type='lowpass';f.frequency.value=150;
+ g.gain.setValueAtTime(Math.max(.0001,vol),now);g.gain.exponentialRampToValueAtTime(.0001,now+dur);
+ o.connect(f).connect(g).connect(master);o.start(now);o.stop(now+dur+.02);
+}
 function metalClang(){
  if(!audio)return;
- const o=audio.createOscillator(),g=audio.createGain(),f=audio.createBiquadFilter();
- o.type='triangle';o.frequency.setValueAtTime(480+Math.random()*260,audio.currentTime);
- o.frequency.exponentialRampToValueAtTime(95,audio.currentTime+.9);
- f.type='highpass';f.frequency.value=260;
- g.gain.setValueAtTime(.0001,audio.currentTime);g.gain.linearRampToValueAtTime(.13,audio.currentTime+.012);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+1.05);
- o.connect(f).connect(g).connect(master);o.start();o.stop(audio.currentTime+1.1);
+ const now=audio.currentTime,group=audio.createGain();group.gain.value=.22;group.connect(master);
+ // Several inharmonic metal modes create a heavy, ringing steel impact.
+ [173,287,421,638].forEach((hz,i)=>{
+  const o=audio.createOscillator(),g=audio.createGain(),f=audio.createBiquadFilter();
+  o.type='sine';o.frequency.setValueAtTime(hz*(.96+Math.random()*.08),now);
+  f.type='bandpass';f.frequency.value=hz*1.8;f.Q.value=3+i;
+  const peak=[.09,.055,.028,.012][i];
+  g.gain.setValueAtTime(.0001,now);g.gain.linearRampToValueAtTime(peak,now+.008+i*.006);
+  g.gain.exponentialRampToValueAtTime(.0001,now+1.8+i*.55);
+  o.connect(f).connect(g).connect(group);o.start(now);o.stop(now+2.5+i*.55);
+ });
 }
 function hissBurst(){
  if(!audio)return;
- const n=audio.createBufferSource(),b=audio.createBuffer(1,audio.sampleRate*.65,audio.sampleRate),d=b.getChannelData(0);
- for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
- n.buffer=b;const f=audio.createBiquadFilter(),g=audio.createGain();f.type='bandpass';f.frequency.value=1500;f.Q.value=.7;
- g.gain.value=.09;n.connect(f).connect(g).connect(master);n.start();
+ const now=audio.currentTime,n=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain(),pan=audio.createStereoPanner();
+ n.buffer=noiseBuffer(1.8);f.type='bandpass';f.frequency.setValueAtTime(420,now);f.frequency.exponentialRampToValueAtTime(2100,now+1.25);f.Q.value=.65;
+ pan.pan.value=Math.random()*1.6-.8;g.gain.setValueAtTime(.0001,now);g.gain.linearRampToValueAtTime(.035,now+.35);g.gain.exponentialRampToValueAtTime(.0001,now+1.8);
+ n.connect(f).connect(g).connect(pan).connect(master);n.start(now);n.stop(now+1.85);
+}
+function footstepSound(running=false){
+ if(!audio)return;
+ const now=audio.currentTime,n=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();
+ n.buffer=noiseBuffer(.22);f.type='lowpass';f.frequency.value=running?420:300;
+ g.gain.setValueAtTime(.0001,now);g.gain.linearRampToValueAtTime(running?.105:.075,now+.012);g.gain.exponentialRampToValueAtTime(.0001,now+.2);
+ n.connect(f).connect(g).connect(master);n.start(now);n.stop(now+.23);
+ thump(running?68:54,.16,running?.12:.085);
+}
+function jackalBreath(distance){
+ if(!audio)return;
+ const now=audio.currentTime,n=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();
+ n.buffer=noiseBuffer(.85);f.type='bandpass';f.frequency.value=distance<5?620:380;f.Q.value=.8;
+ g.gain.setValueAtTime(.0001,now);g.gain.linearRampToValueAtTime(distance<5?.075:.035,now+.28);g.gain.exponentialRampToValueAtTime(.0001,now+.82);
+ n.connect(f).connect(g).connect(master);n.start(now);n.stop(now+.86);
 }
 
 const spiritFiles=[["THE ASH WARDEN","A furnace-scarred keeper. It follows heat, not footsteps."],["THE LATCHKEY GIRL","A small silhouette that appears beside doors you already checked."],["THE HOLLOW BELL","You hear its chime before nearby lights go out."],["THE VEILLESS","A face hidden behind layers of drifting cloth. Never look away twice."],["THE IRON CHOIR","Many voices from one dark corner. It moves when the sound stops."],["THE DROWNED FOREMAN","Leaves wet footprints on dry steel."],["THE CINDER SAINT","A beautiful shape in the smoke. Its shadow points toward you."],["THE TALLYMAN","Counts your steps. When it stops counting, run."],["THE MOTH WIDOW","Drawn to your flashlight. Darkness is its hunting ground."],["THE SPLIT-JAW","A distant clicking sound gets closer when you stand still."],["THE SLEEPWALKER","Walks the same route until you interrupt the pattern."],["THE LAST OPERATOR","Uses broken intercoms to imitate familiar voices."],["THE THIRTEENTH","No photograph. No recorded voice. Its file contains your name."]];
@@ -328,13 +378,13 @@ let f=moveF,s=moveS;if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||keys.ArrowDown
 const dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*speed*dt;
 moveWithCollision(dx,dz);camera.position.y=1.7;
 const moving=Math.hypot(dx,dz)>.008;
-if(moving){footstepClock+=dt*(keys.ShiftLeft?1.35:1);if(footstepClock>(keys.ShiftLeft?.29:.43)){footstepClock=0;thump(78,.11,.055);if(Math.random()<.22)metalClang()}}
+if(moving){footstepClock+=dt*(keys.ShiftLeft?1.35:1);if(footstepClock>(keys.ShiftLeft?.29:.43)){footstepClock=0;footstepSound(!!keys.ShiftLeft);if(Math.random()<.035)metalClang()}}
 camera.rotation.set(pitch,yaw,0,'YXZ');updateNear();
 lamps.forEach(o=>{o.l.intensity=(o.p+elapsed*2)%7<.3?.2:1.2+Math.sin(elapsed*4+o.p)*.25});corelight.intensity=20+Math.sin(elapsed*3)*3;core.rotation.y=elapsed*.08;stations.forEach(s=>{if(!s.done)s.light.intensity=2.1+Math.sin(elapsed*4+s.index)*.65});const p=emberGeo.attributes.position;for(let i=0;i<emberCount;i++){p.array[i*3+1]+=(.4+Math.random()*.5)*dt;if(p.array[i*3+1]>13)p.array[i*3+1]=0}p.needsUpdate=true;
-clankClock+=dt;if(clankClock>7+Math.random()*9){clankClock=0;metalClang()}
-effectClock+=dt;if(effectClock>4.5+Math.random()*4){effectClock=0;hissBurst();const flash=lamps[Math.floor(Math.random()*lamps.length)];flash.l.intensity=5.5;thump(34,.8,.16)}
+clankClock+=dt;if(clankClock>17+Math.random()*18){clankClock=0;metalClang()}
+effectClock+=dt;if(effectClock>13+Math.random()*13){effectClock=0;hissBurst();const flash=lamps[Math.floor(Math.random()*lamps.length)];flash.l.intensity=4.2;}
 
-if(monsterActive&&!dead&&!won){const dx=camera.position.x-creature.position.x,dz=camera.position.z-creature.position.z,d=Math.hypot(dx,dz);const toHunter=new THREE.Vector3(-dx,0,-dz).normalize(),lookDir=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));const watched=d>7&&toHunter.dot(lookDir)>.72;const beamDir=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);const toJackal=new THREE.Vector3(creature.position.x-camera.position.x,0,creature.position.z-camera.position.z).normalize();const lit=lightOn&&beamDir.x*toJackal.x+beamDir.z*toJackal.z>.88;monsterSpeed=Math.min(2.65,monsterSpeed+dt*.12);const pace=watched?0:(lit?.28:1);if(d>1.55&&pace>0){creature.position.x+=dx/d*monsterSpeed*pace*dt;creature.position.z+=dz/d*monsterSpeed*pace*dt;creature.rotation.y=Math.atan2(dx,dz);creature.position.y=Math.sin(elapsed*7)*.045}if(d<1.7){dead=true;showEnd(false)}const danger=THREE.MathUtils.clamp(1-d/24,0,1);$('threatbar').style.width=(danger*100)+'%';heartbeat+=dt;if(heartbeat>Math.max(.36,1.45-danger*.95)){heartbeat=0;thump(46,.4,.09+danger*.15)}if(elapsed%8<dt&&d<18){thump(120,.12,.07)}}}
+if(monsterActive&&!dead&&!won){const dx=camera.position.x-creature.position.x,dz=camera.position.z-creature.position.z,d=Math.hypot(dx,dz);const toHunter=new THREE.Vector3(-dx,0,-dz).normalize(),lookDir=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));const watched=d>7&&toHunter.dot(lookDir)>.72;const beamDir=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);const toJackal=new THREE.Vector3(creature.position.x-camera.position.x,0,creature.position.z-camera.position.z).normalize();const lit=lightOn&&beamDir.x*toJackal.x+beamDir.z*toJackal.z>.88;monsterSpeed=Math.min(2.65,monsterSpeed+dt*.12);const pace=watched?0:(lit?.28:1);if(d>1.55&&pace>0){creature.position.x+=dx/d*monsterSpeed*pace*dt;creature.position.z+=dz/d*monsterSpeed*pace*dt;creature.rotation.y=Math.atan2(dx,dz);creature.position.y=Math.sin(elapsed*7)*.045}if(d<1.7){dead=true;showEnd(false)}const danger=THREE.MathUtils.clamp(1-d/24,0,1);$('threatbar').style.width=(danger*100)+'%';heartbeat+=dt;if(heartbeat>Math.max(.36,1.45-danger*.95)){heartbeat=0;thump(46,.4,.045+danger*.09);if(Math.random()<.42)jackalBreath(d)}if(elapsed%8<dt&&d<18){thump(120,.12,.07)}}}
 function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);if(started&&!dead&&!won)update(dt);renderer.render(scene,camera)}loop();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
