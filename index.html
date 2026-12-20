@@ -1231,7 +1231,7 @@ function updateNightmareAudio(dt,distance,now){
  ghostAudioClock+=dt;ghostAudioCooldown=Math.max(0,ghostAudioCooldown-dt);
  ambientWhisperClock-=dt;
  // Keep the facility alive with occasional distant whispers, even when no apparition is close.
- if((forestMode||carnivalMode)&&ambientWhisperClock<=0){
+ if(forestMode&&ambientWhisperClock<=0){
   const side=Math.random()<.5?-1:1;
   const whisperPosition={x:player.x+side*(2.5+Math.random()*1.5),z:player.z-2};
   // Keep a clearly audible, close spatial whisper independent of apparition distance.
@@ -1246,7 +1246,7 @@ function updateNightmareAudio(dt,distance,now){
   playGhostBreath(moanPosition,5+Math.random()*2,Math.random()<.35?'weeping':'lost');
   ambientMoanClock=11+Math.random()*5;
  }
- if(ghostAudioClock>1&&ghostAudioCooldown<=0&&apparitions?.length){
+ if(forestMode&&ghostAudioClock>1&&ghostAudioCooldown<=0&&apparitions?.length){
   ghostAudioClock=0;let nearest=null,dist=1e9;
   for(const spirit of apparitions){if(!spirit.group.visible)continue;const p=spirit.group.position,d=Math.hypot(p.x-player.x,p.z-player.z);if(d<dist){dist=d;nearest=spirit;}}
   if(nearest&&dist<11){
@@ -1786,6 +1786,34 @@ const watcherEyeMat=new THREE.MeshBasicMaterial({color:0xff263d});
 for(const ex of [-.17,.17]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.065,8,6),watcherEyeMat);eye.position.set(ex,2.85,.42);watcher.add(eye);}
 const watcherHat=new THREE.Mesh(new THREE.ConeGeometry(.62,.9,7),carRed);watcherHat.position.y=3.45;watcher.add(watcherHat);
 const watcherLight=carnivalLight(106,2.8,-26,0x9d1d39,.6,8);
+/* MIDWAY CLOWNS — replace the old ghostly watcher with living carnival nightmares. */
+watcher.visible=false;
+const carnivalClowns=[];
+function makeMidwayClown(x,z,kind){
+ const g=new THREE.Group();g.position.set(x,0,z);carnivalRoot.add(g);
+ const suit=kind===0?carnivalMat(0x7d1029,.72):kind===1?carnivalMat(0x172e48,.72):carnivalMat(0x332039,.8);
+ const ivory=carnivalMat(0xe8ddc9,.9),black=carnivalMat(0x100b12,.9),red=carnivalMat(0xb20d28,.48,0,0x51000b,.3),gold=carnivalMat(0xc28b42,.5,.2);
+ const body=new THREE.Mesh(new THREE.ConeGeometry(.62,1.65,10),suit);body.position.y=1.05;g.add(body);
+ const ruff=new THREE.Mesh(new THREE.SphereGeometry(.68,14,8),ivory);ruff.scale.set(1,.35,1);ruff.position.y=1.92;g.add(ruff);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.52,18,14),ivory);head.position.y=2.48;g.add(head);
+ for(const side of [-1,1]){
+  const hair=new THREE.Mesh(new THREE.SphereGeometry(.28,10,8),kind===1?black:red);hair.position.set(side*.49,2.55,0);g.add(hair);
+  const eyePatch=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),black);eyePatch.scale.set(1,1.25,.5);eyePatch.position.set(side*.19,2.55,.435);g.add(eyePatch);
+  const eye=new THREE.Mesh(new THREE.SphereGeometry(.055,8,6),ivory);eye.position.set(side*.19,2.56,.51);g.add(eye);
+  const arm=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,.95,8),suit);arm.position.set(side*.72,1.15,.02);arm.rotation.z=side*-.35;g.add(arm);
+  const glove=new THREE.Mesh(new THREE.SphereGeometry(.17,8,6),ivory);glove.position.set(side*.88,.68,.06);g.add(glove);
+ }
+ const nose=new THREE.Mesh(new THREE.SphereGeometry(.14,12,10),red);nose.position.set(0,2.38,.52);g.add(nose);
+ const grin=new THREE.Mesh(new THREE.TorusGeometry(.19,.045,6,16,Math.PI),red);grin.position.set(0,2.16,.47);grin.rotation.z=Math.PI;g.add(grin);
+ const hatBrim=new THREE.Mesh(new THREE.CylinderGeometry(.58,.58,.1,12),black);hatBrim.position.y=3.02;g.add(hatBrim);
+ const hat=new THREE.Mesh(new THREE.ConeGeometry(.4,.82,9),kind===0?red:gold);hat.position.y=3.45;g.add(hat);
+ for(let i=0;i<3;i++){const pom=new THREE.Mesh(new THREE.SphereGeometry(.075,8,6),ivory);pom.position.set((i-1)*.22,1.75,.35);g.add(pom);}
+ carnivalClowns.push({group:g,phase:kind*1.7+.4,kind,homeX:x,homeZ:z});
+}
+makeMidwayClown(106,-27,0);
+makeMidwayClown(93,-13,1);
+makeMidwayClown(109,-36,2);
+
 const carnivalBulbs=[];carnivalRoot.traverse(o=>{if(o.material===carBulb)carnivalBulbs.push(o);});
 const carnivalMoon=new THREE.DirectionalLight(0x8d9bb9,.72);carnivalMoon.position.set(80,30,-20);carnivalRoot.add(carnivalMoon);
 carnivalRoot.visible=true;
@@ -2127,6 +2155,8 @@ const labGhostSpots=[[99.15,-5],[101.05,-18],[99.25,-29]];
 apparitions.forEach((spirit,i)=>{
  const p=labGhostSpots[i];spirit.originX=p[0];spirit.originZ=p[1];spirit.group.position.set(p[0],.12,p[1]);spirit.group.visible=true;
 });
+// Ghosts belong to the previous chapter; keep them hidden in the carnival.
+apparitions.forEach(spirit=>{spirit.group.visible=false;});
  const ghost=apparitions[0].group,ghostTwo=apparitions[1].group,ghostThree=apparitions[2].group;
  const veil={material:apparitions[0].veilMat},head={material:apparitions[0].headMat};
 let state='menu',player={x:0,y:1.7,z:13,yaw:0,pitch:0},moveF=0,moveS=0,running=false,keys={},last=performance.now(),lookPointer=null,lastX=0,lastY=0,stickPointer=null,ghostScareCooldown=0,stamina=100;
@@ -2332,7 +2362,7 @@ function onGrandStair(x,z){return !forestMode&&x>-2.82&&x<-.62&&z< -38.75&&z> -5
  if(z< -52.15&&z> -64.35&&(x< -9.4||x> -2.1))return true;
  if(z<=-64.35)return true;
  return false}
-function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;if(carnivalMode){carousel.rotation.y+=dt*.13;const flicker=.7+Math.sin(now*.006)*.22+Math.sin(now*.019)*.08;carnivalBulbs.forEach((b,i)=>{b.material=carBulb;b.scale.setScalar(.85+((Math.sin(now*.004+i*.7)+1)*.12));});watcher.rotation.y=Math.sin(now*.0007)*.16;watcher.position.y=Math.sin(now*.0017)*.035;watcherLight.intensity=.25+flicker*.5;}if(state==='paused'){renderer.render(scene,camera);return;}ghostScareCooldown=Math.max(0,ghostScareCooldown-dt);
+function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;if(carnivalMode){carousel.rotation.y+=dt*.13;const flicker=.7+Math.sin(now*.006)*.22+Math.sin(now*.019)*.08;carnivalBulbs.forEach((b,i)=>{b.material=carBulb;b.scale.setScalar(.85+((Math.sin(now*.004+i*.7)+1)*.12));});watcher.rotation.y=Math.sin(now*.0007)*.16;watcher.position.y=Math.sin(now*.0017)*.035;watcherLight.intensity=.25+flicker*.5;carnivalClowns.forEach(c=>{const t=now*.001+c.phase;c.group.rotation.y=Math.sin(t*.55)*.24;c.group.position.y=Math.abs(Math.sin(t*1.15))*.055;c.group.position.x=c.homeX+(c.kind===1?Math.sin(t*.28)*.9:Math.sin(t*.18)*.22);});}if(state==='paused'){renderer.render(scene,camera);return;}ghostScareCooldown=Math.max(0,ghostScareCooldown-dt);
  if(state==='playing'){
   if(forestMode){
    updateLabWayfinder();
