@@ -1092,8 +1092,8 @@ function initNightmareAudio(){
  try{
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
   if(!nightmareAudio){
-   const ctx=new AC(),master=ctx.createGain(),ambience=ctx.createGain(),effects=ctx.createGain();
-   master.connect(ctx.destination);ambience.connect(master);effects.connect(master);
+   const ctx=new AC(),master=ctx.createGain(),ambience=ctx.createGain(),music=ctx.createGain(),effects=ctx.createGain();
+   master.connect(ctx.destination);ambience.connect(master);music.connect(master);effects.connect(master);
    const delay=ctx.createDelay(.9),feedback=ctx.createGain(),wet=ctx.createGain();
    delay.delayTime.value=.24;feedback.gain.value=.12;wet.gain.value=.10;
    effects.connect(delay);delay.connect(feedback);feedback.connect(delay);delay.connect(wet);wet.connect(master);
@@ -1102,10 +1102,11 @@ function initNightmareAudio(){
    const wind=ctx.createBufferSource(),windFilter=ctx.createBiquadFilter(),windGain=ctx.createGain(),windPan=ctx.createStereoPanner();
    wind.buffer=buffer;wind.loop=true;windFilter.type='lowpass';windFilter.frequency.value=260;windGain.gain.value=.035;windPan.pan.value=0;
    wind.connect(windFilter);windFilter.connect(windPan);windPan.connect(windGain);windGain.connect(ambience);wind.start();
-   nightmareAudio={ctx,master,ambience,effects,delay,feedback,wet,buffer,windPan,windGain};
+   nightmareAudio={ctx,master,ambience,music,effects,delay,feedback,wet,buffer,windPan,windGain};
   }
   if(nightmareAudio.ctx.state!=='running')nightmareAudio.ctx.resume().catch(()=>{});
   updateNightmareMix();
+  startCarnivalSoundscape();
   loadNightmareVoiceAssets();
  }catch(err){const status=$('audioStatus');if(status)status.textContent='Audio setup failed. Close and reopen the game to retry.';}
 }
@@ -1115,6 +1116,7 @@ function updateNightmareMix(){
  if(!nightmareAudio)return;const a=nightmareAudio,muted=$('muteAll').checked?0:1,t=a.ctx.currentTime;
  a.master.gain.setTargetAtTime(muted*Number($('masterVolume').value)/100,t,.06);
  a.ambience.gain.setTargetAtTime(Number($('ambienceVolume').value)/100,t,.08);
+ a.music.gain.setTargetAtTime(Number($('musicVolume').value)/100,t,.08);
  a.effects.gain.setTargetAtTime(Number($('effectsVolume').value)/100,t,.08);
 }
 function audioNoiseBurst(ctx,duration,filterType,frequency,q,gainValue,destination,panValue=0){
@@ -1220,7 +1222,7 @@ function playGhostBreath(position,distance,role='lost'){
 var apparitions=[];
 function updateNightmareAudio(dt,distance,now){
  if(!nightmareAudio||state!=='playing')return;
- const a=nightmareAudio,ctx=a.ctx;if(ctx.state!=='running'){ctx.resume().catch(()=>{});return;}if(carnivalMode){carnivalMusicClock-=dt;if(carnivalMusicClock<=0){playCarnivalCalliope();carnivalMusicClock=1.05;}}
+ const a=nightmareAudio,ctx=a.ctx;if(ctx.state!=='running'){ctx.resume().catch(()=>{});return;}if(carnivalMode){carnivalMusicClock-=dt;carnivalSfxClock-=dt;if(carnivalMusicClock<=0){playCarnivalCalliope();carnivalMusicClock=.46;}if(carnivalSfxClock<=0){playCarnivalRideSfx();carnivalSfxClock=6.5+Math.random()*5.5;}}
  const surface=carnivalMode?'wood':forestMode?'stone':player.z> -30?'wood':'stone';
  stepDistance+=Math.max(0,distance||0);
  const interval=keys.ShiftLeft?.48:keys.KeyC?1.05:.62;
@@ -1257,16 +1259,23 @@ function updateNightmareAudio(dt,distance,now){
   }
  }
 }
-let carnivalMusicClock=1.5,carnivalMusicIndex=0;
+let carnivalMusicClock=1.1,carnivalMusicIndex=0,carnivalSfxClock=4,carnivalBedStarted=false;
+function startCarnivalSoundscape(){
+ if(!nightmareAudio||carnivalBedStarted)return;carnivalBedStarted=true;const a=nightmareAudio,ctx=a.ctx,bed=ctx.createGain();bed.gain.value=.72;bed.connect(a.ambience);
+ const crowd=ctx.createBufferSource(),cf=ctx.createBiquadFilter(),cg=ctx.createGain(),cp=ctx.createStereoPanner();crowd.buffer=a.buffer;crowd.loop=true;cf.type='bandpass';cf.frequency.value=430;cf.Q.value=.42;cg.gain.value=.105;cp.pan.value=-.18;crowd.connect(cf);cf.connect(cg);cg.connect(cp);cp.connect(bed);crowd.start();
+ const crowd2=ctx.createBufferSource(),cf2=ctx.createBiquadFilter(),cg2=ctx.createGain(),cp2=ctx.createStereoPanner();crowd2.buffer=a.buffer;crowd2.loop=true;cf2.type='lowpass';cf2.frequency.value=760;cg2.gain.value=.045;cp2.pan.value=.24;crowd2.connect(cf2);cf2.connect(cg2);cg2.connect(cp2);cp2.connect(bed);crowd2.start();
+ const motor=ctx.createOscillator(),motor2=ctx.createOscillator(),mg=ctx.createGain(),mf=ctx.createBiquadFilter();motor.type='sawtooth';motor.frequency.value=47;motor2.type='triangle';motor2.frequency.value=71;motor2.detune.value=-9;mf.type='lowpass';mf.frequency.value=145;mg.gain.value=.035;motor.connect(mf);motor2.connect(mf);mf.connect(mg);mg.connect(bed);motor.start();motor2.start();nightmareAudio.carnivalBed=bed;nightmareAudio.carnivalNodes=[crowd,crowd2,motor,motor2];
+}
 function playCarnivalCalliope(){
- if(!nightmareAudio||nightmareAudio.ctx.state!=='running')return;
- const ctx=nightmareAudio.ctx,now=ctx.currentTime;
- const notes=[392,494,587,494,440,330,392,294,370,440,370,262];
- const freq=notes[carnivalMusicIndex%notes.length];carnivalMusicIndex++;
- const osc=ctx.createOscillator(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();
- osc.type='sine';osc.frequency.setValueAtTime(freq,now);osc.frequency.exponentialRampToValueAtTime(freq*.997,now+1.05);
- filter.type='lowpass';filter.frequency.value=1250;gain.gain.setValueAtTime(.0001,now);gain.gain.linearRampToValueAtTime(.022,now+.08);gain.gain.exponentialRampToValueAtTime(.0001,now+1.2);
- osc.connect(filter);filter.connect(gain);gain.connect(nightmareAudio.ambience);osc.start(now);osc.stop(now+1.22);
+ if(!nightmareAudio||nightmareAudio.ctx.state!=='running')return;const ctx=nightmareAudio.ctx,now=ctx.currentTime;
+ const notes=[392,494,587,494,440,523,659,523,392,466,587,466,349,440,523,440],freq=notes[carnivalMusicIndex%notes.length];carnivalMusicIndex++;
+ [['triangle',1,.042],['square',2,.009]].forEach(([wave,mult,level])=>{const osc=ctx.createOscillator(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();osc.type=wave;osc.frequency.setValueAtTime(freq*mult,now);osc.detune.value=wave==='square'?-7:0;filter.type='lowpass';filter.frequency.value=wave==='square'?1750:2300;gain.gain.setValueAtTime(.0001,now);gain.gain.linearRampToValueAtTime(level,now+.018);gain.gain.exponentialRampToValueAtTime(.0001,now+.39);osc.connect(filter);filter.connect(gain);gain.connect(nightmareAudio.music);osc.start(now);osc.stop(now+.42);});
+ if(carnivalMusicIndex%4===0){const bell=ctx.createOscillator(),bg=ctx.createGain();bell.type='sine';bell.frequency.value=freq*2.01;bg.gain.setValueAtTime(.0001,now);bg.gain.linearRampToValueAtTime(.012,now+.008);bg.gain.exponentialRampToValueAtTime(.0001,now+.8);bell.connect(bg);bg.connect(nightmareAudio.music);bell.start(now);bell.stop(now+.82);}
+}
+function playCarnivalRideSfx(){
+ if(!nightmareAudio||nightmareAudio.ctx.state!=='running'||$('muteAll').checked)return;const ctx=nightmareAudio.ctx,now=ctx.currentTime,pan=(Math.random()-.5)*1.45;
+ const squeal=ctx.createOscillator(),sg=ctx.createGain(),sf=ctx.createBiquadFilter(),sp=ctx.createStereoPanner();squeal.type='triangle';squeal.frequency.setValueAtTime(680+Math.random()*240,now);squeal.frequency.exponentialRampToValueAtTime(430+Math.random()*100,now+1.25);sf.type='bandpass';sf.frequency.value=820;sf.Q.value=5;sg.gain.setValueAtTime(.0001,now);sg.gain.linearRampToValueAtTime(.012,now+.18);sg.gain.exponentialRampToValueAtTime(.0001,now+1.3);sp.pan.value=pan;squeal.connect(sf);sf.connect(sg);sg.connect(sp);sp.connect(nightmareAudio.effects);squeal.start(now);squeal.stop(now+1.32);
+ const clack=ctx.createOscillator(),cg=ctx.createGain();clack.type='sine';clack.frequency.setValueAtTime(165,now+.24);clack.frequency.exponentialRampToValueAtTime(72,now+.38);cg.gain.setValueAtTime(.0001,now+.22);cg.gain.linearRampToValueAtTime(.026,now+.25);cg.gain.exponentialRampToValueAtTime(.0001,now+.48);clack.connect(cg);cg.connect(nightmareAudio.effects);clack.start(now+.22);clack.stop(now+.5);
 }
 function playKeeperTombSting(){
  try{
