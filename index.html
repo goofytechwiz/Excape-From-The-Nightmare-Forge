@@ -328,7 +328,7 @@ for(const x of [-13,13]){
     const panelMat=new THREE.MeshStandardMaterial({color:i%2?0x173b39:0x4d2116,emissive:i%2?0x0c9d80:0xe34b18,emissiveIntensity:1.4});
     add(new THREE.BoxGeometry(.58,.42,.08),panelMat,-1.25+i*.83,2.05,-.58,0,0,0,desk);
   }
-  for(const dx of [-1.5,1.5])add(new THREE.BoxGeometry(.18,1.5,.18),innerRib,dx,.75,.35,0,0,0,desk);
+  for(const dx of [-1.5,1.5])add(new THREE.BoxGeometry(.18,1.5,.18),cellSteel,dx,.75,.35,0,0,0,desk);
   const deskLamp=new THREE.PointLight(0xff7136,1.4,6);deskLamp.position.set(0,2.4,-.6);desk.add(deskLamp);
 }
 // Hanging industrial work lights cast pools of warm light through the smoke.
