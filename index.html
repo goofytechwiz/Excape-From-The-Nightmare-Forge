@@ -1935,7 +1935,7 @@ for(const x of [-1.08,1.08])for(const z of [-.83,.83]){
  const wheel=new THREE.Mesh(new THREE.TorusGeometry(.55,.085,8,18),carriageWood);wheel.position.set(x,.63,z);wheel.rotation.y=Math.PI/2;wheel.rotation.z=x>0?.16:0;carriage.add(wheel);
  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.24,10),approachGold);hub.rotation.z=Math.PI/2;hub.position.copy(wheel.position);carriage.add(hub);
 }
-const canopy=new THREE.Mesh(new THREE.BoxGeometry(2.15,.12,1.42),new THREE.MeshStandardMaterial({color:0x292c2a,roughness:1,side:THREE.DoubleSide}));canopy.position.y=2.32;canopy.rotation.z=.12;carriage.add(canopy);
+const carriageCanopy=new THREE.Mesh(new THREE.BoxGeometry(2.15,.12,1.42),new THREE.MeshStandardMaterial({color:0x292c2a,roughness:1,side:THREE.DoubleSide}));carriageCanopy.position.y=2.32;carriageCanopy.rotation.z=.12;carriage.add(carriageCanopy);
 const canopyPole=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,2.1,7),approachIron);canopyPole.position.set(0,1.9,-.54);carriage.add(canopyPole);
 colliders.push({x:9.4,z:3.5,r:1.9});
 // A toppled statue and broken plinth give the garden a strong silhouette.
