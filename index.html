@@ -248,6 +248,23 @@ const solidCircles=[
   {x:0,z:-22,r:3.45},
   {x:0,z:1.4,r:0.9}
 ];
+// Build additional static collision volumes from the actual scene geometry.
+// Ignore the moving doors, player-mounted gear, embers, Jackal and seal groups;
+// the main furnace and seals already have dedicated collision checks above.
+scene.updateMatrixWorld(true);
+const dynamicRoots=[facade,camera,creature,embers,core,...stations.map(s=>s.g)];
+const isDynamic=o=>{for(let p=o;p;p=p.parent)if(dynamicRoots.includes(p))return true;return false};
+scene.traverse(o=>{
+  if(!o.isMesh||!o.geometry||isDynamic(o))return;
+  o.geometry.computeBoundingBox();
+  const b=new THREE.Box3().setFromObject(o);
+  if(b.max.y<.42||b.min.y>2.25)return;
+  const w=b.max.x-b.min.x,d=b.max.z-b.min.z,h=b.max.y-b.min.y;
+  if(Math.max(w,d)<1.05||h<.75)return;
+  // Avoid treating thin floor plates and ceiling-only parts as obstacles.
+  if(w<.32||d<.32)return;
+  solidBoxes.push({x:(b.min.x+b.max.x)/2,z:(b.min.z+b.max.z)/2,w:w+.18,d:d+.18});
+});
 function blockedAt(x,z){
   const radius=.43;
   if(x < -22.9+radius || x > 22.9-radius || z < -46.15+radius || z > 47.5-radius)return true;
@@ -311,7 +328,7 @@ let f=moveF,s=moveS;if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||keys.ArrowDown
 const dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*speed*dt;
 moveWithCollision(dx,dz);camera.position.y=1.7;
 const moving=Math.hypot(dx,dz)>.008;
-if(moving){footstepClock+=dt*(keys.ShiftLeft?1.35:1);if(footstepClock>(keys.ShiftLeft?.29:.43)){footstepClock=0;thump(78,.11,.055)}}
+if(moving){footstepClock+=dt*(keys.ShiftLeft?1.35:1);if(footstepClock>(keys.ShiftLeft?.29:.43)){footstepClock=0;thump(78,.11,.055);if(Math.random()<.22)metalClang()}}
 camera.rotation.set(pitch,yaw,0,'YXZ');updateNear();
 lamps.forEach(o=>{o.l.intensity=(o.p+elapsed*2)%7<.3?.2:1.2+Math.sin(elapsed*4+o.p)*.25});corelight.intensity=20+Math.sin(elapsed*3)*3;core.rotation.y=elapsed*.08;stations.forEach(s=>{if(!s.done)s.light.intensity=2.1+Math.sin(elapsed*4+s.index)*.65});const p=emberGeo.attributes.position;for(let i=0;i<emberCount;i++){p.array[i*3+1]+=(.4+Math.random()*.5)*dt;if(p.array[i*3+1]>13)p.array[i*3+1]=0}p.needsUpdate=true;
 clankClock+=dt;if(clankClock>7+Math.random()*9){clankClock=0;metalClang()}
