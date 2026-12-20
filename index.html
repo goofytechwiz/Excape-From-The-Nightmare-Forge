@@ -443,7 +443,7 @@ function moveWithCollision(dx,dz){
   }
 }
 const lamps=[];for(let i=0;i<12;i++){const a=i*Math.PI/6,x=Math.cos(a)*22,z=-22+Math.sin(a)*22;const l=new THREE.PointLight(i%3===0?0xff5726:0x8aa0ad,i%3===0?2.3:1.2,12);l.position.set(x,4,z);scene.add(l);lamps.push({l,p:Math.random()*7})}
-let started=false,dead=false,won=false,yaw=0,pitch=0,moveF=0,moveS=0,monsterActive=false,monsterSpeed=0,elapsed=0,heartbeat=0,footstepClock=0,clankClock=0,effectClock=0;const clock=new THREE.Clock();const keys={};let audio=null,master=null,audioReverb=null,stepSide=1;
+let started=false,dead=false,won=false,yaw=0,pitch=0,moveF=0,moveS=0,monsterActive=false,monsterSpeed=0,elapsed=0,heartbeat=0,footstepClock=0,clankClock=0,effectClock=0;let spiritCueClock=0,lastSpiritCue=-1;const clock=new THREE.Clock();const keys={};let audio=null,master=null,audioReverb=null,stepSide=1;
 function noiseBuffer(seconds){
  const length=Math.max(1,Math.floor(audio.sampleRate*seconds)),buffer=audio.createBuffer(1,length,audio.sampleRate),data=buffer.getChannelData(0);
  for(let i=0;i<length;i++)data[i]=(Math.random()*2-1);
@@ -524,6 +524,44 @@ function jackalBreath(distance){
  n.connect(f).connect(g).connect(master);if(audioReverb)g.connect(audioReverb);n.start(now);n.stop(now+.86);
 }
 
+
+function spiritCue(kind){
+ if(!audio)return;
+ const now=audio.currentTime;
+ const out=audio.createGain();out.gain.value=.42;out.connect(master);if(audioReverb)out.connect(audioReverb);
+ const tone=(freq,dur,vol,type='sine',delay=0)=>{
+  const o=audio.createOscillator(),g=audio.createGain(),filter=audio.createBiquadFilter();
+  o.type=type;o.frequency.setValueAtTime(freq,now+delay);
+  if(kind===2)o.frequency.exponentialRampToValueAtTime(Math.max(30,freq*.72),now+delay+dur);
+  filter.type='lowpass';filter.frequency.value=kind===4?900:kind===11?1500:Math.max(180,freq*3);
+  g.gain.setValueAtTime(.0001,now+delay);g.gain.linearRampToValueAtTime(vol,now+delay+.025);
+  g.gain.exponentialRampToValueAtTime(.0001,now+delay+dur);
+  o.connect(filter).connect(g).connect(out);o.start(now+delay);o.stop(now+delay+dur+.03);
+ };
+ const scrape=(dur=.7,vol=.07,center=500)=>{
+  const n=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();
+  n.buffer=noiseBuffer(dur+.08);f.type='bandpass';f.frequency.value=center;f.Q.value=1.1;
+  g.gain.setValueAtTime(.0001,now);g.gain.linearRampToValueAtTime(vol,now+.08);g.gain.exponentialRampToValueAtTime(.0001,now+dur);
+  n.connect(f).connect(g).connect(out);n.start(now);n.stop(now+dur+.02);
+ };
+ // Each entity announces itself with a different acoustic signature.
+ switch(kind){
+  case 0: tone(46,1.4,.15,'sawtooth');tone(71,.9,.06,'sine',.12);break; // furnace warden
+  case 1: tone(1250,.16,.07,'sine');tone(930,.22,.05,'sine',.2);scrape(.35,.035,210);break; // small steps and keys
+  case 2: tone(690,2.2,.13,'sine');tone(1035,1.8,.07,'sine',.08);break; // hollow bell
+  case 3: scrape(1.5,.085,1700);break; // veil whisper
+  case 4: tone(118,.9,.065,'triangle');tone(121,.9,.06,'triangle',.08);tone(116,.9,.06,'triangle',.16);break; // choir
+  case 5: scrape(.9,.095,260);tone(58,.8,.09,'sine');break; // wet heavy movement
+  case 6: tone(880,.45,.045,'sine');tone(440,.8,.055,'sine',.18);break; // cinder chime
+  case 7: tone(310,.08,.075,'square');tone(310,.08,.075,'square',.18);tone(310,.08,.075,'square',.36);break; // tally clicks
+  case 8: scrape(.6,.055,3100);tone(1700,.3,.035,'sine',.12);break; // moth wing flutter
+  case 9: tone(85,.22,.11,'sawtooth');tone(68,.25,.1,'sawtooth',.28);break; // jaw clicks
+  case 10: tone(220,1.1,.07,'sine');break; // sleepwalker low drift
+  case 11: tone(940,.35,.055,'square');scrape(.65,.045,1200);break; // broken intercom
+  default: tone(38,2.4,.14,'sine');tone(760,.12,.065,'sine',.24);break; // the thirteenth
+ }
+}
+
 const spiritFiles=[["THE ASH WARDEN","A furnace-scarred keeper. It follows heat, not footsteps."],["THE LATCHKEY GIRL","A small silhouette that appears beside doors you already checked."],["THE HOLLOW BELL","You hear its chime before nearby lights go out."],["THE VEILLESS","A face hidden behind layers of drifting cloth. Never look away twice."],["THE IRON CHOIR","Many voices from one dark corner. It moves when the sound stops."],["THE DROWNED FOREMAN","Leaves wet footprints on dry steel."],["THE CINDER SAINT","A beautiful shape in the smoke. Its shadow points toward you."],["THE TALLYMAN","Counts your steps. When it stops counting, run."],["THE MOTH WIDOW","Drawn to your flashlight. Darkness is its hunting ground."],["THE SPLIT-JAW","A distant clicking sound gets closer when you stand still."],["THE SLEEPWALKER","Walks the same route until you interrupt the pattern."],["THE LAST OPERATOR","Uses broken intercoms to imitate familiar voices."],["THE THIRTEENTH","No photograph. No recorded voice. Its file contains your name."]];
 const reggrid=$('reggrid');spiritFiles.forEach((sp,i)=>{const card=document.createElement('article');card.className='ghostcard '+(i===0?'revealed':'locked');card.dataset.num=String(i+1).padStart(2,'0');card.innerHTML='<small>FILE '+String(i+1).padStart(2,'0')+' · '+(i===0?'SIGNAL ACTIVE':'SEALED')+'</small><h3>'+sp[0]+'</h3><p>'+sp[1]+'</p>';reggrid.appendChild(card)});
 $('openregistry').addEventListener('click',()=>{$('registry').classList.add('show')});$('closeregistry').addEventListener('click',()=>{$('registry').classList.remove('show')});
@@ -570,7 +608,16 @@ apparitionRoots.forEach((g,i)=>{
     const fade=kind===12?.24:.11+pulse*.16;
     g.children.forEach(part=>{if(part.material&&part.material.transparent)part.material.opacity=fade});
   }else if(i===1){g.position.x=g.userData.originX;g.position.y=0}
+
 });
+ // A nearby spirit gets one restrained, recognizable signature cue; never stack voices.
+ spiritCueClock+=dt;
+ if(spiritCueClock>3.8){
+  let nearest=-1,nearestD=14;
+  apparitionRoots.forEach((g,i)=>{const d=camera.position.distanceTo(g.position);if(d<nearestD&&d>2.8){nearestD=d;nearest=i}});
+  if(nearest>=0&&nearest!==lastSpiritCue){spiritCue(nearest);lastSpiritCue=nearest;spiritCueClock=0}
+  else if(nearest<0){lastSpiritCue=-1;spiritCueClock=0}
+ }
 clankClock+=dt;if(clankClock>17+Math.random()*18){clankClock=0;metalClang()}
 effectClock+=dt;if(effectClock>13+Math.random()*13){effectClock=0;hissBurst();const flash=lamps[Math.floor(Math.random()*lamps.length)];flash.l.intensity=4.2;}
 
