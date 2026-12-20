@@ -110,16 +110,18 @@ for(const x of [-10.5,-6.5,6.5,10.5]){
   add(new THREE.CylinderGeometry(.95,.95,.32,12),facadeRib,x,21.45,-12,0,0,0,facade);
   const smokeGlow=new THREE.PointLight(0xff5420,2.4,9);smokeGlow.position.set(x,21.8,-12);facade.add(smokeGlow);
 }
-// High-visibility sign mounted directly above the entrance, within the player's forward view from the exterior start
-add(new THREE.BoxGeometry(14.8,2.85,.5),facadeSteel,0,8.85,3.35,0,0,0,facade);
-add(new THREE.BoxGeometry(14.5,2.58,.16),edge,0,8.85,3.06,0,0,0,facade);
+// SIGN FIX: place a solid, illuminated sign clearly IN FRONT of the facade and entrance gantry
+const signY=10.9, signZ=4.18;
+add(new THREE.BoxGeometry(14.8,2.55,.42),facadeSteel,0,signY,3.62,0,0,0,facade);
+add(new THREE.BoxGeometry(14.35,2.18,.12),edge,0,signY,3.91,0,0,0,facade);
 const signCanvas=document.createElement('canvas');signCanvas.width=1800;signCanvas.height=340;
 const signCtx=signCanvas.getContext('2d');signCtx.fillStyle='#020608';signCtx.fillRect(0,0,1800,340);
 signCtx.strokeStyle='#ff9a42';signCtx.lineWidth=14;signCtx.strokeRect(18,18,1764,304);
 signCtx.font='900 154px Arial Black, Impact, sans-serif';signCtx.textAlign='center';signCtx.textBaseline='middle';signCtx.fillStyle='#fff4dc';signCtx.shadowColor='#ff4b1d';signCtx.shadowBlur=42;signCtx.fillText('NIGHTMARE FORGE',900,170,1680);
 const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;signTexture.anisotropy=8;
-add(new THREE.PlaneGeometry(14.1,2.52),new THREE.MeshBasicMaterial({map:signTexture,toneMapped:false,side:THREE.DoubleSide,depthTest:false,depthWrite:false}),0,8.85,3.47,0,0,0,facade);
-const signGlow=new THREE.PointLight(0xff6a2b,7,28);signGlow.position.set(0,8.85,4.6);facade.add(signGlow);
+const signFace=new THREE.Mesh(new THREE.PlaneGeometry(14.05,2.08),new THREE.MeshBasicMaterial({map:signTexture,toneMapped:false,side:THREE.DoubleSide,depthTest:false,depthWrite:false}));
+signFace.position.set(0,signY,signZ);facade.add(signFace);
+const signGlow=new THREE.PointLight(0xff6a2b,9,32);signGlow.position.set(0,signY,5.1);facade.add(signGlow);
 // Warning lamps and hazard stripes around the threshold
 for(let side of [-1,1]){
   for(let i=0;i<4;i++){
