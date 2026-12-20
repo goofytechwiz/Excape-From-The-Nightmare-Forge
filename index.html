@@ -1754,6 +1754,27 @@ const carouselPole=new THREE.Mesh(new THREE.CylinderGeometry(.22,.32,5.4,12),car
 for(let i=0;i<8;i++){const a=i*Math.PI/4;const horse=new THREE.Mesh(new THREE.BoxGeometry(.55,1.45,.3),i%2?carCream:carBlue);horse.position.set(Math.cos(a)*3.4,1.6,Math.sin(a)*3.4);carousel.add(horse);const rod=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,3.2,6),carGold);rod.position.set(Math.cos(a)*3.4,3.25,Math.sin(a)*3.4);carousel.add(rod);}
 for(let i=0;i<24;i++){const a=i*Math.PI/12;const bulb=new THREE.Mesh(new THREE.SphereGeometry(.1,8,6),carBulb);bulb.position.set(Math.cos(a)*5.15,5.1,Math.sin(a)*5.15);carousel.add(bulb);}
 carnivalLight(100,5,-19,0xffb85f,2.6,18);
+/* Ticket booth, entrance arch, and the thing watching the midway. */
+const ticketBooth=carnivalBox(100,1.75,-43,5.8,3.5,2.4,carRed);
+carnivalBox(100,3.62,-43,6.2,.28,2.7,carGold);
+carnivalBox(100,1.25,-41.72,2.2,1.1,.12,carDark);
+const ticketWindow=carnivalMat(0x24111c,.22,.2,0xff385b,.7);
+carnivalBox(100,2.2,-41.69,1.7,.7,.08,ticketWindow);
+carnivalBox(100,4.15,-43,3.4,.18,.22,carGold);
+const ticketSignCanvas=document.createElement('canvas');ticketSignCanvas.width=512;ticketSignCanvas.height=128;
+const ticketCtx=ticketSignCanvas.getContext('2d');ticketCtx.fillStyle='#170b14';ticketCtx.fillRect(0,0,512,128);ticketCtx.strokeStyle='#e9b76c';ticketCtx.lineWidth=5;ticketCtx.strokeRect(8,8,496,112);ticketCtx.fillStyle='#f1d7ad';ticketCtx.font='bold 54px Georgia';ticketCtx.textAlign='center';ticketCtx.fillText('LAST TICKETS',256,80);
+const ticketTexture=new THREE.CanvasTexture(ticketSignCanvas);const ticketSign=new THREE.Mesh(new THREE.PlaneGeometry(5.3,1.3),new THREE.MeshBasicMaterial({map:ticketTexture,transparent:true}));ticketSign.position.set(100,4.8,-41.72);carnivalRoot.add(ticketSign);
+const gateArch=carnivalBox(100,4.1,34,15,.5,.7,carGold);
+for(const x of [92.8,107.2]){carnivalBox(x,2.1,34,.5,4.2,.7,carRed);for(let y=0;y<5;y++){const glint=new THREE.Mesh(new THREE.SphereGeometry(.13,8,6),carBulb);glint.position.set(x,y+.35,33.55);carnivalRoot.add(glint);}}
+const watcher=new THREE.Group();watcher.position.set(106,0,-27);carnivalRoot.add(watcher);
+const watcherBlack=carnivalMat(0x08070c,.98),watcherFace=carnivalMat(0xd5c6b5,.75,0,0x4a111b,.25);
+const watcherBody=new THREE.Mesh(new THREE.ConeGeometry(.72,2.5,7),watcherBlack);watcherBody.position.y=1.3;watcher.add(watcherBody);
+const watcherHead=new THREE.Mesh(new THREE.SphereGeometry(.48,14,12),watcherFace);watcherHead.position.y=2.8;watcher.add(watcherHead);
+const watcherEyeMat=new THREE.MeshBasicMaterial({color:0xff263d});
+for(const ex of [-.17,.17]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.065,8,6),watcherEyeMat);eye.position.set(ex,2.85,.42);watcher.add(eye);}
+const watcherHat=new THREE.Mesh(new THREE.ConeGeometry(.62,.9,7),carRed);watcherHat.position.y=3.45;watcher.add(watcherHat);
+const watcherLight=carnivalLight(106,2.8,-26,0x9d1d39,.6,8);
+const carnivalBulbs=[];carnivalRoot.traverse(o=>{if(o.material===carBulb)carnivalBulbs.push(o);});
 const carnivalMoon=new THREE.DirectionalLight(0x8d9bb9,.72);carnivalMoon.position.set(80,30,-20);carnivalRoot.add(carnivalMoon);
 carnivalRoot.visible=true;
 /* Retire the old manor/forest geometry while retaining the camera and its flashlight. */
@@ -2299,7 +2320,7 @@ function onGrandStair(x,z){return !forestMode&&x>-2.82&&x<-.62&&z< -38.75&&z> -5
  if(z< -52.15&&z> -64.35&&(x< -9.4||x> -2.1))return true;
  if(z<=-64.35)return true;
  return false}
-function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;if(state==='paused'){renderer.render(scene,camera);return;}ghostScareCooldown=Math.max(0,ghostScareCooldown-dt);
+function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;if(carnivalMode){carousel.rotation.y+=dt*.13;const flicker=.7+Math.sin(now*.006)*.22+Math.sin(now*.019)*.08;carnivalBulbs.forEach((b,i)=>{b.material=carBulb;b.scale.setScalar(.85+((Math.sin(now*.004+i*.7)+1)*.12));});watcher.rotation.y=Math.sin(now*.0007)*.16;watcher.position.y=Math.sin(now*.0017)*.035;watcherLight.intensity=.25+flicker*.5;}if(state==='paused'){renderer.render(scene,camera);return;}ghostScareCooldown=Math.max(0,ghostScareCooldown-dt);
  if(state==='playing'){
   if(forestMode){
    updateLabWayfinder();
