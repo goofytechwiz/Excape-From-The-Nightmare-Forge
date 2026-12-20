@@ -118,7 +118,7 @@ const signCtx=signCanvas.getContext('2d');signCtx.fillStyle='#05090b';signCtx.fi
 signCtx.strokeStyle='#ff9a42';signCtx.lineWidth=12;signCtx.strokeRect(18,18,1564,284);
 signCtx.font='900 142px Arial Black, Impact, sans-serif';signCtx.textAlign='center';signCtx.textBaseline='middle';signCtx.fillStyle='#fff0cf';signCtx.shadowColor='#ff4b1d';signCtx.shadowBlur=34;signCtx.fillText('NIGHTMARE FORGE',800,160,1480);
 const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;signTexture.anisotropy=8;
-add(new THREE.PlaneGeometry(14.1,2.82),new THREE.MeshBasicMaterial({map:signTexture,toneMapped:false}),0,11.55,1.39,0,0,0,facade);
+add(new THREE.PlaneGeometry(14.1,2.82),new THREE.MeshBasicMaterial({map:signTexture,toneMapped:false,side:THREE.DoubleSide,depthWrite:false}),0,11.55,2.02,0,0,0,facade);
 const signGlow=new THREE.PointLight(0xff6a2b,5.5,24);signGlow.position.set(0,11.55,3.1);facade.add(signGlow);
 // Warning lamps and hazard stripes around the threshold
 for(let side of [-1,1]){
