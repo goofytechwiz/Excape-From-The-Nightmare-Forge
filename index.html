@@ -235,10 +235,61 @@ for(const s of [-1,1]){add(new THREE.ConeGeometry(.16,.7,5),bone,s*.2,3.13,-.02,
 add(new THREE.ConeGeometry(.72,1.45,8),dark,0,1.75,.08,Math.PI,0,0,creature);
 for(let s of [-1,1])add(new THREE.ConeGeometry(.075,.48,5),bone,s*.47,.58,-.12,.3,0,s*.15,creature);
 creature.position.set(-16,0,-22);creature.visible=false;
+
+// PLAYER COLLISION: solid boundaries and major foundry obstacles.
+// The player is treated as a small cylinder; movement is resolved per axis to slide along walls.
+const solidBoxes=[
+  {x:-24.05,z:-23,w:1.8,d:48},{x:24.05,z:-23,w:1.8,d:48},
+  {x:0,z:-47.15,w:49,d:1.2},
+  {x:-13,z:-10,w:4.5,d:2.1},{x:13,z:-10,w:4.5,d:2.1},
+  {x:-15,z:-23,w:3.2,d:36},{x:15,z:-23,w:3.2,d:36}
+];
+const solidCircles=[
+  {x:0,z:-22,r:3.45},
+  {x:0,z:1.4,r:0.9}
+];
+function blockedAt(x,z){
+  const radius=.43;
+  if(x < -22.9+radius || x > 22.9-radius || z < -46.15+radius || z > 47.5-radius)return true;
+  // The armored entrance remains a real barrier until both leaves have swung clear.
+  if(doorOpenAmount<.88 && z<3.25 && z>1.1 && Math.abs(x)<5.05)return true;
+  for(const b of solidBoxes){
+    const qx=Math.max(b.x-b.w/2,Math.min(x,b.x+b.w/2));
+    const qz=Math.max(b.z-b.d/2,Math.min(z,b.z+b.d/2));
+    if((x-qx)**2+(z-qz)**2<radius*radius)return true;
+  }
+  for(const o of solidCircles)if(Math.hypot(x-o.x,z-o.z)<o.r+radius)return true;
+  // Seal plinths and the lift machinery are solid.
+  for(const s of stations)if(Math.hypot(x-s.g.position.x,z-s.g.position.z)<1.05)return true;
+  if(Math.abs(x)<3.2 && z>-1.2 && z<2.8)return true;
+  return false;
+}
+function moveWithCollision(dx,dz){
+  const nx=camera.position.x+dx,nz=camera.position.z+dz;
+  if(!blockedAt(nx,camera.position.z))camera.position.x=nx;
+  if(!blockedAt(camera.position.x,nz))camera.position.z=nz;
+}
+
 const lamps=[];for(let i=0;i<12;i++){const a=i*Math.PI/6,x=Math.cos(a)*22,z=-22+Math.sin(a)*22;const l=new THREE.PointLight(i%3===0?0xff5726:0x8aa0ad,i%3===0?2.3:1.2,12);l.position.set(x,4,z);scene.add(l);lamps.push({l,p:Math.random()*7})}
-let started=false,dead=false,won=false,yaw=0,pitch=0,moveF=0,moveS=0,monsterActive=false,monsterSpeed=0,elapsed=0,heartbeat=0;const clock=new THREE.Clock();const keys={};let audio=null,master=null;
+let started=false,dead=false,won=false,yaw=0,pitch=0,moveF=0,moveS=0,monsterActive=false,monsterSpeed=0,elapsed=0,heartbeat=0,footstepClock=0,clankClock=0,effectClock=0;const clock=new THREE.Clock();const keys={};let audio=null,master=null;
 function audioStart(){if(audio)return;audio=new (window.AudioContext||window.webkitAudioContext)();master=audio.createGain();master.gain.value=.34;master.connect(audio.destination);const o=audio.createOscillator(),g=audio.createGain(),f=audio.createBiquadFilter();o.type='sawtooth';o.frequency.value=37;f.type='lowpass';f.frequency.value=105;g.gain.value=.055;o.connect(f).connect(g).connect(master);o.start();const n=audio.createBufferSource(),b=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*.25;n.buffer=b;n.loop=true;const nf=audio.createBiquadFilter();nf.type='lowpass';nf.frequency.value=190;const ng=audio.createGain();ng.gain.value=.035;n.connect(nf).connect(ng).connect(master);n.start()}
 function thump(freq=55,dur=.55,vol=.22){if(!audio)return;const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.setValueAtTime(freq,audio.currentTime);o.frequency.exponentialRampToValueAtTime(24,audio.currentTime+dur);g.gain.setValueAtTime(vol,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(g).connect(master);o.start();o.stop(audio.currentTime+dur)}
+function metalClang(){
+ if(!audio)return;
+ const o=audio.createOscillator(),g=audio.createGain(),f=audio.createBiquadFilter();
+ o.type='triangle';o.frequency.setValueAtTime(480+Math.random()*260,audio.currentTime);
+ o.frequency.exponentialRampToValueAtTime(95,audio.currentTime+.9);
+ f.type='highpass';f.frequency.value=260;
+ g.gain.setValueAtTime(.0001,audio.currentTime);g.gain.linearRampToValueAtTime(.13,audio.currentTime+.012);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+1.05);
+ o.connect(f).connect(g).connect(master);o.start();o.stop(audio.currentTime+1.1);
+}
+function hissBurst(){
+ if(!audio)return;
+ const n=audio.createBufferSource(),b=audio.createBuffer(1,audio.sampleRate*.65,audio.sampleRate),d=b.getChannelData(0);
+ for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+ n.buffer=b;const f=audio.createBiquadFilter(),g=audio.createGain();f.type='bandpass';f.frequency.value=1500;f.Q.value=.7;
+ g.gain.value=.09;n.connect(f).connect(g).connect(master);n.start();
+}
 
 const spiritFiles=[["THE ASH WARDEN","A furnace-scarred keeper. It follows heat, not footsteps."],["THE LATCHKEY GIRL","A small silhouette that appears beside doors you already checked."],["THE HOLLOW BELL","You hear its chime before nearby lights go out."],["THE VEILLESS","A face hidden behind layers of drifting cloth. Never look away twice."],["THE IRON CHOIR","Many voices from one dark corner. It moves when the sound stops."],["THE DROWNED FOREMAN","Leaves wet footprints on dry steel."],["THE CINDER SAINT","A beautiful shape in the smoke. Its shadow points toward you."],["THE TALLYMAN","Counts your steps. When it stops counting, run."],["THE MOTH WIDOW","Drawn to your flashlight. Darkness is its hunting ground."],["THE SPLIT-JAW","A distant clicking sound gets closer when you stand still."],["THE SLEEPWALKER","Walks the same route until you interrupt the pattern."],["THE LAST OPERATOR","Uses broken intercoms to imitate familiar voices."],["THE THIRTEENTH","No photograph. No recorded voice. Its file contains your name."]];
 const reggrid=$('reggrid');spiritFiles.forEach((sp,i)=>{const card=document.createElement('article');card.className='ghostcard '+(i===0?'revealed':'locked');card.dataset.num=String(i+1).padStart(2,'0');card.innerHTML='<small>FILE '+String(i+1).padStart(2,'0')+' · '+(i===0?'SIGNAL ACTIVE':'SEALED')+'</small><h3>'+sp[0]+'</h3><p>'+sp[1]+'</p>';reggrid.appendChild(card)});
@@ -256,8 +307,16 @@ function update(dt){elapsed+=dt;
 const wantsDoorsOpen=camera.position.z<14&&Math.abs(camera.position.x)<18;
 doorOpenAmount=THREE.MathUtils.damp(doorOpenAmount,wantsDoorsOpen?1:0,1.35,dt);
 entranceDoors.forEach(d=>{d.hinge.rotation.y=d.side===-1?-doorOpenAmount*Math.PI*.49:doorOpenAmount*Math.PI*.49});
-let f=moveF,s=moveS;if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||keys.ArrowDown)f-=1;if(keys.KeyA||keys.ArrowLeft)s-=1;if(keys.KeyD||keys.ArrowRight)s+=1;const len=Math.hypot(f,s);if(len>1){f/=len;s/=len}const speed=keys.ShiftLeft?7.2:4.6;const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));camera.position.addScaledVector(forward,f*speed*dt);camera.position.addScaledVector(right,s*speed*dt);camera.position.x=THREE.MathUtils.clamp(camera.position.x,-21,21);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-46,48);camera.position.y=1.7;camera.rotation.set(pitch,yaw,0,'YXZ');updateNear();
+let f=moveF,s=moveS;if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||keys.ArrowDown)f-=1;if(keys.KeyA||keys.ArrowLeft)s-=1;if(keys.KeyD||keys.ArrowRight)s+=1;const len=Math.hypot(f,s);if(len>1){f/=len;s/=len}const speed=keys.ShiftLeft?7.2:4.6;const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*speed*dt;
+const dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*speed*dt;
+moveWithCollision(dx,dz);camera.position.y=1.7;
+const moving=Math.hypot(dx,dz)>.008;
+if(moving){footstepClock+=dt*(keys.ShiftLeft?1.35:1);if(footstepClock>(keys.ShiftLeft?.29:.43)){footstepClock=0;thump(78,.11,.055)}}
+camera.rotation.set(pitch,yaw,0,'YXZ');updateNear();
 lamps.forEach(o=>{o.l.intensity=(o.p+elapsed*2)%7<.3?.2:1.2+Math.sin(elapsed*4+o.p)*.25});corelight.intensity=20+Math.sin(elapsed*3)*3;core.rotation.y=elapsed*.08;stations.forEach(s=>{if(!s.done)s.light.intensity=2.1+Math.sin(elapsed*4+s.index)*.65});const p=emberGeo.attributes.position;for(let i=0;i<emberCount;i++){p.array[i*3+1]+=(.4+Math.random()*.5)*dt;if(p.array[i*3+1]>13)p.array[i*3+1]=0}p.needsUpdate=true;
+clankClock+=dt;if(clankClock>7+Math.random()*9){clankClock=0;metalClang()}
+effectClock+=dt;if(effectClock>4.5+Math.random()*4){effectClock=0;hissBurst();const flash=lamps[Math.floor(Math.random()*lamps.length)];flash.l.intensity=5.5;thump(34,.8,.16)}
+
 if(monsterActive&&!dead&&!won){const dx=camera.position.x-creature.position.x,dz=camera.position.z-creature.position.z,d=Math.hypot(dx,dz);const toHunter=new THREE.Vector3(-dx,0,-dz).normalize(),lookDir=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));const watched=d>7&&toHunter.dot(lookDir)>.72;const beamDir=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);const toJackal=new THREE.Vector3(creature.position.x-camera.position.x,0,creature.position.z-camera.position.z).normalize();const lit=lightOn&&beamDir.x*toJackal.x+beamDir.z*toJackal.z>.88;monsterSpeed=Math.min(2.65,monsterSpeed+dt*.12);const pace=watched?0:(lit?.28:1);if(d>1.55&&pace>0){creature.position.x+=dx/d*monsterSpeed*pace*dt;creature.position.z+=dz/d*monsterSpeed*pace*dt;creature.rotation.y=Math.atan2(dx,dz);creature.position.y=Math.sin(elapsed*7)*.045}if(d<1.7){dead=true;showEnd(false)}const danger=THREE.MathUtils.clamp(1-d/24,0,1);$('threatbar').style.width=(danger*100)+'%';heartbeat+=dt;if(heartbeat>Math.max(.36,1.45-danger*.95)){heartbeat=0;thump(46,.4,.09+danger*.15)}if(elapsed%8<dt&&d<18){thump(120,.12,.07)}}}
 function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);if(started&&!dead&&!won)update(dt);renderer.render(scene,camera)}loop();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
