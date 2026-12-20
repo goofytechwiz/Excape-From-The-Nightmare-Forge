@@ -2694,4 +2694,21 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
 })();
 </script>
 </body></html>
+
+<style id="menu-visibility-guard">
+/* The cinematic menu rules intentionally use display:grid!important.
+   This final state rule must outrank them when gameplay starts. */
+html body #menu.hidden,
+html body #menu[aria-hidden="true"] {
+  display:none!important;
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+html body #menu:not(.hidden) {
+  visibility:visible;
+  opacity:1;
+  pointer-events:auto;
+}
+</style>
 <!-- Restore the original full Secret Laboratory experience; preserve all gameplay and scenes. -->
