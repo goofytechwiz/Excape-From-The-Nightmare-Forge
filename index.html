@@ -2656,7 +2656,32 @@ function animateExperiment07(dt,now){
 // Clear any queued legacy text-to-speech from an earlier cached build.
 try{if(window.speechSynthesis)window.speechSynthesis.cancel();}catch(e){}
 window.__nightmareEngineReady=true;
-// Rebind the primary launch controls after the 3D engine is fully initialized.
+// Mobile-safe launch bridge: accept either pointer/touch release or a normal click.
+let facilityLaunchStarted=false;
+const launchFacilityFromMenu=()=>{
+ if(facilityLaunchStarted)return;
+ facilityLaunchStarted=true;
+ const notice=$('startupNotice');
+ if(notice)notice.textContent='OPENING THE FACILITY…';
+ try{startForestChapter();}
+ catch(error){
+  facilityLaunchStarted=false;
+  if(notice)notice.textContent='LAUNCH FAILED: '+String(error?.message||error).slice(0,180);
+  console.error('Facility launch failed',error);
+ }
+};
+const enterControl=$('enter');
+if(enterControl){
+ enterControl.addEventListener('pointerup',event=>{
+  event.preventDefault();event.stopPropagation();launchFacilityFromMenu();
+ },{capture:true});
+ enterControl.addEventListener('click',event=>{
+  event.preventDefault();event.stopPropagation();launchFacilityFromMenu();
+ },{capture:true});
+}
+$('chapterOne').addEventListener('pointerup',event=>{event.preventDefault();event.stopPropagation();startForestChapter();},{capture:true});
+$('enterForest').addEventListener('pointerup',event=>{event.preventDefault();event.stopPropagation();startForestChapter();},{capture:true});
+requestAnimationFrame(frame);
 // This avoids a dead title-screen button if early menu wiring was missed on mobile.
 $('enter').onclick=null;
 $('enter').addEventListener('click',startForestChapter);
