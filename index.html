@@ -122,15 +122,15 @@ const signGrad=signCtx.createLinearGradient(0,0,0,420);signGrad.addColorStop(0,'
 signCtx.strokeStyle='#ff4828';signCtx.lineWidth=18;signCtx.strokeRect(20,20,1960,380);
 signCtx.strokeStyle='#8d2018';signCtx.lineWidth=5;signCtx.strokeRect(42,42,1916,336);
 for(let i=0;i<58;i++){const x=55+(i*137)%1880,y=48+(i*83)%310;signCtx.strokeStyle=i%4===0?'rgba(255,76,44,.5)':'rgba(220,205,190,.18)';signCtx.lineWidth=i%5===0?4:2;signCtx.beginPath();signCtx.moveTo(x,y);signCtx.lineTo(x+(i%2?1:-1)*(12+(i*17)%62),y+((i*29)%48)-24);signCtx.stroke()}
-// Stacked industrial title plus the dare that invites players into the nightmare.
+// Oversized lettering fills the marquee while keeping the dare legible at a distance.
 signCtx.textAlign='center';signCtx.textBaseline='middle';
-signCtx.font='900 38px "Arial Black", "Roboto Condensed", sans-serif';signCtx.letterSpacing='22px';signCtx.fillStyle='#ff6845';signCtx.shadowColor='#ff260d';signCtx.shadowBlur=16;signCtx.fillText('THE',1000,40);
-signCtx.letterSpacing='2px';signCtx.font='900 126px "Arial Black", "Roboto Condensed", sans-serif';signCtx.lineWidth=9;signCtx.strokeStyle='#390b08';signCtx.strokeText('NIGHTMARE',1000,139,1840);
-signCtx.fillStyle='#fff0d8';signCtx.shadowColor='#ff260d';signCtx.shadowBlur=30;signCtx.fillText('NIGHTMARE',1000,139,1840);
-signCtx.font='900 150px "Arial Black", "Roboto Condensed", sans-serif';signCtx.lineWidth=11;signCtx.strokeStyle='#390b08';signCtx.strokeText('FORGE',1000,265,1500);
-signCtx.fillStyle='#ffb08a';signCtx.shadowColor='#ff1800';signCtx.shadowBlur=36;signCtx.fillText('FORGE',1000,265,1500);
-signCtx.shadowBlur=0;signCtx.font='900 43px "Arial Black", sans-serif';signCtx.letterSpacing='3px';signCtx.fillStyle='#ffe4c8';signCtx.shadowColor='#ff3218';signCtx.shadowBlur=18;signCtx.fillText('ENTER THE FORGE... IF YOU DARE',1000,365,1780);
-signCtx.shadowBlur=0;signCtx.lineWidth=4;signCtx.strokeStyle='#ff5134';signCtx.beginPath();signCtx.moveTo(190,407);signCtx.lineTo(1810,407);signCtx.stroke();
+signCtx.font='900 48px "Arial Black", "Roboto Condensed", sans-serif';signCtx.letterSpacing='28px';signCtx.fillStyle='#ff6845';signCtx.shadowColor='#ff260d';signCtx.shadowBlur=18;signCtx.fillText('THE',1000,34);
+signCtx.letterSpacing='8px';signCtx.font='900 190px "Arial Black", "Roboto Condensed", sans-serif';signCtx.lineWidth=12;signCtx.strokeStyle='#390b08';signCtx.strokeText('NIGHTMARE',1000,132,1900);
+signCtx.fillStyle='#fff0d8';signCtx.shadowColor='#ff260d';signCtx.shadowBlur=38;signCtx.fillText('NIGHTMARE',1000,132,1900);
+signCtx.letterSpacing='15px';signCtx.font='900 218px "Arial Black", "Roboto Condensed", sans-serif';signCtx.lineWidth=14;signCtx.strokeStyle='#390b08';signCtx.strokeText('FORGE',1000,267,1800);
+signCtx.fillStyle='#ffb08a';signCtx.shadowColor='#ff1800';signCtx.shadowBlur=42;signCtx.fillText('FORGE',1000,267,1800);
+signCtx.shadowBlur=0;signCtx.letterSpacing='5px';signCtx.font='900 58px "Arial Black", sans-serif';signCtx.fillStyle='#ffe4c8';signCtx.shadowColor='#ff3218';signCtx.shadowBlur=22;signCtx.fillText('ENTER THE FORGE... IF YOU DARE',1000,374,1900);
+signCtx.shadowBlur=0;signCtx.lineWidth=5;signCtx.strokeStyle='#ff5134';signCtx.beginPath();signCtx.moveTo(75,407);signCtx.lineTo(1925,407);signCtx.stroke();
 const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;signTexture.anisotropy=8;
 const signFaceMat=new THREE.MeshBasicMaterial({map:signTexture,toneMapped:false,side:THREE.DoubleSide,depthTest:false,depthWrite:false});
 const signFace=new THREE.Mesh(new THREE.PlaneGeometry(17.25,2.92),signFaceMat);signFace.position.set(0,signY,5.91);scene.add(signFace);
