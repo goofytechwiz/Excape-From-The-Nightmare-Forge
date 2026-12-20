@@ -256,18 +256,78 @@ const apparitionRoots=[];
 const apparitionMats=[];
 function buildApparition(index,x,z){
   const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);apparitionRoots.push(g);
-  const opacity=.12+(index%4)*.025;
-  const shroud=new THREE.Mesh(new THREE.ConeGeometry(.58,2.35,9,3),new THREE.MeshStandardMaterial({color:index%3===0?0xc5c4bd:0x87939a,transparent:true,opacity,roughness:1,metalness:0,depthWrite:false,side:THREE.DoubleSide}));
-  shroud.position.y=1.25;shroud.castShadow=false;g.add(shroud);apparitionMats.push(shroud.material);
-  const head=new THREE.Mesh(new THREE.SphereGeometry(.27,14,12),new THREE.MeshStandardMaterial({color:0xc5c9c7,transparent:true,opacity:opacity*1.25,roughness:1,depthWrite:false}));
-  head.position.set(0,2.48,0);g.add(head);apparitionMats.push(head.material);
-  for(const sideArm of [-1,1]){
-    const arm=new THREE.Mesh(new THREE.CylinderGeometry(.045,.12,.95,7),new THREE.MeshStandardMaterial({color:0x9ba3a2,transparent:true,opacity:opacity*.9,roughness:1,depthWrite:false}));
-    arm.position.set(sideArm*.48,1.65,-.02);arm.rotation.z=sideArm*.55;g.add(arm);apparitionMats.push(arm.material);
+  const ghostColors=[0x9b8b76,0xb5b0a5,0x7e8d92,0xc4c1b8,0x7c8790,0x668b91,0xc6a77d,0x85827c,0x9d8c9d,0x9c8c80,0xabb0a9,0x71818a,0x181b20];
+  const color=ghostColors[index],opacity=index===12?.27:.16+(index%3)*.035;
+  const cloth=new THREE.MeshStandardMaterial({color,roughness:1,metalness:index===2?.62:.05,transparent:true,opacity,depthWrite:false,side:THREE.DoubleSide});
+  const bone=new THREE.MeshStandardMaterial({color:0xc4c3b9,roughness:.96,transparent:true,opacity:opacity*1.35,depthWrite:false});
+  const dark=new THREE.MeshStandardMaterial({color:0x17191b,roughness:.92,transparent:true,opacity:Math.min(.8,opacity*2.3),depthWrite:false});
+  const metal=new THREE.MeshStandardMaterial({color:index===2?0x81715c:0x3e4548,roughness:.72,metalness:.78,transparent:true,opacity:Math.min(.85,opacity*2.6),depthWrite:false});
+  const eye=new THREE.MeshBasicMaterial({color:index===12?0xff321b:0xd9c5a4,transparent:true,opacity:index===12?.8:.55});
+  const part=(geo,mat,xp,yp,zp,rx=0,ry=0,rz=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(xp,yp,zp);m.rotation.set(rx,ry,rz);m.castShadow=false;g.add(m);return m};
+  const eyes=(y=2.45,zp=-.22,spread=.095)=>{for(const ex of [-spread,spread])part(new THREE.SphereGeometry(index===12?.045:.027,8,6),eye,ex,y,zp)};
+  const robe=(r=.55,h=2.2,y=1.25)=>part(new THREE.ConeGeometry(r,h,12,4),cloth,0,y,0);
+  const head=(r=.25,y=2.45)=>part(new THREE.SphereGeometry(r,14,12),bone,0,y,-.02);
+  const arm=(side,len=1)=>part(new THREE.CylinderGeometry(.045,.13,len,8),cloth,side*.48,1.55,-.02,0,0,side*.5);
+  // Each file has its own silhouette and signature object; no repeated generic ghost mesh.
+  if(index===0){ // Ash Warden: broad furnace-warden shoulders and scorched helm.
+    robe(.78,2.45,1.35);head(.32,2.72);part(new THREE.BoxGeometry(1.45,.42,.5),metal,0,2.2,0);
+    part(new THREE.ConeGeometry(.28,.55,8),metal,0,3.08,0);arm(-1,1.35);arm(1,1.35);
+    part(new THREE.BoxGeometry(.2,.8,.2),metal,.0,.48,-.02);
+  }else if(index===1){ // Latchkey Girl: small dress, long hair and a key that swings.
+    robe(.38,1.65,.95);head(.2,1.92);part(new THREE.ConeGeometry(.22,.45,9),dark,0,2.16,.02);
+    for(const side of [-1,1])part(new THREE.CylinderGeometry(.035,.06,.9,6),dark,side*.19,1.55,.08,0,0,side*.12);
+    part(new THREE.TorusGeometry(.18,.025,6,18),metal,.42,.7,-.15,Math.PI/2,0,0);
+  }else if(index===2){ // Hollow Bell: a floating iron bell with a visible clapper.
+    part(new THREE.CylinderGeometry(.07,.07,.65,10),metal,0,2.95,0);
+    part(new THREE.CylinderGeometry(.18,.48,.85,18,1,true),metal,0,2.35,0);
+    part(new THREE.TorusGeometry(.47,.055,8,20),metal,0,1.92,0);
+    part(new THREE.SphereGeometry(.12,10,8),bone,0,1.72,0);
+    part(new THREE.TorusGeometry(.13,.025,6,16),cloth,0,3.12,0);
+  }else if(index===3){ // Veilless: a narrow, elongated blank face under hanging veil strips.
+    robe(.47,2.8,1.25);part(new THREE.BoxGeometry(.32,.62,.24),bone,0,2.65,-.04);
+    for(let n=0;n<5;n++)part(new THREE.BoxGeometry(.08,2.2+Math.random()*.5,.035),cloth,(n-2)*.16,1.55,.12);
+    arm(-1,1.2);arm(1,1.2);
+  }else if(index===4){ // Iron Choir: three separate heads suspended above one torn robe.
+    robe(.68,2.1,1.15);
+    for(let n=-1;n<=1;n++){part(new THREE.SphereGeometry(.19,12,10),bone,n*.38,2.55+(n===0?.28:0),-.05);part(new THREE.TorusGeometry(.22,.025,6,14),metal,n*.38,2.55+(n===0?.28:0),-.05,Math.PI/2,0,0)}
+    arm(-1,1.1);arm(1,1.1);
+  }else if(index===5){ // Drowned Foreman: hunched shoulders, heavy coat and dangling hands.
+    robe(.72,2.1,1.15);head(.29,2.35);part(new THREE.BoxGeometry(1.15,.5,.62),cloth,0,2.05,.05);
+    arm(-1,1.55);arm(1,1.55);
+    for(const side of [-1,1])part(new THREE.SphereGeometry(.12,8,8),bone,side*.55,.7,-.08);
+  }else if(index===6){ // Cinder Saint: robe and a broken halo, ember-like crown.
+    robe(.57,2.55,1.25);head(.23,2.62);part(new THREE.TorusGeometry(.55,.035,8,32),metal,0,3.05,0,Math.PI/2,0,0);
+    for(let n=0;n<7;n++){const a=n*Math.PI*2/7;part(new THREE.SphereGeometry(.045,8,6),eye,Math.cos(a)*.34,3.1,Math.sin(a)*.34)}
+    arm(-1,.95);arm(1,.95);
+  }else if(index===7){ // Tallyman: impossibly thin body and a hanging tally board.
+    part(new THREE.CylinderGeometry(.08,.2,2.7,8),cloth,0,1.45,0);head(.2,2.95);
+    part(new THREE.BoxGeometry(.52,.75,.09),metal,.48,1.75,-.1);
+    for(let n=0;n<4;n++)part(new THREE.BoxGeometry(.035,.4,.025),bone,.31+n*.11,1.75,-.16);
+    arm(-1,1.4);arm(1,1.4);
+  }else if(index===8){ // Moth Widow: shrouded torso with ragged wing-like moth panels.
+    robe(.5,2.3,1.2);head(.23,2.55);
+    for(const side of [-1,1]){part(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,2.1,0),new THREE.Vector3(side*1.25,2.8,.05),new THREE.Vector3(side*1.45,.75,.08),new THREE.Vector3(0,.45,0)]),cloth,0,0,0);part(new THREE.ConeGeometry(.16,.65,7),dark,side*.22,2.8,0,0,0,side*.4)}
+  }else if(index===9){ // Split-Jaw: oversized skull with a visibly separated lower jaw.
+    part(new THREE.ConeGeometry(.5,1.5,9),cloth,0,1.0,0);head(.42,2.35);
+    part(new THREE.BoxGeometry(.48,.12,.24),bone,0,2.0,-.24);
+    part(new THREE.BoxGeometry(.44,.12,.2),bone,0,1.73,-.2,.18,0,0);
+    for(let n=-2;n<=2;n++)part(new THREE.ConeGeometry(.035,.16,5),bone,n*.13,1.88,-.32,Math.PI,0,0);
+    eyes(2.43,-.39,.14);
+  }else if(index===10){ // Sleepwalker: tilted head, one arm raised, one dragging.
+    robe(.5,2.2,1.15);head(.23,2.55);part(new THREE.SphereGeometry(.12,8,8),bone,.17,2.73,-.04);
+    arm(-1,1.5);arm(1,.8);
+    g.rotation.z=-.18;
+  }else if(index===11){ // Last Operator: headset, shoulder harness and dangling microphone.
+    robe(.62,2.1,1.2);head(.27,2.55);part(new THREE.TorusGeometry(.34,.045,8,20),metal,0,2.58,.02,Math.PI/2,0,0);
+    part(new THREE.CylinderGeometry(.025,.025,.65,6),metal,.35,2.15,-.12,0,0,-.35);
+    part(new THREE.SphereGeometry(.07,8,8),bone,.48,1.85,-.12);
+    part(new THREE.BoxGeometry(.8,.25,.3),metal,0,2.05,.12);
+  }else{ // The Thirteenth: unnaturally tall black silhouette, antler-like crown and red eyes.
+    part(new THREE.CylinderGeometry(.12,.38,3.7,9),dark,0,1.85,0);head(.31,3.8);
+    for(const side of [-1,1]){part(new THREE.ConeGeometry(.12,1.05,7),dark,side*.25,4.42,0,0,0,side*-.28);part(new THREE.CylinderGeometry(.035,.07,1.4,6),dark,side*.42,1.9,0,0,0,side*.42)}
+    eyes(3.84,-.29,.13);
   }
-  const eyeMat=new THREE.MeshBasicMaterial({color:0xd9c5a4,transparent:true,opacity:.52});
-  for(const ex of [-.095,.095]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.027,8,6),eyeMat);eye.position.set(ex,2.5,-.245);g.add(eye)}
-  g.userData={phase:index*1.73,baseY:0,visibleFor:index%3!==1};
+  g.userData={phase:index*1.73,kind:index,baseY:0,originX:x,originZ:z};
   g.visible=false;
   return g;
 }
@@ -475,7 +535,7 @@ const stick=$('stick'),knob=$('knob');let stickId=null,origin=null;stick.addEven
 document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'||e.code==='Space')interact();if(e.code==='KeyF'&&!e.repeat)setLight(!lightOn)});document.addEventListener('keyup',e=>keys[e.code]=false);$('use').addEventListener('click',interact);$('torch').addEventListener('click',()=>setLight(!lightOn));
 let targetStation=null,nearLift=false;function updateNear(){let best=99;targetStation=null;stations.forEach(s=>{if(s.done)return;let d=camera.position.distanceTo(s.g.position);if(d<best){best=d;targetStation=s}});nearLift=camera.position.distanceTo(new THREE.Vector3(0,1,1.4))<4;if(targetStation&&best<3)$('hint').textContent='[ E ] RESTORE CONTAINMENT SEAL';else if(nearLift)$('hint').textContent=stations.every(s=>s.done)?'[ E ] CALL THE LIFT':'THE LIFT HAS NO POWER';else $('hint').textContent=''}
 function interact(){if(!started||dead||won)return;updateNear();if(targetStation&&camera.position.distanceTo(targetStation.g.position)<3){targetStation.done=true;targetStation.orb.material= new THREE.MeshBasicMaterial({color:0x7cf0c2});targetStation.light.color.setHex(0x58d9a8);targetStation.light.intensity=3;const count=stations.filter(s=>s.done).length;$('objective').textContent=count===3?'ALL SEALS RESTORED — REACH THE LIFT':'CONTAINMENT SEALS RESTORED: '+count+' / 3';thump(90,.65,.35);if(!monsterActive){monsterActive=true;creature.visible=true;creature.position.set(-16,0,-22);$('hint').textContent='CLAW MARKS. SOMETHING IS STALKING YOU.';thump(32,1.3,.5)}}else if(nearLift&&stations.every(s=>s.done)){won=true;showEnd(true)}}
-function showEnd(success){$('modalbox').innerHTML=success?'<div class="kicker">CHAPTER ONE COMPLETE</div><h2>THE LIFT IS MOVING.</h2><p>You escaped the Black Foundry. But something climbed into the lift before the doors closed.</p><button class="primary" onclick="location.reload()">RETURN TO TITLE</button>':'<div class="kicker">SIGNAL LOST</div><h2>IT FOUND YOU.</h2><p>The Jackal has found you. The thirteen remain sealed in their files.</p><button class="primary" onclick="location.reload()">TRY AGAIN</button>';$('modal').classList.add('show')}
+function showEnd(success){$('modalbox').innerHTML=success?'<div class="kicker">CHAPTER ONE COMPLETE</div><h2>THE LIFT IS MOVING.</h2><p>You escaped the Prison of the Thirteen. But something climbed into the lift before the doors closed.</p><button class="primary" onclick="location.reload()">RETURN TO TITLE</button>':'<div class="kicker">SIGNAL LOST</div><h2>IT FOUND YOU.</h2><p>The Jackal has found you. The thirteen remain sealed in their files.</p><button class="primary" onclick="location.reload()">TRY AGAIN</button>';$('modal').classList.add('show')}
 function update(dt){elapsed+=dt;
 const wantsDoorsOpen=camera.position.z<7.5&&Math.abs(camera.position.x)<8;
 doorOpenAmount=THREE.MathUtils.damp(doorOpenAmount,wantsDoorsOpen?1:0,1.35,dt);
@@ -490,11 +550,26 @@ lamps.forEach(o=>{o.l.intensity=(o.p+elapsed*2)%7<.3?.2:1.2+Math.sin(elapsed*4+o
 const steamAttr=steamGeo.attributes.position;for(let i=0;i<steamCount;i++){const d=steamData[i],k=i*3;steamAttr.array[k]=d.x+Math.sin(elapsed*.8+d.phase)*.16;steamAttr.array[k+1]+=d.speed*dt;if(steamAttr.array[k+1]>6.2)steamAttr.array[k+1]=0;steamAttr.array[k+2]=d.z+Math.cos(elapsed*.65+d.phase)*.14}steamAttr.needsUpdate=true;steamCloud.material.opacity=.27+Math.sin(elapsed*.55)*.055;
 // Apparitions are glimpsed, never continuously displayed: silhouettes phase in at cell doors.
 apparitionRoots.forEach((g,i)=>{
-  const d=camera.position.distanceTo(g.position);
-  const cycle=(elapsed*.17+g.userData.phase)%(Math.PI*2);
+  const d=camera.position.distanceTo(g.position),kind=g.userData.kind;
+  const cycle=(elapsed*(kind===2?.11:kind===10?.075:.16)+g.userData.phase)%(Math.PI*2);
   const pulse=(Math.sin(cycle)+1)*.5;
-  g.visible=d<30&&pulse>(.79-(i%3)*.035);
-  if(g.visible){g.position.y=Math.sin(elapsed*1.1+i)*.035;g.rotation.y=Math.sin(elapsed*.32+i)*.08;const fade=.08+pulse*.16;g.children.forEach((part,j)=>{if(part.material&&part.material.transparent)part.material.opacity=fade*(j===0?1:1.12)})}
+  // Individual manifestations: a bell turns, the girl slips sideways, the Choir jitters,
+  // the Widow spreads, and the Thirteenth remains almost perfectly still.
+  const threshold=kind===12?.91:kind===1?.86:kind===4?.77:.82;
+  g.visible=d<(kind===12?38:29)&&pulse>threshold;
+  if(g.visible){
+    const sway=Math.sin(elapsed*(kind===1?1.8:kind===10?.22:.42)+i);
+    g.position.y=(kind===2?.18:kind===1?.025:kind===12?0:.045)*sway;
+    if(kind===2)g.rotation.y=elapsed*.38;
+    else if(kind===1){g.position.x=g.userData.originX+Math.sin(elapsed*.7+i)*.22;g.rotation.y=Math.sin(elapsed*.9)*.25}
+    else if(kind===4)g.rotation.y=Math.sin(elapsed*3.2)*.12;
+    else if(kind===8)g.rotation.z=Math.sin(elapsed*1.4)*.1;
+    else if(kind===10)g.rotation.x=Math.sin(elapsed*.35)*.06;
+    else if(kind===12)g.rotation.y=Math.sin(elapsed*.08)*.025;
+    else g.rotation.y=Math.sin(elapsed*.3+i)*.07;
+    const fade=kind===12?.24:.11+pulse*.16;
+    g.children.forEach(part=>{if(part.material&&part.material.transparent)part.material.opacity=fade});
+  }else if(i===1){g.position.x=g.userData.originX;g.position.y=0}
 });
 clankClock+=dt;if(clankClock>17+Math.random()*18){clankClock=0;metalClang()}
 effectClock+=dt;if(effectClock>13+Math.random()*13){effectClock=0;hissBurst();const flash=lamps[Math.floor(Math.random()*lamps.length)];flash.l.intensity=4.2;}
