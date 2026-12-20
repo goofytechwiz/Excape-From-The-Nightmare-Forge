@@ -586,35 +586,40 @@ if(moving){footstepClock+=dt*(keys.ShiftLeft?1.35:1);if(footstepClock>(keys.Shif
 camera.rotation.set(pitch,yaw,0,'YXZ');updateNear();
 lamps.forEach(o=>{o.l.intensity=(o.p+elapsed*2)%7<.3?.2:1.2+Math.sin(elapsed*4+o.p)*.25});corelight.intensity=20+Math.sin(elapsed*3)*3;core.rotation.y=elapsed*.08;stations.forEach(s=>{if(!s.done)s.light.intensity=2.1+Math.sin(elapsed*4+s.index)*.65});const p=emberGeo.attributes.position;for(let i=0;i<emberCount;i++){p.array[i*3+1]+=(.4+Math.random()*.5)*dt;if(p.array[i*3+1]>13)p.array[i*3+1]=0}p.needsUpdate=true;
 const steamAttr=steamGeo.attributes.position;for(let i=0;i<steamCount;i++){const d=steamData[i],k=i*3;steamAttr.array[k]=d.x+Math.sin(elapsed*.8+d.phase)*.16;steamAttr.array[k+1]+=d.speed*dt;if(steamAttr.array[k+1]>6.2)steamAttr.array[k+1]=0;steamAttr.array[k+2]=d.z+Math.cos(elapsed*.65+d.phase)*.14}steamAttr.needsUpdate=true;steamCloud.material.opacity=.27+Math.sin(elapsed*.55)*.055;
-// Apparitions are glimpsed, never continuously displayed: silhouettes phase in at cell doors.
+// Each apparition has a distinct encounter rhythm, not just a different silhouette.
 apparitionRoots.forEach((g,i)=>{
-  const d=camera.position.distanceTo(g.position),kind=g.userData.kind;
-  const cycle=(elapsed*(kind===2?.11:kind===10?.075:.16)+g.userData.phase)%(Math.PI*2);
-  const pulse=(Math.sin(cycle)+1)*.5;
-  // Individual manifestations: a bell turns, the girl slips sideways, the Choir jitters,
-  // the Widow spreads, and the Thirteenth remains almost perfectly still.
-  const threshold=kind===12?.91:kind===1?.86:kind===4?.77:.82;
-  g.visible=d<(kind===12?38:29)&&pulse>threshold;
-  if(g.visible){
-    const sway=Math.sin(elapsed*(kind===1?1.8:kind===10?.22:.42)+i);
-    g.position.y=(kind===2?.18:kind===1?.025:kind===12?0:.045)*sway;
-    if(kind===2)g.rotation.y=elapsed*.38;
-    else if(kind===1){g.position.x=g.userData.originX+Math.sin(elapsed*.7+i)*.22;g.rotation.y=Math.sin(elapsed*.9)*.25}
-    else if(kind===4)g.rotation.y=Math.sin(elapsed*3.2)*.12;
-    else if(kind===8)g.rotation.z=Math.sin(elapsed*1.4)*.1;
-    else if(kind===10)g.rotation.x=Math.sin(elapsed*.35)*.06;
-    else if(kind===12)g.rotation.y=Math.sin(elapsed*.08)*.025;
-    else g.rotation.y=Math.sin(elapsed*.3+i)*.07;
-    const fade=kind===12?.24:.11+pulse*.16;
-    g.children.forEach(part=>{if(part.material&&part.material.transparent)part.material.opacity=fade});
-  }else if(i===1){g.position.x=g.userData.originX;g.position.y=0}
-
+  const kind=g.userData.kind,originX=g.userData.originX,originZ=g.userData.originZ;
+  const dx=camera.position.x-originX,dz=camera.position.z-originZ,d=Math.hypot(dx,dz);
+  const toward=new THREE.Vector3(dx,0,dz).normalize(),look=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+  const watched=d>0&&toward.dot(look)>.78;
+  const rate=kind===2 ? .13 : kind===10 ? .085 : kind===12 ? .055 : .2;
+  const cycle=(elapsed*rate+g.userData.phase)%(Math.PI*2),pulse=(Math.sin(cycle)+1)*.5;
+  const threshold=kind===12 ? .88 : kind===1 ? .79 : kind===4 ? .69 : .73;
+  g.visible=d<(kind===12 ? 38 : 31)&&pulse>threshold;
+  if(!g.visible){if(kind===1||kind===3||kind===7){g.position.x=originX;g.position.z=originZ}return}
+  const sway=Math.sin(elapsed*(kind===1 ? 1.8 : kind===10 ? .22 : .42)+i);
+  g.position.y=(kind===2 ? .2 : kind===1 ? .025 : kind===12 ? 0 : .045)*sway;
+  if(kind===0){g.rotation.y=watched ? Math.atan2(dx,dz) : Math.sin(elapsed*.18)*.025}
+  else if(kind===1){g.position.x=originX+Math.sin(elapsed*1.25+i)*.58;g.position.z=originZ+Math.sin(elapsed*.8+i)*.22;g.rotation.y=Math.sin(elapsed*1.1)*.38}
+  else if(kind===2){g.rotation.z=Math.sin(elapsed*1.7)*.16;g.rotation.y=elapsed*.38}
+  else if(kind===3){g.position.x=originX+(watched ? 0 : Math.sin(elapsed*.45+i)*.72);g.rotation.y=watched ? Math.atan2(dx,dz) : Math.sin(elapsed*.3)*.12}
+  else if(kind===4){g.rotation.y=Math.sin(elapsed*5.2)*.2}
+  else if(kind===5){g.rotation.x=Math.sin(elapsed*1.5)*.09;g.position.z=originZ+(Math.sin(elapsed*1.15)>.72 ? -.28 : 0)}
+  else if(kind===6){g.rotation.y=Math.sin(elapsed*.35)*.12}
+  else if(kind===7){const step=watched ? 0 : Math.max(0,Math.sin(elapsed*.7))*.32;g.position.x=originX+THREE.MathUtils.clamp(dx*.018,-.55,.55)+step;g.position.z=originZ+THREE.MathUtils.clamp(dz*.012,-.42,.42)}
+  else if(kind===8){g.rotation.z=Math.sin(elapsed*1.35)*.19;g.rotation.y=Math.sin(elapsed*.5)*.13}
+  else if(kind===9){g.rotation.x=Math.sin(elapsed*2.2)*.035;g.rotation.y=Math.sin(elapsed*.28)*.08}
+  else if(kind===10){g.rotation.x=Math.sin(elapsed*.35)*.11;g.rotation.z=-.18+Math.sin(elapsed*.24)*.07}
+  else if(kind===11){g.rotation.y=Math.sin(elapsed*2.6)*.16;g.position.y=.035+Math.sin(elapsed*8)*.025}
+  else if(kind===12){g.rotation.y=watched ? Math.atan2(dx,dz) : Math.sin(elapsed*.08)*.025;g.position.y=0}
+  const fade=kind===12 ? .29 : .13+pulse*.19;
+  g.children.forEach(part=>{if(part.material&&part.material.transparent)part.material.opacity=fade});
 });
  // A nearby spirit gets one restrained, recognizable signature cue; never stack voices.
  spiritCueClock+=dt;
  if(spiritCueClock>3.8){
   let nearest=-1,nearestD=14;
-  apparitionRoots.forEach((g,i)=>{const d=camera.position.distanceTo(g.position);if(d<nearestD&&d>2.8){nearestD=d;nearest=i}});
+  apparitionRoots.forEach((g,i)=>{const d=camera.position.distanceTo(g.position);if(g.visible&&d<nearestD&&d>2.8){nearestD=d;nearest=i}});
   if(nearest>=0&&nearest!==lastSpiritCue){spiritCue(nearest);lastSpiritCue=nearest;spiritCueClock=0}
   else if(nearest<0){lastSpiritCue=-1;spiritCueClock=0}
  }
