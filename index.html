@@ -306,7 +306,7 @@ function buildApparition(index,x,z){
     arm(-1,1.4);arm(1,1.4);
   }else if(index===8){ // Moth Widow: shrouded torso with ragged wing-like moth panels.
     robe(.5,2.3,1.2);head(.23,2.55);
-    for(const side of [-1,1]){part(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,2.1,0),new THREE.Vector3(side*1.25,2.8,.05),new THREE.Vector3(side*1.45,.75,.08),new THREE.Vector3(0,.45,0)]),cloth,0,0,0);part(new THREE.ConeGeometry(.16,.65,7),dark,side*.22,2.8,0,0,0,side*.4)}
+    for(const side of [-1,1]){(()=>{const wing=new THREE.Shape();wing.moveTo(0,2.1);wing.lineTo(side*1.25,2.8);wing.lineTo(side*1.45,.75);wing.lineTo(0,.45);wing.closePath();part(new THREE.ShapeGeometry(wing),cloth,0,0,.04)})();part(new THREE.ConeGeometry(.16,.65,7),dark,side*.22,2.8,0,0,0,side*.4)}
   }else if(index===9){ // Split-Jaw: oversized skull with a visibly separated lower jaw.
     part(new THREE.ConeGeometry(.5,1.5,9),cloth,0,1.0,0);head(.42,2.35);
     part(new THREE.BoxGeometry(.48,.12,.24),bone,0,2.0,-.24);
