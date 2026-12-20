@@ -606,7 +606,7 @@ const canvas=document.getElementById('world');
 const $=id=>document.getElementById(id);
 const mobileRenderer=matchMedia('(pointer: coarse)').matches||innerWidth<800;
 const renderer=new THREE.WebGLRenderer({canvas,antialias:!mobileRenderer,alpha:false,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,mobileRenderer?1.15:1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=!mobileRenderer;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.setPixelRatio(Math.min(devicePixelRatio,mobileRenderer?1.15:1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=!mobileRenderer;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x080d16);scene.fog=new THREE.FogExp2(0x111923,.021);
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,180);camera.rotation.order='YXZ';scene.add(camera);
 scene.add(new THREE.HemisphereLight(0x8b9eaf,0x17130f,.7));
@@ -1733,8 +1733,18 @@ let carnivalMode=false;
 const carnivalRoot=new THREE.Group();scene.add(carnivalRoot);
 const carnivalMat=(color,roughness=.86,metalness=.05,emissive=0x000000,intensity=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness,emissive,emissiveIntensity:intensity});
 const carRed=carnivalMat(0x781d2d,.78),carCream=carnivalMat(0xd9c69a,.9),carGold=carnivalMat(0xc28b42,.55,.3,0x5b2c0c,.25),carDark=carnivalMat(0x11121b,.94),carBlue=carnivalMat(0x28394a,.75),carBulb=carnivalMat(0xffc36a,.25,.05,0xff9b38,2.2);
-const carnivalFloor=new THREE.Mesh(new THREE.PlaneGeometry(100,100),carnivalMat(0x211b20));carnivalFloor.rotation.x=-Math.PI/2;carnivalFloor.position.set(100,-.09,8);carnivalRoot.add(carnivalFloor);
-const midway=new THREE.Mesh(new THREE.PlaneGeometry(7,88),carnivalMat(0x393039));midway.rotation.x=-Math.PI/2;midway.position.set(100,-.045,-2);carnivalRoot.add(midway);
+function makeGrimeTexture(base,seed){
+ const c=document.createElement('canvas');c.width=256;c.height=256;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,256,256);
+ let n=seed>>>0;const rand=()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296;};
+ for(let i=0;i<5200;i++){const v=Math.floor(28+rand()*70);x.fillStyle=rand()>.5?'rgba(7,5,8,'+(rand()*.22)+')':'rgba(210,190,165,'+(rand()*.09)+')';const w=1+rand()*4;x.fillRect(rand()*256,rand()*256,w,w);}
+ for(let i=0;i<34;i++){x.strokeStyle='rgba(8,6,9,'+(0.05+rand()*.12)+')';x.lineWidth=1+rand()*3;x.beginPath();const px=rand()*256,py=rand()*256;x.moveTo(px,py);x.lineTo(px+(rand()-.5)*55,py+rand()*38);x.stroke();}
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return t;
+}
+const carnivalGroundMap=makeGrimeTexture('#211b20',812),midwayGroundMap=makeGrimeTexture('#393039',193);
+const carnivalGroundMat=carnivalMat(0xffffff,.98);carnivalGroundMat.map=carnivalGroundMap;carnivalGroundMat.needsUpdate=true;carnivalGroundMap.repeat.set(12,12);
+const midwayGroundMat=carnivalMat(0xffffff,.96);midwayGroundMat.map=midwayGroundMap;midwayGroundMat.needsUpdate=true;midwayGroundMap.repeat.set(2,20);
+const carnivalFloor=new THREE.Mesh(new THREE.PlaneGeometry(100,100),carnivalGroundMat);carnivalFloor.rotation.x=-Math.PI/2;carnivalFloor.position.set(100,-.09,8);carnivalFloor.receiveShadow=true;carnivalRoot.add(carnivalFloor);
+const midway=new THREE.Mesh(new THREE.PlaneGeometry(7,88),midwayGroundMat);midway.rotation.x=-Math.PI/2;midway.position.set(100,-.045,-2);midway.receiveShadow=true;carnivalRoot.add(midway);
 function carnivalBox(x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;carnivalRoot.add(o);return o;}
 function carnivalLight(x,y,z,color,power,range){const l=new THREE.PointLight(color,power,range,2);l.position.set(x,y,z);carnivalRoot.add(l);return l;}
 function carnivalTent(x,z,scale=1){
@@ -1791,24 +1801,49 @@ watcher.visible=false;
 const carnivalClowns=[];
 function makeMidwayClown(x,z,kind){
  const g=new THREE.Group();g.position.set(x,0,z);carnivalRoot.add(g);
- const suit=kind===0?carnivalMat(0x7d1029,.72):kind===1?carnivalMat(0x172e48,.72):carnivalMat(0x332039,.8);
- const ivory=carnivalMat(0xe8ddc9,.9),black=carnivalMat(0x100b12,.9),red=carnivalMat(0xb20d28,.48,0,0x51000b,.3),gold=carnivalMat(0xc28b42,.5,.2);
- const body=new THREE.Mesh(new THREE.ConeGeometry(.62,1.65,10),suit);body.position.y=1.05;g.add(body);
- const ruff=new THREE.Mesh(new THREE.SphereGeometry(.68,14,8),ivory);ruff.scale.set(1,.35,1);ruff.position.y=1.92;g.add(ruff);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.52,18,14),ivory);head.position.y=2.48;g.add(head);
+ const suit=carnivalMat(kind===0?0x541522:kind===1?0x172638:0x30202b,.94);
+ const trim=carnivalMat(kind===0?0x9b2634:kind===1?0x8b9aa4:0x76516d,.9);
+ const skin=carnivalMat(0xd8cbb8,.92),paint=carnivalMat(0xe9e0d2,.88),black=carnivalMat(0x100d12,.96),shoe=carnivalMat(0x171316,.72),red=carnivalMat(0x9b1528,.42,0,0x35040b,.16);
+ const add=(geo,material,pos,scale,rot)=>{const m=new THREE.Mesh(geo,material);m.position.set(...pos);if(scale)m.scale.set(...scale);if(rot)m.rotation.set(...rot);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;};
+ const limb=(p1,p2,r1,r2,material)=>{const v1=new THREE.Vector3(...p1),v2=new THREE.Vector3(...p2),d=new THREE.Vector3().subVectors(v2,v1);const m=add(new THREE.CylinderGeometry(r2,r1,d.length(),12,1),material,[(v1.x+v2.x)/2,(v1.y+v2.y)/2,(v1.z+v2.z)/2]);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return m;};
+ // Tailored jacket, waistcoat and trousers replace the old toy-like cone body.
+ add(new THREE.CapsuleGeometry(.39,.66,6,12),suit,[0,1.28,0],[1,.95,.72]);
+ add(new THREE.SphereGeometry(.31,14,10),trim,[0,1.63,.015],[1,.34,.78]);
+ add(new THREE.SphereGeometry(.31,14,10),skin,[0,1.92,0],[.72,.82,.7]);
+ add(new THREE.CapsuleGeometry(.19,.66,5,10),suit,[-.19,.48,0],[.82,1,.86]);
+ add(new THREE.CapsuleGeometry(.19,.66,5,10),suit,[.19,.48,0],[.82,1,.86]);
  for(const side of [-1,1]){
-  const hair=new THREE.Mesh(new THREE.SphereGeometry(.28,10,8),kind===1?black:red);hair.position.set(side*.49,2.55,0);g.add(hair);
-  const eyePatch=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),black);eyePatch.scale.set(1,1.25,.5);eyePatch.position.set(side*.19,2.55,.435);g.add(eyePatch);
-  const eye=new THREE.Mesh(new THREE.SphereGeometry(.055,8,6),ivory);eye.position.set(side*.19,2.56,.51);g.add(eye);
-  const arm=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,.95,8),suit);arm.position.set(side*.72,1.15,.02);arm.rotation.z=side*-.35;g.add(arm);
-  const glove=new THREE.Mesh(new THREE.SphereGeometry(.17,8,6),ivory);glove.position.set(side*.88,.68,.06);g.add(glove);
+  limb([side*.2,.55,0],[side*.23,.12,.04],.15,.12,suit);
+  add(new THREE.SphereGeometry(.17,12,8),shoe,[side*.24,.1,.13],[1.1,.48,1.7]);
+  limb([side*.38,1.55,0],[side*.55,1.12,.02],.15,.12,suit);
+  limb([side*.55,1.12,.02],[side*.62,.76,.1],.12,.09,skin);
+  add(new THREE.SphereGeometry(.12,12,8),skin,[side*.63,.7,.12],[1,1.15,.8]);
+  add(new THREE.SphereGeometry(.13,12,8),paint,[side*.47,2.14,.01],[.62,.8,.5]);
  }
- const nose=new THREE.Mesh(new THREE.SphereGeometry(.14,12,10),red);nose.position.set(0,2.38,.52);g.add(nose);
- const grin=new THREE.Mesh(new THREE.TorusGeometry(.19,.045,6,16,Math.PI),red);grin.position.set(0,2.16,.47);grin.rotation.z=Math.PI;g.add(grin);
- const hatBrim=new THREE.Mesh(new THREE.CylinderGeometry(.58,.58,.1,12),black);hatBrim.position.y=3.02;g.add(hatBrim);
- const hat=new THREE.Mesh(new THREE.ConeGeometry(.4,.82,9),kind===0?red:gold);hat.position.y=3.45;g.add(hat);
- for(let i=0;i<3;i++){const pom=new THREE.Mesh(new THREE.SphereGeometry(.075,8,6),ivory);pom.position.set((i-1)*.22,1.75,.35);g.add(pom);}
- carnivalClowns.push({group:g,phase:kind*1.7+.4,kind,homeX:x,homeZ:z});
+ // A human-shaped head with painted, imperfect makeup and visible facial structure.
+ add(new THREE.SphereGeometry(.39,24,18),skin,[0,2.22,0],[.88,1.08,.82]);
+ add(new THREE.SphereGeometry(.365,24,18),paint,[0,2.25,.045],[.9,1.04,.83]);
+ for(const side of [-1,1]){
+  add(new THREE.SphereGeometry(.095,12,8),skin,[side*.34,2.22,0],[.65,1,.7]);
+  add(new THREE.SphereGeometry(.105,14,10),black,[side*.145,2.3,.345],[.82,1.28,.36]);
+  add(new THREE.SphereGeometry(.042,10,8),paint,[side*.145,2.3,.382],[.9,1,.65]);
+  add(new THREE.SphereGeometry(.022,8,6),black,[side*.145,2.3,.401]);
+  const brow=add(new THREE.CapsuleGeometry(.027,.16,3,6),black,[side*.15,2.48,.34],[1,1,1],[0,0,side*-.16]);
+  add(new THREE.SphereGeometry(.075,10,8),red,[side*.245,2.15,.32],[.72,1.35,.35]);
+ }
+ add(new THREE.SphereGeometry(.095,12,10),red,[0,2.19,.39],[.95,1.05,.85]);
+ const mouth=add(new THREE.TorusGeometry(.17,.026,6,24,Math.PI),red,[0,2.01,.345],[1,.8,1],[0,0,Math.PI]);
+ // Subtle cheek paint and a narrow, unsettling smile.
+ add(new THREE.SphereGeometry(.055,10,8),red,[-.25,2.1,.32],[1,.6,.35]);
+ add(new THREE.SphereGeometry(.055,10,8),red,[.25,2.1,.32],[1,.6,.35]);
+ // Worn ruff, fabric collar, and a battered small hat.
+ for(let i=0;i<11;i++){const a=i*Math.PI*2/11;add(new THREE.SphereGeometry(.105,10,7),paint,[Math.cos(a)*.37,1.86,Math.sin(a)*.31],[1,.8,1]);}
+ add(new THREE.CylinderGeometry(.34,.29,.075,18),shoe,[0,2.66,0]);
+ add(new THREE.ConeGeometry(.25,.48,12),kind===0?red:trim,[0,2.92,0]);
+ add(new THREE.SphereGeometry(.065,10,8),paint,[0,3.17,0]);
+ // Aged buttons and jacket piping catch the practical midway lights.
+ for(let i=0;i<3;i++)add(new THREE.SphereGeometry(.035,8,6),gold,[0,1.48-i*.17,.285]);
+ carnivalClowns.push({group:g,phase:kind*1.7+.4,kind,homeX:x,homeZ:z,armSwing:kind===1?1:-1});
 }
 makeMidwayClown(106,-27,0);
 makeMidwayClown(93,-13,1);
