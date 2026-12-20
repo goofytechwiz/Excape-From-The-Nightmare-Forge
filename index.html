@@ -110,26 +110,29 @@ for(const x of [-10.5,-6.5,6.5,10.5]){
   add(new THREE.CylinderGeometry(.95,.95,.32,12),facadeRib,x,21.45,-12,0,0,0,facade);
   const smokeGlow=new THREE.PointLight(0xff5420,2.4,9);smokeGlow.position.set(x,21.8,-12);facade.add(smokeGlow);
 }
-// NIGHTMARE SIGN: a distressed furnace warning board, mounted forward and visible from the yard
-const signY=10.9, signZ=4.18;
-add(new THREE.BoxGeometry(15.2,2.72,.48),mat(0x090b0d,.95,.8),0,signY,3.62,0,0,0,facade);
-add(new THREE.BoxGeometry(14.82,2.42,.16),mat(0x4b1713,.8,.55),0,signY,3.91,0,0,0,facade);
-const signCanvas=document.createElement('canvas');signCanvas.width=1800;signCanvas.height=340;
+// FOREGROUND MARQUEE: independent of facade geometry so it cannot disappear behind the building
+const signY=7.65, signZ=5.85;
+const signBoardMat=new THREE.MeshStandardMaterial({color:0x08090b,metalness:.82,roughness:.48,emissive:0x210604,emissiveIntensity:.8});
+const signRimMat=new THREE.MeshStandardMaterial({color:0x71301f,metalness:.78,roughness:.38,emissive:0x5a1008,emissiveIntensity:.65});
+add(new THREE.BoxGeometry(17.8,3.35,.72),signBoardMat,0,signY,5.35);
+add(new THREE.BoxGeometry(17.55,3.08,.16),signRimMat,0,signY,5.76);
+const signCanvas=document.createElement('canvas');signCanvas.width=2000;signCanvas.height=420;
 const signCtx=signCanvas.getContext('2d');
-const signGrad=signCtx.createLinearGradient(0,0,0,340);signGrad.addColorStop(0,'#08090b');signGrad.addColorStop(.5,'#21100f');signGrad.addColorStop(1,'#050607');signCtx.fillStyle=signGrad;signCtx.fillRect(0,0,1800,340);
-signCtx.strokeStyle='#8d2118';signCtx.lineWidth=16;signCtx.strokeRect(18,18,1764,304);
-signCtx.strokeStyle='#ff4a25';signCtx.lineWidth=3;signCtx.strokeRect(31,31,1738,278);
-// Scored metal scratches and branching cracks
-for(let i=0;i<34;i++){const x=55+(i*173)%1690,y=45+(i*97)%245;signCtx.strokeStyle=i%3===0?'rgba(255,85,48,.48)':'rgba(210,190,170,.17)';signCtx.lineWidth=i%4===0?4:2;signCtx.beginPath();signCtx.moveTo(x,y);signCtx.lineTo(x+((i*31)%58)-29,y+((i*19)%42)-21);signCtx.lineTo(x+((i*47)%88)-44,y+((i*23)%58)-29);signCtx.stroke()}
-signCtx.textAlign='center';signCtx.textBaseline='middle';signCtx.font='900 154px Impact, Arial Black, sans-serif';signCtx.fillStyle='#ff3b24';signCtx.shadowColor='#ff1600';signCtx.shadowBlur=32;signCtx.fillText('NIGHTMARE FORGE',900,170,1680);
-signCtx.shadowBlur=0;signCtx.lineWidth=2;signCtx.strokeStyle='#ffb09a';signCtx.strokeText('NIGHTMARE FORGE',900,170,1680);
-signCtx.font='bold 30px Arial, sans-serif';signCtx.fillStyle='#d8a18b';signCtx.letterSpacing='10px';signCtx.fillText('NO ENTRY  •  NO ESCAPE',900,286,900);
+const signGrad=signCtx.createLinearGradient(0,0,0,420);signGrad.addColorStop(0,'#050607');signGrad.addColorStop(.48,'#260b0a');signGrad.addColorStop(1,'#080607');signCtx.fillStyle=signGrad;signCtx.fillRect(0,0,2000,420);
+signCtx.strokeStyle='#ff4828';signCtx.lineWidth=18;signCtx.strokeRect(20,20,1960,380);
+signCtx.strokeStyle='#8d2018';signCtx.lineWidth=5;signCtx.strokeRect(42,42,1916,336);
+for(let i=0;i<58;i++){const x=55+(i*137)%1880,y=48+(i*83)%310;signCtx.strokeStyle=i%4===0?'rgba(255,76,44,.5)':'rgba(220,205,190,.18)';signCtx.lineWidth=i%5===0?4:2;signCtx.beginPath();signCtx.moveTo(x,y);signCtx.lineTo(x+(i%2?1:-1)*(12+(i*17)%62),y+((i*29)%48)-24);signCtx.stroke()}
+signCtx.textAlign='center';signCtx.textBaseline='middle';signCtx.font='900 190px Impact, Arial Black, sans-serif';signCtx.fillStyle='#fff0df';signCtx.shadowColor='#ff1800';signCtx.shadowBlur=48;signCtx.fillText('NIGHTMARE FORGE',1000,190,1850);
+signCtx.shadowBlur=0;signCtx.lineWidth=3;signCtx.strokeStyle='#ff5134';signCtx.strokeText('NIGHTMARE FORGE',1000,190,1850);
+signCtx.font='bold 34px Arial, sans-serif';signCtx.fillStyle='#ff9b78';signCtx.letterSpacing='12px';signCtx.fillText('NO ENTRY  •  NO ESCAPE',1000,350,1100);
 const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;signTexture.anisotropy=8;
 const signFaceMat=new THREE.MeshBasicMaterial({map:signTexture,toneMapped:false,side:THREE.DoubleSide,depthTest:false,depthWrite:false});
-const signFace=new THREE.Mesh(new THREE.PlaneGeometry(14.42,2.18),signFaceMat);signFace.position.set(0,signY,signZ);facade.add(signFace);
-const signGlow=new THREE.PointLight(0xff3218,10,34);signGlow.position.set(0,signY,5.1);facade.add(signGlow);
-// Exposed red warning bulbs at the sign corners
-for(const sx of [-7.05,7.05]){const bulb=new THREE.Mesh(new THREE.SphereGeometry(.16,12,8),new THREE.MeshBasicMaterial({color:0xff2b12}));bulb.position.set(sx,signY,4.12);facade.add(bulb);const bl=new THREE.PointLight(0xff2410,2.2,7);bl.position.set(sx,signY,4.8);facade.add(bl)}
+const signFace=new THREE.Mesh(new THREE.PlaneGeometry(17.25,2.92),signFaceMat);signFace.position.set(0,signY,5.91);scene.add(signFace);
+const signGlow=new THREE.PointLight(0xff3218,13,42);signGlow.position.set(0,signY,7.1);scene.add(signGlow);
+const signBulbs=[];
+for(const sx of [-8.25,-6.6,-4.95,-3.3,-1.65,0,1.65,3.3,4.95,6.6,8.25]){const bulb=new THREE.Mesh(new THREE.SphereGeometry(.105,12,8),new THREE.MeshBasicMaterial({color:0xff3218}));bulb.position.set(sx,signY+1.48,6.0);scene.add(bulb);signBulbs.push(bulb)}
+// Heavy support brackets visibly connect the marquee to the foundry frontage
+for(const sx of [-7.2,7.2]){add(new THREE.BoxGeometry(.34,1.35,.65),facadeSteel,sx,5.3,5.3);add(new THREE.BoxGeometry(1.1,.22,.8),rust,sx,4.65,5.3)}
 // Warning lamps and hazard stripes around the threshold
 for(let side of [-1,1]){
   for(let i=0;i<4;i++){
@@ -398,6 +401,6 @@ clankClock+=dt;if(clankClock>17+Math.random()*18){clankClock=0;metalClang()}
 effectClock+=dt;if(effectClock>13+Math.random()*13){effectClock=0;hissBurst();const flash=lamps[Math.floor(Math.random()*lamps.length)];flash.l.intensity=4.2;}
 
 if(monsterActive&&!dead&&!won){const dx=camera.position.x-creature.position.x,dz=camera.position.z-creature.position.z,d=Math.hypot(dx,dz);const toHunter=new THREE.Vector3(-dx,0,-dz).normalize(),lookDir=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));const watched=d>7&&toHunter.dot(lookDir)>.72;const beamDir=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);const toJackal=new THREE.Vector3(creature.position.x-camera.position.x,0,creature.position.z-camera.position.z).normalize();const lit=lightOn&&beamDir.x*toJackal.x+beamDir.z*toJackal.z>.88;monsterSpeed=Math.min(2.65,monsterSpeed+dt*.12);const pace=watched?0:(lit?.28:1);if(d>1.55&&pace>0){creature.position.x+=dx/d*monsterSpeed*pace*dt;creature.position.z+=dz/d*monsterSpeed*pace*dt;creature.rotation.y=Math.atan2(dx,dz);creature.position.y=Math.sin(elapsed*7)*.045}if(d<1.7){dead=true;showEnd(false)}const danger=THREE.MathUtils.clamp(1-d/24,0,1);$('threatbar').style.width=(danger*100)+'%';heartbeat+=dt;if(heartbeat>Math.max(.36,1.45-danger*.95)){heartbeat=0;thump(46,.4,.045+danger*.09);if(Math.random()<.42)jackalBreath(d)}if(elapsed%8<dt&&d<18){thump(120,.12,.07)}}}
-function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);const st=clock.elapsedTime;const flicker=(Math.sin(st*7.1)>0.985||Math.sin(st*13.7)>0.992)?.22:(.88+Math.sin(st*3.2)*.08);signGlow.intensity=10*flicker;signFaceMat.color.setScalar(.78+flicker*.22);if(started&&!dead&&!won)update(dt);renderer.render(scene,camera)}loop();
+function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);const st=clock.elapsedTime;const flicker=(Math.sin(st*7.1)>0.985||Math.sin(st*13.7)>0.992)?.16:(.92+Math.sin(st*3.2)*.08);signGlow.intensity=13*flicker;signFaceMat.color.setScalar(.88+flicker*.12);signBulbs.forEach((b,i)=>{b.material.color.setHex((Math.sin(st*5+i*.8)>-.94)?0xff3218:0x3a0b08)});if(started&&!dead&&!won)update(dt);renderer.render(scene,camera)}loop();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
