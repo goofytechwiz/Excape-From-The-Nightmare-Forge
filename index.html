@@ -38,6 +38,74 @@ for(let i=0;i<24;i++){if(i>=5&&i<=7)continue;const a=i*Math.PI/12,x=Math.cos(a)*
 // monumental open entry portal facing the exterior yard
 for(let x of [-5.2,5.2]){add(new THREE.BoxGeometry(1.1,8,.95),edge,x,3.5,1.7);add(new THREE.BoxGeometry(1.35,.35,1.2),brass,x,7.55,1.7)}
 add(new THREE.BoxGeometry(11.5,.8,1.1),wall,0,7.35,1.7);add(new THREE.BoxGeometry(11.5,.18,1.25),rust,0,7.8,1.7);
+// EXTERIOR LANDMARK: the Black Foundry's full industrial facade
+const facadeSteel=mat(0x171d20,.72,.72),facadeRib=mat(0x303638,.68,.72),windowGlass=new THREE.MeshStandardMaterial({color:0x6d2816,emissive:0xff3d12,emissiveIntensity:1.65,roughness:.3}),signMat=new THREE.MeshBasicMaterial({color:0xff9b55});
+const facade=new THREE.Group();scene.add(facade);
+// Broad flanking wings frame the open vehicle-sized entrance
+for(const side of [-1,1]){
+  const x=side*8.5;
+  add(new THREE.BoxGeometry(7.2,9.2,2.1),facadeSteel,x,4.1,.25,0,0,0,facade);
+  add(new THREE.BoxGeometry(7.45,.45,2.35),rust,x,8.75,.25,0,0,0,facade);
+  add(new THREE.BoxGeometry(.38,9.7,2.5),facadeRib,side*12.1,4.1,.2,0,0,0,facade);
+  // Tall furnace windows, divided by heavy steel mullions
+  for(let row=0;row<3;row++)for(let col=0;col<2;col++){
+    const wx=x+(col-.5)*2.45,wy=3.05+row*1.75;
+    add(new THREE.BoxGeometry(1.65,1.28,.16),windowGlass,wx,wy,-.91,0,0,0,facade);
+    add(new THREE.BoxGeometry(1.82,.12,.22),brass,wx,wy-.72,-.88,0,0,0,facade);
+    add(new THREE.BoxGeometry(.12,1.48,.22),facadeRib,wx,wy,-.88,0,0,0,facade);
+  }
+  // External vertical pipe banks and service ladders
+  for(let p=0;p<3;p++){
+    const px=side*(10.5+p*.55);
+    add(new THREE.CylinderGeometry(.13,.13,10.5,10),p===1?rust:facadeRib,px,4.6,1.42,0,0,0,facade);
+    for(let y=1;y<10;y+=1.5)add(new THREE.BoxGeometry(.62,.1,.16),brass,px, y,1.42,0,0,0,facade);
+  }
+  // Massive buttress towers and crown beacons
+  add(new THREE.BoxGeometry(2.5,15,3),facadeSteel,side*13.7,6.6,-.2,0,0,0,facade);
+  add(new THREE.BoxGeometry(2.9,.5,3.3),rust,side*13.7,14.1,-.2,0,0,0,facade);
+  add(new THREE.BoxGeometry(1.25,2.2,.22),windowGlass,side*13.7,10.8,-1.82,0,0,0,facade);
+  const beacon=new THREE.PointLight(0xff5425,4,18);beacon.position.set(side*13.7,14.8,1.1);facade.add(beacon);
+  // Open, folded-back armored door leaves on either side of the portal
+  const door=add(new THREE.BoxGeometry(1.05,7.2,.42),facadeSteel,side*5.35,3.55,1.85,0,side*-0.18,0,facade);
+  for(let rib=0;rib<5;rib++)add(new THREE.BoxGeometry(.09,6.8,.5),facadeRib,side*(4.95+rib*.2),3.55,1.62,0,0,0,facade);
+}
+// Heavy lintel and crown gantry above the entrance; the opening stays clear
+add(new THREE.BoxGeometry(12.2,1.1,2.4),facadeSteel,0,9.25,.15,0,0,0,facade);
+add(new THREE.BoxGeometry(12.6,.22,2.55),brass,0,9.85,.15,0,0,0,facade);
+for(let x=-5.7;x<=5.71;x+=1.9){
+  add(new THREE.BoxGeometry(.22,2.4,.35),facadeRib,x,10.95,.05,0,0,0,facade);
+  add(new THREE.BoxGeometry(.8,.14,.5),rust,x,12.2,.05,0,0,0,facade);
+}
+// Roofline, saw-tooth clerestory windows and steel trusses
+for(let side of [-1,1]){
+  add(new THREE.BoxGeometry(15,.55,4.5),facadeSteel,side*8.2,12.2,-1.5,0,0,0,facade);
+  for(let i=0;i<5;i++){
+    const x=side*(3.2+i*2.45);
+    add(new THREE.BoxGeometry(1.45,1.05,.18),windowGlass,x,12.95,-3.2,0,0,0,facade);
+    add(new THREE.BoxGeometry(1.7,.12,.25),brass,x,12.38,-3.15,0,0,0,facade);
+  }
+}
+// Smokestacks rise behind the roof; ember glow pulses at their mouths
+for(const x of [-10.5,-6.5,6.5,10.5]){
+  add(new THREE.CylinderGeometry(.72,.92,13,12),facadeSteel,x,15,-12,0,0,0,facade);
+  add(new THREE.TorusGeometry(.78,.16,8,20),rust,x,21.55,-12,Math.PI/2,0,0,facade);
+  add(new THREE.CylinderGeometry(.95,.95,.32,12),facadeRib,x,21.45,-12,0,0,0,facade);
+  const smokeGlow=new THREE.PointLight(0xff5420,2.4,9);smokeGlow.position.set(x,21.8,-12);facade.add(smokeGlow);
+}
+// Large illuminated foundry nameplate, made as a real texture on the facade
+const signCanvas=document.createElement('canvas');signCanvas.width=1024;signCanvas.height=192;
+const signCtx=signCanvas.getContext('2d');signCtx.fillStyle='#090d0f';signCtx.fillRect(0,0,1024,192);
+signCtx.strokeStyle='#bd7548';signCtx.lineWidth=5;signCtx.strokeRect(10,10,1004,172);
+signCtx.font='900 76px Georgia';signCtx.textAlign='center';signCtx.textBaseline='middle';signCtx.fillStyle='#ffb16d';signCtx.shadowColor='#ff4b1d';signCtx.shadowBlur=24;signCtx.fillText('NIGHTMARE FORGE',512,96);
+const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;
+add(new THREE.PlaneGeometry(10.8,2.02),new THREE.MeshBasicMaterial({map:signTexture}),0,11.05,-1.42,0,0,0,facade);
+// Warning lamps and hazard stripes around the threshold
+for(let side of [-1,1]){
+  for(let i=0;i<4;i++){
+    const lamp=new THREE.PointLight(0xff6a32,1.7,8);lamp.position.set(side*(5.9+i*.65),1.3+i*1.4,2.3);facade.add(lamp);
+  }
+  add(new THREE.BoxGeometry(1.1,.16,.22),brass,side*5.9,.28,2.1,0,0,0,facade);
+}
 // concentric catwalk rings around the furnace heart
 for(const r of [5.5,9.2,16.5,22.5]){const ring=add(new THREE.TorusGeometry(r,.16,8,100),r===9.2?brass:wall,0,.12,-22,Math.PI/2);ring.receiveShadow=true}
 for(let i=0;i<32;i++){const a=i*Math.PI/16,x=Math.cos(a)*17.3,z=-22+Math.sin(a)*17.3;add(new THREE.BoxGeometry(.18,4,.18),rust,x,1.6,z,0,-a,0);add(new THREE.BoxGeometry(.9,.12,.9),brass,x,3.55,z,0,-a,0)}
