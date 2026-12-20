@@ -2656,6 +2656,14 @@ function animateExperiment07(dt,now){
 // Clear any queued legacy text-to-speech from an earlier cached build.
 try{if(window.speechSynthesis)window.speechSynthesis.cancel();}catch(e){}
 window.__nightmareEngineReady=true;
+// Rebind the primary launch controls after the 3D engine is fully initialized.
+// This avoids a dead title-screen button if early menu wiring was missed on mobile.
+$('enter').onclick=null;
+$('enter').addEventListener('click',startForestChapter);
+$('chapterOne').onclick=null;
+$('chapterOne').addEventListener('click',startForestChapter);
+$('enterForest').onclick=null;
+$('enterForest').addEventListener('click',startForestChapter);
 requestAnimationFrame(frame);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,mobileRenderer?1.15:1.7));renderer.setSize(innerWidth,innerHeight)});
 })();
