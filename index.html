@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#08090b"><title>Excape from the Nightmare Forge — The Black Foundry</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#08090b"><title>Excape from the Nightmare Forge — The Prison of the Thirteen</title>
 <style>
 :root{font-family:Inter,ui-sans-serif,system-ui,Arial;color:#f3eee8;background:#08090b;color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{background:#08090b}canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #grain{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 50% 48%,transparent 22%,#0008 100%),linear-gradient(90deg,#08090b55,transparent 40%,#08090b66)}
@@ -11,20 +11,27 @@
 
 #registry{position:fixed;inset:0;z-index:9;display:none;overflow:auto;background:radial-gradient(ellipse at 50% 0%,#302019 0%,#08090bf7 65%);padding:clamp(22px,5vw,64px);color:#f2e9df}#registry.show{display:block}.reghead{max-width:1100px;margin:0 auto 28px;display:flex;justify-content:space-between;align-items:flex-start;gap:20px}.regkicker{font-size:10px;letter-spacing:.35em;color:#d58c58}.regtitle{font-size:clamp(42px,8vw,82px);line-height:.9;letter-spacing:-.07em;margin:12px 0}.regintro{color:#b9afa5;max-width:580px;line-height:1.65;font-size:14px}.reggrid{max-width:1100px;margin:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.ghostcard{min-height:150px;padding:17px;border:1px solid #ffffff20;background:linear-gradient(145deg,#191a1bdc,#0b0d0edb);position:relative;overflow:hidden}.ghostcard:before{content:attr(data-num);position:absolute;right:9px;top:-15px;font-size:76px;font-weight:900;color:#ffffff08}.ghostcard small{font-size:9px;letter-spacing:.22em;color:#d18a60}.ghostcard h3{font-size:17px;margin:12px 0 7px;letter-spacing:.02em}.ghostcard p{font-size:12px;line-height:1.5;color:#a9a29a;margin:0}.ghostcard.locked{opacity:.58}.ghostcard.revealed{border-color:#bd704b88;box-shadow:inset 0 0 30px #8c3e201c}.regfoot{max-width:1100px;margin:22px auto 0;display:flex;justify-content:space-between;align-items:center;gap:15px;color:#827a72;font-size:10px;letter-spacing:.16em}@media(max-width:720px){.reggrid{grid-template-columns:repeat(2,minmax(0,1fr))}.reghead{display:block}.reghead .secondary{margin-top:15px}}</style></head><body>
 <div id="grain"></div>
-<div id="menu"><div class="layout"><div class="brand">KAEVORYN STUDIOS <span style="color:#777">/</span> AFTER DARK</div><div class="kicker">A FIRST-PERSON SURVIVAL NIGHTMARE</div><h1>THE NIGHTMARE <span>FORGE</span></h1><div class="sub">CHAPTER ONE &nbsp; / &nbsp; THE BLACK FOUNDRY</div><p class="story">The foundry kept thirteen souls. Something else came looking for them. Restore the three failsafe seals, uncover the spirit register, and reach the lift. If you hear claws on steel, do not assume it is one of the dead.</p><div class="actions"><button class="primary" id="start">DESCEND INTO THE FORGE &nbsp; ↗</button><button class="secondary" id="how">HOW TO SURVIVE</button><button class="secondary" id="openregistry">THE THIRTEEN</button></div><div class="meta"><span><b>01</b> &nbsp; EXPLORE</span><span><b>02</b> &nbsp; RESTORE THE SEALS</span><span><b>03</b> &nbsp; ESCAPE</span></div></div><div class="sidecard"><strong>SHIFT STATUS: LOST</strong>POWER GRID <span style="color:#d36b39">UNSTABLE</span><div class="line"></div>EXTERIOR PERIMETER / LEVEL 01<br>13 SOULS ON THE LEDGER<br>THE JACKAL IS NOT ONE OF THEM</div></div>
-<div id="hud"><div class="hudtop"><div><div class="brandmini">KAEVORYN STUDIOS · FIELD UNIT 01</div><div class="objective" id="objective">RESTORE THE THREE FURNACE SEALS</div></div><div class="threat">PROXIMITY<div class="threatbar"><i id="threatbar"></i></div></div></div><div class="center"></div><div class="hint" id="hint"></div><div class="bottomleft">WASD MOVE &nbsp; / &nbsp; MOUSE LOOK &nbsp; / &nbsp; E INTERACT &nbsp; / &nbsp; F FLASHLIGHT</div></div>
+<div id="menu"><div class="layout"><div class="brand">KAEVORYN STUDIOS <span style="color:#777">/</span> AFTER DARK</div><div class="kicker">A FIRST-PERSON SURVIVAL NIGHTMARE</div><h1>THE NIGHTMARE <span>FORGE</span></h1><div class="sub">CHAPTER ONE &nbsp; / &nbsp; THE PRISON OF THE THIRTEEN</div><p class="story">They built this prison to hold thirteen things that should never have been human. The locks failed. The wardens vanished. Something is moving between the cells. Restore the three containment seals and reach the lift. If you hear claws on steel, do not assume it is one of the dead.</p><div class="actions"><button class="primary" id="start">DESCEND INTO THE FORGE &nbsp; ↗</button><button class="secondary" id="how">HOW TO SURVIVE</button><button class="secondary" id="openregistry">THE THIRTEEN</button></div><div class="meta"><span><b>01</b> &nbsp; EXPLORE</span><span><b>02</b> &nbsp; RESTORE THE SEALS</span><span><b>03</b> &nbsp; ESCAPE</span></div></div><div class="sidecard"><strong>SHIFT STATUS: LOST</strong>POWER GRID <span style="color:#d36b39">UNSTABLE</span><div class="line"></div>CONTAINMENT PERIMETER / LEVEL 01<br>13 SOULS ON THE LEDGER<br>THE JACKAL IS NOT ONE OF THEM</div></div>
+<div id="hud"><div class="hudtop"><div><div class="brandmini">KAEVORYN STUDIOS · FIELD UNIT 01</div><div class="objective" id="objective">RESTORE THE THREE CONTAINMENT SEALS</div></div><div class="threat">PROXIMITY<div class="threatbar"><i id="threatbar"></i></div></div></div><div class="center"></div><div class="hint" id="hint"></div><div class="bottomleft">WASD MOVE &nbsp; / &nbsp; MOUSE LOOK &nbsp; / &nbsp; E INTERACT &nbsp; / &nbsp; F FLASHLIGHT</div></div>
 <div id="touch"><div id="look"></div><div id="stick"><div id="knob"></div></div><button id="torch">LIGHT ON</button><button id="use">USE</button></div>
-<div id="modal"><div class="modalbox" id="modalbox"></div></div><section id="registry"><div class="reghead"><div><div class="regkicker">KAEVORYN STUDIOS · CLASSIFIED SPIRIT REGISTER</div><div class="regtitle">THE THIRTEEN</div><p class="regintro">The foundry did not just consume its workers. It kept them. Each presence has its own rules. Learn the signs, listen for what changes, and never assume a silent room is empty.</p></div><button class="secondary" id="closeregistry">RETURN TO THE FORGE</button></div><div class="reggrid" id="reggrid"></div><div class="regfoot"><span>12 IDENTITIES DOCUMENTED · 01 FILE CORRUPTED</span><span>THE THIRTEENTH IS NOT WHERE IT SHOULD BE.</span></div></section>
+<div id="modal"><div class="modalbox" id="modalbox"></div></div><section id="registry"><div class="reghead"><div><div class="regkicker">KAEVORYN STUDIOS · CLASSIFIED SPIRIT REGISTER</div><div class="regtitle">THE THIRTEEN</div><p class="regintro">The prison was built to contain thirteen entities. Each presence has its own rules. Learn the signs, listen for what changes, and never assume a silent cell is empty.</p></div><button class="secondary" id="closeregistry">RETURN TO THE FORGE</button></div><div class="reggrid" id="reggrid"></div><div class="regfoot"><span>12 IDENTITIES DOCUMENTED · 01 FILE CORRUPTED</span><span>THE THIRTEENTH IS NOT WHERE IT SHOULD BE.</span></div></section>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.module.js';
 const $=id=>document.getElementById(id);
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x080a0d);scene.fog=new THREE.FogExp2(0x111316,.014);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x080a0d);scene.fog=new THREE.FogExp2(0x0a0c0e,.024);
 const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.1,140);camera.rotation.order='YXZ';camera.position.set(0,1.7,31);scene.add(camera);
-const renderer=new THREE.WebGLRenderer({antialias:!('ontouchstart'in window),powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
-const mat=(c,r=.8,m=.25)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const renderer=new THREE.WebGLRenderer({antialias:!('ontouchstart'in window),powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.92;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
+// Shared micro-surface maps: worn concrete/steel grain, fine pitting and abrasion.
+const grainCanvas=document.createElement('canvas');grainCanvas.width=grainCanvas.height=512;
+const grainCtx=grainCanvas.getContext('2d');grainCtx.fillStyle='#b9b9b9';grainCtx.fillRect(0,0,512,512);
+for(let i=0;i<18000;i++){const v=105+Math.random()*125;grainCtx.fillStyle='rgba('+v+','+v+','+v+','+(.08+Math.random()*.2)+')';grainCtx.fillRect(Math.random()*512,Math.random()*512,1+Math.random()*3,1+Math.random()*2)}
+for(let i=0;i<95;i++){grainCtx.strokeStyle='rgba(35,35,35,'+(.08+Math.random()*.18)+')';grainCtx.lineWidth=.5+Math.random()*1.3;grainCtx.beginPath();const x=Math.random()*512,y=Math.random()*512;grainCtx.moveTo(x,y);grainCtx.lineTo(x+(Math.random()-.5)*85,y+(Math.random()-.5)*4);grainCtx.stroke()}
+const grainTexture=new THREE.CanvasTexture(grainCanvas);grainTexture.wrapS=grainTexture.wrapT=THREE.RepeatWrapping;grainTexture.repeat.set(2,2);
+const bumpTexture=grainTexture.clone();bumpTexture.needsUpdate=true;
+const mat=(c,r=.8,m=.25)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,map:grainTexture,bumpMap:bumpTexture,bumpScale:.055});
 const add=(g,m,x,y,z,rx=0,ry=0,rz=0,parent=scene)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o};
-scene.add(new THREE.HemisphereLight(0x8795a1,0x24140e,1.0));scene.add(new THREE.AmbientLight(0x8d969c,.38));
-const keylight=new THREE.DirectionalLight(0x9ba8b2,1.15);keylight.position.set(-9,16,8);keylight.castShadow=true;keylight.shadow.mapSize.set(1024,1024);scene.add(keylight);
+scene.add(new THREE.HemisphereLight(0x667481,0x100b09,.34));scene.add(new THREE.AmbientLight(0x65717a,.12));
+const keylight=new THREE.DirectionalLight(0x9ba8b2,.58);keylight.position.set(-9,16,8);keylight.castShadow=true;keylight.shadow.mapSize.set(1024,1024);scene.add(keylight);
 const floor=mat(0x292b2a,1,.3),wall=mat(0x24292b,.82,.6),edge=mat(0x090e11,.8,.6),rust=mat(0x663a29,.85,.35),brass=mat(0x9b7040,.42,.8),glow=new THREE.MeshStandardMaterial({color:0xff6a22,emissive:0xff390b,emissiveIntensity:3});
 add(new THREE.CylinderGeometry(27,27,.7,64),floor,0,-.45,-22);
 // Exterior approach: a broad ash-covered yard beyond the foundry entrance
@@ -159,7 +166,7 @@ for(let i=0;i<8;i++){const a=i*Math.PI/4,x=Math.cos(a)*7.4,z=-22+Math.sin(a)*7.4
 // overhead gantry, chains, pipes
 for(const z of [-7,-17,-27,-37]){add(new THREE.BoxGeometry(34,.4,.5),wall,0,12,z);for(const x of [-13,-7,0,7,13]){add(new THREE.CylinderGeometry(.035,.035,5,6),edge,x,9.3,z);add(new THREE.TorusGeometry(.22,.045,6,14),rust,x,6.8,z,Math.PI/2)}}
 for(let s of [-1,1])for(let i=0;i<3;i++){const x=s*(11+i*1.2);add(new THREE.CylinderGeometry(.16,.16,54,12),i===1?rust:wall,x,3,-22,Math.PI/2)}
-// THE BLACK FOUNDRY INTERIOR: a vast enclosed production hall
+// THE PRISON OF THE THIRTEEN INTERIOR: a vast enclosed production hall
 // Tall riveted side walls close the chamber around the furnace heart.
 const innerWall=mat(0x1b2022,.9,.62),innerRib=mat(0x394044,.72,.72),grate=mat(0x111719,.78,.75),hazard=mat(0xb66a32,.7,.48);
 for(const side of [-1,1]){
@@ -215,6 +222,58 @@ for(const side of [-1,1]){
     for(let z=-5;z>=-43;z-=7)add(new THREE.TorusGeometry(.34,.08,8,18),brass,px,9,z,Math.PI/2);
   }
 }
+// THE PRISON WING: individual containment cells grafted into the old foundry hall.
+const cellSteel=mat(0x171b1d,.88,.58),cellConcrete=mat(0x343638,.96,.08),cellRust=mat(0x68402e,.9,.28);
+const cellRoots=[];
+for(const side of [-1,1]){
+  for(let i=0;i<6;i++){
+    const z=-5-i*6.5,cell=new THREE.Group();cell.position.set(side*21.15,0,z);scene.add(cell);cellRoots.push(cell);
+    // Deep concrete cell recess with a heavy lintel and battered jambs.
+    add(new THREE.BoxGeometry(3.15,5.8,5.35),cellConcrete,0,2.9,0,0,0,0,cell);
+    add(new THREE.BoxGeometry(2.7,4.9,.34),edge,-side*1.42,2.55,0,0,0,0,cell);
+    add(new THREE.BoxGeometry(2.9,.32,5.55),cellSteel,0,5.85,0,0,0,0,cell);
+    add(new THREE.BoxGeometry(.22,5.9,5.55),cellRust,side*1.48,2.9,0,0,0,0,cell);
+    // Barred observation door, with a reinforced inspection slot.
+    const doorX=-side*1.63;
+    add(new THREE.BoxGeometry(.16,4.8,2.45),cellSteel,doorX,2.55,0,0,0,0,cell);
+    for(let b=-1.05;b<=1.051;b+=.35)add(new THREE.CylinderGeometry(.035,.035,4.65,8),brass,doorX-side*.11,2.55,b,0,0,0,cell);
+    add(new THREE.BoxGeometry(.22,.16,2.55),cellRust,doorX-side*.12,4.88,0,0,0,0,cell);
+    add(new THREE.BoxGeometry(.2,.16,2.55),cellRust,doorX-side*.12,.22,0,0,0,0,cell);
+    add(new THREE.BoxGeometry(.12,.62,1.45),edge,doorX-side*.2,3.25,0,0,0,0,cell);
+    // Bunk, drain and a small institutional number plate.
+    add(new THREE.BoxGeometry(1.45,.18,2.15),cellSteel,side*.45,.9,-.85,0,0,0,cell);
+    add(new THREE.BoxGeometry(1.5,.18,.22),cellRust,side*.45,1.12,-1.8,0,0,0,cell);
+    add(new THREE.CylinderGeometry(.16,.16,.06,16),edge,side*.45,.05,1.65,Math.PI/2,0,0,cell);
+    const cellLamp=new THREE.PointLight(0xb5c4c5,.22,5);cellLamp.position.set(0,4.8,-1.8);cell.add(cellLamp);
+  }
+}
+// The cell-block spine: overhead service gantries, barred cross-passages and institutional signage.
+for(const z of [-8,-21,-34,-44]){
+  add(new THREE.BoxGeometry(43,.18,.28),cellSteel,0,6.4,z);
+  for(const x of [-19,-13,-7,0,7,13,19])add(new THREE.CylinderGeometry(.035,.035,6.2,7),cellRust,x,9.2,z);
+}
+const apparitionRoots=[];
+const apparitionMats=[];
+function buildApparition(index,x,z){
+  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);apparitionRoots.push(g);
+  const opacity=.12+(index%4)*.025;
+  const shroud=new THREE.Mesh(new THREE.ConeGeometry(.58,2.35,9,3),new THREE.MeshStandardMaterial({color:index%3===0?0xc5c4bd:0x87939a,transparent:true,opacity,roughness:1,metalness:0,depthWrite:false,side:THREE.DoubleSide}));
+  shroud.position.y=1.25;shroud.castShadow=false;g.add(shroud);apparitionMats.push(shroud.material);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.27,14,12),new THREE.MeshStandardMaterial({color:0xc5c9c7,transparent:true,opacity:opacity*1.25,roughness:1,depthWrite:false}));
+  head.position.set(0,2.48,0);g.add(head);apparitionMats.push(head.material);
+  for(const sideArm of [-1,1]){
+    const arm=new THREE.Mesh(new THREE.CylinderGeometry(.045,.12,.95,7),new THREE.MeshStandardMaterial({color:0x9ba3a2,transparent:true,opacity:opacity*.9,roughness:1,depthWrite:false}));
+    arm.position.set(sideArm*.48,1.65,-.02);arm.rotation.z=sideArm*.55;g.add(arm);apparitionMats.push(arm.material);
+  }
+  const eyeMat=new THREE.MeshBasicMaterial({color:0xd9c5a4,transparent:true,opacity:.52});
+  for(const ex of [-.095,.095]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.027,8,6),eyeMat);eye.position.set(ex,2.5,-.245);g.add(eye)}
+  g.userData={phase:index*1.73,baseY:0,visibleFor:index%3!==1};
+  g.visible=false;
+  return g;
+}
+const apparitionSpots=[[-20.7,-5],[20.7,-11],[-20.7,-18],[20.7,-24],[-20.7,-31],[20.7,-37],[-20.7,-43],[20.7,-5],[-20.7,-11],[20.7,-18],[-20.7,-24],[20.7,-31],[0,-40]];
+apparitionSpots.forEach((p,i)=>buildApparition(i,p[0],p[1]));
+
 // Operator stations: battered control desks with illuminated status panels
 for(const x of [-13,13]){
   const desk=new THREE.Group();desk.position.set(x,0,-10);scene.add(desk);
@@ -284,7 +343,7 @@ const solidBoxes=[
 const solidCircles=[{x:0,z:-22,r:3.45}];
 // The exterior approach is open, but the facade itself is not walk-through.
 scene.updateMatrixWorld(true);
-const dynamicRoots=[facade,camera,creature,embers,core,...stations.map(s=>s.g)];
+const dynamicRoots=[facade,camera,creature,embers,core,...stations.map(s=>s.g),...apparitionRoots];
 const isDynamic=o=>{for(let p=o;p;p=p.parent)if(dynamicRoots.includes(p))return true;return false};
 scene.traverse(o=>{
   if(!o.isMesh||!o.geometry||isDynamic(o))return;
@@ -408,14 +467,14 @@ function jackalBreath(distance){
 const spiritFiles=[["THE ASH WARDEN","A furnace-scarred keeper. It follows heat, not footsteps."],["THE LATCHKEY GIRL","A small silhouette that appears beside doors you already checked."],["THE HOLLOW BELL","You hear its chime before nearby lights go out."],["THE VEILLESS","A face hidden behind layers of drifting cloth. Never look away twice."],["THE IRON CHOIR","Many voices from one dark corner. It moves when the sound stops."],["THE DROWNED FOREMAN","Leaves wet footprints on dry steel."],["THE CINDER SAINT","A beautiful shape in the smoke. Its shadow points toward you."],["THE TALLYMAN","Counts your steps. When it stops counting, run."],["THE MOTH WIDOW","Drawn to your flashlight. Darkness is its hunting ground."],["THE SPLIT-JAW","A distant clicking sound gets closer when you stand still."],["THE SLEEPWALKER","Walks the same route until you interrupt the pattern."],["THE LAST OPERATOR","Uses broken intercoms to imitate familiar voices."],["THE THIRTEENTH","No photograph. No recorded voice. Its file contains your name."]];
 const reggrid=$('reggrid');spiritFiles.forEach((sp,i)=>{const card=document.createElement('article');card.className='ghostcard '+(i===0?'revealed':'locked');card.dataset.num=String(i+1).padStart(2,'0');card.innerHTML='<small>FILE '+String(i+1).padStart(2,'0')+' · '+(i===0?'SIGNAL ACTIVE':'SEALED')+'</small><h3>'+sp[0]+'</h3><p>'+sp[1]+'</p>';reggrid.appendChild(card)});
 $('openregistry').addEventListener('click',()=>{$('registry').classList.add('show')});$('closeregistry').addEventListener('click',()=>{$('registry').classList.remove('show')});
-function begin(){if(started)return;started=true;audioStart();if(audio.state==='suspended')audio.resume();$('menu').classList.add('hide');$('hud').classList.add('on');$('objective').textContent='ACTIVATE THE THREE FURNACE SEALS';if(!('ontouchstart'in window))renderer.domElement.requestPointerLock?.();thump(38,.9,.35)}
-$('start').addEventListener('click',begin);$('how').addEventListener('click',()=>{$('modalbox').innerHTML='<h2>KEEP MOVING.</h2><p>Find the three glowing seal stations around the furnace. Stand close and press E or USE. The Jackal wakes when the first seal is restored. It stops when you stare directly at it from a distance—but the flashlight only slows it. Reach the lift after all three are active.</p><button class="primary" id="closehelp">UNDERSTOOD</button>';$('modal').classList.add('show');$('closehelp').onclick=()=>$('modal').classList.remove('show')});
+function begin(){if(started)return;started=true;audioStart();if(audio.state==='suspended')audio.resume();$('menu').classList.add('hide');$('hud').classList.add('on');$('objective').textContent='ACTIVATE THE THREE CONTAINMENT SEALS';if(!('ontouchstart'in window))renderer.domElement.requestPointerLock?.();thump(38,.9,.35)}
+$('start').addEventListener('click',begin);$('how').addEventListener('click',()=>{$('modalbox').innerHTML='<h2>KEEP MOVING.</h2><p>Find the three glowing containment stations around the cell block. Stand close and press E or USE. The Jackal wakes when the first seal is restored. It stops when you stare directly at it from a distance—but the flashlight only slows it. Reach the lift after all three are active.</p><button class="primary" id="closehelp">UNDERSTOOD</button>';$('modal').classList.add('show');$('closehelp').onclick=()=>$('modal').classList.remove('show')});
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement&&started&&!dead){yaw-=e.movementX*.0022;pitch=THREE.MathUtils.clamp(pitch-e.movementY*.0018,-1.2,1.2)}});
 $('look').addEventListener('pointerdown',e=>{lookState={x:e.clientX,y:e.clientY,id:e.pointerId};$('look').setPointerCapture(e.pointerId)});let lookState=null;$('look').addEventListener('pointermove',e=>{if(!lookState||lookState.id!==e.pointerId)return;let dx=e.clientX-lookState.x,dy=e.clientY-lookState.y;yaw-=dx*.0045;pitch=THREE.MathUtils.clamp(pitch-dy*.0035,-1.2,1.2);lookState.x=e.clientX;lookState.y=e.clientY});$('look').addEventListener('pointerup',()=>lookState=null);$('look').addEventListener('pointercancel',()=>lookState=null);
 const stick=$('stick'),knob=$('knob');let stickId=null,origin=null;stick.addEventListener('pointerdown',e=>{stickId=e.pointerId;const r=stick.getBoundingClientRect();origin={x:r.left+r.width/2,y:r.top+r.height/2};stick.setPointerCapture(e.pointerId);stickMove(e)});function stickMove(e){if(e.pointerId!==stickId||!origin)return;let dx=e.clientX-origin.x,dy=e.clientY-origin.y,len=Math.hypot(dx,dy),m=42;if(len>m){dx=dx/len*m;dy=dy/len*m}knob.style.transform='translate('+dx+'px,'+dy+'px)';moveS=dx/m;moveF=-dy/m}stick.addEventListener('pointermove',stickMove);function release(){stickId=null;origin=null;moveF=moveS=0;knob.style.transform=''}stick.addEventListener('pointerup',release);stick.addEventListener('pointercancel',release);
 document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'||e.code==='Space')interact();if(e.code==='KeyF'&&!e.repeat)setLight(!lightOn)});document.addEventListener('keyup',e=>keys[e.code]=false);$('use').addEventListener('click',interact);$('torch').addEventListener('click',()=>setLight(!lightOn));
-let targetStation=null,nearLift=false;function updateNear(){let best=99;targetStation=null;stations.forEach(s=>{if(s.done)return;let d=camera.position.distanceTo(s.g.position);if(d<best){best=d;targetStation=s}});nearLift=camera.position.distanceTo(new THREE.Vector3(0,1,1.4))<4;if(targetStation&&best<3)$('hint').textContent='[ E ] RESTORE FURNACE SEAL';else if(nearLift)$('hint').textContent=stations.every(s=>s.done)?'[ E ] CALL THE LIFT':'THE LIFT HAS NO POWER';else $('hint').textContent=''}
-function interact(){if(!started||dead||won)return;updateNear();if(targetStation&&camera.position.distanceTo(targetStation.g.position)<3){targetStation.done=true;targetStation.orb.material= new THREE.MeshBasicMaterial({color:0x7cf0c2});targetStation.light.color.setHex(0x58d9a8);targetStation.light.intensity=3;const count=stations.filter(s=>s.done).length;$('objective').textContent=count===3?'ALL SEALS RESTORED — REACH THE LIFT':'FURNACE SEALS RESTORED: '+count+' / 3';thump(90,.65,.35);if(!monsterActive){monsterActive=true;creature.visible=true;creature.position.set(-16,0,-22);$('hint').textContent='CLAW MARKS. SOMETHING IS STALKING YOU.';thump(32,1.3,.5)}}else if(nearLift&&stations.every(s=>s.done)){won=true;showEnd(true)}}
+let targetStation=null,nearLift=false;function updateNear(){let best=99;targetStation=null;stations.forEach(s=>{if(s.done)return;let d=camera.position.distanceTo(s.g.position);if(d<best){best=d;targetStation=s}});nearLift=camera.position.distanceTo(new THREE.Vector3(0,1,1.4))<4;if(targetStation&&best<3)$('hint').textContent='[ E ] RESTORE CONTAINMENT SEAL';else if(nearLift)$('hint').textContent=stations.every(s=>s.done)?'[ E ] CALL THE LIFT':'THE LIFT HAS NO POWER';else $('hint').textContent=''}
+function interact(){if(!started||dead||won)return;updateNear();if(targetStation&&camera.position.distanceTo(targetStation.g.position)<3){targetStation.done=true;targetStation.orb.material= new THREE.MeshBasicMaterial({color:0x7cf0c2});targetStation.light.color.setHex(0x58d9a8);targetStation.light.intensity=3;const count=stations.filter(s=>s.done).length;$('objective').textContent=count===3?'ALL SEALS RESTORED — REACH THE LIFT':'CONTAINMENT SEALS RESTORED: '+count+' / 3';thump(90,.65,.35);if(!monsterActive){monsterActive=true;creature.visible=true;creature.position.set(-16,0,-22);$('hint').textContent='CLAW MARKS. SOMETHING IS STALKING YOU.';thump(32,1.3,.5)}}else if(nearLift&&stations.every(s=>s.done)){won=true;showEnd(true)}}
 function showEnd(success){$('modalbox').innerHTML=success?'<div class="kicker">CHAPTER ONE COMPLETE</div><h2>THE LIFT IS MOVING.</h2><p>You escaped the Black Foundry. But something climbed into the lift before the doors closed.</p><button class="primary" onclick="location.reload()">RETURN TO TITLE</button>':'<div class="kicker">SIGNAL LOST</div><h2>IT FOUND YOU.</h2><p>The Jackal has found you. The thirteen remain sealed in their files.</p><button class="primary" onclick="location.reload()">TRY AGAIN</button>';$('modal').classList.add('show')}
 function update(dt){elapsed+=dt;
 const wantsDoorsOpen=camera.position.z<7.5&&Math.abs(camera.position.x)<8;
@@ -429,6 +488,14 @@ if(moving){footstepClock+=dt*(keys.ShiftLeft?1.35:1);if(footstepClock>(keys.Shif
 camera.rotation.set(pitch,yaw,0,'YXZ');updateNear();
 lamps.forEach(o=>{o.l.intensity=(o.p+elapsed*2)%7<.3?.2:1.2+Math.sin(elapsed*4+o.p)*.25});corelight.intensity=20+Math.sin(elapsed*3)*3;core.rotation.y=elapsed*.08;stations.forEach(s=>{if(!s.done)s.light.intensity=2.1+Math.sin(elapsed*4+s.index)*.65});const p=emberGeo.attributes.position;for(let i=0;i<emberCount;i++){p.array[i*3+1]+=(.4+Math.random()*.5)*dt;if(p.array[i*3+1]>13)p.array[i*3+1]=0}p.needsUpdate=true;
 const steamAttr=steamGeo.attributes.position;for(let i=0;i<steamCount;i++){const d=steamData[i],k=i*3;steamAttr.array[k]=d.x+Math.sin(elapsed*.8+d.phase)*.16;steamAttr.array[k+1]+=d.speed*dt;if(steamAttr.array[k+1]>6.2)steamAttr.array[k+1]=0;steamAttr.array[k+2]=d.z+Math.cos(elapsed*.65+d.phase)*.14}steamAttr.needsUpdate=true;steamCloud.material.opacity=.27+Math.sin(elapsed*.55)*.055;
+// Apparitions are glimpsed, never continuously displayed: silhouettes phase in at cell doors.
+apparitionRoots.forEach((g,i)=>{
+  const d=camera.position.distanceTo(g.position);
+  const cycle=(elapsed*.17+g.userData.phase)%(Math.PI*2);
+  const pulse=(Math.sin(cycle)+1)*.5;
+  g.visible=d<30&&pulse>(.79-(i%3)*.035);
+  if(g.visible){g.position.y=Math.sin(elapsed*1.1+i)*.035;g.rotation.y=Math.sin(elapsed*.32+i)*.08;const fade=.08+pulse*.16;g.children.forEach((part,j)=>{if(part.material&&part.material.transparent)part.material.opacity=fade*(j===0?1:1.12)})}
+});
 clankClock+=dt;if(clankClock>17+Math.random()*18){clankClock=0;metalClang()}
 effectClock+=dt;if(effectClock>13+Math.random()*13){effectClock=0;hissBurst();const flash=lamps[Math.floor(Math.random()*lamps.length)];flash.l.intensity=4.2;}
 
