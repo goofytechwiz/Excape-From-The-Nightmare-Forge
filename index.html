@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#100914">
-<meta name="description" content="Enter the Midnight Carnival. The gates close at midnight, the carousel never stops, and something watches from the midway.">
+<meta name="description" content="Escape the Nightmare Forge: descend into a ruined iron foundry where the furnace is alive and the walls remember every scream.">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>Excape from the Nightmare Forge — Midnight Carnival</title>
+<title>Excape from the Nightmare Forge — The Forge Heart</title>
 <style>
-:root{--ink:#080b10;--panel:rgba(9,13,19,.9);--gold:#c7a66a;--ice:#b8d7df;--muted:#8b969d}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#05080d;color:#f1eee7;font-family:Georgia,'Times New Roman',serif}button{font:inherit;color:inherit;cursor:pointer}#world{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+:root{--ink:#090506;--panel:rgba(13,8,8,.94);--gold:#e65b36;--ice:#c5b7ad;--muted:#9a8580}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#070405;color:#f1eee7;font-family:Georgia,'Times New Roman',serif}button{font:inherit;color:inherit;cursor:pointer}#world{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
 #vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.32) 100%);z-index:2}
-#menu{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:18px;background:linear-gradient(90deg,rgba(3,6,10,.16),rgba(3,6,10,.04) 60%,rgba(3,6,10,.12)),linear-gradient(0deg,rgba(3,6,10,.18),transparent 55%);transition:opacity .45s;pointer-events:auto}
+#menu{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:18px;background:radial-gradient(ellipse at 50% 68%,rgba(137,34,17,.19),transparent 48%),linear-gradient(90deg,rgba(4,2,3,.48),rgba(4,2,3,.14) 60%,rgba(4,2,3,.4)),linear-gradient(0deg,rgba(4,2,3,.3),transparent 55%);transition:opacity .45s;pointer-events:auto}
 #menu.hidden{display:none}
-.panel{width:min(460px,100%);max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;padding:clamp(18px,4vw,34px);border:1px solid rgba(199,166,106,.62);background:linear-gradient(145deg,rgba(11,16,22,.76),rgba(7,10,15,.64));backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);box-shadow:0 18px 70px #0009;position:relative;pointer-events:auto}
+.panel{width:min(460px,100%);max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;padding:clamp(18px,4vw,34px);border:1px solid rgba(230,91,54,.62);background:linear-gradient(145deg,rgba(11,16,22,.76),rgba(7,10,15,.64));backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);box-shadow:0 18px 70px #0009;position:relative;pointer-events:auto}
 .panel:before,.panel:after{content:"";position:absolute;width:26px;height:26px;border-color:var(--gold);opacity:.8}.panel:before{top:8px;left:8px;border-top:1px solid;border-left:1px solid}.panel:after{right:8px;bottom:8px;border-right:1px solid;border-bottom:1px solid}
 .eyebrow{font:11px/1.5 Arial,sans-serif;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);text-align:center}
 .kicker{text-align:center;color:#b5c6c9;font:10px Arial,sans-serif;letter-spacing:.38em;margin:18px 0 8px}
@@ -25,13 +25,13 @@ h1 span{display:block;color:#c6a66b;font-style:italic;font-size:.9em}
 .chapter{text-align:center;color:var(--gold);font:10px Arial,sans-serif;letter-spacing:.22em;margin:0 0 18px}
 .actions{display:grid;gap:10px}
 .action{width:100%;min-height:52px;border:1px solid rgba(199,166,106,.58);background:linear-gradient(90deg,rgba(199,166,106,.17),rgba(199,166,106,.04));display:flex;align-items:center;justify-content:space-between;padding:0 18px;text-align:left;letter-spacing:.12em;font:12px Arial,sans-serif;transition:.2s}
-.action:hover,.action:focus-visible{background:rgba(199,166,106,.25);border-color:#e2c68d;outline:none;transform:translateY(-1px)}
-.action.primary{background:linear-gradient(90deg,#b38d50,#dfc58f);color:#111;border-color:#e2c68d;font-weight:bold}
+.action:hover,.action:focus-visible{background:rgba(199,166,106,.25);border-color:#ffb18d;outline:none;transform:translateY(-1px)}
+.action.primary{background:linear-gradient(90deg,#9f3028,#f2a078);color:#111;border-color:#e2c68d;font-weight:bold}
 .action small{font-size:10px;opacity:.7}
 .warning{text-align:center;color:#a5a8a6;font:9px Arial,sans-serif;letter-spacing:.18em;margin:24px 0 0}
 .subpanel{display:none}.subpanel.active{display:block}
 #creditsPanel{text-align:center;padding:1px 0 0}
-.credits-mark{width:48px;height:48px;margin:0 auto 9px;border:1px solid #c7a66a88;transform:rotate(45deg);display:grid;place-items:center;box-shadow:0 0 28px #c7a66a22}
+.credits-mark{width:48px;height:48px;margin:0 auto 9px;border:1px solid #e65b3688;transform:rotate(45deg);display:grid;place-items:center;box-shadow:0 0 28px #c7a66a22}
 .credits-mark span{transform:rotate(-45deg);font-size:25px;color:#e1c58d;text-shadow:0 0 16px #d9b775}
 .credits-overline{font:9px Arial,sans-serif;letter-spacing:.28em;color:#c7a66a;margin:15px 0 8px}
 #creditsPanel .credits-title{font:400 clamp(22px,4vw,29px) Georgia,serif;letter-spacing:.2em;margin:0 0 8px;color:#eee5d2}
@@ -320,28 +320,28 @@ html body #menu .warning{color:#d5a7a0}
  <div class="menu-bottomline" aria-hidden="true"><span>THE MUSIC NEVER STOPS</span><span>SOMEONE IS WAITING</span></div>
  <section class="panel">
   <div class="eyebrow">KAEVORYN STUDIOS PRESENTS</div>
-  <div class="kicker">MIDNIGHT NEVER ENDS</div>
+  <div class="kicker">THE FURNACE IS STILL BREATHING</div>
   <h1>EXCAPE <span>FROM THE</span> NIGHTMARE FORGE</h1>
   <p class="tagline">Run, dreamer, run… the nightmare knows your name.</p>
   <div id="mainPanel" class="subpanel active">
-   <p class="chapter">CHAPTER ONE · THE MIDNIGHT MIDWAY</p>
+   <p class="chapter">CHAPTER ONE · THE FORGE HEART</p>
    <div class="actions">
-    <button class="action primary" id="enter"><span>ENTER THE CARNIVAL</span><small>01 ↗</small></button>
+    <button class="action primary" id="enter"><span>DESCEND INTO THE FORGE</span><small>01 ↗</small></button>
     <button class="action" id="chapters"><span>CHAPTER SELECT</span><small>02</small></button>
     <button class="action" id="settings"><span>SETTINGS</span><small>03</small></button>
     <button class="action" id="credits"><span>CREDITS</span><small>04</small></button>
    </div>
-   <p class="warning">IF YOU HEAR YOUR NAME, DO NOT TURN AROUND.</p>
+   <p class="warning">THE FURNACE KNOWS WHAT YOU ARE AFRAID OF.</p>
   </div>
   <div id="chapterPanel" class="subpanel">
    <h2>CHAPTER SELECT</h2>
    <p class="chapter">AVAILABLE NIGHTMARE</p>
-   <div class="actions"><button class="action primary" id="chapterOne"><span>01 · THE MIDNIGHT MIDWAY</span><small>PLAY ↗</small></button><button class="action" id="chapterTwoPreview"><span>02 · THE FUNHOUSE</span><small>DISCOVER ↗</small></button><button class="action" id="backChapters"><span>BACK</span><small>←</small></button></div>
+   <div class="actions"><button class="action primary" id="chapterOne"><span>01 · THE FORGE HEART</span><small>PLAY ↗</small></button><button class="action" id="chapterTwoPreview"><span>02 · THE IRON MAZE</span><small>DISCOVER ↗</small></button><button class="action" id="backChapters"><span>BACK</span><small>←</small></button></div>
   </div>
   <div id="chapterTwoPanel" class="subpanel">
-   <p class="chapter">CHAPTER ONE · THE FORGOTTEN EXPERIMENT</p>
-   <h2 class="forest-heading">THE CARNIVAL KNOWS<br>YOUR NAME</h2>
-   <p class="forest-intro">The gates opened at midnight. The crowds vanished. Something still rides the carousel.</p>
+   <p class="chapter">CHAPTER TWO · THE IRON MAZE</p>
+   <h2 class="forest-heading">THE FORGE REMEMBERS<br>EVERY NAME</h2>
+   <p class="forest-intro">The foundry was sealed after the last shift. The furnace never cooled. Something is still working below.</p>
    <div class="forest-clues">
     <div><span>01 · THE CALL</span><strong>A voice from the dark</strong><p>Someone calls you by a name you have never told anyone.</p></div>
     <div><span>02 · THE PATH</span><strong>Footsteps behind the trees</strong><p>Every trail leads back to the same crooked marker.</p></div>
@@ -1222,14 +1222,14 @@ function playGhostBreath(position,distance,role='lost'){
 var apparitions=[];
 function updateNightmareAudio(dt,distance,now){
  if(!nightmareAudio||state!=='playing')return;
- const a=nightmareAudio,ctx=a.ctx;if(ctx.state!=='running'){ctx.resume().catch(()=>{});return;}if(carnivalMode){carnivalMusicClock-=dt;carnivalSfxClock-=dt;if(carnivalMusicClock<=0){playCarnivalCalliope();carnivalMusicClock=.46;}if(carnivalSfxClock<=0){playCarnivalRideSfx();carnivalSfxClock=6.5+Math.random()*5.5;}}
- const surface=carnivalMode?'wood':forestMode?'stone':player.z> -30?'wood':'stone';
+ const a=nightmareAudio,ctx=a.ctx;if(ctx.state!=='running'){ctx.resume().catch(()=>{});return;}if(carnivalMode&&!forgeMode){carnivalMusicClock-=dt;carnivalSfxClock-=dt;if(carnivalMusicClock<=0){playCarnivalCalliope();carnivalMusicClock=.46;}if(carnivalSfxClock<=0){playCarnivalRideSfx();carnivalSfxClock=6.5+Math.random()*5.5;}}
+ const surface=forgeMode?'stone':carnivalMode?'wood':forestMode?'stone':player.z> -30?'wood':'stone';
  stepDistance+=Math.max(0,distance||0);
  const interval=keys.ShiftLeft?.48:keys.KeyC?1.05:.62;
  if(stepDistance>=interval){stepDistance%=interval;playSpatialFootstep(surface);}
  a.windPan.pan.setTargetAtTime(Math.max(-.65,Math.min(.65,Math.sin(now*.00016+player.x*.02))),ctx.currentTime,.65);
- const room=carnivalMode?'midway':forestMode?'facility':player.z< -76?'vault':player.z< -63?'observatory':player.z< -42?'crypt':'manor';
- if(room!==lastRoomAudio){lastRoomAudio=room;a.delay.delayTime.setTargetAtTime(room==='vault'?.48:room==='observatory'?.36:room==='crypt'?.25:room==='forest'?.14:room==='midway'?.42:.3,ctx.currentTime,.3);a.feedback.gain.setTargetAtTime(room==='vault'?.2:.12,ctx.currentTime,.3);a.wet.gain.setTargetAtTime(room==='vault'?.16:.09,ctx.currentTime,.3);}
+ const room=forgeMode?'forge':carnivalMode?'midway':forestMode?'facility':player.z< -76?'vault':player.z< -63?'observatory':player.z< -42?'crypt':'manor';
+ if(room!==lastRoomAudio){lastRoomAudio=room;a.delay.delayTime.setTargetAtTime(room==='vault'?.48:room==='observatory'?.36:room==='crypt'?.25:room==='forest'?.14:room==='midway'?.42:room==='forge'?.34:.3,ctx.currentTime,.3);a.feedback.gain.setTargetAtTime(room==='vault'?.2:.12,ctx.currentTime,.3);a.wet.gain.setTargetAtTime(room==='vault'?.16:.09,ctx.currentTime,.3);}
  ghostAudioClock+=dt;ghostAudioCooldown=Math.max(0,ghostAudioCooldown-dt);
  ambientWhisperClock-=dt;
  // Keep the facility alive with occasional distant whispers, even when no apparition is close.
@@ -1737,8 +1737,8 @@ for(let i=0;i<38;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.018+(i%3)
 const labHazard=labMat(0x8d242a,.8,.3,0x39080b,.45);
 for(const side of [-1,1]){labBox(100+side*13.2,.03,1,.12,.06,70,labHazard);for(let z=-30;z<32;z+=6)labBox(100+side*13.2,.05,z,.3,.08,.8,labYellow);}
 const labFlickerLights=[labLight(100,4.1,25,0x9be9ed,1.1,10),labLight(100,4.1,4,0xff3544,.8,9),labLight(100,4.1,-18,0x8bdce6,1,10),labLight(100,4.1,-32,0xff2637,.9,9)];
-/* MIDNIGHT CARNIVAL — fresh playable opening environment. */
-let carnivalMode=false;
+/* THE NIGHTMARE FORGE — new playable opening environment. */
+let carnivalMode=false,forgeMode=false;
 const carnivalRoot=new THREE.Group();scene.add(carnivalRoot);
 const carnivalMat=(color,roughness=.86,metalness=.05,emissive=0x000000,intensity=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness,emissive,emissiveIntensity:intensity});
 const carRed=carnivalMat(0x781d2d,.78),carCream=carnivalMat(0xd9c69a,.9),carGold=carnivalMat(0xc28b42,.55,.3,0x5b2c0c,.25),carDark=carnivalMat(0x11121b,.94),carBlue=carnivalMat(0x28394a,.75),carBulb=carnivalMat(0xffc36a,.25,.05,0xff9b38,2.2);
@@ -1861,13 +1861,45 @@ makeMidwayClown(109,-36,2);
 const carnivalBulbs=[];carnivalRoot.traverse(o=>{if(o.material===carBulb)carnivalBulbs.push(o);});
 const carnivalMoon=new THREE.DirectionalLight(0x8d9bb9,.72);carnivalMoon.position.set(80,30,-20);carnivalRoot.add(carnivalMoon);
 carnivalRoot.visible=true;
+
+/* THE NIGHTMARE FORGE — original industrial nightmare environment. */
+const forgeRoot=new THREE.Group();scene.add(forgeRoot);
+const forgeSteel=new THREE.MeshStandardMaterial({color:0x24272a,roughness:.82,metalness:.72});
+const forgeIron=new THREE.MeshStandardMaterial({color:0x111315,roughness:.7,metalness:.82});
+const forgeConcrete=new THREE.MeshStandardMaterial({color:0x292322,roughness:.98,metalness:.05});
+const forgeRust=new THREE.MeshStandardMaterial({color:0x713024,roughness:.8,metalness:.48});
+const forgeEmber=new THREE.MeshStandardMaterial({color:0xff642e,roughness:.42,metalness:.15,emissive:0xff3108,emissiveIntensity:2.4});
+const forgeBox=(x,y,z,w,h,d,m=forgeSteel,parent=forgeRoot)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;};
+const forgePoint=(x,y,z,color,power,range)=>{const l=new THREE.PointLight(color,power,range,1.65);l.position.set(x,y,z);forgeRoot.add(l);return l;};
+const forgeFloor=new THREE.Mesh(new THREE.PlaneGeometry(44,88),forgeConcrete);forgeFloor.rotation.x=-Math.PI/2;forgeFloor.position.set(100,-.12,-5);forgeFloor.receiveShadow=true;forgeRoot.add(forgeFloor);
+forgeBox(79.2,7.2,-5,.8,14.4,88,forgeIron);forgeBox(120.8,7.2,-5,.8,14.4,88,forgeIron);forgeBox(100,7.2,-49,42,14.4,.8,forgeIron);
+for(let z=31;z>=-41;z-=12){for(const x of [82,118]){forgeBox(x,6,z,1.6,12,1.6,forgeSteel);forgeBox(x,11.5,z,2.2,.28,2.2,forgeRust);}forgeBox(100,13.5,z,40,.42,.7,forgeIron);forgeBox(100,13.15,z,40,.12,.22,forgeRust);}
+for(const x of [86,94,106,114]){forgeBox(x,8.2,-7,1.15,.35,29,forgeIron);forgeBox(x,8.55,-7,1.4,.12,29,forgeRust);}
+for(const z of [18,2,-14,-30]){forgeBox(100,12.4,z,41,.35,.5,forgeSteel);for(const x of [84,116])forgeBox(x,10.6,z,.3,3.5,.3,forgeRust);}
+for(const [x,z,len] of [[88,9,4.8],[112,3,6.2],[91,-13,5.6],[109,-23,4.5]]){const chain=new THREE.Group();chain.position.set(x,11.8,z);forgeRoot.add(chain);for(let i=0;i<Math.floor(len/.38);i++){const link=new THREE.Mesh(new THREE.TorusGeometry(.13,.035,6,10),forgeRust);link.position.y=-i*.38;link.rotation.x=i%2?Math.PI/2:0;chain.add(link);}const hook=new THREE.Mesh(new THREE.TorusGeometry(.25,.055,7,12,Math.PI*1.45),forgeSteel);hook.position.y=-len-.15;hook.rotation.z=Math.PI;chain.add(hook);}
+forgeBox(100,7.1,-42,30,14.2,1.5,forgeIron);forgeBox(100,3.8,-40.95,13,7.6,.4,forgeRust);
+const furnaceMouth=new THREE.Mesh(new THREE.TorusGeometry(3.25,.42,16,48),forgeSteel);furnaceMouth.position.set(100,4.9,-40.62);furnaceMouth.rotation.x=Math.PI/2;forgeRoot.add(furnaceMouth);
+const furnaceInner=new THREE.Mesh(new THREE.CircleGeometry(2.85,48),new THREE.MeshBasicMaterial({color:0xff4b16}));furnaceInner.position.set(100,4.9,-40.58);forgeRoot.add(furnaceInner);
+const furnaceCore=new THREE.Mesh(new THREE.SphereGeometry(1.85,24,16),new THREE.MeshBasicMaterial({color:0xff9a36,transparent:true,opacity:.52}));furnaceCore.position.set(100,4.9,-40.35);furnaceCore.scale.set(1,.95,.24);forgeRoot.add(furnaceCore);
+forgePoint(100,5,-35.2,0xff4a16,8,30);
+for(const x of [94,106]){forgeBox(x,12,-43,2,10,2,forgeSteel);forgeBox(x,17,-43,3,.5,3,forgeRust);const vent=new THREE.Mesh(new THREE.CylinderGeometry(.8,1.1,7,16),forgeIron);vent.position.set(x,18,-43);forgeRoot.add(vent);}
+for(const x of [97.3,102.7]){forgeBox(x,.025,-25,.42,.05,24,forgeRust);forgeBox(x,.06,-25,.23,.045,23,forgeEmber);}
+for(const z of [-8,-18,-28]){forgeBox(100,.12,z,11,.18,1.4,forgeSteel);for(let x=94.8;x<105.3;x+=.7)forgeBox(x,.24,z,.08,.08,1.2,forgeRust);}
+const forgeGears=[];
+for(const [x,z,r] of [[84,-10,2.4],[116,-18,2.8],[87,-31,1.9],[113,18,1.7]]){const gear=new THREE.Group();gear.position.set(x,4.1,z);forgeRoot.add(gear);gear.add(new THREE.Mesh(new THREE.TorusGeometry(r,.22,10,32),forgeRust));const hub=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.48,16),forgeSteel);hub.rotation.x=Math.PI/2;gear.add(hub);for(let i=0;i<12;i++){const a=i*Math.PI/6;const tooth=forgeBox(Math.cos(a)*(r+.18),0,Math.sin(a)*(r+.18),.48,.48,.48,forgeSteel,gear);tooth.rotation.y=-a;}forgeGears.push(gear);}
+const forgeLights=[];
+for(const [x,z,c,p] of [[84,20,0xff4a25,1.8],[116,10,0xff4a25,1.8],[86,-18,0xff762e,2.2],[114,-31,0xff3b1e,2.6],[100,-37,0xff682e,3.4]]){const lamp=forgePoint(x,5,z,c,p,15);forgeLights.push(lamp);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),new THREE.MeshBasicMaterial({color:c}));bulb.position.set(x,5,z);forgeRoot.add(bulb);}
+const forgeSparks=new THREE.Group();forgeRoot.add(forgeSparks);const forgeSparkMeshes=[];
+for(let i=0;i<54;i++){const spark=new THREE.Mesh(new THREE.SphereGeometry(.025+(i%4)*.009,6,5),new THREE.MeshBasicMaterial({color:i%3?0xff9a38:0xffe0a0,transparent:true,opacity:.78}));spark.position.set(91+Math.random()*18,.5+Math.random()*8,-34+Math.random()*37);forgeSparks.add(spark);forgeSparkMeshes.push(spark);}
+forgeRoot.visible=true;
+
 /* Retire the old manor/forest geometry while retaining the camera and its flashlight. */
 for(const child of [...scene.children]){
  if(child===camera||child.isLight)continue;
  child.visible=false;
 }
 scene.background.setHex(0x100b15);scene.fog.color.setHex(0x1b111b);scene.fog.density=.012;
-labRoot.visible=false;carnivalRoot.visible=true;
+labRoot.visible=false;carnivalRoot.visible=false;forgeRoot.visible=true;
 forestMode=false;forestGroup.visible=false;
 forestPrompt.textContent='ACCESS THE CONTAINMENT LOG';
 const labAnimStart=performance.now();
@@ -2217,13 +2249,13 @@ function startForestChapter(){
  const launchNotice=$('startupNotice');if(launchNotice)launchNotice.textContent='';
  // Stop any queued legacy browser narration before entering the laboratory.
  try{if(window.speechSynthesis)window.speechSynthesis.cancel();}catch(e){}
- initNightmareAudio();ambientWhisperClock=3;ambientMoanClock=5;stepDistance=0;carnivalMode=true;apparitions.forEach(spirit=>{spirit.group.visible=false;});$('ghostVisible').checked=false;carnivalRoot.visible=true;labRoot.visible=false;$('chapterFinale').classList.remove('show');forestMode=false;forestClueFound=false;labLogFound=false;labKeycardFound=false;labDoorUnlocked=false;labConsoleScreen.material=labCyan;consoleGlow.color.setHex(0x5be8f0);consoleGlow.intensity=.85;labKeycardHint.visible=false;keycardGroup.visible=false;blastDoor.position.y=0;forestGroup.visible=false;if(typeof labRoot!=='undefined')labRoot.visible=false;stamina=100;$('staminaFill').style.width='100%';$('staminaMeter').classList.remove('low');$('staminaLabel').textContent='STAMINA';
+ initNightmareAudio();ambientWhisperClock=999;ambientMoanClock=999;stepDistance=0;forgeMode=true;carnivalMode=true;apparitions.forEach(spirit=>{spirit.group.visible=false;});$('ghostVisible').checked=false;carnivalRoot.visible=false;forgeRoot.visible=true;labRoot.visible=false;$('chapterFinale').classList.remove('show');forestMode=false;forestClueFound=false;labLogFound=false;labKeycardFound=false;labDoorUnlocked=false;labConsoleScreen.material=labCyan;consoleGlow.color.setHex(0x5be8f0);consoleGlow.intensity=.85;labKeycardHint.visible=false;keycardGroup.visible=false;blastDoor.position.y=0;forestGroup.visible=false;if(typeof labRoot!=='undefined')labRoot.visible=false;stamina=100;$('staminaFill').style.width='100%';$('staminaMeter').classList.remove('low');$('staminaLabel').textContent='STAMINA';
  scene.fog.color.setHex(0x1b111b);scene.fog.density=.012;scene.background.setHex(0x100b15);
  state='playing';clearInput();menu.classList.add('hidden');hud.classList.add('active');touch.classList.add('active');
  player={x:100,y:1.7,z:24,yaw:0,pitch:0};camera.position.set(player.x,player.y,player.z);camera.rotation.set(0,0,0);
- $('objective').textContent='OBJECTIVE · FIND THE MIDNIGHT TICKET BOOTH';
- $('message').textContent='The carnival gates swing shut behind you. The midway lights begin to wake.';$('message').style.opacity=1;
- setTimeout(()=>{if(state==='playing'&&carnivalMode)$('message').style.opacity=0},3600);
+ $('objective').textContent='OBJECTIVE · DESCEND TO THE FURNACE HEART';
+ $('message').textContent='The iron doors slam shut. Deep below, the furnace begins to breathe.';$('message').style.opacity=1;
+ setTimeout(()=>{if(state==='playing'&&forgeMode)$('message').style.opacity=0},3600);
 }
 function gameSnapshot(){return {version:1,player:{...player},stamina,forestMode,forestClueFound,labLogFound,labKeycardFound,labDoorUnlocked,cryptKeyFound,chestOpened,cryptLidAngle,journalUnlocked,portraitFound,hiddenArchiveOpen,hiddenArchiveAngle,hiddenRelicFound,archiveCodexFound,starChartFound,undercryptHatchOpen,undercryptVaultUnlocked,keeperTombOpened,doorsOpen,doorAngle,doorTarget,studyOpen,studyAngle,secretOpen,secretAngle,flashlightOn,journalHTML:journalPanel.innerHTML,objective:$('objective').textContent,createdAt:Date.now()};}
 function saveGameSlot(slot,quiet=false){try{const data=gameSnapshot();localStorage.setItem('nightmareForgeSave'+slot,JSON.stringify(data));const msg='SAVE '+slot+' · '+new Date(data.createdAt).toLocaleString();$('saveGameStatus').textContent=quiet?'CHECKPOINT SAVED · '+new Date(data.createdAt).toLocaleTimeString():msg+' · SAVED';return true}catch(e){$('saveGameStatus').textContent='SAVE FAILED · DEVICE STORAGE IS UNAVAILABLE';return false}}
@@ -2406,8 +2438,9 @@ function onGrandStair(x,z){return !forestMode&&x>-2.82&&x<-.62&&z< -38.75&&z> -5
  if(z< -52.15&&z> -64.35&&(x< -9.4||x> -2.1))return true;
  if(z<=-64.35)return true;
  return false}
-function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;if(carnivalMode){carousel.rotation.y+=dt*.13;const flicker=.7+Math.sin(now*.006)*.22+Math.sin(now*.019)*.08;carnivalBulbs.forEach((b,i)=>{b.material=carBulb;b.scale.setScalar(.85+((Math.sin(now*.004+i*.7)+1)*.12));});watcher.rotation.y=Math.sin(now*.0007)*.16;watcher.position.y=Math.sin(now*.0017)*.035;watcherLight.intensity=.25+flicker*.5;carnivalClowns.forEach(c=>{const t=now*.001+c.phase;c.group.rotation.y=Math.sin(t*.55)*.24;c.group.position.y=Math.abs(Math.sin(t*1.15))*.055;c.group.position.x=c.homeX+(c.kind===1?Math.sin(t*.28)*.9:Math.sin(t*.18)*.22);});}if(state==='paused'){renderer.render(scene,camera);return;}ghostScareCooldown=Math.max(0,ghostScareCooldown-dt);
+function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;if(carnivalMode&&!forgeMode){carousel.rotation.y+=dt*.13;const flicker=.7+Math.sin(now*.006)*.22+Math.sin(now*.019)*.08;carnivalBulbs.forEach((b,i)=>{b.material=carBulb;b.scale.setScalar(.85+((Math.sin(now*.004+i*.7)+1)*.12));});watcher.rotation.y=Math.sin(now*.0007)*.16;watcher.position.y=Math.sin(now*.0017)*.035;watcherLight.intensity=.25+flicker*.5;carnivalClowns.forEach(c=>{const t=now*.001+c.phase;c.group.rotation.y=Math.sin(t*.55)*.24;c.group.position.y=Math.abs(Math.sin(t*1.15))*.055;c.group.position.x=c.homeX+(c.kind===1?Math.sin(t*.28)*.9:Math.sin(t*.18)*.22);});}if(state==='paused'){renderer.render(scene,camera);return;}ghostScareCooldown=Math.max(0,ghostScareCooldown-dt);
  if(state==='playing'){
+  if(forgeMode){const pulse=.78+Math.sin(now*.006)*.18+Math.sin(now*.017)*.05;forgeLights.forEach((l,i)=>{l.intensity=(i===4?3.4:1.8)*pulse;});forgeGears.forEach((g,i)=>{g.rotation.z+=dt*(i%2?.28:-.22);});forgeSparkMeshes.forEach((p,i)=>{p.position.y+=dt*(1.2+(i%5)*.28);p.position.x+=Math.sin(now*.001+i)*dt*.16;if(p.position.y>10.2){p.position.y=.35;p.position.x=91+Math.random()*18;p.position.z=-34+Math.random()*37;}});if(player.z< -31&&player.z> -44&&Math.abs(player.x-100)<8)$('objective').textContent='OBJECTIVE · REACH THE FURNACE HEART';}
   if(forestMode){
    updateLabWayfinder();
    if(labDoorUnlocked&&player.z< -42)wakeExperiment07();
