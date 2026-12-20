@@ -16,6 +16,9 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.m
 const $=id=>document.getElementById(id);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x080a0c);scene.fog=new THREE.FogExp2(0x15100e,.026);
 const camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.08,120);camera.rotation.order='YXZ';camera.position.set(0,1.68,10);scene.add(camera);
+
+const renderer=new THREE.WebGLRenderer({antialias:!('ontouchstart'in window),powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
+const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 // A battered shoulder-held torch: its beam follows the player's view.
 const torch=new THREE.Group();torch.position.set(.28,-.23,-.48);torch.rotation.z=-.12;camera.add(torch);
 const torchBody=new THREE.Mesh(new THREE.CylinderGeometry(.055,.075,.38,12),mat(0x171b1c,.48,.82));torchBody.rotation.z=Math.PI/2;torchBody.position.set(0,0,0);torch.add(torchBody);
@@ -28,8 +31,6 @@ const torchFill=new THREE.PointLight(0xffc98a,1.35,3,2);torchFill.position.set(.
 let flashlightOn=true,torchFlicker=0,nextSputter=5.5;
 function setFlashlight(on){flashlightOn=on;beam.visible=on;torchFill.visible=on;torch.visible=on;$('flashlight').textContent=on?'FLASH ON':'FLASH OFF';$('flashlight').classList.toggle('off',!on)}
 
-const renderer=new THREE.WebGLRenderer({antialias:!('ontouchstart'in window),powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
-const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const steel=mat(0x292d30,.72,.72),darkSteel=mat(0x111619,.86,.45),rust=mat(0x583326,.9,.25),grate=mat(0x202729,.8,.65),concrete=mat(0x34312d,1),soot=mat(0x161716,1),brass=mat(0x8b6036,.45,.75);
 const add=(g,m,x,y,z,rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o};
 scene.add(new THREE.HemisphereLight(0x78828a,0x130b08,.55));
