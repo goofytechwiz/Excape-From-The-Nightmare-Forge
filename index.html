@@ -1842,7 +1842,7 @@ function makeMidwayClown(x,z,kind){
  add(new THREE.ConeGeometry(.25,.48,12),kind===0?red:trim,[0,2.92,0]);
  add(new THREE.SphereGeometry(.065,10,8),paint,[0,3.17,0]);
  // Aged buttons and jacket piping catch the practical midway lights.
- for(let i=0;i<3;i++)add(new THREE.SphereGeometry(.035,8,6),gold,[0,1.48-i*.17,.285]);
+ for(let i=0;i<3;i++)add(new THREE.SphereGeometry(.035,8,6),carGold,[0,1.48-i*.17,.285]);
  carnivalClowns.push({group:g,phase:kind*1.7+.4,kind,homeX:x,homeZ:z,armSwing:kind===1?1:-1});
 }
 makeMidwayClown(106,-27,0);
