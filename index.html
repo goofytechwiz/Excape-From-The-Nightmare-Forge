@@ -297,17 +297,17 @@ function noiseBuffer(seconds){
 function audioStart(){
  if(audio)return;
  audio=new (window.AudioContext||window.webkitAudioContext)();
- master=audio.createGain();master.gain.value=.24;master.connect(audio.destination);
+ master=audio.createGain();master.gain.value=.72;const limiter=audio.createDynamicsCompressor();limiter.threshold.value=-18;limiter.knee.value=18;limiter.ratio.value=5;limiter.attack.value=.004;limiter.release.value=.22;master.connect(limiter).connect(audio.destination);
  // Deep, layered foundry room tone: detuned machinery, distant air and structural vibration.
- const bus=audio.createGain();bus.gain.value=.48;bus.connect(master);
+ const bus=audio.createGain();bus.gain.value=.82;bus.connect(master);
  [31,38.7,52].forEach((hz,i)=>{
   const osc=audio.createOscillator(),gain=audio.createGain(),filter=audio.createBiquadFilter();
   osc.type=i===1?'triangle':'sine';osc.frequency.value=hz;osc.detune.value=i===1?-7:5;
   filter.type='lowpass';filter.frequency.value= i===2?115:72;
-  gain.gain.value=[.075,.025,.012][i];osc.connect(filter).connect(gain).connect(bus);osc.start();
+  gain.gain.value=[.12,.045,.025][i];osc.connect(filter).connect(gain).connect(bus);osc.start();
  });
  const air=audio.createBufferSource(),airFilter=audio.createBiquadFilter(),airGain=audio.createGain();
- air.buffer=noiseBuffer(4);air.loop=true;airFilter.type='lowpass';airFilter.frequency.value=260;airGain.gain.value=.018;
+ air.buffer=noiseBuffer(4);air.loop=true;airFilter.type='lowpass';airFilter.frequency.value=260;airGain.gain.value=.045;
  air.connect(airFilter).connect(airGain).connect(bus);air.start();
  const pulse=audio.createOscillator(),pulseGain=audio.createGain();
  pulse.type='sine';pulse.frequency.value=.16;pulseGain.gain.value=.012;
@@ -323,7 +323,7 @@ function thump(freq=55,dur=.55,vol=.22){
 }
 function metalClang(){
  if(!audio)return;
- const now=audio.currentTime,group=audio.createGain();group.gain.value=.22;group.connect(master);
+ const now=audio.currentTime,group=audio.createGain();group.gain.value=.58;group.connect(master);
  // Several inharmonic metal modes create a heavy, ringing steel impact.
  [173,287,421,638].forEach((hz,i)=>{
   const o=audio.createOscillator(),g=audio.createGain(),f=audio.createBiquadFilter();
@@ -339,22 +339,22 @@ function hissBurst(){
  if(!audio)return;
  const now=audio.currentTime,n=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain(),pan=audio.createStereoPanner();
  n.buffer=noiseBuffer(1.8);f.type='bandpass';f.frequency.setValueAtTime(420,now);f.frequency.exponentialRampToValueAtTime(2100,now+1.25);f.Q.value=.65;
- pan.pan.value=Math.random()*1.6-.8;g.gain.setValueAtTime(.0001,now);g.gain.linearRampToValueAtTime(.035,now+.35);g.gain.exponentialRampToValueAtTime(.0001,now+1.8);
+ pan.pan.value=Math.random()*1.6-.8;g.gain.setValueAtTime(.0001,now);g.gain.linearRampToValueAtTime(.085,now+.35);g.gain.exponentialRampToValueAtTime(.0001,now+1.8);
  n.connect(f).connect(g).connect(pan).connect(master);n.start(now);n.stop(now+1.85);
 }
 function footstepSound(running=false){
  if(!audio)return;
  const now=audio.currentTime,n=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();
  n.buffer=noiseBuffer(.22);f.type='lowpass';f.frequency.value=running?420:300;
- g.gain.setValueAtTime(.0001,now);g.gain.linearRampToValueAtTime(running?.105:.075,now+.012);g.gain.exponentialRampToValueAtTime(.0001,now+.2);
+ g.gain.setValueAtTime(.0001,now);g.gain.linearRampToValueAtTime(running?.22:.16,now+.012);g.gain.exponentialRampToValueAtTime(.0001,now+.2);
  n.connect(f).connect(g).connect(master);n.start(now);n.stop(now+.23);
- thump(running?68:54,.16,running?.12:.085);
+ thump(running?68:54,.16,running?.2:.15);
 }
 function jackalBreath(distance){
  if(!audio)return;
  const now=audio.currentTime,n=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();
  n.buffer=noiseBuffer(.85);f.type='bandpass';f.frequency.value=distance<5?620:380;f.Q.value=.8;
- g.gain.setValueAtTime(.0001,now);g.gain.linearRampToValueAtTime(distance<5?.075:.035,now+.28);g.gain.exponentialRampToValueAtTime(.0001,now+.82);
+ g.gain.setValueAtTime(.0001,now);g.gain.linearRampToValueAtTime(distance<5?.16:.085,now+.28);g.gain.exponentialRampToValueAtTime(.0001,now+.82);
  n.connect(f).connect(g).connect(master);n.start(now);n.stop(now+.86);
 }
 
