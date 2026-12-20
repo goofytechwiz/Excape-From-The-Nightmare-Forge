@@ -154,7 +154,7 @@ for(let side of [-1,1]){
   add(new THREE.BoxGeometry(1.1,.16,.22),brass,side*5.9,.28,2.1,0,0,0,facade);
 }
 // PURPOSE-BUILT PRISON INTERIOR — replacing the foundry furnace hall entirely.
-const cellSteel=mat(0x171d20,.84,.72),cellConcrete=mat(0x343638,.97,.05),cellRust=mat(0x68402e,.9,.28),prisonGlass=new THREE.MeshStandardMaterial({color:0x101719,roughness:.24,metalness:.65});
+const grate=mat(0x111719,.78,.75),cellSteel=mat(0x171d20,.84,.72),cellConcrete=mat(0x343638,.97,.05),cellRust=mat(0x68402e,.9,.28),prisonGlass=new THREE.MeshStandardMaterial({color:0x101719,roughness:.24,metalness:.65});
 const core=new THREE.Group();scene.add(core); // legacy animation anchor; no furnace geometry remains.
 const corelight=new THREE.PointLight(0xff5b1c,0,1);corelight.position.set(0,3,-22);scene.add(corelight);
 const prisonRoot=new THREE.Group();scene.add(prisonRoot);
