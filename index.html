@@ -149,8 +149,16 @@ signCtx.font='900 142px Arial Black, sans-serif';signCtx.lineWidth=10;signCtx.st
 signCtx.fillStyle='#fff0d8';signCtx.shadowColor='#ff260d';signCtx.shadowBlur=30;signCtx.fillText('PRISON OF THE',1000,190,1900);
 signCtx.font='900 120px Arial Black, sans-serif';signCtx.fillStyle='#ffb08a';signCtx.shadowBlur=28;signCtx.fillText('THIRTEEN',1000,330,1900);
 const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;
-const signFace=new THREE.Mesh(new THREE.PlaneGeometry(18.2,3.3),new THREE.MeshBasicMaterial({map:signTexture,transparent:false}));
+const signFaceMat=new THREE.MeshBasicMaterial({map:signTexture,transparent:false});
+const signFace=new THREE.Mesh(new THREE.PlaneGeometry(18.2,3.3),signFaceMat);
 signFace.position.set(0,signY,12.82);facade.add(signFace);
+const signGlow=new THREE.PointLight(0xff3218,13,28);signGlow.position.set(0,signY,15.2);facade.add(signGlow);
+const signBulbs=[];
+for(let i=0;i<18;i++){
+ const bulbMat=new THREE.MeshStandardMaterial({color:0xff3218,emissive:0xff1808,emissiveIntensity:1.8});
+ const bulb=add(new THREE.SphereGeometry(.075,8,6),bulbMat,-8.45+i,signY+1.72,12.95,0,0,0,facade);
+ signBulbs.push(bulb);
+}
 // Threshold lights, red warning bars, and prison floodlights.
 for(const side of [-1,1]){
  for(let i=0;i<4;i++){
