@@ -164,7 +164,7 @@ const signGlow=new THREE.PointLight(0xff3218,13,42);signGlow.position.set(0,sign
 const signBulbs=[];
 for(const sx of [-8.25,-6.6,-4.95,-3.3,-1.65,0,1.65,3.3,4.95,6.6,8.25]){const bulb=new THREE.Mesh(new THREE.SphereGeometry(.105,12,8),new THREE.MeshBasicMaterial({color:0xff3218}));bulb.position.set(sx,signY+1.48,6.0);scene.add(bulb);signBulbs.push(bulb)}
 // Heavy support brackets visibly connect the marquee to the foundry frontage
-for(const sx of [-7.2,7.2]){add(new THREE.BoxGeometry(.34,1.35,.65),facadeSteel,sx,5.3,5.3);add(new THREE.BoxGeometry(1.1,.22,.8),rust,sx,4.65,5.3)}
+for(const sx of [-7.2,7.2]){add(new THREE.BoxGeometry(.34,1.35,.65),prisonArmor,sx,5.3,5.3);add(new THREE.BoxGeometry(1.1,.22,.8),rust,sx,4.65,5.3)}
 // Warning lamps and hazard stripes around the threshold
 for(let side of [-1,1]){
   for(let i=0;i<4;i++){
