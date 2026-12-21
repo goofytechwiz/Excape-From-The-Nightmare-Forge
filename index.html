@@ -34,96 +34,108 @@ scene.add(new THREE.HemisphereLight(0x667481,0x100b09,.34));scene.add(new THREE.
 const keylight=new THREE.DirectionalLight(0x9ba8b2,.58);keylight.position.set(-9,16,8);keylight.castShadow=true;keylight.shadow.mapSize.set(1024,1024);scene.add(keylight);
 const floor=mat(0x292b2a,1,.3),wall=mat(0x24292b,.82,.6),edge=mat(0x090e11,.8,.6),rust=mat(0x663a29,.85,.35),brass=mat(0x9b7040,.42,.8),glow=new THREE.MeshStandardMaterial({color:0xff6a22,emissive:0xff390b,emissiveIntensity:3});
 add(new THREE.CylinderGeometry(27,27,.7,64),floor,0,-.45,-22);
-// Exterior approach: a broad ash-covered yard beyond the foundry entrance
-add(new THREE.PlaneGeometry(110,100),mat(0x171a1b,1,.12),0,-.12,35,-Math.PI/2);
-add(new THREE.BoxGeometry(14,.16,34),mat(0x30302b,1,.18),0,-.015,18);
-for(let side of [-1,1]){add(new THREE.BoxGeometry(.22,.45,34),rust,side*7,.12,18);for(let i=0;i<9;i++)add(new THREE.BoxGeometry(.16,.3,.16),brass,side*7,.42,3+i*3)}
-// distant exterior floodlights and broken perimeter pylons
-for(let x of [-22,-12,12,22]){add(new THREE.BoxGeometry(.7,5,.7),edge,x,2.5,23);add(new THREE.BoxGeometry(1.4,.22,1.4),rust,x,5,23);const fl=new THREE.PointLight(0xff9a58,2.2,16);fl.position.set(x,5,23);scene.add(fl)}
-add(new THREE.CylinderGeometry(24,24,.16,64),edge,0,-.02,-22);
-for(let i=0;i<24;i++){if(i>=5&&i<=7)continue;const a=i*Math.PI/12,x=Math.cos(a)*23.7,z=-22+Math.sin(a)*23.7;add(new THREE.BoxGeometry(2.8,5.5,.65),wall,x,2.5,z,0,-a,0);add(new THREE.BoxGeometry(.24,5.8,.85),rust,x,2.5,z,0,-a,0)}
-// monumental open entry portal facing the exterior yard
-for(let x of [-5.2,5.2]){add(new THREE.BoxGeometry(1.1,8,.95),edge,x,3.5,1.7);add(new THREE.BoxGeometry(1.35,.35,1.2),brass,x,7.55,1.7)}
-add(new THREE.BoxGeometry(11.5,.8,1.1),wall,0,7.35,1.7);add(new THREE.BoxGeometry(11.5,.18,1.25),rust,0,7.8,1.7);
-// THE PRISON OF THE THIRTEEN — new exterior massing, not the former foundry facade.
-const facadeSteel=mat(0x171d20,.72,.72),facadeRib=mat(0x303638,.68,.72),windowGlass=new THREE.MeshStandardMaterial({color:0x26383b,emissive:0x18343a,emissiveIntensity:.65,roughness:.3}),signMat=new THREE.MeshBasicMaterial({color:0xff9b55});
+// THE PRISON OF THE THIRTEEN — completely new exterior concept:
+ // a colossal cliff-fortress built around a circular containment gate.
+ // The former boxy foundry/prison facade and its old portal are removed.
+add(new THREE.PlaneGeometry(120,110),mat(0x111719,1,.08),0,-.22,34,-Math.PI/2);
 const facade=new THREE.Group();scene.add(facade);
-const prisonStone=mat(0x292e31,.96,.12),prisonArmor=mat(0x101619,.62,.82),prisonTrim=mat(0x4b5152,.78,.48),signalRed=new THREE.MeshStandardMaterial({color:0x9b241b,emissive:0xff1808,emissiveIntensity:2.2});
-// Main monolithic cell-block tower: stepped concrete mass with a severe central spine.
-add(new THREE.BoxGeometry(31,17,5.8),prisonStone,0,8.1,-1.1,0,0,0,facade);
-add(new THREE.BoxGeometry(17,5.5,6.5),prisonArmor,0,19.1,-1.15,0,0,0,facade);
-add(new THREE.BoxGeometry(7.2,21,7.2),prisonArmor,0,10.1,-1.5,0,0,0,facade);
-add(new THREE.BoxGeometry(7.8,.55,7.8),prisonTrim,0,20.8,-1.5,0,0,0,facade);
-// Deep vertical concrete fins make the facade read as a fortified institution.
+const prisonStone=mat(0x343a3c,.98,.08),prisonArmor=mat(0x11191d,.58,.86),prisonTrim=mat(0x62686a,.82,.38);
+const windowGlass=new THREE.MeshStandardMaterial({color:0x142b31,emissive:0x16404a,emissiveIntensity:.9,roughness:.24});
+const signalRed=new THREE.MeshStandardMaterial({color:0x8d1713,emissive:0xff1a0b,emissiveIntensity:2.5});
+const hazardAmber=new THREE.MeshStandardMaterial({color:0xd18a38,emissive:0x9d4512,emissiveIntensity:1.2});
+const darkConcrete=mat(0x1d2427,.95,.12),wetSteel=mat(0x20292d,.38,.9);
+ // Broad sunken approach ramp and heavy retaining walls.
+add(new THREE.BoxGeometry(19,.55,34),mat(0x292e2e,1,.16),0,-.28,18.5,-.035);
 for(const side of [-1,1]){
-  for(let i=0;i<5;i++){
-    const x=side*(4.6+i*2.8);
-    add(new THREE.BoxGeometry(.62,16.5,1.25),prisonTrim,x,8.35,2.02,0,0,0,facade);
-    add(new THREE.BoxGeometry(.18,12.8,.16),edge,x,8.5,2.72,0,0,0,facade);
-  }
-  // Narrow barred observation slits, deliberately unlike furnace windows.
-  for(let row=0;row<4;row++){
-    const y=3.1+row*3.25;
-    add(new THREE.BoxGeometry(.62,2.05,.18),windowGlass,side*10.9,y,1.96,0,0,0,facade);
-    for(let b=-1;b<=1;b++)add(new THREE.BoxGeometry(.055,1.9,.12),prisonArmor,side*10.9+b*.19,y,2.08,0,0,0,facade);
-  }
-  // Massive angled corner bastions and elevated guard towers.
-  const tower=new THREE.Group();tower.position.set(side*17.2,0,-1.8);facade.add(tower);
-  add(new THREE.BoxGeometry(6.2,19,7.2),prisonArmor,0,9.2,0,0,0,0,tower);
-  add(new THREE.BoxGeometry(7.2,1.05,8.1),prisonTrim,0,19.1,0,0,0,0,tower);
-  add(new THREE.BoxGeometry(4.8,2.1,6.8),prisonStone,0,20.6,0,0,0,0,tower);
-  add(new THREE.BoxGeometry(.8,2.8,.22),windowGlass,0,16.7,3.67,0,0,0,tower);
-  const towerLight=new THREE.SpotLight(0xd9e5e8,42,38,Math.PI/5,.55,1.4);towerLight.position.set(0,20.4,2.8);towerLight.target.position.set(0,1,25);tower.add(towerLight,towerLight.target);
-  add(new THREE.BoxGeometry(8.5,.55,10),prisonStone,side*14.7,4.2,5.3,0,0,side*.16,facade);
+ add(new THREE.BoxGeometry(1.1,3.4,37),darkConcrete,side*10.1,1.05,17.5,0,0,side*-.035);
+ for(let i=0;i<7;i++){
+  const z=1+i*5.2;
+  add(new THREE.BoxGeometry(.22,2.8,.35),prisonTrim,side*9.48,1.35,z);
+  add(new THREE.BoxGeometry(.55,.18,1.25),hazardAmber,side*9.38,2.65,z);
+ }
 }
-// Open central vehicle/warden portal retained, now framed by armored concrete cheeks.
-for(const x of [-5.2,5.2]){
-  add(new THREE.BoxGeometry(1.65,9.2,2.3),prisonArmor,x,4.2,1.0,0,0,0,facade);
-  add(new THREE.BoxGeometry(1.95,.5,2.6),prisonTrim,x,8.85,1.0,0,0,0,facade);
-  add(new THREE.BoxGeometry(.28,7.8,.3),brass,x,4.1,2.18,0,0,0,facade);
+ // Vast fortress shoulders: angled buttresses rise like the walls of a dam.
+for(const side of [-1,1]){
+ const buttress=new THREE.Group();buttress.position.set(side*15.2,0,-4.6);buttress.rotation.z=side*-.11;facade.add(buttress);
+ add(new THREE.BoxGeometry(10.5,19,10.5),prisonStone,0,8.5,0,0,0,0,buttress);
+ add(new THREE.BoxGeometry(12.2,1.1,11.8),prisonArmor,0,18.1,0,0,0,0,buttress);
+ for(let k=0;k<4;k++){
+  const x=side===-1?1.5+k*1.65:-1.5-k*1.65;
+  add(new THREE.BoxGeometry(.5,16,.9),prisonTrim,x,8.2,5.18,0,0,0,buttress);
+ }
+ // Deep-set vertical observation windows, with actual bars.
+ for(let row=0;row<3;row++){
+  const y=4.3+row*4.5;
+  add(new THREE.BoxGeometry(.95,2.4,.22),windowGlass,side*-1.4,y,5.28,0,0,0,buttress);
+  for(let b=-1;b<=1;b++)add(new THREE.BoxGeometry(.075,2.35,.16),prisonArmor,side*-1.4+b*.26,y,5.43,0,0,0,buttress);
+ }
+ // Tower lanterns burn above the parapets.
+ const beacon=new THREE.PointLight(0xff3926,4.5,22);beacon.position.set(0,19.3,2.5);facade.add(beacon);
+ add(new THREE.BoxGeometry(2.1,.5,2.1),prisonArmor,side*15.2,19.1,-2.1,0,0,0,facade);
 }
-add(new THREE.BoxGeometry(12.8,1.25,3.1),prisonArmor,0,9.05,.45,0,0,0,facade);
-add(new THREE.BoxGeometry(13.5,.35,3.4),prisonTrim,0,9.78,.45,0,0,0,facade);
-// Reinforced double blast doors remain animated and operable.
+ // Suspended central cell block: a massive overhanging slab, not a furnace roof.
+add(new THREE.BoxGeometry(25,8.2,10.5),darkConcrete,0,17.2,-5.1,0,0,0,facade);
+add(new THREE.BoxGeometry(27,.7,11.5),prisonArmor,0,21.55,-5.1,0,0,0,facade);
+add(new THREE.BoxGeometry(19,1.1,2.4),prisonTrim,0,12.65,-1.9,0,0,0,facade);
+ // Repeated narrow cell windows across the elevated block.
+for(let x=-10;x<=10.01;x+=2.5){
+ add(new THREE.BoxGeometry(.72,2.15,.2),windowGlass,x,17.2,.23,0,0,0,facade);
+ for(let b=-1;b<=1;b++)add(new THREE.BoxGeometry(.06,2.2,.16),prisonArmor,x+b*.2,17.2,.38,0,0,0,facade);
+ add(new THREE.BoxGeometry(.12,6.4,.28),prisonTrim,x,17.2,.48,0,0,0,facade);
+}
+ // The signature entrance: a huge armored circular containment iris.
+const gateCenterY=4.15,gateZ=1.55;
+const gateRing=new THREE.Mesh(new THREE.TorusGeometry(6.25,.72,18,96),wetSteel);
+gateRing.position.set(0,gateCenterY,gateZ);gateRing.castShadow=true;gateRing.receiveShadow=true;facade.add(gateRing);
+const innerRing=new THREE.Mesh(new THREE.TorusGeometry(5.45,.16,12,96),hazardAmber);
+innerRing.position.set(0,gateCenterY,gateZ+.12);facade.add(innerRing);
+for(let i=0;i<24;i++){
+ const a=i*Math.PI/12,x=Math.cos(a)*6.25,y=gateCenterY+Math.sin(a)*6.25;
+ const bolt=add(new THREE.BoxGeometry(.2,.55,.28),prisonTrim,x,y,gateZ+.68,0,0,a,facade);
+}
+ // Concrete portal cheeks and upper lintel frame the circular iris.
+for(const side of [-1,1]){
+ add(new THREE.BoxGeometry(2.4,10.5,4.5),prisonArmor,side*6.5,4.8,1.1,0,0,0,facade);
+ add(new THREE.BoxGeometry(3.4,12.5,4.8),prisonStone,side*9.2,5.7,-1.8,0,0,side*-.12,facade);
+}
+add(new THREE.BoxGeometry(16,2.4,5.4),prisonArmor,0,10.7,-.2,0,0,0,facade);
+add(new THREE.BoxGeometry(19,.55,6),prisonTrim,0,12.15,-.2,0,0,0,facade);
+ // Reinforced double blast doors sit inside the ring and swing open on approach.
 const entranceDoors=[];
 for(const side of [-1,1]){
-  const hinge=new THREE.Group();hinge.position.set(side*5.05,0,2.45);facade.add(hinge);
-  const leaf=new THREE.Group();leaf.position.x=side===-1?2.525:-2.525;hinge.add(leaf);
-  add(new THREE.BoxGeometry(5.05,7.05,.62),prisonArmor,0,3.55,0,0,0,0,leaf);
-  add(new THREE.BoxGeometry(4.72,6.7,.12),edge,0,3.55,side===-1?.34:-.34,0,0,0,leaf);
-  for(let x=-2;x<=2.01;x+=1){
-    add(new THREE.BoxGeometry(.13,6.75,.2),prisonTrim,x,3.55,side===-1?.43:-.43,0,0,0,leaf);
-    for(let y of [.45,6.6])add(new THREE.SphereGeometry(.09,8,6),brass,x,y,side===-1?.49:-.49,0,0,0,leaf);
-  }
-  for(let y=1.2;y<6.5;y+=1.3)add(new THREE.BoxGeometry(4.8,.16,.22),prisonTrim,0,y,side===-1?.44:-.44,0,0,0,leaf);
-  add(new THREE.BoxGeometry(.34,1.15,.22),brass,side===-1?-.35:.35,3.55,side===-1?.5:-.5,0,0,0,leaf);
-  entranceDoors.push({hinge,side});
+ const hinge=new THREE.Group();hinge.position.set(side*5.05,0,2.45);facade.add(hinge);
+ const leaf=new THREE.Group();leaf.position.x=side===-1?2.525:-2.525;hinge.add(leaf);
+ add(new THREE.BoxGeometry(5.05,7.05,.62),prisonArmor,0,3.55,0,0,0,0,leaf);
+ add(new THREE.BoxGeometry(4.72,6.7,.12),darkConcrete,0,3.55,side===-1?.34:-.34,0,0,0,leaf);
+ for(let x=-2;x<=2.01;x+=1){
+  add(new THREE.BoxGeometry(.13,6.75,.2),prisonTrim,x,3.55,side===-1?.43:-.43,0,0,0,leaf);
+  for(let y of [.45,6.6])add(new THREE.SphereGeometry(.09,8,6),hazardAmber,x,y,side===-1?.49:-.49,0,0,0,leaf);
+ }
+ for(let y=1.2;y<6.5;y+=1.3)add(new THREE.BoxGeometry(4.8,.16,.22),prisonTrim,0,y,side===-1?.44:-.44,0,0,0,leaf);
+ add(new THREE.BoxGeometry(.34,1.15,.22),hazardAmber,side===-1?-.35:.35,3.55,side===-1?.5:-.5,0,0,0,leaf);
+ entranceDoors.push({hinge,side});
 }
-add(new THREE.BoxGeometry(.22,6.9,.78),brass,0,3.55,2.45,0,0,0,facade);
-add(new THREE.BoxGeometry(1.2,.22,.9),signalRed,0,5.9,2.45,0,0,0,facade);
+add(new THREE.BoxGeometry(.28,8.2,.8),hazardAmber,0,4.1,2.45,0,0,0,facade);
+add(new THREE.BoxGeometry(.9,.24,.9),signalRed,0,6.3,2.5,0,0,0,facade);
 let doorOpenAmount=0;
-// Prison crown: razor-wire parapet, watch lamps and a continuous armored roofline.
-add(new THREE.BoxGeometry(37,.9,7.5),prisonArmor,0,18.1,-1.4,0,0,0,facade);
-for(let x=-17;x<=17.01;x+=1.7){
-  add(new THREE.CylinderGeometry(.045,.045,1.6,6),prisonTrim,x,19.15,-1.1,0,0,0,facade);
-  add(new THREE.BoxGeometry(.08,.08,1.2),rust,x,19.9,-1.1,0,0,0,facade);
+ // Elevated security causeway, suspended between the two fortress shoulders.
+add(new THREE.BoxGeometry(36,.9,3.2),prisonArmor,0,14.1,5.1,0,0,0,facade);
+for(let x=-17;x<=17.01;x+=1.35){
+ add(new THREE.BoxGeometry(.12,1.35,.18),prisonTrim,x,15.2,6.45,0,0,0,facade);
 }
-for(const x of [-14,-7,7,14]){
-  const lamp=new THREE.PointLight(0xff3928,3.2,15);lamp.position.set(x,17.8,3.2);facade.add(lamp);
-  add(new THREE.BoxGeometry(.42,.22,.7),signalRed,x,17.6,2.9,0,0,0,facade);
-}
-// Side return walls and exterior cell-block wings extend the structure beyond the old facade.
+ // Floodlight gantries and cables silhouette the compound against the night.
 for(const side of [-1,1]){
-  add(new THREE.BoxGeometry(5.5,13,27),prisonStone,side*20.8,6.3,-12.2,0,side*-.12,0,facade);
-  for(let i=0;i<5;i++){
-    const z=-2-i*4.8;
-    add(new THREE.BoxGeometry(3.2,2.5,.22),windowGlass,side*23.55,7.8,z,0,0,0,facade);
-    add(new THREE.BoxGeometry(.12,2.6,.3),prisonTrim,side*23.38,7.8,z,0,0,0,facade);
-  }
+ const mast=new THREE.Group();mast.position.set(side*25,0,13);facade.add(mast);
+ add(new THREE.BoxGeometry(.7,15,.7),prisonArmor,0,7.5,0,0,0,0,mast);
+ add(new THREE.BoxGeometry(5,.35,.6),prisonTrim,-side*1.8,14.6,0,0,0,0,mast);
+ for(let j=0;j<3;j++){
+  const lamp=new THREE.SpotLight(0xc7d8dc,58,54,Math.PI/5,.62,1.3);
+  lamp.position.set(-side*1.8+j*side*1.5,14.35,.25);lamp.target.position.set(-side*3,0,25);mast.add(lamp,lamp.target);
+ }
 }
-// External elevated security bridge joins the two bastions above the entry yard.
-add(new THREE.BoxGeometry(29,.65,2.4),prisonArmor,0,14.2,4.7,0,0,0,facade);
-for(let x=-14;x<=14.01;x+=1.4)add(new THREE.BoxGeometry(.12,1.15,.14),prisonTrim,x,14.95,5.75,0,0,0,facade);
+ // The prison name is cut into a freestanding entry plinth, below the skyline.
+add(new THREE.BoxGeometry(8.8,1.5,1.1),prisonArmor,-14.8,1.15,7.2,0,0,0,facade);
+add(new THREE.BoxGeometry(8.5,.08,.12),hazardAmber,-14.8,1.88,7.78,0,0,0,facade);
 // FOREGROUND MARQUEE: independent of facade geometry so it cannot disappear behind the building
 const signY=7.65, signZ=5.85;
 const signBoardMat=new THREE.MeshStandardMaterial({color:0x08090b,metalness:.82,roughness:.48,emissive:0x210604,emissiveIntensity:.8});
