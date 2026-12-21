@@ -51,13 +51,19 @@ const facade=new THREE.Group();scene.add(facade);
 const prisonRoot=new THREE.Group();scene.add(prisonRoot);
 
 // Wide, low cell-house: 3 storeys, long barred ranges and a flat service roof.
-add(new THREE.BoxGeometry(58,15.8,25),prisonStone,0,7.9,-22,0,0,0,facade);
+add(new THREE.BoxGeometry(23.5,15.8,25),prisonStone,-17.25,7.9,-22,0,0,0,facade);
+add(new THREE.BoxGeometry(23.5,15.8,25),prisonStone,17.25,7.9,-22,0,0,0,facade);
+// Open central sally-port passage through the cell-house front wall.
+add(new THREE.BoxGeometry(11,1.2,1.1),prisonArmor,0,15.1,-9.42,0,0,0,facade);
+for(const side of [-1,1]){add(new THREE.BoxGeometry(.55,14.8,1.2),prisonTrim,side*5.5,7.8,-9.42,0,0,0,facade);}
+add(new THREE.BoxGeometry(10.2,.18,.35),hazardAmber,0,.16,-9.35,0,0,0,facade);
 add(new THREE.BoxGeometry(60,1,27),prisonArmor,0,16.15,-22,0,0,0,facade);
 add(new THREE.BoxGeometry(59,.22,26),prisonTrim,0,16.72,-22,0,0,0,facade);
 for(let level=0;level<3;level++){
  const y=3+level*4.65;
  add(new THREE.BoxGeometry(58,.28,.55),darkConcrete,0,y,-9.42,0,0,0,facade);
  for(let x=-27;x<=27;x+=4.5){
+  if(Math.abs(x)<6)continue;
   add(new THREE.BoxGeometry(.2,15,.35),concreteSeam,x,8,-9.45,0,0,0,facade);
   add(new THREE.BoxGeometry(1.65,1.75,.12),windowGlass,x,y,-9.3,0,0,0,facade);
   for(let k=-2;k<=2;k++)add(new THREE.BoxGeometry(.065,1.82,.15),wetSteel,x+k*.29,y,-9.18,0,0,0,facade);
@@ -425,8 +431,9 @@ creature.position.set(-16,0,-22);creature.visible=false;
 // The player is a capsule approximated by a circle in the X/Z plane.
 const solidBoxes=[
   // Foundry perimeter and rear wall
-  {x:-24.05,z:-23,w:1.8,d:48},{x:24.05,z:-23,w:1.8,d:48},
-  {x:0,z:-47.15,w:49,d:1.2},
+  // The outer perimeter is bounded by the visible double security fence.
+  {x:-46.1,z:8,w:1.0,d:76},{x:46.1,z:8,w:1.0,d:76},
+  {x:0,z:-30.2,w:92,d:1.0},{x:0,z:46.2,w:92,d:1.0},
   // Exterior facade wings and buttress towers (facade is animated as one group)
   {x:-8.5,z:.25,w:7.2,d:2.35},{x:8.5,z:.25,w:7.2,d:2.35},
   {x:-13.7,z:-.2,w:2.8,d:3.2},{x:13.7,z:-.2,w:2.8,d:3.2},
@@ -453,7 +460,7 @@ scene.traverse(o=>{
 });
 function blockedAt(x,z){
   const radius=.46;
-  if(x < -22.9+radius || x > 22.9-radius || z < -46.15+radius || z > 47.5-radius)return true;
+  if(x < -45.5+radius || x > 45.5-radius || z < -46.15+radius || z > 46.2-radius)return true;
   // Keep the doorway closed until the player is genuinely approaching it.
   if(doorOpenAmount<.9 && z<3.35 && z>1.0 && Math.abs(x)<5.15)return true;
   for(const b of solidBoxes){
