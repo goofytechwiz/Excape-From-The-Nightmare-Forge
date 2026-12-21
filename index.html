@@ -250,6 +250,57 @@ for(const side of [-1,1]){
   }
  }
 }
+// Individual cell fronts: reinforced frames, barred doors, number plates and service hatches.
+const cellDoorMaterials=[0x293033,0x343a3c,0x252b2e];
+const cellNumberMat=new THREE.MeshStandardMaterial({color:0x111719,metalness:.72,roughness:.5,emissive:0x101719,emissiveIntensity:.25});
+const cellDoorGlow=new THREE.MeshStandardMaterial({color:0x5c2418,emissive:0xe34b23,emissiveIntensity:.75,metalness:.25,roughness:.55});
+for(const side of [-1,1]){
+ let cellNo=1;
+ for(const level of [5.8,11.6,17.4]){
+  for(let z=-4;z>=-45;z-=7.2){
+   const faceZ=z+3.12,centerX=side*22,doorY=level-2.45;
+   const frameMat=new THREE.MeshStandardMaterial({color:cellDoorMaterials[(cellNo-1)%3],metalness:.8,roughness:.62});
+   // Deep steel surround and a barred sliding door.
+   add(new THREE.BoxGeometry(2.9,4.25,.28),frameMat,centerX,doorY,faceZ,0,0,0,prisonRoot);
+   add(new THREE.BoxGeometry(2.45,3.85,.18),cellSteel,centerX,doorY,faceZ+.18,0,0,0,prisonRoot);
+   for(let b=-4;b<=4;b++)add(new THREE.BoxGeometry(.075,3.55,.12),brass,centerX+b*.27,doorY,faceZ+.31,0,0,0,prisonRoot);
+   add(new THREE.BoxGeometry(2.5,.12,.14),brass,centerX,doorY+1.9,faceZ+.31,0,0,0,prisonRoot);
+   add(new THREE.BoxGeometry(2.5,.12,.14),brass,centerX,doorY-1.9,faceZ+.31,0,0,0,prisonRoot);
+   // Lock housing, red status lamp and narrow inspection hatch.
+   add(new THREE.BoxGeometry(.28,.48,.16),prisonArmor,centerX+side*1.12,doorY,faceZ+.42,0,0,0,prisonRoot);
+   add(new THREE.SphereGeometry(.065,8,6),cellDoorGlow,centerX+side*1.12,doorY+.12,faceZ+.53,0,0,0,prisonRoot);
+   add(new THREE.BoxGeometry(.58,.34,.12),prisonArmor,centerX,doorY-.92,faceZ+.43,0,0,0,prisonRoot);
+   // Number plate above each cell door.
+   add(new THREE.BoxGeometry(.92,.32,.12),cellNumberMat,centerX,doorY+2.25,faceZ+.24,0,0,0,prisonRoot);
+   cellNo++;
+  }
+ }
+}
+// Guardrail uprights and worn safety strips along each upper gallery.
+for(const side of [-1,1]){
+ for(const level of [5.8,11.6,17.4]){
+  for(let z=-1;z>=-49;z-=1.35){
+   add(new THREE.BoxGeometry(.11,1.05,.11),cellSteel,side*17.2,level+.78,z,0,0,0,prisonRoot);
+  }
+  add(new THREE.BoxGeometry(6.8,.12,.16),hazardAmber,side*17.2,level+1.32,-25,0,0,0,prisonRoot);
+ }
+}
+// Central security checkpoint: overhead scanner, warning lamps and floor threshold.
+for(const side of [-1,1]){
+ add(new THREE.BoxGeometry(.48,4.4,.7),prisonArmor,side*4.55,2.2,-13.5,0,0,0,prisonRoot);
+ add(new THREE.BoxGeometry(.68,.48,.9),cellSteel,side*4.55,4.35,-13.5,0,0,0,prisonRoot);
+ const scanLamp=new THREE.PointLight(0xff3b1c,.7,5);scanLamp.position.set(side*4.55,4.1,-13.5);prisonRoot.add(scanLamp);
+}
+add(new THREE.BoxGeometry(9.2,.12,1.2),hazardAmber,0,.08,-13.5,0,0,0,prisonRoot);
+add(new THREE.BoxGeometry(8.8,.08,.18),cellSteel,0,4.5,-13.5,0,0,0,prisonRoot);
+// Overhead pipework, cable trays and service junction boxes add institutional detail.
+for(const side of [-1,1]){
+ add(new THREE.BoxGeometry(.42,.38,48),cellSteel,side*10.8,19.65,-24,0,0,0,prisonRoot);
+ for(let z=-3;z>=-47;z-=4){
+  add(new THREE.BoxGeometry(.7,.62,.55),prisonArmor,side*10.8,19.1,z,0,0,0,prisonRoot);
+  add(new THREE.BoxGeometry(.22,.22,.08),cellDoorGlow,side*10.8,19.1,z+.31,0,0,0,prisonRoot);
+ }
+}
 // A raised execution bridge crosses the atrium, with a command booth at its end.
 add(new THREE.BoxGeometry(19,.7,4),prisonArmor,0,13,-23,0,0,0,prisonRoot);
 const booth=new THREE.Group();booth.position.set(0,0,-43);prisonRoot.add(booth);
