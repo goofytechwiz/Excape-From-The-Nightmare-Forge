@@ -183,6 +183,72 @@ for(const side of [-1,1]){
   add(new THREE.CylinderGeometry(.12,.12,.12,10),hazardAmber,x,1.34,20,0,0,0,facade);
  }
 }
+// Real-world penitentiary detailing: weather joints, drainage, utilities and inspection yard.
+const concreteSeam=new THREE.MeshStandardMaterial({color:0x171c1e,roughness:1,metalness:0});
+const fadedPaint=new THREE.MeshStandardMaterial({color:0xb2a58b,roughness:.95,metalness:0});
+const sodiumLamp=new THREE.MeshStandardMaterial({color:0xd9c18c,emissive:0x8c6835,emissiveIntensity:1.15,roughness:.65});
+const grime=new THREE.MeshStandardMaterial({color:0x111719,transparent:true,opacity:.34,roughness:1,depthWrite:false});
+// Recessed vertical joints and runoff staining break up the blank concrete facade.
+for(let x=-23;x<=23;x+=4.8){
+ add(new THREE.BoxGeometry(.055,23,.035),concreteSeam,x,12.1,-7.48,0,0,0,facade);
+ for(let row=0;row<5;row++){
+  const y=3.1+row*4.1;
+  add(new THREE.BoxGeometry(1.7,.055,.09),prisonTrim,x,y-1.18,-7.52,0,0,0,facade);
+ }
+}
+for(let x=-21;x<=21;x+=7){
+ add(new THREE.BoxGeometry(.16,24,.2),wetSteel,x,12,-7.72,0,0,0,facade);
+ add(new THREE.BoxGeometry(.48,1.7,.035),grime,x-.42,20.8,-7.53,0,0,0,facade);
+ add(new THREE.BoxGeometry(.32,2.8,.035),grime,x+.28,7.5,-7.53,0,0,0,facade);
+}
+// Industrial air handlers and louvred ventilation banks on the cell-block roofline.
+for(let x=-17;x<=17;x+=8.5){
+ const unit=new THREE.Group();unit.position.set(x,0,-17);facade.add(unit);
+ add(new THREE.BoxGeometry(3.6,1.5,2.5),darkConcrete,0,27.1,0,0,0,0,unit);
+ add(new THREE.BoxGeometry(3.2,.95,.12),wetSteel,0,27.05,1.31,0,0,0,unit);
+ for(let k=-4;k<=4;k++)add(new THREE.BoxGeometry(.055,.78,.16),prisonTrim,k*.34,27.05,1.4,0,0,0,unit);
+ add(new THREE.CylinderGeometry(.12,.12,1.1,10),wetSteel,1.2,28.2,0,0,0,0,unit);
+}
+// External utility conduits, junction boxes and service access panels.
+for(const side of [-1,1]){
+ for(let z=-31;z<=-5;z+=8.5){
+  add(new THREE.BoxGeometry(.18,16,.2),wetSteel,side*33.2,9,z,0,0,0,facade);
+  add(new THREE.BoxGeometry(1.1,1.45,.35),darkConcrete,side*32.5,2.1,z,0,0,0,facade);
+  add(new THREE.BoxGeometry(.72,.08,.12),hazardAmber,side*32.5,2.55,z+.2,0,0,0,facade);
+ }
+}
+// Prison-yard inspection lanes: faded painted lines, stop bars and drainage channels.
+for(const side of [-1,1]){
+ add(new THREE.BoxGeometry(.16,.025,22),fadedPaint,side*4.9,-.205,11,0,0,0,facade);
+ add(new THREE.BoxGeometry(3.4,.025,.18),fadedPaint,side*4.9,-.204,1.5,0,0,0,facade);
+ add(new THREE.BoxGeometry(2.6,.025,.14),fadedPaint,side*4.9,-.204,19.2,0,0,0,facade);
+}
+add(new THREE.BoxGeometry(11,.04,.42),prisonArmor,0,-.19,21.2,0,0,0,facade);
+for(let x=-5;x<=5;x+=.5)add(new THREE.BoxGeometry(.055,.045,.5),prisonTrim,x,-.16,21.2,0,0,0,facade);
+for(const z of [7.5,15.5,23.1]){
+ add(new THREE.BoxGeometry(1.1,.12,.42),grate,0,-.16,z,0,0,0,facade);
+ for(let x=-.45;x<=.46;x+=.18)add(new THREE.BoxGeometry(.045,.14,.44),wetSteel,x,-.08,z,0,0,0,facade);
+}
+// Tall practical floodlight masts with crossarms and paired sodium fixtures.
+for(const x of [-19,19]){
+ const mast=new THREE.Group();mast.position.set(x,0,10);facade.add(mast);
+ add(new THREE.CylinderGeometry(.16,.28,13,10),wetSteel,0,6.5,0,0,0,0,mast);
+ add(new THREE.BoxGeometry(4.4,.18,.22),prisonArmor,0,12.9,0,0,0,0,mast);
+ for(const side of [-1,1]){
+  const housing=add(new THREE.BoxGeometry(1.15,.42,.72),prisonArmor,side*1.45,12.55,.12,0,0,0,mast);
+  add(new THREE.BoxGeometry(.9,.055,.5),sodiumLamp,side*1.45,12.31,.12,0,0,0,mast);
+  const beam=new THREE.SpotLight(0xd9cda9,42,34,Math.PI/3,.7,1.5);
+  beam.position.set(side*1.45,12.2,.25);beam.target.position.set(side*2,0,19);mast.add(beam,beam.target);
+ }
+}
+// Guard-yard warning placards on the checkpoint piers.
+const placardCanvas=document.createElement('canvas');placardCanvas.width=1024;placardCanvas.height=256;
+const pc=placardCanvas.getContext('2d');pc.fillStyle='#171b1d';pc.fillRect(0,0,1024,256);
+pc.strokeStyle='#c58b4d';pc.lineWidth=12;pc.strokeRect(8,8,1008,240);
+pc.fillStyle='#e0d2b9';pc.textAlign='center';pc.textBaseline='middle';pc.font='900 76px Arial';pc.fillText('MAXIMUM SECURITY  /  INTAKE',512,128);
+const placardTex=new THREE.CanvasTexture(placardCanvas);placardTex.colorSpace=THREE.SRGBColorSpace;
+const placardMat=new THREE.MeshBasicMaterial({map:placardTex});
+const placard=new THREE.Mesh(new THREE.PlaneGeometry(8.8,2.2),placardMat);placard.position.set(0,11.5,4.35);facade.add(placard);
 // The old marquee is removed. A new monumental prison nameplate faces the approach.
 const signY=7.2,signZ=12.2;
 const signBoardMat=new THREE.MeshStandardMaterial({color:0x08090b,metalness:.82,roughness:.48,emissive:0x210604,emissiveIntensity:.8});
