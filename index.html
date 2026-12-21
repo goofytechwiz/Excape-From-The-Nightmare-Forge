@@ -307,6 +307,35 @@ const booth=new THREE.Group();booth.position.set(0,0,-43);prisonRoot.add(booth);
 add(new THREE.BoxGeometry(12,6,7),cellSteel,0,16,0,0,0,0,booth);
 add(new THREE.BoxGeometry(10,3.4,.18),prisonGlass,0,16,3.58,0,0,0,booth);
 for(let x=-4;x<=4;x+=2)add(new THREE.BoxGeometry(.08,3.4,.2),brass,x,16,3.48,0,0,0,booth);
+// CONTROL ROOM — an operations suite behind reinforced observation glass.
+const controlScreenMat=new THREE.MeshStandardMaterial({color:0x071719,emissive:0x087b70,emissiveIntensity:1.15,roughness:.38,metalness:.25});
+const controlAmberMat=new THREE.MeshStandardMaterial({color:0x38200d,emissive:0xe36a18,emissiveIntensity:1.1});
+const controlRedMat=new THREE.MeshStandardMaterial({color:0x320807,emissive:0xff2414,emissiveIntensity:.8});
+const controlDisplays=[];
+for(let i=0;i<3;i++){
+ const px=-3.8+i*3.8;
+ add(new THREE.BoxGeometry(3.25,2.05,.2),prisonArmor,px,16.45,2.65,-.12,0,0,booth);
+ const screen=add(new THREE.BoxGeometry(2.92,1.68,.055),controlScreenMat,px,16.48,2.53,-.12,0,0,booth);
+ for(let line=0;line<5;line++)add(new THREE.BoxGeometry(2.55,.025,.025),line%2?controlAmberMat:prisonTrim,px,15.92+line*.23,2.48,-.12,0,0,booth);
+ for(let col=0;col<5;col++)add(new THREE.BoxGeometry(.12,.25+(col%3)*.18,.035),col===4?controlRedMat:controlAmberMat,px-1.05+col*.5,16.72,2.46,-.12,0,0,booth);
+ controlDisplays.push(screen);
+}
+add(new THREE.BoxGeometry(10.6,.52,2.2),edge,0,13.55,1.45,0,0,0,booth);
+add(new THREE.BoxGeometry(10.2,.12,1.9),brass,0,13.86,1.42,0,0,0,booth);
+for(let x=-4.4;x<=4.41;x+=1.1){
+ add(new THREE.BoxGeometry(.42,.08,.42),Math.round(x*10)%2?controlAmberMat:controlRedMat,x,14.02,1.12,0,0,0,booth);
+ add(new THREE.BoxGeometry(.16,.12,.16),controlScreenMat,x,14.02,1.7,0,0,0,booth);
+}
+add(new THREE.BoxGeometry(8.8,3.3,.16),edge,0,17.2,-3.42,0,0,0,booth);
+add(new THREE.BoxGeometry(8.35,2.88,.045),controlScreenMat,0,17.2,-3.52,0,0,0,booth);
+add(new THREE.BoxGeometry(6.5,.055,.06),controlAmberMat,0,17.2,-3.57,0,0,0,booth);
+add(new THREE.BoxGeometry(.055,2.15,.06),controlAmberMat,0,17.2,-3.57,0,0,0,booth);
+for(const x of [-2.2,0,2.2]){
+ add(new THREE.BoxGeometry(1.45,.72,.06),x===0?controlRedMat:controlAmberMat,x,17.2,-3.59,0,0,0,booth);
+ add(new THREE.SphereGeometry(.12,8,6),controlScreenMat,x,18.25,-3.6,0,0,0,booth);
+}
+add(new THREE.BoxGeometry(8.7,.12,.22),controlRedMat,0,19.05,3.42,0,0,0,booth);
+const controlAlarm=new THREE.PointLight(0xff2414,.35,8);controlAlarm.position.set(0,18.9,2.8);booth.add(controlAlarm);
 add(new THREE.BoxGeometry(14,.25,9),grate,0,12.7,0,0,0,booth);
 // Rear containment bulkhead and lift.
 add(new THREE.BoxGeometry(22,20,1.5),cellConcrete,0,10,-49,0,0,0,prisonRoot);
@@ -685,6 +714,8 @@ lamps.forEach(o=>{o.l.intensity=(o.p+elapsed*2)%7<.3?.2:1.2+Math.sin(elapsed*4+o
    const blink=Math.sin(elapsed*2.8+cam.phase)>.35;
    cam.led.intensity=blink?.42:.035;cam.ledMat.color.setHex(blink?0xff2416:0x510905);
  });
+ controlAlarm.intensity=.25+(Math.sin(elapsed*2.1)>.92?2.8:0);
+ controlDisplays.forEach((screen,i)=>{screen.material.emissiveIntensity=.85+Math.sin(elapsed*1.4+i*1.7)*.18});
  // A failed containment circuit periodically throws a short red emergency pulse.
  emergencyBeacons.forEach(b=>{
    const pulse=Math.sin(elapsed*1.7+b.phase)>.88?1:0;
