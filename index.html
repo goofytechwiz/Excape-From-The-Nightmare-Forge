@@ -46,60 +46,78 @@ add(new THREE.PlaneGeometry(180,180),mat(0x111719,1,.08),0,-.24,8,-Math.PI/2);
 add(new THREE.BoxGeometry(30,.65,46),floor,0,-.28,18);
 const facade=new THREE.Group();scene.add(facade);
 const prisonRoot=new THREE.Group();scene.add(prisonRoot);
-// Broken basalt escarpment behind the fortress gives the complex a new skyline.
-for(let i=0;i<13;i++){
- const x=-31+i*5.15,h=13+(i*17%11),z=-13-(i%3)*2;
- const rock=add(new THREE.ConeGeometry(4.8,h,5,1),darkConcrete,x,h*.46,z,0,(i%4)*.31,.03,facade);
- rock.scale.z=1.5;
+// THE PRISON OF THE THIRTEEN — a modern, high-security penitentiary.
+// Broad institutional cell blocks replace the old fortress/castle silhouette.
+// The complex is built around a visible prison yard, barred cell windows,
+// guard towers, perimeter fencing, search lanes and a reinforced sally port.
+
+// Main five-storey cell block: broad, flat-roofed reinforced-concrete mass.
+add(new THREE.BoxGeometry(48,25,19),prisonStone,0,12.5,-17,0,0,0,facade);
+add(new THREE.BoxGeometry(51,1.2,21),prisonArmor,0,25.1,-17,0,0,0,facade);
+add(new THREE.BoxGeometry(50,.42,20),prisonTrim,0,25.85,-17,0,0,0,facade);
+// Deep vertical concrete piers and horizontal floor bands make the cell wings legible.
+for(let floorLevel=1;floorLevel<=5;floorLevel++){
+ const y=floorLevel*4.1;
+ add(new THREE.BoxGeometry(48,.42,1.1),prisonArmor,0,y,-7.15,0,0,0,facade);
+ for(let x=-22;x<=22;x+=5.5){
+  add(new THREE.BoxGeometry(.48,24,.7),darkConcrete,x,12.4,-7.18,0,0,0,facade);
+ }
 }
-// A deep moat and a heavy drawbridge lead to the gate.
-add(new THREE.BoxGeometry(42,.35,5),edge,0,-.48,7);
-add(new THREE.BoxGeometry(24,.55,13),prisonArmor,0,-.02,13,0,0,0,facade);
-for(let x=-11;x<=11;x+=2.2){
- add(new THREE.BoxGeometry(.16,.22,12),prisonTrim,x,.31,13,0,0,0,facade);
+// Repeating, unmistakably barred cell windows across the front elevation.
+for(let row=0;row<5;row++){
+ const y=3.1+row*4.1;
+ for(let col=0;col<12;col++){
+  const x=-20.2+col*3.67;
+  add(new THREE.BoxGeometry(1.42,2.05,.18),windowGlass,x,y,-7.04,0,0,0,facade);
+  for(let bar=-2;bar<=2;bar++)add(new THREE.BoxGeometry(.075,2.12,.22),wetSteel,x+bar*.25,y,-6.88,0,0,0,facade);
+  add(new THREE.BoxGeometry(1.55,.12,.28),prisonArmor,x,y-1.12,-6.9,0,0,0,facade);
+  add(new THREE.BoxGeometry(1.55,.12,.28),prisonArmor,x,y+1.12,-6.9,0,0,0,facade);
+ }
+}
+// Two projecting cell wings give the building a wide, institutional footprint.
+for(const side of [-1,1]){
+ add(new THREE.BoxGeometry(13,20,34),cellConcrete,side*27,10,-19,0,0,0,facade);
+ add(new THREE.BoxGeometry(14,1,35),prisonArmor,side*27,20.3,-19,0,0,0,facade);
+ for(let row=0;row<4;row++){
+  const y=3.2+row*4.2;
+  for(let bay=0;bay<6;bay++){
+   const z=-32+bay*5.1;
+   add(new THREE.BoxGeometry(.18,1.9,1.5),windowGlass,side*20.42,y,z,0,Math.PI/2,0,facade);
+   for(let bar=-2;bar<=2;bar++)add(new THREE.BoxGeometry(.2,2,.07),wetSteel,side*20.3,y,z+bar*.25,0,0,0,facade);
+  }
+ }
+ // Heavy external stair/service tower on each wing.
+ add(new THREE.BoxGeometry(3.4,22,4.2),prisonArmor,side*34.2,11,-18,0,0,0,facade);
+ for(let y=2;y<21;y+=3.8)add(new THREE.BoxGeometry(4.2,.2,5),prisonTrim,side*34.2,y,-18,0,0,0,facade);
+}
+// Roofline: practical ventilation plant, antenna masts and institutional floodlights.
+for(let x=-18;x<=18;x+=9){
+ add(new THREE.BoxGeometry(4.2,1.8,3.2),darkConcrete,x,26.8,-17,0,0,0,facade);
+ add(new THREE.CylinderGeometry(.18,.18,3.8,8),wetSteel,x,29.5,-17,0,0,0,facade);
 }
 for(const side of [-1,1]){
- add(new THREE.BoxGeometry(1.4,5,30),darkConcrete,side*14.8,2.2,14,0,0,side*-.04,facade);
- for(let z=1;z<28;z+=4){
-  add(new THREE.BoxGeometry(.3,4,.28),prisonTrim,side*14,2.2,z);
-  add(new THREE.BoxGeometry(.9,.18,1.4),hazardAmber,side*13.9,3.8,z);
+ const roofLamp=new THREE.SpotLight(0xcbd9df,90,52,Math.PI/4,.55,1.2);
+ roofLamp.position.set(side*19,27,-7);roofLamp.target.position.set(side*13,1,12);facade.add(roofLamp,roofLamp.target);
+}
+// The front gatehouse is a concrete sally port, not a castle arch.
+// Two deep piers and a heavy lintel frame a vehicle-width controlled entrance.
+for(const side of [-1,1]){
+ add(new THREE.BoxGeometry(6,17,13),darkConcrete,side*12,8.5,-2.5,0,0,0,facade);
+ add(new THREE.BoxGeometry(2.2,18,14),prisonArmor,side*8.1,9,-2.5,0,0,0,facade);
+ for(let y=2;y<17;y+=2.4){
+  add(new THREE.BoxGeometry(2.35,.18,1.1),prisonTrim,side*8.1,y,4.7,0,0,0,facade);
  }
 }
-// Three immense towers: one central keep and two leaning execution towers.
-const towerSpecs=[[-18,29,-11],[18,29,-11],[0,38,-20]];
-for(let ti=0;ti<towerSpecs.length;ti++){
- const [tx,th,tz]=towerSpecs[ti],tower=new THREE.Group();tower.position.set(tx,0,tz);tower.rotation.z=ti===0?-.045:ti===1?.045:0;facade.add(tower);
- const w=ti===2?15:12,ht=ti===2?th:th;
- add(new THREE.BoxGeometry(w,ht,12),prisonStone,0,ht/2,0,0,0,0,tower);
- add(new THREE.BoxGeometry(w+2,1.2,14),prisonArmor,0,ht,0,0,0,0,tower);
- add(new THREE.BoxGeometry(w+3,.5,14.8),prisonTrim,0,ht+.72,0,0,0,0,tower);
- // Narrow vertical cell slits, set deep into the stone.
- for(let y=5;y<ht-2;y+=4.2){
-  add(new THREE.BoxGeometry(.8,2.15,.2),windowGlass,0,y,6.08,0,0,0,tower);
-  for(let k=-1;k<=1;k++)add(new THREE.BoxGeometry(.07,2.2,.16),prisonArmor,k*.24,y,6.22,0,0,0,tower);
-  add(new THREE.BoxGeometry(1.2,.12,.3),prisonTrim,0,y-1.22,6.2,0,0,0,tower);
- }
- for(let k=-2;k<=2;k++)add(new THREE.BoxGeometry(.28,2.2,.5),prisonArmor,k*(w/5),ht+1.5,5.5,0,0,k*.04,tower);
- const beacon=new THREE.PointLight(0xff3926,ti===2?6:3.8,26);beacon.position.set(0,ht+2,0);tower.add(beacon);
- add(new THREE.BoxGeometry(2,.45,2),signalRed,0,ht+1.4,0,0,0,0,tower);
+add(new THREE.BoxGeometry(25,2.2,14),prisonArmor,0,17,-2.5,0,0,0,facade);
+add(new THREE.BoxGeometry(24,.35,13.5),prisonTrim,0,18.2,-2.5,0,0,0,facade);
+// Recessed search-lane walls and overhead steel inspection gantry.
+for(const side of [-1,1]){
+ add(new THREE.BoxGeometry(.65,5,16),cellConcrete,side*6.2,2.5,-2.8,0,0,0,facade);
+ for(let y=1;y<5;y+=1.2)add(new THREE.BoxGeometry(.12,.12,15),hazardAmber,side*5.85,y,-2.8,0,0,0,facade);
 }
-// Heavy crossbeams bind the towers into one fortress.
-for(const y of [13,20,27]){
- add(new THREE.BoxGeometry(45,1.25,3.4),prisonArmor,0,y,-8,0,0,0,facade);
- for(let x=-20;x<=20;x+=4)add(new THREE.BoxGeometry(.22,2,.35),prisonTrim,x,y+1.1,-6.1);
-}
-// Main gatehouse: deep rectangular throat with a huge portcullis.
-add(new THREE.BoxGeometry(28,19,13),darkConcrete,0,8.7,-2.5,0,0,0,facade);
-add(new THREE.BoxGeometry(19,15,1.8),prisonArmor,0,7.6,4.25,0,0,0,facade);
-add(new THREE.BoxGeometry(17.5,13.6,.35),prisonTrim,0,7.6,5.25,0,0,0,facade);
-for(let x=-8;x<=8.01;x+=1.05)add(new THREE.BoxGeometry(.18,12.8,.45),wetSteel,x,7.5,5.55,0,0,0,facade);
-for(let y=1.5;y<14;y+=1.5)add(new THREE.BoxGeometry(17,.16,.5),prisonArmor,0,y,5.58,0,0,0,facade);
-for(let side of [-1,1]){
- add(new THREE.BoxGeometry(5,20,15),prisonStone,side*13.8,9,-1.8,0,0,side*-.12,facade);
- add(new THREE.BoxGeometry(3.6,19,4),prisonArmor,side*10.2,9,5.5,0,0,0,facade);
- for(let y=2;y<18;y+=2.6)add(new THREE.BoxGeometry(3.7,.18,.35),prisonTrim,side*10.2,y,7.65,0,0,0,facade);
-}
-// Reinforced twin doors sit behind the portcullis and swing outward.
+add(new THREE.BoxGeometry(13,.65,1.1),prisonArmor,0,6.2,-2.5,0,0,0,facade);
+for(let x=-5.5;x<=5.5;x+=1.1)add(new THREE.BoxGeometry(.16,5,.18),wetSteel,x,3.2,-2.5,0,0,0,facade);
+// Reinforced twin sally-port doors; these are the existing animated doors.
 const entranceDoors=[];
 for(const side of [-1,1]){
  const hinge=new THREE.Group();hinge.position.set(side*5.05,0,2.45);facade.add(hinge);
@@ -116,20 +134,53 @@ for(const side of [-1,1]){
 let doorOpenAmount=0;
 add(new THREE.BoxGeometry(.28,8.2,.8),hazardAmber,0,4.1,2.45,0,0,0,facade);
 add(new THREE.BoxGeometry(.9,.24,.9),signalRed,0,6.3,2.5,0,0,0,facade);
-// Suspended iron bridge and chains above the approach.
-add(new THREE.BoxGeometry(39,1.1,3),prisonArmor,0,17.5,8,0,0,0,facade);
-for(let x=-18;x<=18;x+=1.3)add(new THREE.BoxGeometry(.13,1.3,.16),prisonTrim,x,18.7,9.3,0,0,0,facade);
+// Tall perimeter security fence with concrete plinths, close-set bars and coiled wire.
 for(const side of [-1,1]){
- for(let x of [side*9,side*12,side*15]){
-  const chain=add(new THREE.CylinderGeometry(.11,.11,17,8),wetSteel,x,10,8.6,0,0,0,facade);
-  chain.rotation.z=side*.12;
+ add(new THREE.BoxGeometry(.8,1.4,58),darkConcrete,side*24,.45,-3,0,0,0,facade);
+ for(let z=-32;z<=26;z+=2.1){
+  add(new THREE.BoxGeometry(.16,5.5,.16),wetSteel,side*24,3.15,z,0,0,0,facade);
+  add(new THREE.BoxGeometry(.72,.18,.28),prisonTrim,side*24,5.85,z,0,0,0,facade);
  }
- const mast=new THREE.Group();mast.position.set(side*27,0,10);facade.add(mast);
- add(new THREE.BoxGeometry(1.1,23,1.1),prisonArmor,0,11.5,0,0,0,0,mast);
- add(new THREE.BoxGeometry(8,.6,1),prisonTrim,-side*3,21.8,0,0,0,0,mast);
- for(let j=0;j<3;j++){
-  const lamp=new THREE.SpotLight(0xc7d8dc,70,65,Math.PI/5,.65,1.1);
-  lamp.position.set(-side*4+j*side*2,21.4,.4);lamp.target.position.set(-side*5,0,23);mast.add(lamp,lamp.target);
+ for(let y of [1.8,3.1,4.4,5.45]){
+  const rail=add(new THREE.BoxGeometry(.12,.12,58),prisonArmor,side*24,y,-3,0,0,0,facade);
+ }
+ // Concertina-style security wire runs along the top of the fence.
+ for(let z=-31;z<26;z+=1.25){
+  const coil=add(new THREE.TorusGeometry(.48,.035,5,12),rust,side*24,6.15,z,Math.PI/2,0,0,facade);
+  coil.scale.set(.7,1,1);
+ }
+}
+// Front fence returns leave a guarded vehicle/pedestrian sally-port opening in the centre.
+for(const side of [-1,1]){
+ add(new THREE.BoxGeometry(15,1.3,.8),darkConcrete,side*12.5,.4,24,0,0,0,facade);
+ for(let x=side*6;x*side<=20;x+=side*1.6){
+  add(new THREE.BoxGeometry(.15,5.2,.15),wetSteel,x,3,24,0,0,0,facade);
+ }
+ for(let x=side*6;x*side<=20;x+=side*1.6)add(new THREE.BoxGeometry(.12,.12,1),prisonArmor,x,5.6,24,0,0,0,facade);
+}
+// Four unmistakable guard towers: enclosed observation cabins, slit windows and searchlights.
+const guardTowerSpots=[[-24,21], [24,21], [-24,-30], [24,-30]];
+for(let gi=0;gi<guardTowerSpots.length;gi++){
+ const [gx,gz]=guardTowerSpots[gi],gt=new THREE.Group();gt.position.set(gx,0,gz);facade.add(gt);
+ add(new THREE.BoxGeometry(1.1,11,1.1),prisonArmor,0,5.5,0,0,0,0,gt);
+ add(new THREE.BoxGeometry(5.2,4.1,5.2),darkConcrete,0,12.2,0,0,0,0,gt);
+ add(new THREE.BoxGeometry(5.6,.45,5.6),prisonTrim,0,14.35,0,0,0,0,gt);
+ for(const face of [-1,1]){
+  add(new THREE.BoxGeometry(2.2,1.15,.16),windowGlass,face*1.35,12.4,2.62,0,0,0,gt);
+  for(let bar=-1;bar<=1;bar++)add(new THREE.BoxGeometry(.08,1.2,.2),wetSteel,face*1.35+bar*.42,12.4,2.75,0,0,0,gt);
+ }
+ const search=new THREE.SpotLight(0xdce8e9,115,75,Math.PI/7,.45,1.1);
+ search.position.set(0,11.8,2.1);search.target.position.set(0,0,25);gt.add(search,search.target);
+ const red=new THREE.PointLight(0xff2418,3,15);red.position.set(0,14.8,0);gt.add(red);
+}
+// Guard checkpoint booths and lane bollards make the approach read as a secure institution.
+for(const side of [-1,1]){
+ add(new THREE.BoxGeometry(5.2,3.5,4.6),cellConcrete,side*8.7,1.75,17,0,0,0,facade);
+ add(new THREE.BoxGeometry(4.1,1.25,.18),windowGlass,side*8.7,2.25,14.66,0,0,0,facade);
+ add(new THREE.BoxGeometry(.12,1.35,.2),wetSteel,side*8.7,2.25,14.52,0,0,0,facade);
+ for(let x=-4.5;x<=4.5;x+=1.5){
+  add(new THREE.CylinderGeometry(.22,.28,1.3,10),prisonArmor,x, .65,20,0,0,0,facade);
+  add(new THREE.CylinderGeometry(.12,.12,.12,10),hazardAmber,x,1.34,20,0,0,0,facade);
  }
 }
 // The old marquee is removed. A new monumental prison nameplate faces the approach.
