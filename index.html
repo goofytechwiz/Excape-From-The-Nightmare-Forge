@@ -40,6 +40,10 @@ box(0,5,7.35,10,.35,.45,steelLight,world);box(0,8.9,7.25,8,.12,.15,amber,world);
 box(0,9.5,7.15,5,.55,.18,black,world);box(0,9.5,7.02,4.5,.24,.05,paint,world);
 // Entrance sliding leaves: split steel doors retract sideways when approached.
 const entryLeaves=[];for(const side of [-1,1]){const g=new THREE.Group();g.position.set(side*2.55,0,6.5);world.add(g);box(0,4.3,0,5.05,8.3,.48,steel,g);box(0,4.3,-.27,4.72,7.9,.08,black,g);for(let k=-2;k<=2;k++)box(k*.88,4.3,-.34,.07,7.8,.08,steelLight,g);entryLeaves.push({g,side})}
+// Close the oversized gaps around the intake doors: fixed side jambs and a solid transom.
+box(-5.55,4.55,6.35,.9,8.9,.9,steel,world);box(5.55,4.55,6.35,.9,8.9,.9,steel,world);
+box(0,8.85,6.35,10.2,1.05,.9,steel,world);
+box(0,8.35,5.86,10.05,.12,.12,steelLight,world);
 let doorOpen=0;
 // Long internal spine walls and heavy lintel sections.
 box(-13.7,6,-22,.7,12,62,concrete,world);box(13.7,6,-22,.7,12,62,concrete,world);
