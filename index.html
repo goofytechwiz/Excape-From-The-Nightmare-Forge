@@ -100,7 +100,7 @@ const cameras=[];for(const side of [-1,1])for(let z=4;z>-50;z-=12){const g=new T
 // Flashlight, aimed where the camera looks.
 const flashlight=new THREE.SpotLight(0xffe5c5,85,27,Math.PI/7,.48,1.5);flashlight.position.set(.2,-.25,-.15);flashlight.target.position.set(0,0,-1);camera.add(flashlight);camera.add(flashlight.target);const handLamp=point(.22,-.28,-.45,0xffdca6,.25,2);handLamp.position.set(.22,-.28,-.45);camera.add(handLamp);
 let lightOn=true;function setLight(v){lightOn=v;flashlight.visible=v;handLamp.visible=v;$('light').textContent=v?'LIGHT ON':'LIGHT OFF'}
-const keys={};let moveF=0,moveS=0,yaw=0,pitch=0,started=false,dead=false,won=false,monsterActive=false,elapsed=0,stepClock=0,doorOpen=0,lookState=null,stickId=null,origin=null;
+const keys={};let moveF=0,moveS=0,yaw=0,pitch=0,started=false,dead=false,won=false,monsterActive=false,elapsed=0,stepClock=0,lookState=null,stickId=null,origin=null;
 function collides(x,z){if(x < -6.35||x>6.35||z>31||z< -50.7)return true;
  // front door threshold remains blocked until sliding leaves have cleared.
  if(z<7.1&&z>5.45&&Math.abs(x)<2.45&&doorOpen<.88)return true;
