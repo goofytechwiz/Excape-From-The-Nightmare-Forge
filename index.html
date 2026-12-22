@@ -1,770 +1,135 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#08090b"><title>THE PRISON OF THE THIRTEEN — Excape from the Nightmare Forge</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#080b0e"><title>THE PRISON OF THE THIRTEEN — NIGHTMARE FORGE</title>
 <style>
-:root{font-family:Inter,ui-sans-serif,system-ui,Arial;color:#f3eee8;background:#08090b;color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{background:#08090b}canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#grain{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 50% 48%,transparent 22%,#0008 100%),linear-gradient(90deg,#08090b55,transparent 40%,#08090b66)}
-#menu{position:fixed;inset:0;z-index:5;display:flex;align-items:center;padding:clamp(22px,7vw,100px);background:linear-gradient(90deg,#07090bf2 0%,#07090bd9 34%,#07090b40 70%,#07090b22 100%);transition:opacity .8s}
-#menu.hide{opacity:0;pointer-events:none}.layout{width:min(590px,100%);position:relative}.brand{font-size:10px;letter-spacing:.42em;color:#d58c58;font-weight:800;margin-bottom:42px}.brand:before{content:"";display:inline-block;width:26px;height:1px;background:#d58c58;vertical-align:middle;margin-right:12px}
-.kicker{font-size:10px;letter-spacing:.34em;color:#a6a19b;margin-bottom:15px}h1{font-size:clamp(54px,9.5vw,112px);line-height:.82;letter-spacing:-.075em;font-weight:900;margin:0;text-transform:uppercase}h1 span{display:block;color:#d36b39;text-shadow:0 0 34px #b64d2766}.sub{font-size:11px;letter-spacing:.24em;color:#d5b18e;margin-top:26px}.story{max-width:390px;color:#b4b0aa;font-size:14px;line-height:1.75;margin:18px 0 30px}.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.primary{height:54px;padding:0 28px;border:1px solid #f29a5d;background:#c45b2d;color:#fff;font-size:11px;font-weight:900;letter-spacing:.2em;cursor:pointer;box-shadow:0 8px 40px #b94c3344}.primary:hover{background:#e0713d}.secondary{height:54px;padding:0 20px;border:1px solid #ffffff40;background:#101316a8;color:#ddd;font-size:10px;letter-spacing:.16em;cursor:pointer}.meta{margin-top:36px;display:flex;gap:22px;flex-wrap:wrap;color:#777b7d;font-size:9px;letter-spacing:.18em}.meta b{color:#c98a5b;font-weight:600}.sidecard{position:absolute;right:0;bottom:42px;width:220px;border-left:1px solid #d06b3a88;padding:12px 0 12px 18px;color:#aaa;font-size:10px;letter-spacing:.15em;line-height:2;background:linear-gradient(90deg,#0b0d0dbb,transparent)}.sidecard strong{display:block;color:#e4c4a4;font-size:12px;letter-spacing:.22em}.sidecard .line{height:1px;background:#ffffff25;margin:9px 0}
-#hud{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .5s}#hud.on{opacity:1}.hudtop{position:absolute;left:24px;right:24px;top:20px;display:flex;justify-content:space-between;align-items:flex-start}.brandmini{font-size:9px;letter-spacing:.3em;color:#d58c58}.objective{margin-top:9px;font-size:12px;letter-spacing:.16em;text-shadow:0 2px 8px #000}.threat{font-size:9px;letter-spacing:.22em;color:#d5a17a;text-align:right}.threatbar{width:110px;height:2px;background:#ffffff30;margin-top:9px}.threatbar i{display:block;width:8%;height:100%;background:#e45f36;transition:width .3s}.center{position:absolute;left:50%;top:50%;width:9px;height:9px;border:1px solid #e8c6a5;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 10px #e68b4c88}.hint{position:absolute;bottom:11%;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:.2em;color:#f3c59e;text-shadow:0 2px 8px #000;white-space:nowrap}.bottomleft{position:absolute;bottom:22px;left:24px;color:#888;font-size:9px;letter-spacing:.16em}
-#touch{display:none;position:fixed;inset:0;z-index:4;pointer-events:none}#look{position:absolute;right:0;top:0;width:64%;height:100%;pointer-events:auto;touch-action:none}#stick{position:absolute;left:22px;bottom:25px;width:126px;height:126px;border:1px solid #ffffff45;border-radius:50%;background:#090b0b66;pointer-events:auto;touch-action:none}#knob{position:absolute;width:48px;height:48px;left:38px;top:38px;border:1px solid #f0b68d;border-radius:50%;background:#ce653b66}#use,#torch{position:absolute;right:22px;bottom:34px;width:68px;height:68px;border:1px solid #e5a477;border-radius:50%;background:#21130fdd;color:#fff;font-size:9px;letter-spacing:.1em;pointer-events:auto}#torch{right:102px;bottom:43px;width:78px;height:48px;border-radius:24px;background:#101719e8;color:#f2c69e}#torch.off{opacity:.5}@media(pointer:coarse){#touch{display:block}.hint{bottom:190px}.sidecard{display:none}#menu{align-items:flex-end;padding-bottom:12vh;background:linear-gradient(0deg,#07090bf5 0%,#07090bdb 45%,#07090b22 100%)}}#modal{display:none;position:fixed;inset:0;z-index:8;place-items:center;background:#050607df;padding:24px;text-align:center}#modal.show{display:grid}.modalbox{max-width:480px}.modalbox h2{font-size:clamp(42px,8vw,72px);line-height:.9;margin:0 0 18px;letter-spacing:-.06em}.modalbox p{color:#aaa;line-height:1.7;margin:0 auto 24px;max-width:370px}
-
-#registry{position:fixed;inset:0;z-index:9;display:none;overflow:auto;background:radial-gradient(ellipse at 50% 0%,#302019 0%,#08090bf7 65%);padding:clamp(22px,5vw,64px);color:#f2e9df}#registry.show{display:block}.reghead{max-width:1100px;margin:0 auto 28px;display:flex;justify-content:space-between;align-items:flex-start;gap:20px}.regkicker{font-size:10px;letter-spacing:.35em;color:#d58c58}.regtitle{font-size:clamp(42px,8vw,82px);line-height:.9;letter-spacing:-.07em;margin:12px 0}.regintro{color:#b9afa5;max-width:580px;line-height:1.65;font-size:14px}.reggrid{max-width:1100px;margin:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.ghostcard{min-height:150px;padding:17px;border:1px solid #ffffff20;background:linear-gradient(145deg,#191a1bdc,#0b0d0edb);position:relative;overflow:hidden}.ghostcard:before{content:attr(data-num);position:absolute;right:9px;top:-15px;font-size:76px;font-weight:900;color:#ffffff08}.ghostcard small{font-size:9px;letter-spacing:.22em;color:#d18a60}.ghostcard h3{font-size:17px;margin:12px 0 7px;letter-spacing:.02em}.ghostcard p{font-size:12px;line-height:1.5;color:#a9a29a;margin:0}.ghostcard.locked{opacity:.58}.ghostcard.revealed{border-color:#bd704b88;box-shadow:inset 0 0 30px #8c3e201c}.regfoot{max-width:1100px;margin:22px auto 0;display:flex;justify-content:space-between;align-items:center;gap:15px;color:#827a72;font-size:10px;letter-spacing:.16em}@media(max-width:720px){.reggrid{grid-template-columns:repeat(2,minmax(0,1fr))}.reghead{display:block}.reghead .secondary{margin-top:15px}}</style></head><body>
-<div id="grain"></div>
-<div id="menu"><div class="layout"><div class="brand">KAEVORYN STUDIOS <span style="color:#777">/</span> AFTER DARK</div><div class="kicker">A FIRST-PERSON SURVIVAL NIGHTMARE</div><h1>THE NIGHTMARE <span>FORGE</span></h1><div class="sub">CHAPTER ONE &nbsp; / &nbsp; THE PRISON OF THE THIRTEEN</div><p class="story">They built this prison to hold thirteen things that should never have been human. The locks failed. The wardens vanished. Something is moving between the cells. Restore the three containment seals and reach the lift. If you hear claws on steel, do not assume it is one of the dead.</p><div class="actions"><button class="primary" id="start">DESCEND INTO THE FORGE &nbsp; ↗</button><button class="secondary" id="how">HOW TO SURVIVE</button><button class="secondary" id="openregistry">THE THIRTEEN</button></div><div class="meta"><span><b>01</b> &nbsp; EXPLORE</span><span><b>02</b> &nbsp; RESTORE THE SEALS</span><span><b>03</b> &nbsp; ESCAPE</span></div></div><div class="sidecard"><strong>SHIFT STATUS: LOST</strong>POWER GRID <span style="color:#d36b39">UNSTABLE</span><div class="line"></div>CONTAINMENT PERIMETER / LEVEL 01<br>13 SOULS ON THE LEDGER<br>THE JACKAL IS NOT ONE OF THEM</div></div>
-<div id="hud"><div class="hudtop"><div><div class="brandmini">KAEVORYN STUDIOS · FIELD UNIT 01</div><div class="objective" id="objective">RESTORE THE THREE CONTAINMENT SEALS</div></div><div class="threat">PROXIMITY<div class="threatbar"><i id="threatbar"></i></div></div></div><div class="center"></div><div class="hint" id="hint"></div><div class="bottomleft">WASD MOVE &nbsp; / &nbsp; MOUSE LOOK &nbsp; / &nbsp; E INTERACT &nbsp; / &nbsp; F FLASHLIGHT</div></div>
-<div id="touch"><div id="look"></div><div id="stick"><div id="knob"></div></div><button id="torch">LIGHT ON</button><button id="use">USE</button></div>
-<div id="modal"><div class="modalbox" id="modalbox"></div></div><section id="registry"><div class="reghead"><div><div class="regkicker">KAEVORYN STUDIOS · CLASSIFIED SPIRIT REGISTER</div><div class="regtitle">THE THIRTEEN</div><p class="regintro">The prison was built to contain thirteen entities. Each presence has its own rules. Learn the signs, listen for what changes, and never assume a silent cell is empty.</p></div><button class="secondary" id="closeregistry">RETURN TO THE FORGE</button></div><div class="reggrid" id="reggrid"></div><div class="regfoot"><span>12 IDENTITIES DOCUMENTED · 01 FILE CORRUPTED</span><span>THE THIRTEENTH IS NOT WHERE IT SHOULD BE.</span></div></section>
+:root{color-scheme:dark;font-family:Inter,system-ui,Arial,sans-serif}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b0e;color:#eee}canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,#0009 100%);z-index:2}
+#menu{position:fixed;inset:0;z-index:5;display:flex;align-items:center;padding:7vw;background:linear-gradient(90deg,#080b0ef2 0%,#080b0edb 42%,#080b0e30 100%);transition:opacity .7s}
+#menu.hide{opacity:0;pointer-events:none}.copy{max-width:590px}.brand{font-size:10px;letter-spacing:.38em;color:#d59a67;font-weight:800;margin-bottom:40px}.eyebrow{font-size:10px;letter-spacing:.32em;color:#a8aaa8;margin-bottom:14px}h1{font-size:clamp(54px,9vw,106px);line-height:.83;letter-spacing:-.075em;margin:0;font-weight:950}h1 span{display:block;color:#b65d3d}.chapter{font-size:11px;letter-spacing:.24em;color:#d7b18e;margin-top:25px}.story{max-width:410px;color:#b4b8b8;font-size:14px;line-height:1.75;margin:20px 0 28px}.actions{display:flex;gap:10px;flex-wrap:wrap}.primary,.secondary{height:52px;padding:0 22px;font-size:10px;letter-spacing:.16em;font-weight:800;cursor:pointer}.primary{border:1px solid #e59b69;background:#a9472d;color:#fff}.secondary{border:1px solid #ffffff45;background:#111719dd;color:#ddd}.smallprint{margin-top:32px;color:#788080;font-size:9px;letter-spacing:.18em;line-height:2}
+#hud{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .4s}#hud.on{opacity:1}.top{position:absolute;left:22px;right:22px;top:18px;display:flex;justify-content:space-between;font-size:10px;letter-spacing:.18em;text-shadow:0 2px 6px #000}.objective{margin-top:8px;color:#f1c49d}.meter{color:#d68c69;text-align:right}.bar{height:3px;width:105px;background:#ffffff35;margin-top:8px}.bar i{display:block;width:0;height:100%;background:#d84e35}.cross{position:absolute;left:50%;top:50%;width:7px;height:7px;border:1px solid #f1c49d;border-radius:50%;transform:translate(-50%,-50%)}#hint{position:absolute;bottom:13%;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:.16em;color:#ffd0a7;text-shadow:0 2px 8px #000;white-space:nowrap}.help{position:absolute;bottom:18px;left:22px;color:#a0a3a3;font-size:9px;letter-spacing:.14em}
+#touch{display:none;position:fixed;inset:0;z-index:4;pointer-events:none}#look{position:absolute;right:0;top:0;width:62%;height:100%;pointer-events:auto;touch-action:none}#stick{position:absolute;left:20px;bottom:22px;width:124px;height:124px;border:1px solid #ffffff50;border-radius:50%;background:#080b0b88;pointer-events:auto;touch-action:none}#knob{position:absolute;left:38px;top:38px;width:48px;height:48px;border-radius:50%;border:1px solid #e5a477;background:#a54e3977}#use,#light{position:absolute;right:20px;bottom:30px;width:68px;height:68px;border-radius:50%;border:1px solid #dca078;background:#211511eF;color:#fff;font-size:9px;pointer-events:auto}#light{right:100px;bottom:40px;width:76px;height:48px;border-radius:24px;background:#11191beF}
+#modal{display:none;position:fixed;inset:0;z-index:8;background:#030506e8;place-items:center;padding:24px;text-align:center}#modal.show{display:grid}.modalbox{max-width:470px}.modalbox h2{font-size:clamp(40px,8vw,70px);line-height:.9;margin:0 0 18px}.modalbox p{color:#aeb3b2;line-height:1.7;margin:0 auto 22px}
+@media(pointer:coarse){#touch{display:block}#menu{align-items:flex-end;padding:0 24px 11vh;background:linear-gradient(0deg,#080b0ef5 0%,#080b0edc 48%,#080b0e18 100%)}#hint{bottom:190px}}
+</style></head><body><div id="vignette"></div>
+<div id="menu"><div class="copy"><div class="brand">KAEVORYN STUDIOS &nbsp; / &nbsp; NIGHT SHIFT</div><div class="eyebrow">A FIRST-PERSON SURVIVAL NIGHTMARE</div><h1>THE NIGHTMARE <span>FORGE</span></h1><div class="chapter">CHAPTER ONE / THE PRISON OF THE THIRTEEN</div><p class="story">A remote correctional complex was built around a secret containment wing. The staff abandoned their posts. The cells are still locked. Something below the prison has started answering the alarms. Restore three containment systems and reach the service lift.</p><div class="actions"><button class="primary" id="start">ENTER THE PRISON ↗</button><button class="secondary" id="how">SURVIVAL NOTES</button></div><div class="smallprint">SECURE FACILITY 13 &nbsp; / &nbsp; SECTOR C<br>13 CLASSIFIED PRESENCES &nbsp; · &nbsp; 1 UNREGISTERED HUNTER</div></div></div>
+<div id="hud"><div class="top"><div>KAEVORYN STUDIOS · FACILITY 13<div class="objective" id="objective">RESTORE THE THREE CONTAINMENT SYSTEMS</div></div><div class="meter">PROXIMITY<div class="bar"><i id="threat"></i></div></div></div><div class="cross"></div><div id="hint"></div><div class="help">WASD MOVE · MOUSE LOOK · E INTERACT · F FLASHLIGHT</div></div>
+<div id="touch"><div id="look"></div><div id="stick"><div id="knob"></div></div><button id="light">LIGHT ON</button><button id="use">USE</button></div><div id="modal"><div class="modalbox" id="modalbox"></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.module.js';
 const $=id=>document.getElementById(id);
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x080a0d);scene.fog=new THREE.FogExp2(0x0a0c0e,.024);
-const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.1,140);camera.rotation.order='YXZ';camera.position.set(0,1.7,31);scene.add(camera);
-const renderer=new THREE.WebGLRenderer({antialias:!('ontouchstart'in window),powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.92;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
-// Shared micro-surface maps: worn concrete/steel grain, fine pitting and abrasion.
-const grainCanvas=document.createElement('canvas');grainCanvas.width=grainCanvas.height=512;
-const grainCtx=grainCanvas.getContext('2d');grainCtx.fillStyle='#b9b9b9';grainCtx.fillRect(0,0,512,512);
-for(let i=0;i<18000;i++){const v=105+Math.random()*125;grainCtx.fillStyle='rgba('+v+','+v+','+v+','+(.08+Math.random()*.2)+')';grainCtx.fillRect(Math.random()*512,Math.random()*512,1+Math.random()*3,1+Math.random()*2)}
-for(let i=0;i<95;i++){grainCtx.strokeStyle='rgba(35,35,35,'+(.08+Math.random()*.18)+')';grainCtx.lineWidth=.5+Math.random()*1.3;grainCtx.beginPath();const x=Math.random()*512,y=Math.random()*512;grainCtx.moveTo(x,y);grainCtx.lineTo(x+(Math.random()-.5)*85,y+(Math.random()-.5)*4);grainCtx.stroke()}
-const grainTexture=new THREE.CanvasTexture(grainCanvas);grainTexture.wrapS=grainTexture.wrapT=THREE.RepeatWrapping;grainTexture.repeat.set(2,2);
-const bumpTexture=grainTexture.clone();bumpTexture.needsUpdate=true;
-const mat=(c,r=.8,m=.25)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,map:grainTexture,bumpMap:bumpTexture,bumpScale:.055});
-const add=(g,m,x,y,z,rx=0,ry=0,rz=0,parent=scene)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o};
-scene.add(new THREE.HemisphereLight(0x667481,0x100b09,.34));scene.add(new THREE.AmbientLight(0x65717a,.12));
-const keylight=new THREE.DirectionalLight(0x9ba8b2,.58);keylight.position.set(-9,16,8);keylight.castShadow=true;keylight.shadow.mapSize.set(1024,1024);scene.add(keylight);
-const floor=mat(0x292b2a,1,.3),wall=mat(0x24292b,.82,.6),edge=mat(0x090e11,.8,.6),rust=mat(0x663a29,.85,.35),brass=mat(0x9b7040,.42,.8),glow=new THREE.MeshStandardMaterial({color:0xff6a22,emissive:0xff390b,emissiveIntensity:3});
-
-// THE PRISON OF THE THIRTEEN — complete new architectural layout.
-// A grounded contemporary correctional campus: low cell-house, separate intake,
-// administration block, vehicle sally port, exercise yard and layered perimeter.
-const prisonStone=mat(0x34393a,.96,.04),prisonArmor=mat(0x111719,.42,.82),prisonTrim=mat(0x737b7b,.7,.48);
-const darkConcrete=mat(0x202628,.96,.12),wetSteel=mat(0x202a2d,.32,.9),grate=mat(0x101719,.78,.72),cellSteel=mat(0x171e20,.82,.7),cellConcrete=mat(0x414443,.98,.02),cellRust=mat(0x68402e,.9,.28),prisonGlass=new THREE.MeshStandardMaterial({color:0x101719,roughness:.22,metalness:.5});
-const windowGlass=new THREE.MeshStandardMaterial({color:0x15272a,emissive:0x102a2c,emissiveIntensity:.35,roughness:.28});
-const signalRed=new THREE.MeshStandardMaterial({color:0x8d1713,emissive:0xff1a0b,emissiveIntensity:2.5});
-const hazardAmber=new THREE.MeshStandardMaterial({color:0xd18a38,emissive:0x9d4512,emissiveIntensity:1.1});
-const concreteSeam=new THREE.MeshStandardMaterial({color:0x202526,roughness:1});
-const fadedPaint=new THREE.MeshStandardMaterial({color:0xb7ad91,roughness:.95});
-const sodiumLamp=new THREE.MeshStandardMaterial({color:0xd9c18c,emissive:0x8c6835,emissiveIntensity:1.15});
-const grime=new THREE.MeshStandardMaterial({color:0x111719,transparent:true,opacity:.3,roughness:1,depthWrite:false});
-add(new THREE.PlaneGeometry(190,190),mat(0x171a19,1,.05),0,-.24,7,-Math.PI/2);
-const facade=new THREE.Group();scene.add(facade);
-const prisonRoot=new THREE.Group();scene.add(prisonRoot);
-
-// Wide, low cell-house: 3 storeys, long barred ranges and a flat service roof.
-add(new THREE.BoxGeometry(23.5,15.8,25),prisonStone,-17.25,7.9,-22,0,0,0,facade);
-add(new THREE.BoxGeometry(23.5,15.8,25),prisonStone,17.25,7.9,-22,0,0,0,facade);
-// Open central sally-port passage through the cell-house front wall.
-add(new THREE.BoxGeometry(11,1.2,1.1),prisonArmor,0,15.1,-9.42,0,0,0,facade);
-for(const side of [-1,1]){add(new THREE.BoxGeometry(.55,14.8,1.2),prisonTrim,side*5.5,7.8,-9.42,0,0,0,facade);}
-add(new THREE.BoxGeometry(10.2,.18,.35),hazardAmber,0,.16,-9.35,0,0,0,facade);
-add(new THREE.BoxGeometry(60,1,27),prisonArmor,0,16.15,-22,0,0,0,facade);
-add(new THREE.BoxGeometry(59,.22,26),prisonTrim,0,16.72,-22,0,0,0,facade);
-for(let level=0;level<3;level++){
- const y=3+level*4.65;
- add(new THREE.BoxGeometry(58,.28,.55),darkConcrete,0,y,-9.42,0,0,0,facade);
- for(let x=-27;x<=27;x+=4.5){
-  if(Math.abs(x)<6)continue;
-  add(new THREE.BoxGeometry(.2,15,.35),concreteSeam,x,8,-9.45,0,0,0,facade);
-  add(new THREE.BoxGeometry(1.65,1.75,.12),windowGlass,x,y,-9.3,0,0,0,facade);
-  for(let k=-2;k<=2;k++)add(new THREE.BoxGeometry(.065,1.82,.15),wetSteel,x+k*.29,y,-9.18,0,0,0,facade);
-  add(new THREE.BoxGeometry(1.8,.1,.2),prisonArmor,x,y-.96,-9.2,0,0,0,facade);
-  add(new THREE.BoxGeometry(1.8,.1,.2),prisonArmor,x,y+.96,-9.2,0,0,0,facade);
- }
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x11171a);scene.fog=new THREE.FogExp2(0x11171a,.018);
+const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,150);camera.rotation.order='YXZ';camera.position.set(0,1.7,25);scene.add(camera);
+const renderer=new THREE.WebGLRenderer({antialias:!('ontouchstart'in window),powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
+const hemi=new THREE.HemisphereLight(0x9aa8ad,0x171311,.48);scene.add(hemi);
+const moon=new THREE.DirectionalLight(0xa7b6bd,.8);moon.position.set(-18,28,18);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);scene.add(moon);
+function mat(color,rough=.8,metal=.1,extra={}){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal,...extra})}
+const concrete=mat(0x4a4d4b,.96,.02),concreteDark=mat(0x252b2d,.94,.12),steel=mat(0x202a2e,.48,.78),steelLight=mat(0x697274,.52,.72),black=mat(0x101719,.65,.7),rust=mat(0x694332,.9,.25),floorMat=mat(0x303637,.9,.22),paint=mat(0xc0b49a,.92,.03),glass=mat(0x203338,.2,.55,{transparent:true,opacity:.42}),glassLit=mat(0x253c40,.25,.4,{emissive:0x142c31,emissiveIntensity:.55}),red=mat(0x671b16,.45,.35,{emissive:0x9d160c,emissiveIntensity:1.8}),amber=mat(0xa86b2f,.45,.4,{emissive:0x8b4311,emissiveIntensity:1.1}),whiteGlow=mat(0xc5d2cf,.25,.1,{emissive:0x91a7a5,emissiveIntensity:1.5});
+const add=(geo,material,x,y,z,parent=scene,rx=0,ry=0,rz=0)=>{const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m};
+const box=(x,y,z,w,h,d,m,p=scene)=>add(new THREE.BoxGeometry(w,h,d),m,x,y,z,p);
+const cylinder=(x,y,z,r1,r2,h,m,p=scene,seg=12)=>add(new THREE.CylinderGeometry(r1,r2,h,seg),m,x,y,z,p);
+const line=(x1,y1,z1,x2,y2,z2,r,m,p=scene)=>{const a=new THREE.Vector3(x1,y1,z1),b=new THREE.Vector3(x2,y2,z2),d=b.clone().sub(a);const o=cylinder(0,0,0,r,r,d.length(),m,p,8);o.position.copy(a.add(b).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o};
+const point=(x,y,z,color,intensity,dist)=>{const l=new THREE.PointLight(color,intensity,dist,2);l.position.set(x,y,z);scene.add(l);return l};
+const ground=box(0,-.45,-10,160,.8,150,mat(0x1b2020,.98,.02));ground.receiveShadow=true;
+const world=new THREE.Group();scene.add(world);
+// A new, compact institutional layout: intake lobby opens into a long secure spine.
+// The building shell is broad, rectangular and grounded in contemporary prison design.
+box(0,6,-22,28,12,62,concreteDark,world);
+box(0,12.1,-22,29,.5,63,steel,world);
+box(0,.1,-22,27,.35,61,floorMat,world);
+// External front elevation, deep concrete portal and intake signage.
+box(-10,5,8,8,10,1.4,concrete,world);box(10,5,8,8,10,1.4,concrete,world);box(0,10,8,13,1.5,1.5,concreteDark,world);
+box(0,5,7.35,10,.35,.45,steelLight,world);box(0,8.9,7.25,8,.12,.15,amber,world);
+box(0,9.5,7.15,5,.55,.18,black,world);box(0,9.5,7.02,4.5,.24,.05,paint,world);
+// Entrance sliding leaves: split steel doors retract sideways when approached.
+const entryLeaves=[];for(const side of [-1,1]){const g=new THREE.Group();g.position.set(side*2.55,0,6.5);world.add(g);box(0,4.3,0,5.05,8.3,.48,steel,g);box(0,4.3,-.27,4.72,7.9,.08,black,g);for(let k=-2;k<=2;k++)box(k*.88,4.3,-.34,.07,7.8,.08,steelLight,g);entryLeaves.push({g,side})}
+let doorOpen=0;
+// Long internal spine walls and heavy lintel sections.
+box(-13.7,6,-22,.7,12,62,concrete,world);box(13.7,6,-22,.7,12,62,concrete,world);
+box(0,11.8,-22,27,.35,62,steel,world);
+// wall pilasters and expansion joints
+for(let z=2;z>=-51;z-=6){for(const x of [-13.25,13.25])box(x,5.9,z,.42,11.6,.65,steelLight,world);box(0,.32,z,26.5,.08,.12,black,world)}
+// Realistic service corridor details: conduit, cable trays, vents, lights and pipes.
+for(const x of [-11.7,-10.8,10.8,11.7]){line(x,10,-51,x,10,7,.13,steel,world);line(x,9.65,-51,x,9.65,7,.055,rust,world)}
+for(let z=3;z>=-50;z-=5){
+ box(0,11.35,z,22,.22,.28,steel,world);
+ box(-7.2,10.9,z,3.2,.18,.75,black,world);box(7.2,10.9,z,3.2,.18,.75,black,world);
+ box(-7.2,10.76,z,2.6,.06,.12,whiteGlow,world);box(7.2,10.76,z,2.6,.06,.12,whiteGlow,world);
+ const l=point(-7.2,10.2,z,0xb5c8c5,1.4,12);const l2=point(7.2,10.2,z,0xb5c8c5,1.4,12);
 }
-// Projecting end wings, visible loading/service bays and roof plant.
-for(const side of [-1,1]){
- add(new THREE.BoxGeometry(12,13,31),cellConcrete,side*34,6.5,-23,0,0,0,facade);
- add(new THREE.BoxGeometry(12.6,.7,31.5),prisonArmor,side*34,13.35,-23,0,0,0,facade);
- for(let z=-35;z<=-11;z+=6){
-  add(new THREE.BoxGeometry(.16,2.1,2.2),windowGlass,side*27.88,7,z,0,Math.PI/2,0,facade);
-  for(let k=-2;k<=2;k++)add(new THREE.BoxGeometry(.12,2.2,.07),wetSteel,side*27.78,7,z+k*.32,0,0,0,facade);
- }
- add(new THREE.BoxGeometry(2.2,12,3.4),prisonArmor,side*40,6,-23,0,0,0,facade);
+// Front reception / visitor processing on right, enclosed behind thick security glazing.
+box(8.9,3.1,-3,8.7,6.2,.45,concrete,world);box(8.9,6.3,-3,9,.35,.7,steel,world);
+box(8.9,3.4,-2.72,7.9,3.9,.12,glassLit,world);for(let x=5.2;x<=12.7;x+=1.9)box(x,3.4,-2.62,.08,4.2,.12,steelLight,world);
+box(8.9,1.2,-2.3,6.5,.25,1.2,steel,world);for(let x=6.2;x<=11.5;x+=1.6){box(x,1.65,-2.4,.9,.75,.55,black,world);box(x,2.1,-2.35,.68,.04,.38,glassLit,world)}
+box(8.9,7.1,-3,9,.18,.18,amber,world);
+// Control room integrated into the left side of the main corridor.
+box(-8.8,3.5,-8,8.9,7,.45,concrete,world);box(-8.8,7.1,-8,9,.35,.7,steel,world);
+box(-8.8,4.2,-7.72,7.8,4.2,.12,glass,world);for(let x=-12.1;x<=-5.5;x+=1.65)box(x,4.2,-7.62,.09,4.3,.14,steelLight,world);
+box(-8.8,1.1,-7.1,7.2,.3,1.4,steel,world);
+for(let i=0;i<4;i++){const x=-11.4+i*1.7;box(x,1.75,-7.15,1.2,1.05,.8,black,world);box(x,2.34,-7.12,1.05,.035,.65,glassLit,world);box(x,2.35,-7.12,.7,.025,.04,red,world)}
+// Inside the booth: security screens and wall-mounted facility map.
+box(-8.8,5.2,-8.02,6.8,2.1,.18,black,world);for(let i=0;i<3;i++){const x=-10.8+i*2;box(x,5.35,-7.88,1.7,1.25,.06,glassLit,world);box(x,5.35,-7.83,1.42,.025,.03,amber,world);box(x,4.92,-7.83,.07,.5,.03,whiteGlow,world)}
+// Cell ranges: individual secure doors, vision panels, hinges, number plates and lights.
+const cellFronts=[];for(const side of [-1,1]){for(let i=0;i<6;i++){const z=-13-i*6.1,x=side*10.25;box(x,3.15,z,6.2,6.3,.55,concrete,world);box(x,6.4,z,6.35,.25,.72,steel,world);const face=side*7.05;box(face,2.65,z, .22,5.1,2.5,steel,world);box(face-side*.14,2.65,z,.12,4.7,2.2,black,world);for(let b=-4;b<=4;b++)box(face-side*.28,2.65,z+b*.0,.07,4.35,.075,steelLight,world);for(let k=-4;k<=4;k++)box(face-side*.3,2.65,z+k*.23,.065,4.4,.065,steelLight,world);box(face-side*.4,5.45,z,.18,.3,1.3,black,world);box(face-side*.52,5.45,z,.08,.12,.7,amber,world);box(face-side*.4,.15,z,1.8,.16,2.7,black,world);box(face-side*.4,5.8,z,.5,.34,.6,paint,world);
+ // small barred inspection window and recessed cell interior
+ box(side*11.6,3.5,z,2.1,4.5,3.8,concreteDark,world);box(side*12.55,3.3,z, .08,2.8,1.7,glass,world);
+ for(let v=-3;v<=3;v++)box(face-side*.5,3.15,z+v*.2,.055,4.1,.055,steelLight,world);
+}}
+ // Two upper-level galleries with guard rails and access walkways.
+for(const side of [-1,1]){box(side*9.4,5.95,-31,7.6,.35,43,steel,world);box(side*9.4,6.25,-31,7.6,.12,43,steelLight,world);for(let z=-10;z>=-51;z-=2.2){box(side*5.7,6.7,z,.12,1.05,.12,steelLight,world);box(side*9.4,6.7,z,.12,1.05,.12,steelLight,world)}line(side*5.7,7.2,-52,side*5.7,7.2,-10,.08,steelLight,world);line(side*13.1,7.2,-52,side*13.1,7.2,-10,.08,steelLight,world)}
+// Cross-braced upper catwalk, stair towers and service access doors.
+for(const side of [-1,1]){box(side*12.6,3.2,-45,1.1,6.4,2.2,steel,world);box(side*12.0,2.2,-45,1.2,.18,2.5,steelLight,world);for(let n=0;n<8;n++)box(side*(11.4+n*.18),.6+n*.34,-45,.9,.12,2.1,steel,world)}
+// Floor drains, painted safe-walk lanes, grated trenches and numbered sector markings.
+for(const x of [-3.8,3.8])box(x,.04,-27,.08,.025,49,amber,world);
+for(let z=3;z>-50;z-=8){box(0,.035,z,2.5,.03,.15,paint,world);box(0,.07,z-1.2,.65,.05,.65,black,world)}
+for(let z=-9;z>-51;z-=8){box(0,.04,z,1.2,.035,1.1,black,world);for(let k=-4;k<=4;k++)box(k*.12,.08,z,.035,.03,.95,steelLight,world)}
+// Heavy bulkhead at the far end and an industrial freight lift.
+box(0,5.4,-53,19,10.8,1.1,concreteDark,world);box(0,5.2,-52.35,6.2,9.4,.18,steel,world);box(0,5.2,-52.22,5.7,8.9,.12,black,world);for(let x=-2.5;x<=2.5;x+=.5)box(x,5.2,-52.08,.06,8.6,.08,steelLight,world);
+box(0,10.1,-52.15,6.8,.28,.3,amber,world);box(0,1.1,-51.95,7,.22,.55,steelLight,world);
+// Exterior fence, gatehouse and watch posts visible beyond the front.
+for(const side of [-1,1]){for(let z=16;z<=35;z+=2){box(side*20,3.1,z,.14,6.2,.14,steelLight,world)}box(side*20,1,z, .6,1,20,concreteDark,world);for(const y of [1.2,3,4.8,6])line(side*20,y,16,side*20,y,35,.045,steel,world)}
+for(const x of [-20,20]){box(x,6,35,.35,12,.35,steel,world);box(x,12,35,3.2,.45,3.2,steel,world);box(x,10,35,2.5,2.2,2.5,glassLit,world);box(x,8.7,35,3.5,.2,3.5,steel,world);point(x,11.8,35,0xffd49a,1.5,18)}
+box(0,1,34,15,2,1,steel,world);box(0,2.4,34,15,.3,1.1,amber,world);
+// Exterior floodlights and wall packs.
+for(const x of [-12,12]){line(x,10,10,x,14,10,.1,steel,world);const l=point(x,13,10,0xffd39b,2.3,30);box(x,13,10,1.2,.18,.7,black,world)}
+// Environmental details: numbered wall plates, junction boxes, pipe elbows and sprinklers.
+for(let z=1;z>-52;z-=4){for(const side of [-1,1]){box(side*13.05,8.9,z,.35,.5,.7,black,world);box(side*12.82,8.9,z,.08,.2,.32,red,world);line(side*12.2,9.6,z,side*12.2,9.6,z-2,.06,rust,world)}box(0,10.55,z,.24,.22,.24,steelLight,world)}
+// Three seal consoles on the central spine. Distinct housings and physical switch lamps.
+const seals=[];for(let i=0;i<3;i++){const z=[-16,-32,-45][i];box(0,1.1,z,2.6,2.2,1.5,steel,world);box(0,2.28,z-.1,2.15,.16,1.1,black,world);box(0,2.4,z-.12,1.35,.05,.58,glassLit,world);for(const x of [-.78,.78]){cylinder(x,2.45,z-.12,.09,.09,.08,red,world,12)}const core=add(new THREE.SphereGeometry(.23,16,12),amber,0,2.95,z-.18,world);const lamp=point(0,3,z,0xff5528,1.8,8);seals.push({z,core,lamp,done:false,index:i})}
+// Emergency call stations and wall-mounted extinguisher cabinets.
+for(const side of [-1,1])for(let z=-7;z>-49;z-=12){box(side*12.7,2.2,z,.35,1.1,.3,red,world);box(side*12.49,2.2,z,.08,.65,.18,paint,world);cylinder(side*12.45,2.55,z,.08,.08,.1,amber,world,10)}
+// Security cameras with small red status LEDs.
+const cameras=[];for(const side of [-1,1])for(let z=4;z>-50;z-=12){const g=new THREE.Group();g.position.set(side*12.3,9.3,z);world.add(g);box(0,0,0,.65,.35,.65,steel,g);const head=box(0,-.18,-.42,.42,.25,.55,black,g);const led=add(new THREE.SphereGeometry(.07,8,8),red,0,-.16,-.72,g);cameras.push({g,led,phase:Math.random()*6})}
+// Flashlight, aimed where the camera looks.
+const flashlight=new THREE.SpotLight(0xffe5c5,85,27,Math.PI/7,.48,1.5);flashlight.position.set(.2,-.25,-.15);flashlight.target.position.set(0,0,-1);camera.add(flashlight);camera.add(flashlight.target);const handLamp=point(.22,-.28,-.45,0xffdca6,.25,2);handLamp.position.set(.22,-.28,-.45);camera.add(handLamp);
+let lightOn=true;function setLight(v){lightOn=v;flashlight.visible=v;handLamp.visible=v;$('light').textContent=v?'LIGHT ON':'LIGHT OFF'}
+const keys={};let moveF=0,moveS=0,yaw=0,pitch=0,started=false,dead=false,won=false,monsterActive=false,elapsed=0,stepClock=0,doorOpen=0,lookState=null,stickId=null,origin=null;
+function collides(x,z){if(x < -12.45||x>12.45||z>31||z< -50.7)return true;
+ // front door threshold remains blocked until sliding leaves have cleared.
+ if(z<7.1&&z>5.45&&Math.abs(x)<2.45&&doorOpen<.88)return true;
+ // far bulkhead is closed until all containment systems restored.
+ if(z< -51.2&&Math.abs(x)<3.2&&!seals.every(s=>s.done))return true;
+ return false}
+function move(dx,dz){const x=camera.position.x,z=camera.position.z;if(!collides(x+dx,z))camera.position.x+=dx;if(!collides(camera.position.x,z+dz))camera.position.z+=dz}
+function nearSeal(){let best=null,d0=3.4;for(const s of seals){if(s.done)continue;const d=Math.hypot(camera.position.x,camera.position.z-s.z);if(d<d0){d0=d;best=s}}return best}
+let hunter=add(new THREE.Group().children.length?new THREE.BoxGeometry(1,1,1):new THREE.BoxGeometry(1,1,1),black,0,0,0);scene.remove(hunter);
+const jackal=new THREE.Group();scene.add(jackal);jackal.visible=false;
+add(new THREE.CylinderGeometry(.27,.4,1.7,7),black,0,1.25,0,jackal);add(new THREE.SphereGeometry(.34,10,8),black,0,2.35,-.08,jackal);add(new THREE.ConeGeometry(.2,.62,6),black,0,2.2,-.42, jackal);for(const side of [-1,1]){add(new THREE.ConeGeometry(.12,.55,5),black,side*.22,2.65,-.03,jackal);add(new THREE.SphereGeometry(.055,8,6),red,side*.14,2.38,-.34,jackal);line(side*.2,1.8,0,side*.33,.25,-.08,.1,black,jackal);line(side*.32,.3,-.08,side*.45,.08,-.2,.06,steelLight,jackal)}
+jackal.position.set(-8,0,-39);
+function startAudio(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const a=new C(),o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=42;g.gain.value=.012;o.connect(g).connect(a.destination);o.start()}catch(e){}}
+function showModal(title,body,button='CONTINUE'){ $('modalbox').innerHTML='<h2>'+title+'</h2><p>'+body+'</p><button class="primary" id="closemodal">'+button+'</button>';$('modal').classList.add('show');$('closemodal').onclick=()=>$('modal').classList.remove('show')}
+function begin(){if(started)return;started=true;startAudio();$('menu').classList.add('hide');$('hud').classList.add('on');if(!('ontouchstart'in window))renderer.domElement.requestPointerLock?.()}
+$('start').onclick=begin;$('how').onclick=()=>showModal('KEEP YOUR DISTANCE','Use the left joystick or WASD to move. Drag the right side of the screen to look. Approach each illuminated console and press USE or E. Restore all three systems, then reach the freight lift. The flashlight slows the hunter. It is not a weapon.','UNDERSTOOD');
+document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement&&started&&!dead){yaw-=e.movementX*.0022;pitch=THREE.MathUtils.clamp(pitch-e.movementY*.0018,-1.15,1.15)}});
+$('look').addEventListener('pointerdown',e=>{lookState={x:e.clientX,y:e.clientY,id:e.pointerId};$('look').setPointerCapture(e.pointerId)});$('look').addEventListener('pointermove',e=>{if(!lookState||lookState.id!==e.pointerId)return;const dx=e.clientX-lookState.x,dy=e.clientY-lookState.y;yaw-=dx*.0045;pitch=THREE.MathUtils.clamp(pitch-dy*.0035,-1.15,1.15);lookState.x=e.clientX;lookState.y=e.clientY});$('look').addEventListener('pointerup',()=>lookState=null);$('look').addEventListener('pointercancel',()=>lookState=null);
+const stick=$('stick'),knob=$('knob');stick.addEventListener('pointerdown',e=>{stickId=e.pointerId;const r=stick.getBoundingClientRect();origin={x:r.left+r.width/2,y:r.top+r.height/2};stick.setPointerCapture(e.pointerId);stickMove(e)});function stickMove(e){if(e.pointerId!==stickId||!origin)return;let dx=e.clientX-origin.x,dy=e.clientY-origin.y,len=Math.hypot(dx,dy),m=42;if(len>m){dx=dx/len*m;dy=dy/len*m}knob.style.transform='translate('+dx+'px,'+dy+'px)';moveS=dx/m;moveF=-dy/m}function release(){stickId=null;origin=null;moveF=moveS=0;knob.style.transform=''}stick.addEventListener('pointermove',stickMove);stick.addEventListener('pointerup',release);stick.addEventListener('pointercancel',release);
+document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'||e.code==='Space')interact();if(e.code==='KeyF'&&!e.repeat)setLight(!lightOn)});document.addEventListener('keyup',e=>keys[e.code]=false);$('use').onclick=interact;$('light').onclick=()=>setLight(!lightOn);
+function interact(){if(!started||dead||won)return;const s=nearSeal();if(s){s.done=true;s.core.material=whiteGlow;s.lamp.color.setHex(0x66e0b2);s.lamp.intensity=2.5;const n=seals.filter(x=>x.done).length;$('objective').textContent='CONTAINMENT SYSTEMS RESTORED: '+n+' / 3';if(!monsterActive){monsterActive=true;jackal.visible=true;showModal('SOMETHING HEARD THAT','A heavy impact rolls through the cell block. The hunter is awake. Keep the light on when it gets close.','MOVE');}else if(n===3)$('objective').textContent='ALL SYSTEMS RESTORED — REACH THE FREIGHT LIFT';return}
+if(camera.position.z< -49&&seals.every(x=>x.done)){won=true;showModal('THE LIFT IS MOVING','You escaped the prison. But the lift has stopped between floors. Something is breathing above you.','RETURN TO TITLE');$('closemodal').onclick=()=>location.reload()}}
+function update(dt){elapsed+=dt;const wantsOpen=camera.position.z<14&&Math.abs(camera.position.x)<6.5;doorOpen=THREE.MathUtils.damp(doorOpen,wantsOpen?1:0,4,dt);entryLeaves.forEach(d=>{d.g.position.x=d.side*(2.55+doorOpen*2.8)});
+let f=moveF,s=moveS;if(keys.KeyW||keys.ArrowUp)f++;if(keys.KeyS||keys.ArrowDown)f--;if(keys.KeyA||keys.ArrowLeft)s--;if(keys.KeyD||keys.ArrowRight)s++;const n=Math.hypot(f,s);if(n>1){f/=n;s/=n}const speed=keys.ShiftLeft?6.3:4.3;const dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*speed*dt,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*speed*dt;move(dx,dz);camera.position.y=1.7;camera.rotation.set(pitch,yaw,0,'YXZ');
+const s0=nearSeal();$('hint').textContent=s0?'[ E ] RESTORE CONTAINMENT SYSTEM':camera.position.z< -48?(seals.every(s=>s.done)?'[ E ] ENTER THE FREIGHT LIFT':'THE LIFT HAS NO POWER'):'';
+cameras.forEach(c=>{const d=Math.atan2(camera.position.x-c.g.position.x,camera.position.z-c.g.position.z);c.g.rotation.y=THREE.MathUtils.damp(c.g.rotation.y,d*.12,.5,dt);c.led.material.emissiveIntensity=.5+Math.max(0,Math.sin(elapsed*2+c.phase))*2});
+if(monsterActive&&!dead&&!won){const dx=camera.position.x-jackal.position.x,dz=camera.position.z-jackal.position.z,d=Math.hypot(dx,dz);const dir=new THREE.Vector3(jackal.position.x-camera.position.x,0,jackal.position.z-camera.position.z).normalize();const facing=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));const looking=dir.dot(facing)>.82&&d>6;const beam=dir.dot(facing)>.72&&lightOn;const pace=looking?0:beam?.22:1;if(d>1.45){jackal.position.x+=dx/d*1.1*pace*dt;jackal.position.z+=dz/d*1.1*pace*dt;jackal.rotation.y=Math.atan2(dx,dz)}if(d<1.6){dead=true;showModal('IT FOUND YOU','The hunter has reached the corridor. The prison doors are still locked.','TRY AGAIN');$('closemodal').onclick=()=>location.reload()}$('threat').style.width=(Math.max(0,1-d/25)*100)+'%'}
 }
-// Separate intake / administration building to the front-left of the cell house.
-add(new THREE.BoxGeometry(18,8,13),cellConcrete,-22,4,1,0,0,0,facade);
-add(new THREE.BoxGeometry(18.5,.6,13.5),prisonArmor,-22,8.3,1,0,0,0,facade);
-add(new THREE.BoxGeometry(14,2.3,.18),windowGlass,-22,5.2,7.58,0,0,0,facade);
-for(let x=-28;x<=-16;x+=2)add(new THREE.BoxGeometry(.1,2.5,.22),wetSteel,x,5.2,7.48,0,0,0,facade);
-add(new THREE.BoxGeometry(5,3.4,.22),darkConcrete,-22,1.7,7.62,0,0,0,facade);
-// Right-side vehicle processing / maintenance annex.
-add(new THREE.BoxGeometry(17,7.5,14),darkConcrete,22,3.75,0,0,0,facade);
-add(new THREE.BoxGeometry(17.5,.55,14.5),prisonArmor,22,7.8,0,0,0,facade);
-for(let bay=0;bay<3;bay++){
- const x=16+bay*6;
- add(new THREE.BoxGeometry(4.4,3.6,.18),prisonArmor,x,2.1,7.08,0,0,0,facade);
- add(new THREE.BoxGeometry(3.6,2.8,.08),edge,x,2.2,7.2,0,0,0,facade);
-}
-// Central intake sally port: a practical rectangular vehicle airlock.
-for(const side of [-1,1]){
- add(new THREE.BoxGeometry(4.5,10,13),darkConcrete,side*8.3,5,-.2,0,0,0,facade);
- add(new THREE.BoxGeometry(4.9,.35,13.3),prisonTrim,side*8.3,10.15,-.2,0,0,0,facade);
-}
-add(new THREE.BoxGeometry(13,1.4,13),prisonArmor,0,10,-.2,0,0,0,facade);
-add(new THREE.BoxGeometry(11.8,.2,.18),hazardAmber,0,8.9,6.4,0,0,0,facade);
-const entranceDoors=[];
-for(const side of [-1,1]){
- const hinge=new THREE.Group();hinge.position.set(side*5.05,0,5.2);facade.add(hinge);
- const leaf=new THREE.Group();leaf.position.x=side===-1?2.525:-2.525;hinge.add(leaf);
- add(new THREE.BoxGeometry(5.05,7.05,.62),prisonArmor,0,3.55,0,0,0,0,leaf);
- add(new THREE.BoxGeometry(4.7,6.65,.12),darkConcrete,0,3.55,side===-1?.34:-.34,0,0,0,leaf);
- for(let x=-2;x<=2.01;x+=1)add(new THREE.BoxGeometry(.12,6.7,.2),prisonTrim,x,3.55,side===-1?.43:-.43,0,0,0,leaf);
- for(let y=1;y<6.5;y+=1.35)add(new THREE.BoxGeometry(4.7,.14,.2),prisonTrim,0,y,side===-1?.43:-.43,0,0,0,leaf);
- entranceDoors.push({hinge,side});
-}
-let doorOpenAmount=0;
-add(new THREE.BoxGeometry(.22,7.8,.7),hazardAmber,0,3.9,5.2,0,0,0,facade);
-add(new THREE.BoxGeometry(.8,.2,.8),signalRed,0,6.4,5.3,0,0,0,facade);
-
-// A fenced rectangular recreation yard on the right, with basketball court markings.
-add(new THREE.BoxGeometry(24,.24,24),mat(0x333633,.95,.03),23,.02,22,0,0,0,facade);
-for(const side of [-1,1]){
- add(new THREE.BoxGeometry(.12,.03,19),fadedPaint,23+side*8,.16,22,0,0,0,facade);
- add(new THREE.BoxGeometry(16,.03,.12),fadedPaint,23,.16,22+side*8,0,0,0,facade);
-}
-add(new THREE.TorusGeometry(3.1,.055,6,48),fadedPaint,23,.17,22,Math.PI/2,0,0,facade);
-for(const side of [-1,1]){
- add(new THREE.BoxGeometry(.5,1.1,.5),prisonArmor,23+side*8,.75,22-10,0,0,0,facade);
- add(new THREE.BoxGeometry(3.2,.12,.12),prisonTrim,23+side*8,.95,22-10.3,0,0,0,facade);
- add(new THREE.BoxGeometry(2.6,1.8,.08),wetSteel,23+side*8,2,22-10.5,0,0,0,facade);
-}
-// Double perimeter fence, concrete base, anti-climb mesh impression and razor-wire coils.
-for(const side of [-1,1]){
- for(const x of [side*47,side*51]){
-  add(new THREE.BoxGeometry(.7,1.1,76),darkConcrete,x,.48,8,0,0,0,facade);
-  for(let z=-30;z<=46;z+=2.2){
-   add(new THREE.BoxGeometry(.12,6.2,.12),wetSteel,x,3.6,z,0,0,0,facade);
-   add(new THREE.BoxGeometry(.7,.12,.16),prisonTrim,x,6.75,z,0,0,0,facade);
-  }
-  for(const y of [1.4,3,4.6,6.1])add(new THREE.BoxGeometry(.1,.1,76),prisonArmor,x,y,8,0,0,0,facade);
-  for(let z=-29;z<46;z+=1.35){const coil=add(new THREE.TorusGeometry(.46,.027,5,12),cellRust,x,6.95,z,Math.PI/2,0,0,facade);coil.scale.set(.7,1,1)}
- }
-}
-// Front and rear fence lines with controlled gate opening.
-for(const z of [-31,47]){
- for(let x=-51;x<=51;x+=2.2){
-  if(z===47&&Math.abs(x)<8)continue;
-  add(new THREE.BoxGeometry(.12,6.1,.12),wetSteel,x,3.5,z,0,0,0,facade);
- }
- add(new THREE.BoxGeometry(102,1.1,.7),darkConcrete,0,.45,z,0,0,0,facade);
- for(const y of [1.4,3,4.6,6])add(new THREE.BoxGeometry(102,.1,.1),prisonArmor,0,y,z,0,0,0,facade);
-}
-// Four enclosed observation towers, set outside the exercise yard corners.
-const guardTowerSpots=[[-47,-27],[47,-27],[-47,43],[47,43]];
-for(const [gx,gz] of guardTowerSpots){
- const gt=new THREE.Group();gt.position.set(gx,0,gz);facade.add(gt);
- add(new THREE.BoxGeometry(1.15,12,1.15),prisonArmor,0,6,0,0,0,0,gt);
- add(new THREE.BoxGeometry(6.2,4.3,5.2),darkConcrete,0,14.1,0,0,0,0,gt);
- add(new THREE.BoxGeometry(6.5,.35,5.5),prisonTrim,0,16.35,0,0,0,0,gt);
- for(const side of [-1,1]){
-  add(new THREE.BoxGeometry(2.2,1.5,.12),windowGlass,side*1.5,14.1,2.62,0,0,0,gt);
-  add(new THREE.BoxGeometry(2.2,1.5,.12),windowGlass,side*1.5,14.1,-2.62,0,Math.PI,0,gt);
- }
- const beam=new THREE.SpotLight(0xdce8e9,125,90,Math.PI/8,.5,1.1);
- beam.position.set(0,13.6,2);beam.target.position.set(0,0,32);gt.add(beam,beam.target);
- const redLamp=new THREE.PointLight(0xff2418,1.6,12);redLamp.position.set(0,16.7,0);gt.add(redLamp);
-}
-// Searchlight masts, camera poles, bollards, drainage and faded road paint.
-for(const x of [-38,38]){
- const mast=new THREE.Group();mast.position.set(x,0,8);facade.add(mast);
- add(new THREE.CylinderGeometry(.16,.24,15,10),wetSteel,0,7.5,0,0,0,0,mast);
- add(new THREE.BoxGeometry(4,.2,.25),prisonArmor,0,14.8,0,0,0,0,mast);
- for(const side of [-1,1]){
-  add(new THREE.BoxGeometry(1.1,.4,.7),prisonArmor,side*1.3,14.55,0,0,0,0,mast);
-  add(new THREE.BoxGeometry(.85,.05,.48),sodiumLamp,side*1.3,14.3,0,0,0,0,mast);
-  const lamp=new THREE.SpotLight(0xd8d2bc,55,42,Math.PI/5,.65,1.3);
-  lamp.position.set(side*1.3,14.3,0);lamp.target.position.set(side*2,0,24);mast.add(lamp,lamp.target);
- }
-}
-for(let x=-6;x<=6;x+=2){
- add(new THREE.CylinderGeometry(.22,.3,1.25,10),prisonArmor,x,.62,17,0,0,0,facade);
- add(new THREE.CylinderGeometry(.13,.13,.12,10),hazardAmber,x,1.28,17,0,0,0,facade);
-}
-for(const z of [10,25,39]){
- add(new THREE.BoxGeometry(1.2,.12,.4),grate,0,-.1,z,0,0,0,facade);
- for(let x=-.5;x<=.51;x+=.18)add(new THREE.BoxGeometry(.04,.14,.4),wetSteel,x,-.04,z,0,0,0,facade);
-}
-for(const side of [-1,1]){
- add(new THREE.BoxGeometry(.16,.03,20),fadedPaint,side*5.8,-.19,24,0,0,0,facade);
- add(new THREE.BoxGeometry(3.2,.03,.16),fadedPaint,side*5.8,-.19,14,0,0,0,facade);
-}
-// Concrete panel joints, expansion seams, rain streaks and utility runs.
-for(let x=-27;x<=27;x+=4.5){
- add(new THREE.BoxGeometry(.045,14.8,.04),concreteSeam,x,7.9,-9.58,0,0,0,facade);
- if(Math.abs(x)>3)add(new THREE.BoxGeometry(.11,12,.12),wetSteel,x,7.8,-9.62,0,0,0,facade);
-}
-for(const side of [-1,1])for(let z=-32;z<=-10;z+=7){
- add(new THREE.BoxGeometry(.18,10,.2),wetSteel,side*40.2,5,z,0,0,0,facade);
- add(new THREE.BoxGeometry(1.1,1.4,.3),darkConcrete,side*40.2,1.6,z,0,0,0,facade);
-}
-// Distinct industrial roof equipment and exhaust stacks.
-for(let x=-22;x<=22;x+=11){
- add(new THREE.BoxGeometry(4,1.3,3),darkConcrete,x,17.1,-22,0,0,0,facade);
- add(new THREE.BoxGeometry(3.4,.8,.12),wetSteel,x,17.1,-20.42,0,0,0,facade);
- for(let k=-4;k<=4;k++)add(new THREE.BoxGeometry(.05,.62,.12),prisonTrim,x+k*.34,17.1,-20.32,0,0,0,facade);
- add(new THREE.CylinderGeometry(.12,.16,2.2,10),wetSteel,x+1.2,18.5,-22,0,0,0,facade);
-}
-// Large, legible institutional signage.
-const placardCanvas=document.createElement('canvas');placardCanvas.width=1024;placardCanvas.height=256;
-const pc=placardCanvas.getContext('2d');pc.fillStyle='#171b1d';pc.fillRect(0,0,1024,256);pc.strokeStyle='#c58b4d';pc.lineWidth=12;pc.strokeRect(8,8,1008,240);pc.fillStyle='#e0d2b9';pc.textAlign='center';pc.textBaseline='middle';pc.font='900 76px Arial';pc.fillText('MAXIMUM SECURITY  /  INTAKE',512,128);
-const placardTex=new THREE.CanvasTexture(placardCanvas);placardTex.colorSpace=THREE.SRGBColorSpace;
-const placardMat=new THREE.MeshBasicMaterial({map:placardTex});
-const placard=new THREE.Mesh(new THREE.PlaneGeometry(10,2.1),placardMat);placard.position.set(0,7.6,6.75);facade.add(placard);
-const signY=5.5,signZ=18;
-const signBoardMat=new THREE.MeshStandardMaterial({color:0x08090b,metalness:.82,roughness:.48,emissive:0x160504,emissiveIntensity:.4});
-const signRimMat=new THREE.MeshStandardMaterial({color:0x596064,metalness:.78,roughness:.38});
-add(new THREE.BoxGeometry(18,3.5,.65),signBoardMat,0,signY,signZ);
-add(new THREE.BoxGeometry(17.7,3.25,.16),signRimMat,0,signY,signZ+.4);
-const signCanvas=document.createElement('canvas');signCanvas.width=1800;signCanvas.height=360;
-const signCtx=signCanvas.getContext('2d');signCtx.fillStyle='#101416';signCtx.fillRect(0,0,1800,360);signCtx.strokeStyle='#b17b4c';signCtx.lineWidth=12;signCtx.strokeRect(12,12,1776,336);signCtx.textAlign='center';signCtx.textBaseline='middle';signCtx.font='900 72px Arial';signCtx.fillStyle='#d4c6ad';signCtx.fillText('KAEVORYN CORRECTIONAL FACILITY',900,90);signCtx.font='900 132px Arial Black';signCtx.fillStyle='#f0e6d3';signCtx.fillText('PRISON OF THE THIRTEEN',900,235,1680);
-const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;
-const signFaceMat=new THREE.MeshBasicMaterial({map:signTexture});
-const signFace=new THREE.Mesh(new THREE.PlaneGeometry(17.2,3),signFaceMat);signFace.position.set(0,signY,signZ+.5);facade.add(signFace);
-const signGlow=new THREE.PointLight(0xffb36b,4,25);signGlow.position.set(0,signY,signZ+2);facade.add(signGlow);
-const signBulbs=[];for(let i=0;i<12;i++){const bulbMat=new THREE.MeshStandardMaterial({color:0xd6b27c,emissive:0x8d5a2b,emissiveIntensity:.8});signBulbs.push(add(new THREE.SphereGeometry(.055,8,6),bulbMat,-7.7+i*1.4,signY+1.42,signZ+.58,0,0,0,facade))}
-for(const side of [-1,1]){
- const lamp=new THREE.PointLight(0xd8c8a6,2.2,18);lamp.position.set(side*6,8,7);facade.add(lamp);
-}
-// Purpose-built interior: a vertical execution atrium with stacked cell balconies.
-add(new THREE.BoxGeometry(52,1,54),cellConcrete,0,-.55,-23,0,0,0,prisonRoot);
-add(new THREE.BoxGeometry(52,1,54),cellConcrete,0,23,-23,0,0,0,prisonRoot);
-for(const side of [-1,1]){
- add(new THREE.BoxGeometry(1.2,23,54),cellConcrete,side*25.6,11,-23,0,0,0,prisonRoot);
- for(let z=-1;z>=-49;z-=6){
-  add(new THREE.BoxGeometry(1.8,23,.65),cellSteel,side*24.7,11,z,0,0,0,prisonRoot);
- }
-}
-add(new THREE.BoxGeometry(8,.18,50),grate,0,.05,-23,0,0,0,prisonRoot);
-for(const side of [-1,1]){
- for(const level of [5.8,11.6,17.4]){
-  add(new THREE.BoxGeometry(7,.42,50),grate,side*17.2,level,-23,0,0,0,prisonRoot);
-  add(new THREE.BoxGeometry(.18,1.2,50),cellSteel,side*13.7,level+.65,-23,0,0,0,prisonRoot);
-  add(new THREE.BoxGeometry(.18,1.2,50),cellSteel,side*20.7,level+.65,-23,0,0,0,prisonRoot);
-  for(let z=-1;z>=-48;z-=1.8)add(new THREE.BoxGeometry(.1,.95,.1),brass,side*13.7,level+.62,z,0,0,0,prisonRoot);
-  for(let z=-4;z>=-45;z-=7.2){
-   add(new THREE.BoxGeometry(6.3,4.8,6.1),cellConcrete,side*22,level-2.5,z,0,0,0,prisonRoot);
-   add(new THREE.BoxGeometry(.2,4.4,3.2),edge,side*18.7,level-2.5,z,0,0,0,prisonRoot);
-   for(let bar=-1.3;bar<=1.31;bar+=.34)add(new THREE.CylinderGeometry(.05,.05,4.25,8),cellSteel,side*18.55,level-2.5,z+bar,0,0,0,prisonRoot);
-   add(new THREE.BoxGeometry(1.7,.18,2.2),cellSteel,side*22.4,level-4.1,z-1.1,0,0,0,prisonRoot);
-   add(new THREE.BoxGeometry(.95,.08,.9),edge,side*22.2,level-4.75,z+1.6,0,0,0,prisonRoot);
-  }
- }
-}
-// Individual cell fronts: reinforced frames, barred doors, number plates and service hatches.
-const cellDoorMaterials=[0x293033,0x343a3c,0x252b2e];
-const cellNumberMat=new THREE.MeshStandardMaterial({color:0x111719,metalness:.72,roughness:.5,emissive:0x101719,emissiveIntensity:.25});
-const cellDoorGlow=new THREE.MeshStandardMaterial({color:0x5c2418,emissive:0xe34b23,emissiveIntensity:.75,metalness:.25,roughness:.55});
-for(const side of [-1,1]){
- let cellNo=1;
- for(const level of [5.8,11.6,17.4]){
-  for(let z=-4;z>=-45;z-=7.2){
-   const faceZ=z+3.12,centerX=side*22,doorY=level-2.45;
-   const frameMat=new THREE.MeshStandardMaterial({color:cellDoorMaterials[(cellNo-1)%3],metalness:.8,roughness:.62});
-   // Deep steel surround and a barred sliding door.
-   add(new THREE.BoxGeometry(2.9,4.25,.28),frameMat,centerX,doorY,faceZ,0,0,0,prisonRoot);
-   add(new THREE.BoxGeometry(2.45,3.85,.18),cellSteel,centerX,doorY,faceZ+.18,0,0,0,prisonRoot);
-   for(let b=-4;b<=4;b++)add(new THREE.BoxGeometry(.075,3.55,.12),brass,centerX+b*.27,doorY,faceZ+.31,0,0,0,prisonRoot);
-   add(new THREE.BoxGeometry(2.5,.12,.14),brass,centerX,doorY+1.9,faceZ+.31,0,0,0,prisonRoot);
-   add(new THREE.BoxGeometry(2.5,.12,.14),brass,centerX,doorY-1.9,faceZ+.31,0,0,0,prisonRoot);
-   // Lock housing, red status lamp and narrow inspection hatch.
-   add(new THREE.BoxGeometry(.28,.48,.16),prisonArmor,centerX+side*1.12,doorY,faceZ+.42,0,0,0,prisonRoot);
-   add(new THREE.SphereGeometry(.065,8,6),cellDoorGlow,centerX+side*1.12,doorY+.12,faceZ+.53,0,0,0,prisonRoot);
-   add(new THREE.BoxGeometry(.58,.34,.12),prisonArmor,centerX,doorY-.92,faceZ+.43,0,0,0,prisonRoot);
-   // Number plate above each cell door.
-   add(new THREE.BoxGeometry(.92,.32,.12),cellNumberMat,centerX,doorY+2.25,faceZ+.24,0,0,0,prisonRoot);
-   cellNo++;
-  }
- }
-}
-// Guardrail uprights and worn safety strips along each upper gallery.
-for(const side of [-1,1]){
- for(const level of [5.8,11.6,17.4]){
-  for(let z=-1;z>=-49;z-=1.35){
-   add(new THREE.BoxGeometry(.11,1.05,.11),cellSteel,side*17.2,level+.78,z,0,0,0,prisonRoot);
-  }
-  add(new THREE.BoxGeometry(6.8,.12,.16),hazardAmber,side*17.2,level+1.32,-25,0,0,0,prisonRoot);
- }
-}
-// Central security checkpoint: overhead scanner, warning lamps and floor threshold.
-for(const side of [-1,1]){
- add(new THREE.BoxGeometry(.48,4.4,.7),prisonArmor,side*4.55,2.2,-13.5,0,0,0,prisonRoot);
- add(new THREE.BoxGeometry(.68,.48,.9),cellSteel,side*4.55,4.35,-13.5,0,0,0,prisonRoot);
- const scanLamp=new THREE.PointLight(0xff3b1c,.7,5);scanLamp.position.set(side*4.55,4.1,-13.5);prisonRoot.add(scanLamp);
-}
-add(new THREE.BoxGeometry(9.2,.12,1.2),hazardAmber,0,.08,-13.5,0,0,0,prisonRoot);
-add(new THREE.BoxGeometry(8.8,.08,.18),cellSteel,0,4.5,-13.5,0,0,0,prisonRoot);
-// Overhead pipework, cable trays and service junction boxes add institutional detail.
-for(const side of [-1,1]){
- add(new THREE.BoxGeometry(.42,.38,48),cellSteel,side*10.8,19.65,-24,0,0,0,prisonRoot);
- for(let z=-3;z>=-47;z-=4){
-  add(new THREE.BoxGeometry(.7,.62,.55),prisonArmor,side*10.8,19.1,z,0,0,0,prisonRoot);
-  add(new THREE.BoxGeometry(.22,.22,.08),cellDoorGlow,side*10.8,19.1,z+.31,0,0,0,prisonRoot);
- }
-}
-// A raised execution bridge crosses the atrium, with a command booth at its end.
-add(new THREE.BoxGeometry(19,.7,4),prisonArmor,0,13,-23,0,0,0,prisonRoot);
-const booth=new THREE.Group();booth.position.set(0,0,-43);prisonRoot.add(booth);
-add(new THREE.BoxGeometry(12,6,7),cellSteel,0,16,0,0,0,0,booth);
-add(new THREE.BoxGeometry(10,3.4,.18),prisonGlass,0,16,3.58,0,0,0,booth);
-for(let x=-4;x<=4;x+=2)add(new THREE.BoxGeometry(.08,3.4,.2),brass,x,16,3.48,0,0,0,booth);
-// CONTROL ROOM — an operations suite behind reinforced observation glass.
-const controlScreenMat=new THREE.MeshStandardMaterial({color:0x071719,emissive:0x087b70,emissiveIntensity:1.15,roughness:.38,metalness:.25});
-const controlAmberMat=new THREE.MeshStandardMaterial({color:0x38200d,emissive:0xe36a18,emissiveIntensity:1.1});
-const controlRedMat=new THREE.MeshStandardMaterial({color:0x320807,emissive:0xff2414,emissiveIntensity:.8});
-const controlDisplays=[];
-for(let i=0;i<3;i++){
- const px=-3.8+i*3.8;
- add(new THREE.BoxGeometry(3.25,2.05,.2),prisonArmor,px,16.45,2.65,-.12,0,0,booth);
- const screen=add(new THREE.BoxGeometry(2.92,1.68,.055),controlScreenMat,px,16.48,2.53,-.12,0,0,booth);
- for(let line=0;line<5;line++)add(new THREE.BoxGeometry(2.55,.025,.025),line%2?controlAmberMat:prisonTrim,px,15.92+line*.23,2.48,-.12,0,0,booth);
- for(let col=0;col<5;col++)add(new THREE.BoxGeometry(.12,.25+(col%3)*.18,.035),col===4?controlRedMat:controlAmberMat,px-1.05+col*.5,16.72,2.46,-.12,0,0,booth);
- controlDisplays.push(screen);
-}
-add(new THREE.BoxGeometry(10.6,.52,2.2),edge,0,13.55,1.45,0,0,0,booth);
-add(new THREE.BoxGeometry(10.2,.12,1.9),brass,0,13.86,1.42,0,0,0,booth);
-for(let x=-4.4;x<=4.41;x+=1.1){
- add(new THREE.BoxGeometry(.42,.08,.42),Math.round(x*10)%2?controlAmberMat:controlRedMat,x,14.02,1.12,0,0,0,booth);
- add(new THREE.BoxGeometry(.16,.12,.16),controlScreenMat,x,14.02,1.7,0,0,0,booth);
-}
-add(new THREE.BoxGeometry(8.8,3.3,.16),edge,0,17.2,-3.42,0,0,0,booth);
-add(new THREE.BoxGeometry(8.35,2.88,.045),controlScreenMat,0,17.2,-3.52,0,0,0,booth);
-add(new THREE.BoxGeometry(6.5,.055,.06),controlAmberMat,0,17.2,-3.57,0,0,0,booth);
-add(new THREE.BoxGeometry(.055,2.15,.06),controlAmberMat,0,17.2,-3.57,0,0,0,booth);
-for(const x of [-2.2,0,2.2]){
- add(new THREE.BoxGeometry(1.45,.72,.06),x===0?controlRedMat:controlAmberMat,x,17.2,-3.59,0,0,0,booth);
- add(new THREE.SphereGeometry(.12,8,6),controlScreenMat,x,18.25,-3.6,0,0,0,booth);
-}
-add(new THREE.BoxGeometry(8.7,.12,.22),controlRedMat,0,19.05,3.42,0,0,0,booth);
-const controlAlarm=new THREE.PointLight(0xff2414,.35,8);controlAlarm.position.set(0,18.9,2.8);booth.add(controlAlarm);
-add(new THREE.BoxGeometry(14,.25,9),grate,0,12.7,0,0,0,booth);
-// Rear containment bulkhead and lift.
-add(new THREE.BoxGeometry(22,20,1.5),cellConcrete,0,10,-49,0,0,0,prisonRoot);
-add(new THREE.BoxGeometry(6,9,.6),cellSteel,0,4.6,-48,0,0,0,prisonRoot);
-for(let x of [-2.7,2.7])add(new THREE.BoxGeometry(.2,9,.7),brass,x,4.6,-47.6,0,0,0,prisonRoot);
-add(new THREE.BoxGeometry(7,.35,.4),cellRust,0,9.2,-47.6,0,0,0,prisonRoot);
-// Cold overhead lights and conduits.
-const prisonLights=[];
-for(const z of [-4,-11,-18,-25,-32,-39,-46]){
- add(new THREE.BoxGeometry(3,.3,.75),cellSteel,0,21.2,z,0,0,0,prisonRoot);
- add(new THREE.BoxGeometry(2.4,.08,.25),new THREE.MeshBasicMaterial({color:0xb9d1d4}),0,21,z,0,0,0,prisonRoot);
- const lamp=new THREE.PointLight(0x9fc5d0,1.35,20);lamp.position.set(0,20.2,z);scene.add(lamp);prisonLights.push({lamp,phase:Math.random()*6});
- for(const side of [-1,1])add(new THREE.CylinderGeometry(.07,.07,7,8),cellSteel,side*11,21,z,Math.PI/2,0,0,prisonRoot);
-}
-// Security cameras and containment beacons.
-const securityCameras=[];
-for(const side of [-1,1])for(const z of [-8,-19,-30,-41]){
- const mount=new THREE.Group();mount.position.set(side*24,7,z);mount.rotation.y=side===-1?-Math.PI/2:Math.PI/2;prisonRoot.add(mount);
- add(new THREE.BoxGeometry(.55,.38,.68),cellSteel,0,0,0,0,0,0,mount);
- const head=new THREE.Group();head.position.set(0,-.42,-.2);mount.add(head);
- add(new THREE.BoxGeometry(.48,.34,.48),edge,0,0,0,0,0,0,head);
- const lensMat=new THREE.MeshStandardMaterial({color:0x240606,emissive:0xff1608,emissiveIntensity:1.8,roughness:.2,metalness:.35});
- add(new THREE.SphereGeometry(.075,12,8),lensMat,0,0,-.345,0,0,0,head);
- const ledMat=new THREE.MeshBasicMaterial({color:0xff2416}),led=new THREE.PointLight(0xff2416,.22,2);led.position.set(.17,.1,-.4);head.add(led);
- securityCameras.push({mount,head,led,ledMat,side,z,base:mount.rotation.y,phase:Math.random()*6});
-}
-const emergencyBeacons=[];
-for(const z of [-10,-23,-36]){
- add(new THREE.BoxGeometry(2.1,.65,.35),cellSteel,0,18.8,z,0,0,0,prisonRoot);
- const redMat=new THREE.MeshStandardMaterial({color:0x3a0805,emissive:0xff1b0b,emissiveIntensity:.35});
- const red=add(new THREE.BoxGeometry(1.45,.16,.28),redMat,0,18.4,z,0,0,0,prisonRoot);
- const beacon=new THREE.PointLight(0xff2a12,0,16);beacon.position.set(0,17.8,z);scene.add(beacon);
- emergencyBeacons.push({red,redMat,beacon,phase:Math.random()*4});
-}
-const core=new THREE.Group();scene.add(core);
-const corelight=new THREE.PointLight(0xff5b1c,0,1);corelight.position.set(0,3,-22);scene.add(corelight);
-const apparitionRoots=[];
-const apparitionMats=[];
-function buildApparition(index,x,z){
-  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);apparitionRoots.push(g);
-  const ghostColors=[0x9b8b76,0xb5b0a5,0x7e8d92,0xc4c1b8,0x7c8790,0x668b91,0xc6a77d,0x85827c,0x9d8c9d,0x9c8c80,0xabb0a9,0x71818a,0x181b20];
-  const color=ghostColors[index],opacity=index===12?.27:.16+(index%3)*.035;
-  const cloth=new THREE.MeshStandardMaterial({color,roughness:1,metalness:index===2?.62:.05,transparent:true,opacity,depthWrite:false,side:THREE.DoubleSide});
-  const bone=new THREE.MeshStandardMaterial({color:0xc4c3b9,roughness:.96,transparent:true,opacity:opacity*1.35,depthWrite:false});
-  const dark=new THREE.MeshStandardMaterial({color:0x17191b,roughness:.92,transparent:true,opacity:Math.min(.8,opacity*2.3),depthWrite:false});
-  const metal=new THREE.MeshStandardMaterial({color:index===2?0x81715c:0x3e4548,roughness:.72,metalness:.78,transparent:true,opacity:Math.min(.85,opacity*2.6),depthWrite:false});
-  const eye=new THREE.MeshBasicMaterial({color:index===12?0xff321b:0xd9c5a4,transparent:true,opacity:index===12?.8:.55});
-  const part=(geo,mat,xp,yp,zp,rx=0,ry=0,rz=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(xp,yp,zp);m.rotation.set(rx,ry,rz);m.castShadow=false;g.add(m);return m};
-  const eyes=(y=2.45,zp=-.22,spread=.095)=>{for(const ex of [-spread,spread])part(new THREE.SphereGeometry(index===12?.045:.027,8,6),eye,ex,y,zp)};
-  const robe=(r=.55,h=2.2,y=1.25)=>part(new THREE.ConeGeometry(r,h,12,4),cloth,0,y,0);
-  const head=(r=.25,y=2.45)=>part(new THREE.SphereGeometry(r,14,12),bone,0,y,-.02);
-  const arm=(side,len=1)=>part(new THREE.CylinderGeometry(.045,.13,len,8),cloth,side*.48,1.55,-.02,0,0,side*.5);
-  // Each file has its own silhouette and signature object; no repeated generic ghost mesh.
-  if(index===0){ // Ash Warden: broad furnace-warden shoulders and scorched helm.
-    robe(.78,2.45,1.35);head(.32,2.72);part(new THREE.BoxGeometry(1.45,.42,.5),metal,0,2.2,0);
-    part(new THREE.ConeGeometry(.28,.55,8),metal,0,3.08,0);arm(-1,1.35);arm(1,1.35);
-    part(new THREE.BoxGeometry(.2,.8,.2),metal,.0,.48,-.02);
-  }else if(index===1){ // Latchkey Girl: small dress, long hair and a key that swings.
-    robe(.38,1.65,.95);head(.2,1.92);part(new THREE.ConeGeometry(.22,.45,9),dark,0,2.16,.02);
-    for(const side of [-1,1])part(new THREE.CylinderGeometry(.035,.06,.9,6),dark,side*.19,1.55,.08,0,0,side*.12);
-    part(new THREE.TorusGeometry(.18,.025,6,18),metal,.42,.7,-.15,Math.PI/2,0,0);
-  }else if(index===2){ // Hollow Bell: a floating iron bell with a visible clapper.
-    part(new THREE.CylinderGeometry(.07,.07,.65,10),metal,0,2.95,0);
-    part(new THREE.CylinderGeometry(.18,.48,.85,18,1,true),metal,0,2.35,0);
-    part(new THREE.TorusGeometry(.47,.055,8,20),metal,0,1.92,0);
-    part(new THREE.SphereGeometry(.12,10,8),bone,0,1.72,0);
-    part(new THREE.TorusGeometry(.13,.025,6,16),cloth,0,3.12,0);
-  }else if(index===3){ // Veilless: a narrow, elongated blank face under hanging veil strips.
-    robe(.47,2.8,1.25);part(new THREE.BoxGeometry(.32,.62,.24),bone,0,2.65,-.04);
-    for(let n=0;n<5;n++)part(new THREE.BoxGeometry(.08,2.2+Math.random()*.5,.035),cloth,(n-2)*.16,1.55,.12);
-    arm(-1,1.2);arm(1,1.2);
-  }else if(index===4){ // Iron Choir: three separate heads suspended above one torn robe.
-    robe(.68,2.1,1.15);
-    for(let n=-1;n<=1;n++){part(new THREE.SphereGeometry(.19,12,10),bone,n*.38,2.55+(n===0?.28:0),-.05);part(new THREE.TorusGeometry(.22,.025,6,14),metal,n*.38,2.55+(n===0?.28:0),-.05,Math.PI/2,0,0)}
-    arm(-1,1.1);arm(1,1.1);
-  }else if(index===5){ // Drowned Foreman: hunched shoulders, heavy coat and dangling hands.
-    robe(.72,2.1,1.15);head(.29,2.35);part(new THREE.BoxGeometry(1.15,.5,.62),cloth,0,2.05,.05);
-    arm(-1,1.55);arm(1,1.55);
-    for(const side of [-1,1])part(new THREE.SphereGeometry(.12,8,8),bone,side*.55,.7,-.08);
-  }else if(index===6){ // Cinder Saint: robe and a broken halo, ember-like crown.
-    robe(.57,2.55,1.25);head(.23,2.62);part(new THREE.TorusGeometry(.55,.035,8,32),metal,0,3.05,0,Math.PI/2,0,0);
-    for(let n=0;n<7;n++){const a=n*Math.PI*2/7;part(new THREE.SphereGeometry(.045,8,6),eye,Math.cos(a)*.34,3.1,Math.sin(a)*.34)}
-    arm(-1,.95);arm(1,.95);
-  }else if(index===7){ // Tallyman: impossibly thin body and a hanging tally board.
-    part(new THREE.CylinderGeometry(.08,.2,2.7,8),cloth,0,1.45,0);head(.2,2.95);
-    part(new THREE.BoxGeometry(.52,.75,.09),metal,.48,1.75,-.1);
-    for(let n=0;n<4;n++)part(new THREE.BoxGeometry(.035,.4,.025),bone,.31+n*.11,1.75,-.16);
-    arm(-1,1.4);arm(1,1.4);
-  }else if(index===8){ // Moth Widow: shrouded torso with ragged wing-like moth panels.
-    robe(.5,2.3,1.2);head(.23,2.55);
-    for(const side of [-1,1]){(()=>{const wing=new THREE.Shape();wing.moveTo(0,2.1);wing.lineTo(side*1.25,2.8);wing.lineTo(side*1.45,.75);wing.lineTo(0,.45);wing.closePath();part(new THREE.ShapeGeometry(wing),cloth,0,0,.04)})();part(new THREE.ConeGeometry(.16,.65,7),dark,side*.22,2.8,0,0,0,side*.4)}
-  }else if(index===9){ // Split-Jaw: oversized skull with a visibly separated lower jaw.
-    part(new THREE.ConeGeometry(.5,1.5,9),cloth,0,1.0,0);head(.42,2.35);
-    part(new THREE.BoxGeometry(.48,.12,.24),bone,0,2.0,-.24);
-    part(new THREE.BoxGeometry(.44,.12,.2),bone,0,1.73,-.2,.18,0,0);
-    for(let n=-2;n<=2;n++)part(new THREE.ConeGeometry(.035,.16,5),bone,n*.13,1.88,-.32,Math.PI,0,0);
-    eyes(2.43,-.39,.14);
-  }else if(index===10){ // Sleepwalker: tilted head, one arm raised, one dragging.
-    robe(.5,2.2,1.15);head(.23,2.55);part(new THREE.SphereGeometry(.12,8,8),bone,.17,2.73,-.04);
-    arm(-1,1.5);arm(1,.8);
-    g.rotation.z=-.18;
-  }else if(index===11){ // Last Operator: headset, shoulder harness and dangling microphone.
-    robe(.62,2.1,1.2);head(.27,2.55);part(new THREE.TorusGeometry(.34,.045,8,20),metal,0,2.58,.02,Math.PI/2,0,0);
-    part(new THREE.CylinderGeometry(.025,.025,.65,6),metal,.35,2.15,-.12,0,0,-.35);
-    part(new THREE.SphereGeometry(.07,8,8),bone,.48,1.85,-.12);
-    part(new THREE.BoxGeometry(.8,.25,.3),metal,0,2.05,.12);
-  }else{ // The Thirteenth: unnaturally tall black silhouette, antler-like crown and red eyes.
-    part(new THREE.CylinderGeometry(.12,.38,3.7,9),dark,0,1.85,0);head(.31,3.8);
-    for(const side of [-1,1]){part(new THREE.ConeGeometry(.12,1.05,7),dark,side*.25,4.42,0,0,0,side*-.28);part(new THREE.CylinderGeometry(.035,.07,1.4,6),dark,side*.42,1.9,0,0,0,side*.42)}
-    eyes(3.84,-.29,.13);
-  }
-  g.userData={phase:index*1.73,kind:index,baseY:0,originX:x,originZ:z};
-  g.visible=false;
-  return g;
-}
-const apparitionSpots=[[-20.7,-5],[20.7,-11],[-20.7,-18],[20.7,-24],[-20.7,-31],[20.7,-37],[-20.7,-43],[20.7,-5],[-20.7,-11],[20.7,-18],[-20.7,-24],[20.7,-31],[0,-40]];
-apparitionSpots.forEach((p,i)=>buildApparition(i,p[0],p[1]));
-
-// Operator stations: battered control desks with illuminated status panels
-for(const x of [-13,13]){
-  const desk=new THREE.Group();desk.position.set(x,0,-10);scene.add(desk);
-  add(new THREE.BoxGeometry(4,1.35,1.25),edge,0,1,0,0,0,0,desk);
-  add(new THREE.BoxGeometry(3.55,.12,.95),brass,0,1.72,-.04,0,0,0,desk);
-  for(let i=0;i<4;i++){
-    const panelMat=new THREE.MeshStandardMaterial({color:i%2?0x173b39:0x4d2116,emissive:i%2?0x0c9d80:0xe34b18,emissiveIntensity:1.4});
-    add(new THREE.BoxGeometry(.58,.42,.08),panelMat,-1.25+i*.83,2.05,-.58,0,0,0,desk);
-  }
-  for(const dx of [-1.5,1.5])add(new THREE.BoxGeometry(.18,1.5,.18),cellSteel,dx,.75,.35,0,0,0,desk);
-  const deskLamp=new THREE.PointLight(0xff7136,1.4,6);deskLamp.position.set(0,2.4,-.6);desk.add(deskLamp);
-}
-// Hanging industrial work lights cast pools of warm light through the smoke.
-for(let z=-5;z>=-43;z-=9){
-  for(const x of [-16,0,16]){
-    add(new THREE.BoxGeometry(1.3,.18,.55),brass,x,11.35,z);
-    const workLight=new THREE.PointLight(0xffa05a,x===0?2.2:1.4,13);
-    workLight.position.set(x,10.9,z);scene.add(workLight);
-  }
-}
-
-// service bridges and three glowing seal stations
-const stations=[];const stationAngles=[-Math.PI/2,Math.PI/6,5*Math.PI/6];
-stationAngles.forEach((a,i)=>{const x=Math.cos(a)*11,z=-22+Math.sin(a)*11;add(new THREE.BoxGeometry(5,.35,3.2),wall,x,.1,z,0,-a,0);const g=new THREE.Group();g.position.set(x,1.35,z);scene.add(g);add(new THREE.BoxGeometry(1.2,2.5,.55),edge,0,0,0,0,0,0,g);add(new THREE.TorusGeometry(.42,.09,8,24),brass,0,.35,.34,0,0,0,g);const orb=add(new THREE.SphereGeometry(.22,16,12),glow,0,.35,.34,0,0,0,g);const l=new THREE.PointLight(0xff632b,2.5,6);l.position.set(0,.5,.6);g.add(l);stations.push({g,orb,light:l,done:false,index:i})});
-const lift=new THREE.Group();lift.position.set(0,0,1.4);scene.add(lift);add(new THREE.BoxGeometry(6,.3,4),brass,0,.15,0,0,0,0,lift);add(new THREE.BoxGeometry(5.4,4,.25),wall,0,2,-1.9,0,0,0,lift);add(new THREE.BoxGeometry(5.4,4,.25),wall,0,2,1.9,0,0,0,lift);const liftlamp=new THREE.PointLight(0xffa15a,2,10);liftlamp.position.set(0,3,0);lift.add(liftlamp);
-// flashlight with a visible hand torch and bright, wide beam
-const torch=new THREE.Group();torch.position.set(.39,-.34,-.66);torch.scale.setScalar(.58);torch.rotation.z=-.10;camera.add(torch);add(new THREE.CylinderGeometry(.055,.075,.38,12),mat(0x171c1e,.45,.8),0,0,0,0,0,Math.PI/2,torch);add(new THREE.CylinderGeometry(.105,.075,.12,14),mat(0x3b4243,.4,.8),-.22,0,0,0,0,Math.PI/2,torch);add(new THREE.CircleGeometry(.078,16),new THREE.MeshBasicMaterial({color:0xffe2b0}),-.282,0,0,0,Math.PI/2,0,torch);
-const target=new THREE.Object3D();target.position.set(0,-.08,-22);camera.add(target);const beam=new THREE.SpotLight(0xffe8c9,115,52,Math.PI/5,.65,1);beam.position.set(.2,-.14,-.36);beam.target=target;camera.add(beam);const fill=new THREE.PointLight(0xffd7a7,2.8,5);fill.position.set(.2,-.1,-.5);camera.add(fill);let lightOn=true;function setLight(v){lightOn=v;beam.visible=v;fill.visible=v;torch.visible=v;$('torch').textContent=v?'LIGHT ON':'LIGHT OFF';$('torch').classList.toggle('off',!v)}
-// ember field
-const emberGeo=new THREE.BufferGeometry(),emberCount=220,positions=new Float32Array(emberCount*3);for(let i=0;i<emberCount;i++){positions[i*3]=(Math.random()-.5)*45;positions[i*3+1]=Math.random()*13;positions[i*3+2]=-22+(Math.random()-.5)*48}emberGeo.setAttribute('position',new THREE.BufferAttribute(positions,3));const embers=new THREE.Points(emberGeo,new THREE.PointsMaterial({color:0xff8a48,size:.075,transparent:true,opacity:.8}));scene.add(embers);
-// STEAM LEAKS: soft, rising vapor around the inner foundry machinery.
-const steamCanvas=document.createElement('canvas');steamCanvas.width=64;steamCanvas.height=64;
-const steamCtx=steamCanvas.getContext('2d'),steamGrad=steamCtx.createRadialGradient(32,32,2,32,32,31);
-steamGrad.addColorStop(0,'rgba(220,228,230,.34)');steamGrad.addColorStop(.45,'rgba(170,184,188,.16)');steamGrad.addColorStop(1,'rgba(120,135,140,0)');
-steamCtx.fillStyle=steamGrad;steamCtx.fillRect(0,0,64,64);
-const steamTexture=new THREE.CanvasTexture(steamCanvas),steamCount=126,steamPositions=new Float32Array(steamCount*3),steamData=[];
-const steamVents=[[-10.5,-29],[-3.5,-37],[8.8,-27]];
-for(let i=0;i<steamCount;i++){const vent=steamVents[i%steamVents.length],x=vent[0]+(Math.random()-.5)*.9,y=Math.random()*4.8,z=vent[1]+(Math.random()-.5)*.8;steamPositions[i*3]=x;steamPositions[i*3+1]=y;steamPositions[i*3+2]=z;steamData.push({x,z,speed:.65+Math.random()*.8,phase:Math.random()*Math.PI*2})}
-const steamGeo=new THREE.BufferGeometry();steamGeo.setAttribute('position',new THREE.BufferAttribute(steamPositions,3));
-const steamCloud=new THREE.Points(steamGeo,new THREE.PointsMaterial({map:steamTexture,color:0xb8c3c6,size:.9,transparent:true,opacity:.34,depthWrite:false,sizeAttenuation:true}));scene.add(steamCloud);
-// THE JACKAL: an original apex hunter, separate from the thirteen dead
-const creature=new THREE.Group();scene.add(creature);const dark=mat(0x090c0e,.96,.12),bone=mat(0x776c5e,.92,.08),red=new THREE.MeshBasicMaterial({color:0xff2a12});
-const jackalBody=add(new THREE.CapsuleGeometry(.34,1.25,5,9),dark,0,1.65,0,.2,0,.08,creature);
-add(new THREE.SphereGeometry(.34,12,10),dark,0,2.65,-.02,-.1,0,0,creature);
-// elongated canine skull and narrow muzzle
-add(new THREE.SphereGeometry(.29,12,10),bone,0,2.78,-.18,.12,0,0,creature);
-add(new THREE.ConeGeometry(.19,.72,7),bone,0,2.55,-.55,Math.PI/2,0,0,creature);
-for(const s of [-1,1]){add(new THREE.ConeGeometry(.16,.7,5),bone,s*.2,3.13,-.02,0,0,s*.12,creature);add(new THREE.SphereGeometry(.065,10,8),red,s*.17,2.82,-.32,0,0,0,creature);add(new THREE.CylinderGeometry(.075,.13,1.65,7),dark,s*.43,1.72,0,0,0,s*.12,creature);add(new THREE.ConeGeometry(.1,.42,5),bone,s*.47,.82,-.05,0,0,s*.1,creature);add(new THREE.CylinderGeometry(.11,.17,1.2,7),dark,s*.2,.55,0,0,0,s*.06,creature)}
-// ragged shoulder mantle and long, hooked claws
-add(new THREE.ConeGeometry(.72,1.45,8),dark,0,1.75,.08,Math.PI,0,0,creature);
-for(let s of [-1,1])add(new THREE.ConeGeometry(.075,.48,5),bone,s*.47,.58,-.12,.3,0,s*.15,creature);
-creature.position.set(-16,0,-22);creature.visible=false;
-
-// PLAYER COLLISION: explicit exterior structure plus a broad static-scene collider pass.
-// The player is a capsule approximated by a circle in the X/Z plane.
-const solidBoxes=[
-  // Foundry perimeter and rear wall
-  // The outer perimeter is bounded by the visible double security fence.
-  {x:-46.1,z:8,w:1.0,d:76},{x:46.1,z:8,w:1.0,d:76},
-  {x:0,z:-30.2,w:92,d:1.0},{x:0,z:46.2,w:92,d:1.0},
-  // Exterior facade wings and buttress towers (facade is animated as one group)
-  {x:-8.5,z:.25,w:7.2,d:2.35},{x:8.5,z:.25,w:7.2,d:2.35},
-  {x:-13.7,z:-.2,w:2.8,d:3.2},{x:13.7,z:-.2,w:2.8,d:3.2},
-  // Interior side structures
-  {x:-13,z:-10,w:4.5,d:2.1},{x:13,z:-10,w:4.5,d:2.1},
-  {x:-15,z:-23,w:3.2,d:36},{x:15,z:-23,w:3.2,d:36}
-];
-const solidCircles=[{x:0,z:-22,r:3.45}];
-// The exterior approach is open, but the facade itself is not walk-through.
-scene.updateMatrixWorld(true);
-const dynamicRoots=[facade,camera,creature,embers,core,...stations.map(s=>s.g),...apparitionRoots];
-const isDynamic=o=>{for(let p=o;p;p=p.parent)if(dynamicRoots.includes(p))return true;return false};
-scene.traverse(o=>{
-  if(!o.isMesh||!o.geometry||isDynamic(o))return;
-  o.geometry.computeBoundingBox();
-  const b=new THREE.Box3().setFromObject(o);
-  // Only geometry intersecting the player's body volume can obstruct movement.
-  if(b.max.y<.18||b.min.y>1.95)return;
-  const w=b.max.x-b.min.x,d=b.max.z-b.min.z,h=b.max.y-b.min.y;
-  if(h<.38||Math.max(w,d)<.42||w<.12||d<.12)return;
-  // Ignore broad horizontal floor plates.
-  if(w>8&&d>8&&h<1.2)return;
-  solidBoxes.push({x:(b.min.x+b.max.x)/2,z:(b.min.z+b.max.z)/2,w:Math.max(.16,w+.16),d:Math.max(.16,d+.16)});
-});
-function blockedAt(x,z){
-  const radius=.46;
-  if(x < -45.5+radius || x > 45.5-radius || z < -46.15+radius || z > 46.2-radius)return true;
-  // Keep the doorway closed until the player is genuinely approaching it.
-  if(doorOpenAmount<.9 && z<3.35 && z>1.0 && Math.abs(x)<5.15)return true;
-  for(const b of solidBoxes){
-    const qx=Math.max(b.x-b.w/2,Math.min(x,b.x+b.w/2));
-    const qz=Math.max(b.z-b.d/2,Math.min(z,b.z+b.d/2));
-    if((x-qx)**2+(z-qz)**2<radius*radius)return true;
-  }
-  for(const o of solidCircles)if(Math.hypot(x-o.x,z-o.z)<o.r+radius)return true;
-  for(const st of stations)if(Math.hypot(x-st.g.position.x,z-st.g.position.z)<1.12)return true;
-  if(Math.abs(x)<3.2 && z>-1.2 && z<2.8)return true;
-  return false;
-}
-function moveWithCollision(dx,dz){
-  // Substep fast movement so sprinting cannot tunnel through narrow obstacles.
-  const steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.16));
-  const sx=dx/steps,sz=dz/steps;
-  for(let i=0;i<steps;i++){
-    const nx=camera.position.x+sx,nz=camera.position.z+sz;
-    if(!blockedAt(nx,camera.position.z))camera.position.x=nx;
-    if(!blockedAt(camera.position.x,nz))camera.position.z=nz;
-  }
-}
-const lamps=[];for(let i=0;i<12;i++){const a=i*Math.PI/6,x=Math.cos(a)*22,z=-22+Math.sin(a)*22;const l=new THREE.PointLight(i%3===0?0xff5726:0x8aa0ad,i%3===0?2.3:1.2,12);l.position.set(x,4,z);scene.add(l);lamps.push({l,p:Math.random()*7})}
-let started=false,dead=false,won=false,yaw=0,pitch=0,moveF=0,moveS=0,monsterActive=false,monsterSpeed=0,elapsed=0,heartbeat=0,footstepClock=0,clankClock=0,effectClock=0;let spiritCueClock=0,lastSpiritCue=-1;const clock=new THREE.Clock();const keys={};let audio=null,master=null,audioReverb=null,stepSide=1;
-function noiseBuffer(seconds){
- const length=Math.max(1,Math.floor(audio.sampleRate*seconds)),buffer=audio.createBuffer(1,length,audio.sampleRate),data=buffer.getChannelData(0);
- for(let i=0;i<length;i++)data[i]=(Math.random()*2-1);
- return buffer;
-}
-function audioStart(){
- if(audio)return;
- audio=new (window.AudioContext||window.webkitAudioContext)();
- master=audio.createGain();master.gain.value=.78;const limiter=audio.createDynamicsCompressor();limiter.threshold.value=-16;limiter.knee.value=20;limiter.ratio.value=4.5;limiter.attack.value=.006;limiter.release.value=.28;master.connect(limiter).connect(audio.destination);
- // Short, irregular industrial-room impulse response gives impacts and footsteps a space to live in.
- audioReverb=audio.createConvolver();const irLength=Math.floor(audio.sampleRate*2.4),ir=audio.createBuffer(2,irLength,audio.sampleRate);
- for(let ch=0;ch<2;ch++){const data=ir.getChannelData(ch);for(let i=0;i<irLength;i++){const t=i/irLength;data[i]=(Math.random()*2-1)*Math.pow(1-t,3.8)*(0.7+Math.random()*.3)}}
- audioReverb.buffer=ir;const wet=audio.createGain();wet.gain.value=.19;audioReverb.connect(wet).connect(master);
- // Deep, layered foundry room tone: detuned machinery, distant air and structural vibration.
- const bus=audio.createGain();bus.gain.value=.82;bus.connect(master);
- [31,38.7,52].forEach((hz,i)=>{
-  const osc=audio.createOscillator(),gain=audio.createGain(),filter=audio.createBiquadFilter();
-  osc.type=i===1?'triangle':'sine';osc.frequency.value=hz;osc.detune.value=i===1?-7:5;
-  filter.type='lowpass';filter.frequency.value= i===2?115:72;
-  gain.gain.value=[.12,.045,.025][i];osc.connect(filter).connect(gain).connect(bus);osc.start();
- });
- const air=audio.createBufferSource(),airFilter=audio.createBiquadFilter(),airGain=audio.createGain();
- air.buffer=noiseBuffer(4);air.loop=true;airFilter.type='lowpass';airFilter.frequency.value=260;airGain.gain.value=.045;
- air.connect(airFilter).connect(airGain).connect(bus);air.start();
- const pulse=audio.createOscillator(),pulseGain=audio.createGain();
- pulse.type='sine';pulse.frequency.value=.16;pulseGain.gain.value=.012;
- const pulseDepth=audio.createGain();pulseDepth.gain.value=16;pulse.connect(pulseDepth).connect(airFilter.frequency);pulse.start();
-}
-function thump(freq=55,dur=.55,vol=.22){
- if(!audio)return;
- const now=audio.currentTime,o=audio.createOscillator(),g=audio.createGain(),f=audio.createBiquadFilter();
- o.type='sine';o.frequency.setValueAtTime(freq,now);o.frequency.exponentialRampToValueAtTime(Math.max(22,freq*.42),now+dur);
- f.type='lowpass';f.frequency.value=150;
- g.gain.setValueAtTime(Math.max(.0001,vol),now);g.gain.exponentialRampToValueAtTime(.0001,now+dur);
- o.connect(f).connect(g).connect(master);o.start(now);o.stop(now+dur+.02);
-}
-function metalClang(){
- if(!audio)return;
- const now=audio.currentTime,group=audio.createGain();group.gain.value=.48;group.connect(master);if(audioReverb)group.connect(audioReverb);
- // Several inharmonic metal modes create a heavy, ringing steel impact.
- [173,287,421,638].forEach((hz,i)=>{
-  const o=audio.createOscillator(),g=audio.createGain(),f=audio.createBiquadFilter();
-  o.type='sine';o.frequency.setValueAtTime(hz*(.96+Math.random()*.08),now);
-  f.type='bandpass';f.frequency.value=hz*1.8;f.Q.value=3+i;
-  const peak=[.09,.055,.028,.012][i];
-  g.gain.setValueAtTime(.0001,now);g.gain.linearRampToValueAtTime(peak,now+.008+i*.006);
-  g.gain.exponentialRampToValueAtTime(.0001,now+1.8+i*.55);
-  o.connect(f).connect(g).connect(group);o.start(now);o.stop(now+2.5+i*.55);
- });
-}
-function hissBurst(){
- if(!audio)return;
- const now=audio.currentTime,n=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain(),pan=audio.createStereoPanner();
- n.buffer=noiseBuffer(1.8);f.type='bandpass';f.frequency.setValueAtTime(420,now);f.frequency.exponentialRampToValueAtTime(2100,now+1.25);f.Q.value=.65;
- pan.pan.value=Math.random()*1.6-.8;g.gain.setValueAtTime(.0001,now);g.gain.linearRampToValueAtTime(.085,now+.35);g.gain.exponentialRampToValueAtTime(.0001,now+1.8);
- n.connect(f).connect(g).connect(pan).connect(master);if(audioReverb)pan.connect(audioReverb);n.start(now);n.stop(now+1.85);
-}
-function footstepSound(running=false){
- if(!audio)return;
- const now=audio.currentTime,outside=camera.position.z>2.5;
- const n=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain(),pan=audio.createStereoPanner();
- n.buffer=noiseBuffer(.34);
- // Gravelly ash outside; harder, brighter steel resonance once inside the foundry.
- f.type=outside?'lowpass':'bandpass';f.frequency.value=outside?(running?520:390):(running?980:720);f.Q.value=outside?.7:1.15;
- pan.pan.value=stepSide*.13+(Math.random()-.5)*.08;stepSide*=-1;
- g.gain.setValueAtTime(.0001,now);g.gain.linearRampToValueAtTime(running?(outside?.2:.17):(outside?.15:.13),now+.018);
- g.gain.exponentialRampToValueAtTime(.0001,now+(outside?.27:.34));
- n.connect(f).connect(g).connect(pan);pan.connect(master);if(audioReverb)pan.connect(audioReverb);
- n.start(now);n.stop(now+.36);
- // Boot heel impact plus a quieter sole scuff; pitch and level vary per step.
- thump(outside? (running?72:59):(running?88:66),outside?.19:.24,running?.18:.135);
-}
-function jackalBreath(distance){
- if(!audio)return;
- const now=audio.currentTime,n=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();
- n.buffer=noiseBuffer(.85);f.type='bandpass';f.frequency.value=distance<5?620:380;f.Q.value=.8;
- g.gain.setValueAtTime(.0001,now);g.gain.linearRampToValueAtTime(distance<5?.16:.085,now+.28);g.gain.exponentialRampToValueAtTime(.0001,now+.82);
- n.connect(f).connect(g).connect(master);if(audioReverb)g.connect(audioReverb);n.start(now);n.stop(now+.86);
-}
-
-
-function spiritCue(kind){
- if(!audio)return;
- const now=audio.currentTime;
- const out=audio.createGain();out.gain.value=.42;out.connect(master);if(audioReverb)out.connect(audioReverb);
- const tone=(freq,dur,vol,type='sine',delay=0)=>{
-  const o=audio.createOscillator(),g=audio.createGain(),filter=audio.createBiquadFilter();
-  o.type=type;o.frequency.setValueAtTime(freq,now+delay);
-  if(kind===2)o.frequency.exponentialRampToValueAtTime(Math.max(30,freq*.72),now+delay+dur);
-  filter.type='lowpass';filter.frequency.value=kind===4?900:kind===11?1500:Math.max(180,freq*3);
-  g.gain.setValueAtTime(.0001,now+delay);g.gain.linearRampToValueAtTime(vol,now+delay+.025);
-  g.gain.exponentialRampToValueAtTime(.0001,now+delay+dur);
-  o.connect(filter).connect(g).connect(out);o.start(now+delay);o.stop(now+delay+dur+.03);
- };
- const scrape=(dur=.7,vol=.07,center=500)=>{
-  const n=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();
-  n.buffer=noiseBuffer(dur+.08);f.type='bandpass';f.frequency.value=center;f.Q.value=1.1;
-  g.gain.setValueAtTime(.0001,now);g.gain.linearRampToValueAtTime(vol,now+.08);g.gain.exponentialRampToValueAtTime(.0001,now+dur);
-  n.connect(f).connect(g).connect(out);n.start(now);n.stop(now+dur+.02);
- };
- // Each entity announces itself with a different acoustic signature.
- switch(kind){
-  case 0: tone(46,1.4,.15,'sawtooth');tone(71,.9,.06,'sine',.12);break; // furnace warden
-  case 1: tone(1250,.16,.07,'sine');tone(930,.22,.05,'sine',.2);scrape(.35,.035,210);break; // small steps and keys
-  case 2: tone(690,2.2,.13,'sine');tone(1035,1.8,.07,'sine',.08);break; // hollow bell
-  case 3: scrape(1.5,.085,1700);break; // veil whisper
-  case 4: tone(118,.9,.065,'triangle');tone(121,.9,.06,'triangle',.08);tone(116,.9,.06,'triangle',.16);break; // choir
-  case 5: scrape(.9,.095,260);tone(58,.8,.09,'sine');break; // wet heavy movement
-  case 6: tone(880,.45,.045,'sine');tone(440,.8,.055,'sine',.18);break; // cinder chime
-  case 7: tone(310,.08,.075,'square');tone(310,.08,.075,'square',.18);tone(310,.08,.075,'square',.36);break; // tally clicks
-  case 8: scrape(.6,.055,3100);tone(1700,.3,.035,'sine',.12);break; // moth wing flutter
-  case 9: tone(85,.22,.11,'sawtooth');tone(68,.25,.1,'sawtooth',.28);break; // jaw clicks
-  case 10: tone(220,1.1,.07,'sine');break; // sleepwalker low drift
-  case 11: tone(940,.35,.055,'square');scrape(.65,.045,1200);break; // broken intercom
-  default: tone(38,2.4,.14,'sine');tone(760,.12,.065,'sine',.24);break; // the thirteenth
- }
-}
-
-const spiritFiles=[["THE ASH WARDEN","A furnace-scarred keeper. It follows heat, not footsteps."],["THE LATCHKEY GIRL","A small silhouette that appears beside doors you already checked."],["THE HOLLOW BELL","You hear its chime before nearby lights go out."],["THE VEILLESS","A face hidden behind layers of drifting cloth. Never look away twice."],["THE IRON CHOIR","Many voices from one dark corner. It moves when the sound stops."],["THE DROWNED FOREMAN","Leaves wet footprints on dry steel."],["THE CINDER SAINT","A beautiful shape in the smoke. Its shadow points toward you."],["THE TALLYMAN","Counts your steps. When it stops counting, run."],["THE MOTH WIDOW","Drawn to your flashlight. Darkness is its hunting ground."],["THE SPLIT-JAW","A distant clicking sound gets closer when you stand still."],["THE SLEEPWALKER","Walks the same route until you interrupt the pattern."],["THE LAST OPERATOR","Uses broken intercoms to imitate familiar voices."],["THE THIRTEENTH","No photograph. No recorded voice. Its file contains your name."]];
-const reggrid=$('reggrid');spiritFiles.forEach((sp,i)=>{const card=document.createElement('article');card.className='ghostcard '+(i===0?'revealed':'locked');card.dataset.num=String(i+1).padStart(2,'0');card.innerHTML='<small>FILE '+String(i+1).padStart(2,'0')+' · '+(i===0?'SIGNAL ACTIVE':'SEALED')+'</small><h3>'+sp[0]+'</h3><p>'+sp[1]+'</p>';reggrid.appendChild(card)});
-$('openregistry').addEventListener('click',()=>{$('registry').classList.add('show')});$('closeregistry').addEventListener('click',()=>{$('registry').classList.remove('show')});
-function begin(){if(started)return;started=true;audioStart();if(audio.state==='suspended')audio.resume();$('menu').classList.add('hide');$('hud').classList.add('on');$('objective').textContent='ACTIVATE THE THREE CONTAINMENT SEALS';if(!('ontouchstart'in window))renderer.domElement.requestPointerLock?.();thump(38,.9,.35)}
-$('start').addEventListener('click',begin);$('how').addEventListener('click',()=>{$('modalbox').innerHTML='<h2>KEEP MOVING.</h2><p>Find the three glowing containment stations around the cell block. Stand close and press E or USE. The Jackal wakes when the first seal is restored. It stops when you stare directly at it from a distance—but the flashlight only slows it. Reach the lift after all three are active.</p><button class="primary" id="closehelp">UNDERSTOOD</button>';$('modal').classList.add('show');$('closehelp').onclick=()=>$('modal').classList.remove('show')});
-document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement&&started&&!dead){yaw-=e.movementX*.0022;pitch=THREE.MathUtils.clamp(pitch-e.movementY*.0018,-1.2,1.2)}});
-$('look').addEventListener('pointerdown',e=>{lookState={x:e.clientX,y:e.clientY,id:e.pointerId};$('look').setPointerCapture(e.pointerId)});let lookState=null;$('look').addEventListener('pointermove',e=>{if(!lookState||lookState.id!==e.pointerId)return;let dx=e.clientX-lookState.x,dy=e.clientY-lookState.y;yaw-=dx*.0045;pitch=THREE.MathUtils.clamp(pitch-dy*.0035,-1.2,1.2);lookState.x=e.clientX;lookState.y=e.clientY});$('look').addEventListener('pointerup',()=>lookState=null);$('look').addEventListener('pointercancel',()=>lookState=null);
-const stick=$('stick'),knob=$('knob');let stickId=null,origin=null;stick.addEventListener('pointerdown',e=>{stickId=e.pointerId;const r=stick.getBoundingClientRect();origin={x:r.left+r.width/2,y:r.top+r.height/2};stick.setPointerCapture(e.pointerId);stickMove(e)});function stickMove(e){if(e.pointerId!==stickId||!origin)return;let dx=e.clientX-origin.x,dy=e.clientY-origin.y,len=Math.hypot(dx,dy),m=42;if(len>m){dx=dx/len*m;dy=dy/len*m}knob.style.transform='translate('+dx+'px,'+dy+'px)';moveS=dx/m;moveF=-dy/m}stick.addEventListener('pointermove',stickMove);function release(){stickId=null;origin=null;moveF=moveS=0;knob.style.transform=''}stick.addEventListener('pointerup',release);stick.addEventListener('pointercancel',release);
-document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'||e.code==='Space')interact();if(e.code==='KeyF'&&!e.repeat)setLight(!lightOn)});document.addEventListener('keyup',e=>keys[e.code]=false);$('use').addEventListener('click',interact);$('torch').addEventListener('click',()=>setLight(!lightOn));
-let targetStation=null,nearLift=false;function updateNear(){let best=99;targetStation=null;stations.forEach(s=>{if(s.done)return;let d=camera.position.distanceTo(s.g.position);if(d<best){best=d;targetStation=s}});nearLift=camera.position.distanceTo(new THREE.Vector3(0,1,1.4))<4;if(targetStation&&best<3)$('hint').textContent='[ E ] RESTORE CONTAINMENT SEAL';else if(nearLift)$('hint').textContent=stations.every(s=>s.done)?'[ E ] CALL THE LIFT':'THE LIFT HAS NO POWER';else $('hint').textContent=''}
-function interact(){if(!started||dead||won)return;updateNear();if(targetStation&&camera.position.distanceTo(targetStation.g.position)<3){targetStation.done=true;targetStation.orb.material= new THREE.MeshBasicMaterial({color:0x7cf0c2});targetStation.light.color.setHex(0x58d9a8);targetStation.light.intensity=3;const count=stations.filter(s=>s.done).length;$('objective').textContent=count===3?'ALL SEALS RESTORED — REACH THE LIFT':'CONTAINMENT SEALS RESTORED: '+count+' / 3';thump(90,.65,.35);if(!monsterActive){monsterActive=true;creature.visible=true;creature.position.set(-16,0,-22);$('hint').textContent='CLAW MARKS. SOMETHING IS STALKING YOU.';thump(32,1.3,.5)}}else if(nearLift&&stations.every(s=>s.done)){won=true;showEnd(true)}}
-function showEnd(success){$('modalbox').innerHTML=success?'<div class="kicker">CHAPTER ONE COMPLETE</div><h2>THE LIFT IS MOVING.</h2><p>You escaped the Prison of the Thirteen. But something climbed into the lift before the doors closed.</p><button class="primary" onclick="location.reload()">RETURN TO TITLE</button>':'<div class="kicker">SIGNAL LOST</div><h2>IT FOUND YOU.</h2><p>The Jackal has found you. The thirteen remain sealed in their files.</p><button class="primary" onclick="location.reload()">TRY AGAIN</button>';$('modal').classList.add('show')}
-function update(dt){elapsed+=dt;
-// Open the entrance well before the player reaches the threshold.
-const wantsDoorsOpen=camera.position.z<13&&Math.abs(camera.position.x)<9.5;
-doorOpenAmount=THREE.MathUtils.damp(doorOpenAmount,wantsDoorsOpen?1:0,4.5,dt);
-entranceDoors.forEach(d=>{d.hinge.rotation.y=d.side===-1?-doorOpenAmount*Math.PI*.49:doorOpenAmount*Math.PI*.49});
-let f=moveF,s=moveS;if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||keys.ArrowDown)f-=1;if(keys.KeyA||keys.ArrowLeft)s-=1;if(keys.KeyD||keys.ArrowRight)s+=1;const len=Math.hypot(f,s);if(len>1){f/=len;s/=len}const speed=keys.ShiftLeft?7.2:4.6;const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*speed*dt;
-const dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*speed*dt;
-moveWithCollision(dx,dz);camera.position.y=1.7;
-const moving=Math.hypot(dx,dz)>.008;
-if(moving){footstepClock+=dt*(keys.ShiftLeft?1.35:1);if(footstepClock>(keys.ShiftLeft?.29:.43)){footstepClock=0;footstepSound(!!keys.ShiftLeft);if(Math.random()<.035)metalClang()}}
-camera.rotation.set(pitch,yaw,0,'YXZ');updateNear();
-lamps.forEach(o=>{o.l.intensity=(o.p+elapsed*2)%7<.3?.2:1.2+Math.sin(elapsed*4+o.p)*.25});
- // Cameras pan toward the player in restrained, mechanical increments.
- securityCameras.forEach(cam=>{
-   const dx=camera.position.x-cam.mount.position.x,dz=camera.position.z-cam.mount.position.z;
-   const target=Math.atan2(-dx,-dz),relative=THREE.MathUtils.clamp(THREE.MathUtils.euclideanModulo(target-cam.base+Math.PI,Math.PI*2)-Math.PI,-.62,.62);
-   cam.mount.rotation.y=THREE.MathUtils.damp(cam.mount.rotation.y,cam.base+relative,.7,dt);
-   const blink=Math.sin(elapsed*2.8+cam.phase)>.35;
-   cam.led.intensity=blink?.42:.035;cam.ledMat.color.setHex(blink?0xff2416:0x510905);
- });
- controlAlarm.intensity=.25+(Math.sin(elapsed*2.1)>.92?2.8:0);
- controlDisplays.forEach((screen,i)=>{screen.material.emissiveIntensity=.85+Math.sin(elapsed*1.4+i*1.7)*.18});
- // A failed containment circuit periodically throws a short red emergency pulse.
- emergencyBeacons.forEach(b=>{
-   const pulse=Math.sin(elapsed*1.7+b.phase)>.88?1:0;
-   b.beacon.intensity=THREE.MathUtils.damp(b.beacon.intensity,pulse?3.2:0,.8,dt);
-   b.redMat.emissiveIntensity=THREE.MathUtils.damp(b.redMat.emissiveIntensity,pulse?3.8:.22,1.8,dt);
- });corelight.intensity=20+Math.sin(elapsed*3)*3;core.rotation.y=elapsed*.08;stations.forEach(s=>{if(!s.done)s.light.intensity=2.1+Math.sin(elapsed*4+s.index)*.65});const p=emberGeo.attributes.position;for(let i=0;i<emberCount;i++){p.array[i*3+1]+=(.4+Math.random()*.5)*dt;if(p.array[i*3+1]>13)p.array[i*3+1]=0}p.needsUpdate=true;
-const steamAttr=steamGeo.attributes.position;for(let i=0;i<steamCount;i++){const d=steamData[i],k=i*3;steamAttr.array[k]=d.x+Math.sin(elapsed*.8+d.phase)*.16;steamAttr.array[k+1]+=d.speed*dt;if(steamAttr.array[k+1]>6.2)steamAttr.array[k+1]=0;steamAttr.array[k+2]=d.z+Math.cos(elapsed*.65+d.phase)*.14}steamAttr.needsUpdate=true;steamCloud.material.opacity=.27+Math.sin(elapsed*.55)*.055;
-// Each apparition has a distinct encounter rhythm, not just a different silhouette.
-apparitionRoots.forEach((g,i)=>{
-  const kind=g.userData.kind,originX=g.userData.originX,originZ=g.userData.originZ;
-  const dx=camera.position.x-originX,dz=camera.position.z-originZ,d=Math.hypot(dx,dz);
-  const toward=new THREE.Vector3(dx,0,dz).normalize(),look=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
-  const watched=d>0&&toward.dot(look)>.78;
-  const rate=kind===2 ? .13 : kind===10 ? .085 : kind===12 ? .055 : .2;
-  const cycle=(elapsed*rate+g.userData.phase)%(Math.PI*2),pulse=(Math.sin(cycle)+1)*.5;
-  const threshold=kind===12 ? .88 : kind===1 ? .79 : kind===4 ? .69 : .73;
-  g.visible=d<(kind===12 ? 38 : 31)&&pulse>threshold;
-  if(!g.visible){if(kind===1||kind===3||kind===7){g.position.x=originX;g.position.z=originZ}return}
-  const sway=Math.sin(elapsed*(kind===1 ? 1.8 : kind===10 ? .22 : .42)+i);
-  g.position.y=(kind===2 ? .2 : kind===1 ? .025 : kind===12 ? 0 : .045)*sway;
-  if(kind===0){g.rotation.y=watched ? Math.atan2(dx,dz) : Math.sin(elapsed*.18)*.025}
-  else if(kind===1){g.position.x=originX+Math.sin(elapsed*1.25+i)*.58;g.position.z=originZ+Math.sin(elapsed*.8+i)*.22;g.rotation.y=Math.sin(elapsed*1.1)*.38}
-  else if(kind===2){g.rotation.z=Math.sin(elapsed*1.7)*.16;g.rotation.y=elapsed*.38}
-  else if(kind===3){g.position.x=originX+(watched ? 0 : Math.sin(elapsed*.45+i)*.72);g.rotation.y=watched ? Math.atan2(dx,dz) : Math.sin(elapsed*.3)*.12}
-  else if(kind===4){g.rotation.y=Math.sin(elapsed*5.2)*.2}
-  else if(kind===5){g.rotation.x=Math.sin(elapsed*1.5)*.09;g.position.z=originZ+(Math.sin(elapsed*1.15)>.72 ? -.28 : 0)}
-  else if(kind===6){g.rotation.y=Math.sin(elapsed*.35)*.12}
-  else if(kind===7){const step=watched ? 0 : Math.max(0,Math.sin(elapsed*.7))*.32;g.position.x=originX+THREE.MathUtils.clamp(dx*.018,-.55,.55)+step;g.position.z=originZ+THREE.MathUtils.clamp(dz*.012,-.42,.42)}
-  else if(kind===8){g.rotation.z=Math.sin(elapsed*1.35)*.19;g.rotation.y=Math.sin(elapsed*.5)*.13}
-  else if(kind===9){g.rotation.x=Math.sin(elapsed*2.2)*.035;g.rotation.y=Math.sin(elapsed*.28)*.08}
-  else if(kind===10){g.rotation.x=Math.sin(elapsed*.35)*.11;g.rotation.z=-.18+Math.sin(elapsed*.24)*.07}
-  else if(kind===11){g.rotation.y=Math.sin(elapsed*2.6)*.16;g.position.y=.035+Math.sin(elapsed*8)*.025}
-  else if(kind===12){g.rotation.y=watched ? Math.atan2(dx,dz) : Math.sin(elapsed*.08)*.025;g.position.y=0}
-  const fade=kind===12 ? .29 : .13+pulse*.19;
-  g.children.forEach(part=>{if(part.material&&part.material.transparent)part.material.opacity=fade});
-});
- // A nearby spirit gets one restrained, recognizable signature cue; never stack voices.
- spiritCueClock+=dt;
- if(spiritCueClock>3.8){
-  let nearest=-1,nearestD=14;
-  apparitionRoots.forEach((g,i)=>{const d=camera.position.distanceTo(g.position);if(g.visible&&d<nearestD&&d>2.8){nearestD=d;nearest=i}});
-  if(nearest>=0&&nearest!==lastSpiritCue){spiritCue(nearest);lastSpiritCue=nearest;spiritCueClock=0}
-  else if(nearest<0){lastSpiritCue=-1;spiritCueClock=0}
- }
-clankClock+=dt;if(clankClock>17+Math.random()*18){clankClock=0;metalClang()}
-effectClock+=dt;if(effectClock>13+Math.random()*13){effectClock=0;hissBurst();const flash=lamps[Math.floor(Math.random()*lamps.length)];flash.l.intensity=4.2;}
-
-if(monsterActive&&!dead&&!won){const dx=camera.position.x-creature.position.x,dz=camera.position.z-creature.position.z,d=Math.hypot(dx,dz);const toHunter=new THREE.Vector3(-dx,0,-dz).normalize(),lookDir=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));const watched=d>7&&toHunter.dot(lookDir)>.72;const beamDir=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);const toJackal=new THREE.Vector3(creature.position.x-camera.position.x,0,creature.position.z-camera.position.z).normalize();const lit=lightOn&&beamDir.x*toJackal.x+beamDir.z*toJackal.z>.88;monsterSpeed=Math.min(2.65,monsterSpeed+dt*.12);const pace=watched?0:(lit?.28:1);if(d>1.55&&pace>0){creature.position.x+=dx/d*monsterSpeed*pace*dt;creature.position.z+=dz/d*monsterSpeed*pace*dt;creature.rotation.y=Math.atan2(dx,dz);creature.position.y=Math.sin(elapsed*7)*.045}if(d<1.7){dead=true;showEnd(false)}const danger=THREE.MathUtils.clamp(1-d/24,0,1);$('threatbar').style.width=(danger*100)+'%';heartbeat+=dt;if(heartbeat>Math.max(.36,1.45-danger*.95)){heartbeat=0;thump(46,.4,.045+danger*.09);if(Math.random()<.42)jackalBreath(d)}if(elapsed%8<dt&&d<18){thump(120,.12,.07)}}}
-function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);const st=clock.elapsedTime;const flicker=(Math.sin(st*7.1)>0.985||Math.sin(st*13.7)>0.992)?.16:(.92+Math.sin(st*3.2)*.08);signGlow.intensity=13*flicker;signFaceMat.color.setScalar(.88+flicker*.12);signBulbs.forEach((b,i)=>{b.material.color.setHex((Math.sin(st*5+i*.8)>-.94)?0xff3218:0x3a0b08)});if(started&&!dead&&!won)update(dt);renderer.render(scene,camera)}loop();
+const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);if(started&&!dead&&!won)update(dt);renderer.render(scene,camera)}loop();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
