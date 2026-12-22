@@ -39,11 +39,9 @@ box(-10,5,8,8,10,1.4,concrete,world);box(10,5,8,8,10,1.4,concrete,world);box(0,1
 box(0,5,7.35,10,.35,.45,steelLight,world);box(0,8.9,7.25,8,.12,.15,amber,world);
 box(0,9.5,7.15,5,.55,.18,black,world);box(0,9.5,7.02,4.5,.24,.05,paint,world);
 // Entrance sliding leaves: split steel doors retract sideways when approached.
-const entryLeaves=[];for(const side of [-1,1]){const g=new THREE.Group();g.position.set(side*2.55,0,6.5);world.add(g);box(0,4.3,0,5.05,8.3,.48,steel,g);box(0,4.3,-.27,4.72,7.9,.08,black,g);for(let k=-2;k<=2;k++)box(k*.88,4.3,-.34,.07,7.8,.08,steelLight,g);entryLeaves.push({g,side})}
-// Close the oversized gaps around the intake doors: fixed side jambs and a solid transom.
-box(-5.55,4.55,6.35,.9,8.9,.9,steel,world);box(5.55,4.55,6.35,.9,8.9,.9,steel,world);
-box(0,8.85,6.35,10.2,1.05,.9,steel,world);
-box(0,8.35,5.86,10.05,.12,.12,steelLight,world);
+const entryLeaves=[];for(const side of [-1,1]){const g=new THREE.Group();g.position.set(side*2.98,0,6.5);world.add(g);box(0,4.85,0,6.15,9.7,.48,steel,g);box(0,4.85,-.27,5.82,9.35,.08,black,g);for(let k=-3;k<=3;k++)box(k*.82,4.85,-.34,.07,9.2,.08,steelLight,g);entryLeaves.push({g,side})}
+// Full-height, full-width door leaves now close the side, top and center gaps.
+
 let doorOpen=0;
 // Long internal spine walls and heavy lintel sections.
 box(-13.7,6,-22,.7,12,62,concrete,world);box(13.7,6,-22,.7,12,62,concrete,world);
@@ -126,7 +124,7 @@ const stick=$('stick'),knob=$('knob');stick.addEventListener('pointerdown',e=>{s
 document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'||e.code==='Space')interact();if(e.code==='KeyF'&&!e.repeat)setLight(!lightOn)});document.addEventListener('keyup',e=>keys[e.code]=false);$('use').onclick=interact;$('light').onclick=()=>setLight(!lightOn);
 function interact(){if(!started||dead||won)return;const s=nearSeal();if(s){s.done=true;s.core.material=whiteGlow;s.lamp.color.setHex(0x66e0b2);s.lamp.intensity=2.5;const n=seals.filter(x=>x.done).length;$('objective').textContent='CONTAINMENT SYSTEMS RESTORED: '+n+' / 3';if(!monsterActive){monsterActive=true;jackal.visible=true;showModal('SOMETHING HEARD THAT','A heavy impact rolls through the cell block. The hunter is awake. Keep the light on when it gets close.','MOVE');}else if(n===3)$('objective').textContent='ALL SYSTEMS RESTORED — REACH THE FREIGHT LIFT';return}
 if(camera.position.z< -49&&seals.every(x=>x.done)){won=true;showModal('THE LIFT IS MOVING','You escaped the prison. But the lift has stopped between floors. Something is breathing above you.','RETURN TO TITLE');$('closemodal').onclick=()=>location.reload()}}
-function update(dt){elapsed+=dt;const wantsOpen=camera.position.z<28&&Math.abs(camera.position.x)<8;doorOpen=THREE.MathUtils.damp(doorOpen,wantsOpen?1:0,4,dt);entryLeaves.forEach(d=>{d.g.position.x=d.side*(2.55+doorOpen*2.8)});
+function update(dt){elapsed+=dt;const wantsOpen=camera.position.z<28&&Math.abs(camera.position.x)<8;doorOpen=THREE.MathUtils.damp(doorOpen,wantsOpen?1:0,4,dt);entryLeaves.forEach(d=>{d.g.position.x=d.side*(2.98+doorOpen*3.35)});
 let f=moveF,s=moveS;if(keys.KeyW||keys.ArrowUp)f++;if(keys.KeyS||keys.ArrowDown)f--;if(keys.KeyA||keys.ArrowLeft)s--;if(keys.KeyD||keys.ArrowRight)s++;const n=Math.hypot(f,s);if(n>1){f/=n;s/=n}const speed=keys.ShiftLeft?6.3:4.3;const dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*speed*dt,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*speed*dt;move(dx,dz);camera.position.y=1.7;camera.rotation.set(pitch,yaw,0,'YXZ');
 const s0=nearSeal();$('hint').textContent=s0?'[ E ] RESTORE CONTAINMENT SYSTEM':camera.position.z< -48?(seals.every(s=>s.done)?'[ E ] ENTER THE FREIGHT LIFT':'THE LIFT HAS NO POWER'):'';
 cameras.forEach(c=>{const d=Math.atan2(camera.position.x-c.g.position.x,camera.position.z-c.g.position.z);c.g.rotation.y=THREE.MathUtils.damp(c.g.rotation.y,d*.12,.5,dt);c.led.material.emissiveIntensity=.5+Math.max(0,Math.sin(elapsed*2+c.phase))*2});
