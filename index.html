@@ -74,6 +74,40 @@ for(let z=3;z>=-50;z-=5){box(0,11.55,z,8.8,.12,.32,steel,world);box(-4.8,11.48,z
 // Intake control booths sit against the side walls, leaving the central route open.
 box(9.6,3.1,-3,7.8,6.2,.38,concrete,world);box(9.6,3.5,-2.78,6.9,4.0,.1,glassLit,world);for(let x=6.5;x<=12.7;x+=1.55)box(x,3.5,-2.65,.07,4.1,.1,steelLight,world);box(9.6,1.15,-2.2,6.2,.22,1.0,steel,world);
 box(-9.6,3.5,-8,7.8,7,.38,concrete,world);box(-9.6,4.1,-7.78,6.9,4.0,.1,glass,world);for(let x=-12.6;x<=-6.5;x+=1.55)box(x,4.1,-7.65,.07,4.1,.1,steelLight,world);box(-9.6,1.1,-7.1,6.2,.25,1.0,steel,world);
+// PRISON INTERIOR DETAIL PASS — industrial services, worn floor markings and guarded lighting.
+// Twin overhead utility conduits run the length of the intake corridor.
+for(const x of [-4.7,4.7]){
+ cylinder(x,9.65,-29,.105,.105,39,steel,world,10);
+ for(let z=-9;z>=-49;z-=6){box(x,9.55,z,.28,.12,.34,steelLight,world);box(x,10.05,z,.06,.85,.06,steel,world)}
+}
+// Caged fluorescent fixtures cast a cold, uneven institutional light.
+for(let z=3;z>=-48;z-=8){
+ box(0,11.18,z,3.2,.16,1.0,steel,world);
+ box(0,11.08,z,2.55,.07,.48,whiteGlow,world);
+ for(const x of [-1.52,1.52])box(x,11.12,z,.12,.32,1.08,steelLight,world);
+ const lamp=point(0,10.55,z,0xc7e3df,1.0,11);
+}
+// Floor lane paint, worn at the edges, guides the route through intake.
+for(const x of [-4.9,4.9]){
+ box(x,.035,-27,.12,.035,42,hazardYellow,world);
+ for(let z=-9;z>-49;z-=7)box(x,.055,z,.24,.045,.9,black,world);
+}
+// Recessed floor drains and grated service covers.
+for(const z of [-15,-27,-39,-48]){
+ box(0,.045,z,1.25,.06,.72,steel,world);
+ for(let x=-.52;x<=.53;x+=.17)box(x,.082,z,.035,.025,.62,black,world);
+}
+// Wall-mounted pipe runs and heavy junction housings.
+for(const side of [-1,1]){
+ cylinder(side*12.55,8.75,-28,.13,.13,43,steel,world,10);
+ for(let z=1;z>=-49;z-=10){
+  box(side*12.45,8.2,z,.48,.72,.65,concreteDark,world);
+  box(side*12.18,8.2,z,.045,.48,.34,amber,world);
+  point(side*12.05,8.2,z,0xff9c42,.18,3);
+ }
+}
+// Intake warning stripes at the threshold.
+for(let i=0;i<9;i++)box(-3.2+i*.8,.07,8.2,.38,.06,.16,hazardYellow,world);
 // Cell blocks: solid partitions, individual barred doors, inspection windows and ID lamps.
 const cellFronts=[];for(const side of [-1,1]){for(let i=0;i<6;i++){const z=-13-i*6.1,face=side*7.0;box(side*10.3,3.05,z,6.0,6.1,.5,concrete,world);box(face,2.7,z,.18,5.0,2.45,steel,world);box(face-side*.12,2.7,z,.08,4.65,2.2,black,world);for(let k=-4;k<=4;k++)box(face-side*.22,2.7,z+k*.23,.05,4.4,.055,steelLight,world);box(face-side*.3,5.45,z,.14,.28,1.2,black,world);box(face-side*.4,5.45,z,.06,.12,.55,amber,world);box(side*11.7,3.3,z,1.6,3.8,2.8,concreteDark,world)}}
 // Upper service galleries and restrained safety rails.
