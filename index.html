@@ -32,19 +32,8 @@ const ground=box(0,-.45,-10,160,.8,150,mat(0x303536,.98,.02));ground.receiveShad
 const world=new THREE.Group();scene.add(world);
 // A new, compact institutional layout: intake lobby opens into a long secure spine.
 // The building shell is broad, rectangular and grounded in contemporary prison design.
-box(0,12.1,-22,29,.5,63,steel,world);
-// Continuous reinforced roof cap: overhangs every exterior wall and seals the full footprint.
-box(0,12.48,-22,31.4,.82,66.2,concreteDark,world);
-box(0,12.91,-22,30.9,.12,65.7,steel,world);
-// Secondary monolithic roof deck: broad overlapping slab and sealed interior soffit.
-box(0,12.35,-22,36,1.35,72,concreteDark,world);
-box(0,11.68,-22,35.6,.18,71.6,concrete,world);
-box(0,13.08,-22,35.6,.16,71.6,steel,world);
-// Solid perimeter fascia closes the roof edge; no open roofline or exposed top seams.
-box(-15.45,12.05,-22,.48,.95,66.2,concrete,world);
-box(15.45,12.05,-22,.48,.95,66.2,concrete,world);
-box(0,12.05,11.0,31.4,.95,.48,concrete,world);
-box(0,12.05,-55.0,31.4,.95,.48,concrete,world);
+// SINGLE ROOF DECK: one slab sized to the prison walls, with no stacked overhangs.
+box(0,12.22,-22,28.4,.44,63.4,concreteDark,world);
 box(0,.1,-22,27,.35,61,floorMat,world);
 // REBUILT PRISON AIRLOCK: one continuous structural portal, deep returns and sealed head.
 box(-10,5,8,8,10,2.2,concrete,world);
@@ -68,7 +57,7 @@ const entryLeaves=[];for(const side of [-1,1]){const g=new THREE.Group();g.posit
 let doorOpen=0;
 // Long internal spine walls and heavy lintel sections.
 box(-13.7,6,-22,.7,12,62,concrete,world);box(13.7,6,-22,.7,12,62,concrete,world);
-box(0,11.8,-22,27,.35,62,steel,world);
+// The single roof deck above also forms the interior ceiling; no duplicate ceiling mesh.
 // wall pilasters and expansion joints
 for(let z=2;z>=-51;z-=6){for(const x of [-13.25,13.25])box(x,5.9,z,.42,11.6,.65,steelLight,world);box(0,.32,z,26.5,.08,.12,black,world)}
 // Realistic service corridor details: conduit, cable trays, vents, lights and pipes.
