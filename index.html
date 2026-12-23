@@ -34,19 +34,25 @@ const world=new THREE.Group();scene.add(world);
 // The building shell is broad, rectangular and grounded in contemporary prison design.
 box(0,12.1,-22,29,.5,63,steel,world);
 box(0,.1,-22,27,.35,61,floorMat,world);
-// External front elevation, deep concrete portal and intake signage.
-box(-10,5,8,8,10,1.4,concrete,world);box(10,5,8,8,10,1.4,concrete,world);box(0,10,8,13,1.5,1.5,concreteDark,world);
-box(0,5,7.35,10,.35,.45,steelLight,world);box(0,8.9,7.25,8,.12,.15,amber,world);
-box(0,9.5,7.15,5,.55,.18,black,world);box(0,9.5,7.02,4.5,.24,.05,paint,world);
-// Sealed intake portal: fixed concrete infill closes the transom and both side returns.
-box(0,10.82,7.18,13.4,2.36,1.75,concrete,world);
-box(-5.55,5.15,7.12,1.1,10.3,1.8,concrete,world);
-box(5.55,5.15,7.12,1.1,10.3,1.8,concrete,world);
-box(-5.55,5.15,6.12,.22,10.3,.28,steelLight,world);
-box(5.55,5.15,6.12,.22,10.3,.28,steelLight,world);
-box(0,10.05,6.98,11.1,.28,.9,steel,world);
-// Two overlapping reinforced leaves fill the entire remaining doorway.
-const entryLeaves=[];for(const side of [-1,1]){const g=new THREE.Group();g.position.set(side*2.72,0,6.5);world.add(g);box(0,5.05,0,5.55,10.1,.62,steel,g);box(0,5.05,-.34,5.3,9.78,.09,black,g);for(let k=-3;k<=3;k++)box(k*.74,5.05,-.4,.075,9.6,.09,steelLight,g);entryLeaves.push({g,side})}
+// REBUILT PRISON AIRLOCK: one continuous structural portal, deep returns and sealed head.
+box(-10,5,8,8,10,2.2,concrete,world);
+box(10,5,8,8,10,2.2,concrete,world);
+box(0,10.15,8,13.2,1.7,2.2,concreteDark,world);
+// Deep inner throat: solid side cheeks and a solid overhead bridge meet the door frame.
+box(-5.72,5.05,6.55,1.35,10.1,3.1,concrete,world);
+box(5.72,5.05,6.55,1.35,10.1,3.1,concrete,world);
+box(0,10.0,6.55,11.5,1.25,3.1,concrete,world);
+// Recessed steel frame is a complete rectangle; no exposed transom or side slots.
+box(-5.05,5.0,4.92,.34,9.7,.42,steelLight,world);
+box(5.05,5.0,4.92,.34,9.7,.42,steelLight,world);
+box(0,9.82,4.92,10.45,.36,.42,steelLight,world);
+box(0,.18,4.92,10.45,.36,.42,steelLight,world);
+// Intake identification plate and amber warning strip.
+box(0,10.95,7.0,5.8,.55,.22,black,world);
+box(0,10.95,6.86,5.3,.22,.05,paint,world);
+box(0,9.12,4.68,8.7,.1,.12,amber,world);
+// Two thick armored leaves overlap at the center and sit behind the continuous frame.
+const entryLeaves=[];for(const side of [-1,1]){const g=new THREE.Group();g.position.set(side*2.78,0,5.05);world.add(g);box(0,5.0,0,5.72,9.62,.78,steel,g);box(0,5.0,-.42,5.48,9.32,.10,black,g);for(let k=-4;k<=4;k++){box(k*.61,5.0,-.49,.075,9.05,.10,steelLight,g)}box(0,5.0,-.56,.12,9.3,.08,steelLight,g);entryLeaves.push({g,side})}
 let doorOpen=0;
 // Long internal spine walls and heavy lintel sections.
 box(-13.7,6,-22,.7,12,62,concrete,world);box(13.7,6,-22,.7,12,62,concrete,world);
@@ -129,7 +135,7 @@ const stick=$('stick'),knob=$('knob');stick.addEventListener('pointerdown',e=>{s
 document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'||e.code==='Space')interact();if(e.code==='KeyF'&&!e.repeat)setLight(!lightOn)});document.addEventListener('keyup',e=>keys[e.code]=false);$('use').onclick=interact;$('light').onclick=()=>setLight(!lightOn);
 function interact(){if(!started||dead||won)return;const s=nearSeal();if(s){s.done=true;s.core.material=whiteGlow;s.lamp.color.setHex(0x66e0b2);s.lamp.intensity=2.5;const n=seals.filter(x=>x.done).length;$('objective').textContent='CONTAINMENT SYSTEMS RESTORED: '+n+' / 3';if(!monsterActive){monsterActive=true;jackal.visible=true;showModal('SOMETHING HEARD THAT','A heavy impact rolls through the cell block. The hunter is awake. Keep the light on when it gets close.','MOVE');}else if(n===3)$('objective').textContent='ALL SYSTEMS RESTORED — REACH THE FREIGHT LIFT';return}
 if(camera.position.z< -49&&seals.every(x=>x.done)){won=true;showModal('THE LIFT IS MOVING','You escaped the prison. But the lift has stopped between floors. Something is breathing above you.','RETURN TO TITLE');$('closemodal').onclick=()=>location.reload()}}
-function update(dt){elapsed+=dt;const wantsOpen=camera.position.z<12&&Math.abs(camera.position.x)<6;doorOpen=THREE.MathUtils.damp(doorOpen,wantsOpen?1:0,4,dt);entryLeaves.forEach(d=>{d.g.position.x=d.side*(2.98+doorOpen*6.9)});
+function update(dt){elapsed+=dt;const wantsOpen=camera.position.z<12&&Math.abs(camera.position.x)<6;doorOpen=THREE.MathUtils.damp(doorOpen,wantsOpen?1:0,4,dt);entryLeaves.forEach(d=>{d.g.position.x=d.side*(2.88+doorOpen*7.25)});
 let f=moveF,s=moveS;if(keys.KeyW||keys.ArrowUp)f++;if(keys.KeyS||keys.ArrowDown)f--;if(keys.KeyA||keys.ArrowLeft)s--;if(keys.KeyD||keys.ArrowRight)s++;const n=Math.hypot(f,s);if(n>1){f/=n;s/=n}const speed=keys.ShiftLeft?6.3:4.3;const dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*speed*dt,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*speed*dt;move(dx,dz);camera.position.y=1.7;camera.rotation.set(pitch,yaw,0,'YXZ');
 const s0=nearSeal();$('hint').textContent=s0?'[ E ] RESTORE CONTAINMENT SYSTEM':camera.position.z< -48?(seals.every(s=>s.done)?'[ E ] ENTER THE FREIGHT LIFT':'THE LIFT HAS NO POWER'):'';
 cameras.forEach(c=>{const d=Math.atan2(camera.position.x-c.g.position.x,camera.position.z-c.g.position.z);c.g.rotation.y=THREE.MathUtils.damp(c.g.rotation.y,d*.12,.5,dt);c.led.material.emissiveIntensity=.5+Math.max(0,Math.sin(elapsed*2+c.phase))*2});
