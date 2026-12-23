@@ -34,27 +34,22 @@ const world=new THREE.Group();scene.add(world);
 // The building shell is broad, rectangular and grounded in contemporary prison design.
 // SINGLE ROOF DECK: one slab sized to the prison walls, with no stacked overhangs.
 // One continuous roof deck, slightly inset from the outer wall faces.
-box(0,12.18,-22,28.0,.56,63.0,concreteDark,world);
+box(0,12.18,-22,29.8,.72,64.0,concreteDark,world);
 box(0,.1,-22,27,.35,61,floorMat,world);
-// REBUILT PRISON AIRLOCK: one continuous structural portal, deep returns and sealed head.
-box(-10,5,8,8,10,2.2,concrete,world);
-box(10,5,8,8,10,2.2,concrete,world);
-box(0,10.15,8,13.2,1.7,2.2,concreteDark,world);
-// Full-width intake transom rises from the door header and physically joins the roof underside.
-box(0,11.55,8,13.4,1.25,2.35,concrete,world);
-// Deep inner throat: solid side cheeks and a solid overhead bridge meet the door frame.
-box(-5.72,5.05,6.55,1.35,10.1,3.1,concrete,world);
-box(5.72,5.05,6.55,1.35,10.1,3.1,concrete,world);
-box(0,10.0,6.55,11.5,1.25,3.1,concrete,world);
-// Recessed steel frame is a complete rectangle; no exposed transom or side slots.
-box(-5.05,5.0,4.92,.34,9.7,.42,steelLight,world);
-box(5.05,5.0,4.92,.34,9.7,.42,steelLight,world);
-box(0,9.82,4.92,10.45,.36,.42,steelLight,world);
-box(0,.18,4.92,10.45,.36,.42,steelLight,world);
+// REBUILT ENTRANCE PORTAL: one connected concrete U-frame, with no stacked lintels.
+// The two full-height piers overlap the roof; one broad header bridges them as a single mass.
+box(-6.35,6.05,7.8,1.65,12.1,4.0,concrete,world);
+box(6.35,6.05,7.8,1.65,12.1,4.0,concrete,world);
+box(0,11.15,7.8,14.35,2.35,4.0,concreteDark,world);
+// One recessed steel frame follows the opening; the header is not duplicated above it.
+box(-5.55,5.0,5.72,.34,9.7,.42,steelLight,world);
+box(5.55,5.0,5.72,.34,9.7,.42,steelLight,world);
+box(0,9.82,5.72,11.45,.36,.42,steelLight,world);
+box(0,.18,5.72,11.45,.36,.42,steelLight,world);
 // Intake identification plate and amber warning strip.
-box(0,10.95,7.0,5.8,.55,.22,black,world);
-box(0,10.95,6.86,5.3,.22,.05,paint,world);
-box(0,9.12,4.68,8.7,.1,.12,amber,world);
+box(0,10.25,7.0,5.8,.55,.22,black,world);
+box(0,10.25,6.86,5.3,.22,.05,paint,world);
+box(0,9.12,5.48,8.7,.1,.12,amber,world);
 // Two thick armored leaves overlap at the center and sit behind the continuous frame.
 const entryLeaves=[];for(const side of [-1,1]){const g=new THREE.Group();g.position.set(side*2.78,0,5.05);world.add(g);box(0,5.0,0,5.72,9.62,.78,steel,g);box(0,5.0,-.42,5.48,9.32,.10,black,g);for(let k=-4;k<=4;k++){box(k*.61,5.0,-.49,.075,9.05,.10,steelLight,g)}box(0,5.0,-.56,.12,9.3,.08,steelLight,g);entryLeaves.push({g,side})}
 let doorOpen=0;
