@@ -95,8 +95,8 @@ let lightOn=true;function setLight(v){lightOn=v;flashlight.visible=v;handLamp.vi
 const keys={};let moveF=0,moveS=0,yaw=0,pitch=0,started=false,dead=false,won=false,monsterActive=false,elapsed=0,stepClock=0,lookState=null,stickId=null,origin=null;
 function collides(x,z){if(x < -6.35||x>6.35||z>31||z< -50.7)return true;
  // front door threshold remains blocked until sliding leaves have cleared.
- if(z<8.7&&z>6.35&&Math.abs(x)>5.45)return true;
- if(z<7.1&&z>5.45&&Math.abs(x)<2.45&&doorOpen<.88)return true;
+ if(z<8.85&&z>6.25&&Math.abs(x)>4.48)return true;
+ if(z<7.35&&z>5.85&&Math.abs(x)<4.38&&doorOpen<.88)return true;
  // far bulkhead is closed until all containment systems restored.
  if(z< -51.2&&Math.abs(x)<3.2&&!seals.every(s=>s.done))return true;
  return false}
@@ -115,7 +115,7 @@ const stick=$('stick'),knob=$('knob');stick.addEventListener('pointerdown',e=>{s
 document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'||e.code==='Space')interact();if(e.code==='KeyF'&&!e.repeat)setLight(!lightOn)});document.addEventListener('keyup',e=>keys[e.code]=false);$('use').onclick=interact;$('light').onclick=()=>setLight(!lightOn);
 function interact(){if(!started||dead||won)return;const s=nearSeal();if(s){s.done=true;s.core.material=whiteGlow;s.lamp.color.setHex(0x66e0b2);s.lamp.intensity=2.5;const n=seals.filter(x=>x.done).length;$('objective').textContent='CONTAINMENT SYSTEMS RESTORED: '+n+' / 3';if(!monsterActive){monsterActive=true;jackal.visible=true;showModal('SOMETHING HEARD THAT','A heavy impact rolls through the cell block. The hunter is awake. Keep the light on when it gets close.','MOVE');}else if(n===3)$('objective').textContent='ALL SYSTEMS RESTORED — REACH THE FREIGHT LIFT';return}
 if(camera.position.z< -49&&seals.every(x=>x.done)){won=true;showModal('THE LIFT IS MOVING','You escaped the prison. But the lift has stopped between floors. Something is breathing above you.','RETURN TO TITLE');$('closemodal').onclick=()=>location.reload()}}
-function update(dt){elapsed+=dt;const wantsOpen=camera.position.z<12&&Math.abs(camera.position.x)<6;doorOpen=THREE.MathUtils.damp(doorOpen,wantsOpen?1:0,4,dt);entryLeaves.forEach(d=>{d.g.position.x=d.side*(2.88+doorOpen*7.25)});
+function update(dt){elapsed+=dt;const wantsOpen=camera.position.z<12&&Math.abs(camera.position.x)<4.25;doorOpen=THREE.MathUtils.damp(doorOpen,wantsOpen?1:0,4,dt);entryLeaves.forEach(d=>{d.g.position.x=d.side*(2.2+doorOpen*4.9)});
 let f=moveF,s=moveS;if(keys.KeyW||keys.ArrowUp)f++;if(keys.KeyS||keys.ArrowDown)f--;if(keys.KeyA||keys.ArrowLeft)s--;if(keys.KeyD||keys.ArrowRight)s++;const n=Math.hypot(f,s);if(n>1){f/=n;s/=n}const speed=keys.ShiftLeft?6.3:4.3;const dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*speed*dt,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*speed*dt;move(dx,dz);camera.position.y=1.7;camera.rotation.set(pitch,yaw,0,'YXZ');
 const s0=nearSeal();$('hint').textContent=s0?'[ E ] RESTORE CONTAINMENT SYSTEM':camera.position.z< -48?(seals.every(s=>s.done)?'[ E ] ENTER THE FREIGHT LIFT':'THE LIFT HAS NO POWER'):'';
 cameras.forEach(c=>{const d=Math.atan2(camera.position.x-c.g.position.x,camera.position.z-c.g.position.z);c.g.rotation.y=THREE.MathUtils.damp(c.g.rotation.y,d*.12,.5,dt);c.led.material.emissiveIntensity=.5+Math.max(0,Math.sin(elapsed*2+c.phase))*2});
