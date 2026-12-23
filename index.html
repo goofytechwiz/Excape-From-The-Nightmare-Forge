@@ -44,6 +44,9 @@ box(-10.45,5.9,8,6.7,11.8,1.15,concrete,world);
 box(10.45,5.9,8,6.7,11.8,1.15,concrete,world);
 // One continuous lintel spans the doorway and meets both facade wings.
 box(0,10.95,8,14.2,1.9,1.5,concreteDark,world);
+// Solid concrete returns bridge each door jamb to the facade wings; no exposed side gaps.
+box(-6.405,4.95,8,1.39,9.9,1.25,concrete,world);
+box(6.405,4.95,8,1.39,9.9,1.25,concrete,world);
 // One roof plate sits directly on all four perimeter walls. No canopy, fascia stack,
 // secondary ceiling, or overlapping roof panels.
 box(0,12.18,-22,28.7,.72,63.5,concreteDark,world);
@@ -92,6 +95,7 @@ let lightOn=true;function setLight(v){lightOn=v;flashlight.visible=v;handLamp.vi
 const keys={};let moveF=0,moveS=0,yaw=0,pitch=0,started=false,dead=false,won=false,monsterActive=false,elapsed=0,stepClock=0,lookState=null,stickId=null,origin=null;
 function collides(x,z){if(x < -6.35||x>6.35||z>31||z< -50.7)return true;
  // front door threshold remains blocked until sliding leaves have cleared.
+ if(z<8.7&&z>6.35&&Math.abs(x)>5.45)return true;
  if(z<7.1&&z>5.45&&Math.abs(x)<2.45&&doorOpen<.88)return true;
  // far bulkhead is closed until all containment systems restored.
  if(z< -51.2&&Math.abs(x)<3.2&&!seals.every(s=>s.done))return true;
