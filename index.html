@@ -44,9 +44,13 @@ box(-10.45,5.9,8,6.7,11.8,1.15,concrete,world);
 box(10.45,5.9,8,6.7,11.8,1.15,concrete,world);
 // One continuous lintel spans the doorway and meets both facade wings.
 box(0,10.95,8,14.2,1.9,1.5,concreteDark,world);
-// Solid concrete returns bridge each door jamb to the facade wings; no exposed side gaps.
-box(-6.405,4.95,8,1.39,9.9,1.25,concrete,world);
-box(6.405,4.95,8,1.39,9.9,1.25,concrete,world);
+// Full-depth monolithic entrance shoulders. Each shoulder overlaps the door jamb,
+// the return wall, and the facade wing in all three axes to eliminate hairline gaps.
+box(-6.4,5.9,7.85,1.8,11.8,2.0,concrete,world);
+box(6.4,5.9,7.85,1.8,11.8,2.0,concrete,world);
+// Reinforced inner reveals tie the shoulder blocks directly into the portal frame.
+box(-5.62,5.9,7.35,.28,11.8,2.25,concreteDark,world);
+box(5.62,5.9,7.35,.28,11.8,2.25,concreteDark,world);
 // One roof plate sits directly on all four perimeter walls. No canopy, fascia stack,
 // secondary ceiling, or overlapping roof panels.
 box(0,12.18,-22,28.7,.72,63.5,concreteDark,world);
