@@ -98,14 +98,23 @@ const flashlight=new THREE.SpotLight(0xffedcf,190,42,Math.PI/5,.32,1.15);flashli
 let lightOn=true;function setLight(v){lightOn=v;flashlight.visible=v;handLamp.visible=v;$('light').textContent=v?'LIGHT ON':'LIGHT OFF'}
 const keys={};let moveF=0,moveS=0,smoothF=0,smoothS=0,yaw=0,pitch=0,started=false,dead=false,won=false,monsterActive=false,elapsed=0,stepClock=0,lookState=null,stickId=null,origin=null;
 function collides(x,z){
- const radius=.34;
- if(x < -6.35+radius||x>6.35-radius||z>31-radius||z< -50.7+radius)return true;
- // Solid side/rear perimeter; central front intake is the only entrance.
- if(z<8.55&&z>-52.7&&Math.abs(x)>6.0)return true;
- if(z< -52.0&&Math.abs(x)<14.0)return true;
- if(z<8.85&&z>6.25&&Math.abs(x)>4.48)return true;
- if(z<7.35&&z>5.85&&Math.abs(x)<4.38&&doorOpen<.88)return true;
- if(z< -51.2&&Math.abs(x)<3.2&&!seals.every(s=>s.done))return true;
+ const r=.38;
+ // The player can use the full courtyard and the full interior width.
+ if(x < -19+r || x > 19-r || z > 38-r || z < -51.35+r)return true;
+ // Continuous side walls: no slipping around or through the prison shell.
+ if(z > -53.2 && z < 8.85 && (x > 13.25-r && x < 14.45+r || x < -13.25+r && x > -14.45-r))return true;
+ // Closed rear wall and containment bulkhead.
+ if(z < -52.45+r && Math.abs(x)<14.25)return true;
+ // Front facade wings and reinforced shoulders. Keep the central intake clear.
+ if(z > 7.35-r && z < 8.7+r && Math.abs(x)>7.05-r && Math.abs(x)<14.3)return true;
+ if(z > 6.75-r && z < 8.8+r && Math.abs(x)>5.48-r && Math.abs(x)<7.35+r)return true;
+ // The armored doors block the central opening until they have fully retracted.
+ if(z > 6.65-r && z < 7.55+r && Math.abs(x)<5.5-r && doorOpen<.88)return true;
+ // Interior side structures: control booths and cell-block massing.
+ if(z>-5.2-r&&z<-1.0+r&&x>5.55-r&&x<13.55+r)return true;
+ if(z>-11.8-r&&z<-4.2+r&&x< -5.55+r&&x> -13.55-r)return true;
+ // The freight lift remains sealed until all three containment systems are restored.
+ if(z < -51.0 && Math.abs(x)<3.2 && !seals.every(s=>s.done))return true;
  return false
 }
 function move(dx,dz){const x=camera.position.x,z=camera.position.z;if(!collides(x+dx,z))camera.position.x+=dx;if(!collides(camera.position.x,z+dz))camera.position.z+=dz}
