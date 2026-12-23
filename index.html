@@ -30,80 +30,58 @@ const line=(x1,y1,z1,x2,y2,z2,r,m,p=scene)=>{const a=new THREE.Vector3(x1,y1,z1)
 const point=(x,y,z,color,intensity,dist)=>{const l=new THREE.PointLight(color,intensity,dist,2);l.position.set(x,y,z);scene.add(l);return l};
 const ground=box(0,-.45,-10,160,.8,150,mat(0x303536,.98,.02));ground.receiveShadow=true;
 const world=new THREE.Group();scene.add(world);
-// A new, compact institutional layout: intake lobby opens into a long secure spine.
-// The building shell is broad, rectangular and grounded in contemporary prison design.
-// SINGLE ROOF DECK: one slab sized to the prison walls, with no stacked overhangs.
-// One continuous roof deck, slightly inset from the outer wall faces.
-box(0,12.18,-22,29.8,.72,64.0,concreteDark,world);
-box(0,.1,-22,27,.35,61,floorMat,world);
-// REBUILT ENTRANCE PORTAL: one connected concrete U-frame, with no stacked lintels.
-// The two full-height piers overlap the roof; one broad header bridges them as a single mass.
-box(-6.35,6.05,7.8,1.65,12.1,4.0,concrete,world);
-box(6.35,6.05,7.8,1.65,12.1,4.0,concrete,world);
-box(0,11.15,7.8,14.35,2.35,4.0,concreteDark,world);
-// One recessed steel frame follows the opening; the header is not duplicated above it.
-box(-5.55,5.0,5.72,.34,9.7,.42,steelLight,world);
-box(5.55,5.0,5.72,.34,9.7,.42,steelLight,world);
-box(0,9.82,5.72,11.45,.36,.42,steelLight,world);
-box(0,.18,5.72,11.45,.36,.42,steelLight,world);
-// Intake identification plate and amber warning strip.
-box(0,10.25,7.0,5.8,.55,.22,black,world);
-box(0,10.25,6.86,5.3,.22,.05,paint,world);
-box(0,9.12,5.48,8.7,.1,.12,amber,world);
-// Two thick armored leaves overlap at the center and sit behind the continuous frame.
-const entryLeaves=[];for(const side of [-1,1]){const g=new THREE.Group();g.position.set(side*2.78,0,5.05);world.add(g);box(0,5.0,0,5.72,9.62,.78,steel,g);box(0,5.0,-.42,5.48,9.32,.10,black,g);for(let k=-4;k<=4;k++){box(k*.61,5.0,-.49,.075,9.05,.10,steelLight,g)}box(0,5.0,-.56,.12,9.3,.08,steelLight,g);entryLeaves.push({g,side})}
+// FACILITY 13 — clean architectural rebuild.
+// The shell is assembled as a conventional rectangular building: side walls first,
+// one front facade with a true doorway opening, then a single roof seated on the walls.
+box(0,-.12,-22,28.4,.42,63.2,floorMat,world);
+// Continuous side walls terminate exactly at the underside of the roof.
+box(-13.85,5.9,-22,.9,11.8,62.2,concrete,world);
+box(13.85,5.9,-22,.9,11.8,62.2,concrete,world);
+// Rear wall closes the building envelope.
+box(0,5.9,-53,28.4,11.8,.9,concrete,world);
+// Front facade: two solid wings leave a deliberate central intake opening.
+box(-10.45,5.9,8,6.7,11.8,1.15,concrete,world);
+box(10.45,5.9,8,6.7,11.8,1.15,concrete,world);
+// One continuous lintel spans the doorway and meets both facade wings.
+box(0,10.95,8,14.2,1.9,1.5,concreteDark,world);
+// One roof plate sits directly on all four perimeter walls. No canopy, fascia stack,
+// secondary ceiling, or overlapping roof panels.
+box(0,12.18,-22,28.7,.72,63.5,concreteDark,world);
+// Exterior coping is a thin finish strip on the wall tops, not a projecting roof.
+box(0,11.94,-22,28.35,.12,63.0,steel,world);
+// Door jambs are recessed inside the opening; both armored leaves meet at the center.
+box(-5.55,5.0,7.32,.32,9.8,.38,steelLight,world);
+box(5.55,5.0,7.32,.32,9.8,.38,steelLight,world);
+box(0,.18,7.32,11.1,.36,.38,steelLight,world);
+box(0,9.72,7.32,11.1,.34,.38,steelLight,world);
+box(0,10.18,8.0,5.8,.5,.12,black,world);
+box(0,10.18,7.92,5.2,.18,.04,paint,world);
+box(0,9.05,7.05,8.4,.1,.1,amber,world);
+const entryLeaves=[];for(const side of [-1,1]){const g=new THREE.Group();g.position.set(side*2.78,0,7.05);world.add(g);box(0,4.95,0,5.55,9.45,.72,steel,g);box(0,4.95,-.38,5.32,9.15,.08,black,g);for(let k=-4;k<=4;k++)box(k*.59,4.95,-.45,.065,8.9,.07,steelLight,g);box(0,4.95,-.5,.1,9.1,.06,steelLight,g);entryLeaves.push({g,side})}
 let doorOpen=0;
-// Long internal spine walls and heavy lintel sections.
-// Raise and thicken both side walls so their top edges overlap the roof deck; this closes the side seams.
-box(-13.7,6.18,-22,.95,12.6,62.6,concrete,world);box(13.7,6.18,-22,.95,12.6,62.6,concrete,world);
-// The single roof deck above also forms the interior ceiling; no duplicate ceiling mesh.
-// wall pilasters and expansion joints
-for(let z=2;z>=-51;z-=6){for(const x of [-13.25,13.25])box(x,5.9,z,.42,11.6,.65,steelLight,world);box(0,.32,z,26.5,.08,.12,black,world)}
-// Realistic service corridor details: conduit, cable trays, vents, lights and pipes.
-for(const x of [-11.7,-10.8,10.8,11.7]){line(x,10,-51,x,10,7,.13,steel,world);line(x,9.65,-51,x,9.65,7,.055,rust,world)}
-for(let z=3;z>=-50;z-=5){
- box(0,11.35,z,22,.22,.28,steel,world);
- box(-7.2,10.9,z,3.2,.18,.75,black,world);box(7.2,10.9,z,3.2,.18,.75,black,world);
- box(-7.2,10.76,z,2.6,.06,.12,whiteGlow,world);box(7.2,10.76,z,2.6,.06,.12,whiteGlow,world);
- const l=point(-7.2,10.2,z,0xc9e2e5,3.1,17);const l2=point(7.2,10.2,z,0xb5c8c5,1.4,12);
-}
-// Front reception / visitor processing on right, enclosed behind thick security glazing.
-box(8.9,3.1,-3,8.7,6.2,.45,concrete,world);box(8.9,6.3,-3,9,.35,.7,steel,world);
-box(8.9,3.4,-2.72,7.9,3.9,.12,glassLit,world);for(let x=5.2;x<=12.7;x+=1.9)box(x,3.4,-2.62,.08,4.2,.12,steelLight,world);
-box(8.9,1.2,-2.3,6.5,.25,1.2,steel,world);for(let x=6.2;x<=11.5;x+=1.6){box(x,1.65,-2.4,.9,.75,.55,black,world);box(x,2.1,-2.35,.68,.04,.38,glassLit,world)}
-box(8.9,7.1,-3,9,.18,.18,amber,world);
-// Control room integrated into the left side of the main corridor.
-box(-8.8,3.5,-8,8.9,7,.45,concrete,world);box(-8.8,7.1,-8,9,.35,.7,steel,world);
-box(-8.8,4.2,-7.72,7.8,4.2,.12,glass,world);for(let x=-12.1;x<=-5.5;x+=1.65)box(x,4.2,-7.62,.09,4.3,.14,steelLight,world);
-box(-8.8,1.1,-7.1,7.2,.3,1.4,steel,world);
-for(let i=0;i<4;i++){const x=-11.4+i*1.7;box(x,1.75,-7.15,1.2,1.05,.8,black,world);box(x,2.34,-7.12,1.05,.035,.65,glassLit,world);box(x,2.35,-7.12,.7,.025,.04,red,world)}
-// Inside the booth: security screens and wall-mounted facility map.
-box(-8.8,5.2,-8.02,6.8,2.1,.18,black,world);for(let i=0;i<3;i++){const x=-10.8+i*2;box(x,5.35,-7.88,1.7,1.25,.06,glassLit,world);box(x,5.35,-7.83,1.42,.025,.03,amber,world);box(x,4.92,-7.83,.07,.5,.03,whiteGlow,world)}
-// Cell ranges: individual secure doors, vision panels, hinges, number plates and lights.
-const cellFronts=[];for(const side of [-1,1]){for(let i=0;i<6;i++){const z=-13-i*6.1,x=side*10.25;box(x,3.15,z,6.2,6.3,.55,concrete,world);box(x,6.4,z,6.35,.25,.72,steel,world);const face=side*7.05;box(face,2.65,z, .22,5.1,2.5,steel,world);box(face-side*.14,2.65,z,.12,4.7,2.2,black,world);for(let b=-4;b<=4;b++)box(face-side*.28,2.65,z+b*.0,.07,4.35,.075,steelLight,world);for(let k=-4;k<=4;k++)box(face-side*.3,2.65,z+k*.23,.065,4.4,.065,steelLight,world);box(face-side*.4,5.45,z,.18,.3,1.3,black,world);box(face-side*.52,5.45,z,.08,.12,.7,amber,world);box(face-side*.4,.15,z,1.8,.16,2.7,black,world);box(face-side*.4,5.8,z,.5,.34,.6,paint,world);
- // small barred inspection window and recessed cell interior
- box(side*11.6,3.5,z,2.1,4.5,3.8,concreteDark,world);box(side*12.55,3.3,z, .08,2.8,1.7,glass,world);
- for(let v=-3;v<=3;v++)box(face-side*.5,3.15,z+v*.2,.055,4.1,.055,steelLight,world);
-}}
- // Two upper-level galleries with guard rails and access walkways.
-for(const side of [-1,1]){box(side*9.4,5.95,-31,7.6,.35,43,steel,world);box(side*9.4,6.25,-31,7.6,.12,43,steelLight,world);for(let z=-10;z>=-51;z-=2.2){box(side*5.7,6.7,z,.12,1.05,.12,steelLight,world);box(side*9.4,6.7,z,.12,1.05,.12,steelLight,world)}line(side*5.7,7.2,-52,side*5.7,7.2,-10,.08,steelLight,world);line(side*13.1,7.2,-52,side*13.1,7.2,-10,.08,steelLight,world)}
-// Cross-braced upper catwalk, stair towers and service access doors.
-for(const side of [-1,1]){box(side*12.6,3.2,-45,1.1,6.4,2.2,steel,world);box(side*12.0,2.2,-45,1.2,.18,2.5,steelLight,world);for(let n=0;n<8;n++)box(side*(11.4+n*.18),.6+n*.34,-45,.9,.12,2.1,steel,world)}
-// Floor drains, painted safe-walk lanes, grated trenches and numbered sector markings.
-for(const x of [-3.8,3.8])box(x,.04,-27,.08,.025,49,amber,world);
-for(let z=3;z>-50;z-=8){box(0,.035,z,2.5,.03,.15,paint,world);box(0,.07,z-1.2,.65,.05,.65,black,world)}
-for(let z=-9;z>-51;z-=8){box(0,.04,z,1.2,.035,1.1,black,world);for(let k=-4;k<=4;k++)box(k*.12,.08,z,.035,.03,.95,steelLight,world)}
-// Heavy bulkhead at the far end and an industrial freight lift.
-box(0,5.4,-53,19,10.8,1.1,concreteDark,world);box(0,5.2,-52.35,6.2,9.4,.18,steel,world);box(0,5.2,-52.22,5.7,8.9,.12,black,world);for(let x=-2.5;x<=2.5;x+=.5)box(x,5.2,-52.08,.06,8.6,.08,steelLight,world);
-box(0,10.1,-52.15,6.8,.28,.3,amber,world);box(0,1.1,-51.95,7,.22,.55,steelLight,world);
-// Exterior fence, gatehouse and watch posts visible beyond the front.
-for(const side of [-1,1]){for(let z=16;z<=35;z+=2){box(side*20,3.1,z,.14,6.2,.14,steelLight,world)}box(side*20,.5,25,.6,1,20,concreteDark,world);for(const y of [1.2,3,4.8,6])line(side*20,y,16,side*20,y,35,.045,steel,world)}
-for(const x of [-20,20]){box(x,6,35,.35,12,.35,steel,world);box(x,12,35,3.2,.45,3.2,steel,world);box(x,10,35,2.5,2.2,2.5,glassLit,world);box(x,8.7,35,3.5,.2,3.5,steel,world);point(x,11.8,35,0xffd49a,1.5,18)}
-box(0,1,34,15,2,1,steel,world);box(0,2.4,34,15,.3,1.1,amber,world);
-// Exterior floodlights and wall packs.
-for(const x of [-12,12]){line(x,10,10,x,14,10,.1,steel,world);const l=point(x,13,10,0xffd39b,2.3,30);box(x,13,10,1.2,.18,.7,black,world)}
-// Environmental details: numbered wall plates, junction boxes, pipe elbows and sprinklers.
-for(let z=1;z>-52;z-=4){for(const side of [-1,1]){box(side*13.05,8.9,z,.35,.5,.7,black,world);box(side*12.82,8.9,z,.08,.2,.32,red,world);line(side*12.2,9.6,z,side*12.2,9.6,z-2,.06,rust,world)}box(0,10.55,z,.24,.22,.24,steelLight,world)}
+// A broad, unobstructed secure spine with a flat ceiling and clear sightlines.
+for(let z=2;z>=-51;z-=6){for(const x of [-13.25,13.25])box(x,5.8,z,.32,11.4,.38,steelLight,world);box(0,.12,z,26.2,.06,.1,black,world)}
+// Functional ceiling services and evenly spaced institutional lighting.
+for(const x of [-10.8,-8.8,8.8,10.8]){line(x,10.9,-51,x,10.9,5,.09,steel,world);line(x,10.65,-51,x,10.65,5,.045,rust,world)}
+for(let z=3;z>=-50;z-=5){box(0,11.55,z,8.8,.12,.32,steel,world);box(-4.8,11.48,z,2.6,.12,.55,black,world);box(4.8,11.48,z,2.6,.12,.55,black,world);box(-4.8,11.38,z,2.1,.045,.1,whiteGlow,world);box(4.8,11.38,z,2.1,.045,.1,whiteGlow,world);point(-4.8,10.8,z,0xc9e2e5,2.1,14);point(4.8,10.8,z,0xb5c8c5,1.4,12)}
+// Intake control booths sit against the side walls, leaving the central route open.
+box(9.6,3.1,-3,7.8,6.2,.38,concrete,world);box(9.6,3.5,-2.78,6.9,4.0,.1,glassLit,world);for(let x=6.5;x<=12.7;x+=1.55)box(x,3.5,-2.65,.07,4.1,.1,steelLight,world);box(9.6,1.15,-2.2,6.2,.22,1.0,steel,world);
+box(-9.6,3.5,-8,7.8,7,.38,concrete,world);box(-9.6,4.1,-7.78,6.9,4.0,.1,glass,world);for(let x=-12.6;x<=-6.5;x+=1.55)box(x,4.1,-7.65,.07,4.1,.1,steelLight,world);box(-9.6,1.1,-7.1,6.2,.25,1.0,steel,world);
+// Cell blocks: solid partitions, individual barred doors, inspection windows and ID lamps.
+const cellFronts=[];for(const side of [-1,1]){for(let i=0;i<6;i++){const z=-13-i*6.1,face=side*7.0;box(side*10.3,3.05,z,6.0,6.1,.5,concrete,world);box(face,2.7,z,.18,5.0,2.45,steel,world);box(face-side*.12,2.7,z,.08,4.65,2.2,black,world);for(let k=-4;k<=4;k++)box(face-side*.22,2.7,z+k*.23,.05,4.4,.055,steelLight,world);box(face-side*.3,5.45,z,.14,.28,1.2,black,world);box(face-side*.4,5.45,z,.06,.12,.55,amber,world);box(side*11.7,3.3,z,1.6,3.8,2.8,concreteDark,world)}}
+// Upper service galleries and restrained safety rails.
+for(const side of [-1,1]){box(side*9.3,6.15,-31,7.0,.3,42,steel,world);for(let z=-10;z>=-51;z-=2.2){box(side*5.8,6.65,z,.1,1.0,.1,steelLight,world);box(side*12.8,6.65,z,.1,1.0,.1,steelLight,world)}line(side*5.8,7.15,-52,side*5.8,7.15,-10,.07,steelLight,world);line(side*12.8,7.15,-52,side*12.8,7.15,-10,.07,steelLight,world)}
+// Rear containment bulkhead and freight lift.
+box(0,5.4,-52.5,18.5,10.8,.9,concreteDark,world);box(0,5.2,-51.98,6.2,9.4,.14,steel,world);box(0,5.2,-51.86,5.7,8.9,.08,black,world);for(let x=-2.5;x<=2.5;x+=.5)box(x,5.2,-51.78,.05,8.6,.05,steelLight,world);box(0,10.1,-51.8,6.8,.25,.2,amber,world);
+// Exterior security fence, gate and two square watch posts.
+for(const side of [-1,1]){for(let z=16;z<=35;z+=2)box(side*20,3.1,z,.12,6.2,.12,steelLight,world);for(const y of [1.2,3,4.8,6])line(side*20,y,16,side*20,y,35,.04,steel,world);box(side*20,6,35,.3,12,.3,steel,world);box(side*20,12,35,3,.4,3,steel,world);box(side*20,10,35,2.4,2.0,2.4,glassLit,world);point(side*20,11.7,35,0xffd49a,1.4,16)}
+box(0,1,34,15,2,1,steel,world);box(0,2.2,34,15,.25,1,amber,world);
+for(const x of [-12,12]){line(x,10,10,x,14,10,.09,steel,world);box(x,13,10,1.1,.16,.65,black,world);point(x,13,10,0xffd39b,2.0,25)}
+// Service junction boxes, numbered sector plates and emergency call stations.
+for(let z=1;z>-52;z-=4){for(const side of [-1,1]){box(side*13.15,8.8,z,.3,.48,.55,black,world);box(side*12.95,8.8,z,.06,.18,.25,red,world)}box(0,10.7,z,.18,.16,.18,steelLight,world)}
+for(const side of [-1,1])for(let z=-7;z>-49;z-=12){box(side*12.7,2.1,z,.3,1.0,.25,red,world);box(side*12.5,2.1,z,.06,.6,.12,paint,world);cylinder(side*12.45,2.5,z,.07,.07,.08,amber,world,10)}
+// Security cameras retain their existing patrol animation.
+const cameras=[];for(const side of [-1,1])for(let z=4;z>-50;z-=12){const g=new THREE.Group();g.position.set(side*12.3,9.3,z);world.add(g);box(0,0,0,.6,.3,.6,steel,g);box(0,-.18,-.4,.4,.22,.5,black,g);const led=add(new THREE.SphereGeometry(.065,8,8),red,0,-.16,-.68,g);cameras.push({g,led,phase:Math.random()*6})}
 // Three seal consoles on the central spine. Distinct housings and physical switch lamps.
 const seals=[];for(let i=0;i<3;i++){const z=[-16,-32,-45][i];box(0,1.1,z,2.6,2.2,1.5,steel,world);box(0,2.28,z-.1,2.15,.16,1.1,black,world);box(0,2.4,z-.12,1.35,.05,.58,glassLit,world);for(const x of [-.78,.78]){cylinder(x,2.45,z-.12,.09,.09,.08,red,world,12)}const core=add(new THREE.SphereGeometry(.23,16,12),amber,0,2.95,z-.18,world);const lamp=point(0,3,z,0xff5528,1.8,8);seals.push({z,core,lamp,done:false,index:i})}
 // Emergency call stations and wall-mounted extinguisher cabinets.
