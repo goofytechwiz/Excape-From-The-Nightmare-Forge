@@ -16,6 +16,9 @@
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.module.js';
 const $=id=>document.getElementById(id);
+// Bind title-screen controls immediately, before scene construction, so a later scene issue cannot leave the menu inert.
+$('start').addEventListener('click',e=>{e.preventDefault();begin()},{passive:false});
+$('how').addEventListener('click',e=>{e.preventDefault();showModal('KEEP YOUR DISTANCE','Use the left joystick or WASD to move. Drag the right side of the screen to look. Approach each illuminated console and press USE or E. Restore all three systems, then reach the freight lift. The flashlight slows the hunter. It is not a weapon.','UNDERSTOOD')},{passive:false});
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x11171a);scene.fog=new THREE.FogExp2(0x182124,.009);
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,150);camera.rotation.order='YXZ';camera.position.set(0,1.7,25);scene.add(camera);
 const renderer=new THREE.WebGLRenderer({antialias:!('ontouchstart'in window),powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.38;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
