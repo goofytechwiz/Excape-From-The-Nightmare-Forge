@@ -100,7 +100,7 @@ const keys={};let moveF=0,moveS=0,smoothF=0,smoothS=0,yaw=0,pitch=0,started=fals
 function collides(x,z){
  const r=.38;
  // The player can use the full courtyard and the full interior width.
- if(x < -19+r || x > 19-r || z > 38-r || z < -51.35+r)return true;
+ if(x < -19+r || x > 19-r || z > 38-r || z < -68+r)return true;
  // Continuous side walls: no slipping around or through the prison shell.
  if(z > -53.2 && z < 8.85 && (x > 13.25-r && x < 14.45+r || x < -13.25+r && x > -14.45-r))return true;
  // Closed rear wall and containment bulkhead.
