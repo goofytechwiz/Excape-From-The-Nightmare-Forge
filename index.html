@@ -38,10 +38,15 @@ box(0,.1,-22,27,.35,61,floorMat,world);
 box(-10,5,8,8,10,1.4,concrete,world);box(10,5,8,8,10,1.4,concrete,world);box(0,10,8,13,1.5,1.5,concreteDark,world);
 box(0,5,7.35,10,.35,.45,steelLight,world);box(0,8.9,7.25,8,.12,.15,amber,world);
 box(0,9.5,7.15,5,.55,.18,black,world);box(0,9.5,7.02,4.5,.24,.05,paint,world);
-// Entrance sliding leaves: split steel doors retract sideways when approached.
-const entryLeaves=[];for(const side of [-1,1]){const g=new THREE.Group();g.position.set(side*2.98,0,6.5);world.add(g);box(0,4.85,0,6.15,9.7,.48,steel,g);box(0,4.85,-.27,5.82,9.35,.08,black,g);for(let k=-3;k<=3;k++)box(k*.82,4.85,-.34,.07,9.2,.08,steelLight,g);entryLeaves.push({g,side})}
-// Full-height, full-width door leaves now close the side, top and center gaps.
-
+// Sealed intake portal: fixed concrete infill closes the transom and both side returns.
+box(0,10.82,7.18,13.4,2.36,1.75,concrete,world);
+box(-5.55,5.15,7.12,1.1,10.3,1.8,concrete,world);
+box(5.55,5.15,7.12,1.1,10.3,1.8,concrete,world);
+box(-5.55,5.15,6.12,.22,10.3,.28,steelLight,world);
+box(5.55,5.15,6.12,.22,10.3,.28,steelLight,world);
+box(0,10.05,6.98,11.1,.28,.9,steel,world);
+// Two overlapping reinforced leaves fill the entire remaining doorway.
+const entryLeaves=[];for(const side of [-1,1]){const g=new THREE.Group();g.position.set(side*2.72,0,6.5);world.add(g);box(0,5.05,0,5.55,10.1,.62,steel,g);box(0,5.05,-.34,5.3,9.78,.09,black,g);for(let k=-3;k<=3;k++)box(k*.74,5.05,-.4,.075,9.6,.09,steelLight,g);entryLeaves.push({g,side})}
 let doorOpen=0;
 // Long internal spine walls and heavy lintel sections.
 box(-13.7,6,-22,.7,12,62,concrete,world);box(13.7,6,-22,.7,12,62,concrete,world);
