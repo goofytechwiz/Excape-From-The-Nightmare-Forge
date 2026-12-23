@@ -304,7 +304,7 @@ function makeFenceArc(x,z,rear=false){
  const glow=point(x,5.55,z,0x73d9ff,0,7);
  fenceArcs.push({arc,glow,until:0});
 }
-for(const [x,z,rear] of [[-23,19,false],[23,-8,false],[-23,-47,false],[23,30,false],[0,-77,true]])makeFenceArc(x,z,rear);
+for(const [x,z,rear] of [[-23,19,false],[23,-8,false],[-23,-47,false],[23,30,false],[0,-77,true],[-14,34,true],[-8,34,true],[0,34,true],[8,34,true],[14,34,true]])makeFenceArc(x,z,rear);
 
 function showModal(title,body,button='CONTINUE'){ $('modalbox').innerHTML='<h2>'+title+'</h2><p>'+body+'</p><button class="primary" id="closemodal">'+button+'</button>';$('modal').classList.add('show');$('closemodal').onclick=()=>$('modal').classList.remove('show')}
 function begin(){if(started)return;started=true;startAudio();$('menu').classList.add('hide');$('hud').classList.add('on');if(!('ontouchstart'in window))renderer.domElement.requestPointerLock?.()}
