@@ -77,7 +77,7 @@ box(-9.6,3.5,-8,7.8,7,.38,concrete,world);box(-9.6,4.1,-7.78,6.9,4.0,.1,glass,wo
 // PRISON INTERIOR DETAIL PASS — industrial services, worn floor markings and guarded lighting.
 // Twin overhead utility conduits run the length of the intake corridor.
 for(const x of [-4.7,4.7]){
- cylinder(x,9.65,-29,.105,.105,39,steel,world,10);
+ line(x,9.65,-9,x,9.65,-49,.105,steel,world);
  for(let z=-9;z>=-49;z-=6){box(x,9.55,z,.28,.12,.34,steelLight,world);box(x,10.05,z,.06,.85,.06,steel,world)}
 }
 // Caged fluorescent fixtures cast a cold, uneven institutional light.
@@ -99,7 +99,7 @@ for(const z of [-15,-27,-39,-48]){
 }
 // Wall-mounted pipe runs and heavy junction housings.
 for(const side of [-1,1]){
- cylinder(side*12.55,8.75,-28,.13,.13,43,steel,world,10);
+ line(side*12.55,8.75,-7,side*12.55,8.75,-49,.13,steel,world);
  for(let z=1;z>=-49;z-=10){
   box(side*12.45,8.2,z,.48,.72,.65,concreteDark,world);
   box(side*12.18,8.2,z,.045,.48,.34,amber,world);
