@@ -33,6 +33,14 @@ const world=new THREE.Group();scene.add(world);
 // A new, compact institutional layout: intake lobby opens into a long secure spine.
 // The building shell is broad, rectangular and grounded in contemporary prison design.
 box(0,12.1,-22,29,.5,63,steel,world);
+// Continuous reinforced roof cap: overhangs every exterior wall and seals the full footprint.
+box(0,12.48,-22,31.4,.82,66.2,concreteDark,world);
+box(0,12.91,-22,30.9,.12,65.7,steel,world);
+// Solid perimeter fascia closes the roof edge; no open roofline or exposed top seams.
+box(-15.45,12.05,-22,.48,.95,66.2,concrete,world);
+box(15.45,12.05,-22,.48,.95,66.2,concrete,world);
+box(0,12.05,11.0,31.4,.95,.48,concrete,world);
+box(0,12.05,-55.0,31.4,.95,.48,concrete,world);
 box(0,.1,-22,27,.35,61,floorMat,world);
 // REBUILT PRISON AIRLOCK: one continuous structural portal, deep returns and sealed head.
 box(-10,5,8,8,10,2.2,concrete,world);
