@@ -33,12 +33,15 @@ const world=new THREE.Group();scene.add(world);
 // A new, compact institutional layout: intake lobby opens into a long secure spine.
 // The building shell is broad, rectangular and grounded in contemporary prison design.
 // SINGLE ROOF DECK: one slab sized to the prison walls, with no stacked overhangs.
-box(0,12.22,-22,28.4,.44,63.4,concreteDark,world);
+// One continuous roof deck, slightly inset from the outer wall faces.
+box(0,12.18,-22,28.0,.56,63.0,concreteDark,world);
 box(0,.1,-22,27,.35,61,floorMat,world);
 // REBUILT PRISON AIRLOCK: one continuous structural portal, deep returns and sealed head.
 box(-10,5,8,8,10,2.2,concrete,world);
 box(10,5,8,8,10,2.2,concrete,world);
 box(0,10.15,8,13.2,1.7,2.2,concreteDark,world);
+// Full-width intake transom rises from the door header and physically joins the roof underside.
+box(0,11.55,8,13.4,1.25,2.35,concrete,world);
 // Deep inner throat: solid side cheeks and a solid overhead bridge meet the door frame.
 box(-5.72,5.05,6.55,1.35,10.1,3.1,concrete,world);
 box(5.72,5.05,6.55,1.35,10.1,3.1,concrete,world);
@@ -56,7 +59,8 @@ box(0,9.12,4.68,8.7,.1,.12,amber,world);
 const entryLeaves=[];for(const side of [-1,1]){const g=new THREE.Group();g.position.set(side*2.78,0,5.05);world.add(g);box(0,5.0,0,5.72,9.62,.78,steel,g);box(0,5.0,-.42,5.48,9.32,.10,black,g);for(let k=-4;k<=4;k++){box(k*.61,5.0,-.49,.075,9.05,.10,steelLight,g)}box(0,5.0,-.56,.12,9.3,.08,steelLight,g);entryLeaves.push({g,side})}
 let doorOpen=0;
 // Long internal spine walls and heavy lintel sections.
-box(-13.7,6,-22,.7,12,62,concrete,world);box(13.7,6,-22,.7,12,62,concrete,world);
+// Raise and thicken both side walls so their top edges overlap the roof deck; this closes the side seams.
+box(-13.7,6.18,-22,.95,12.6,62.6,concrete,world);box(13.7,6.18,-22,.95,12.6,62.6,concrete,world);
 // The single roof deck above also forms the interior ceiling; no duplicate ceiling mesh.
 // wall pilasters and expansion joints
 for(let z=2;z>=-51;z-=6){for(const x of [-13.25,13.25])box(x,5.9,z,.42,11.6,.65,steelLight,world);box(0,.32,z,26.5,.08,.12,black,world)}
