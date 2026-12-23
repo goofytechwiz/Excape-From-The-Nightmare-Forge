@@ -84,6 +84,46 @@ box(0,5.4,-52.5,18.5,10.8,.9,concreteDark,world);box(0,5.2,-51.98,6.2,9.4,.14,st
 for(const side of [-1,1]){for(let z=16;z<=35;z+=2)box(side*20,3.1,z,.12,6.2,.12,steelLight,world);for(const y of [1.2,3,4.8,6])line(side*20,y,16,side*20,y,35,.04,steel,world);box(side*20,6,35,.3,12,.3,steel,world);box(side*20,12,35,3,.4,3,steel,world);box(side*20,10,35,2.4,2.0,2.4,glassLit,world);point(side*20,11.7,35,0xffd49a,1.4,16)}
 box(0,1,34,15,2,1,steel,world);box(0,2.2,34,15,.25,1,amber,world);
 for(const x of [-12,12]){line(x,10,10,x,14,10,.09,steel,world);box(x,13,10,1.1,.16,.65,black,world);point(x,13,10,0xffd39b,2.0,25)}
+// EXPANDED EXTERIOR — a complete, walkable industrial prison perimeter.
+const extAsphalt=mat(0x20282a,.98,.04),extGravel=mat(0x555653,1,.0),extMark=mat(0xb9ad91,.88,.08),extFence=mat(0x303a3c,.72,.55),extRust=mat(0x51372b,.9,.18),extGlow=mat(0xffbd79,.3,.1,{emissive:0xd87532,emissiveIntensity:1.5}),extBlue=mat(0x29434a,.45,.3,{emissive:0x102b34,emissiveIntensity:.65}),extGlass=mat(0x263c40,.25,.45,{transparent:true,opacity:.5});
+const extRoad=box(0,-.015,-18,36,.09,116,extAsphalt,world);
+box(0,.035, -18,31,.025,112,extGravel,world);
+for(const x of [-16.2,16.2]){box(x,.06,-20,3.2,.12,116,extAsphalt,world);for(let z=30;z>=-70;z-=8){box(x,.13,z,2.5,.025,.16,extMark,world)}}
+// Drainage channels, grates and curb stones along both long elevations.
+for(const side of [-1,1]){const x=side*15.45;box(x,.08,-22,.34,.16,62,concreteDark,world);for(let z=6;z>=-50;z-=1.1)box(x,.17,z,.24,.035,.055,steelLight,world);box(side*17.9,.12,-22,.22,.24,62,concrete,world)}
+// Rear service apron, loading platform and a heavy freight receiving bay.
+box(0,.02,-60,37,.12,16,extAsphalt,world);box(0,.18,-57.4,19,.36,5.8,concreteDark,world);box(0,.43,-57.4,18.5,.16,5.35,steel,world);
+for(const x of [-8.4,-6.3,6.3,8.4]){box(x,1.2,-55.1,.32,2.2,.32,steel,world);point(x,2.4,-55.1,0xff9b52,.65,5)}
+box(0,3.8,-54.25,12,6.8,.42,concrete,world);box(0,3.8,-53.98,9.8,5.4,.12,black,world);box(0,3.8,-53.88,8.9,4.8,.08,steel,world);
+for(let x=-4;x<=4;x+=.5)box(x,3.8,-53.78,.055,4.5,.05,steelLight,world);
+box(0,7.45,-54.0,13,.3,.7,concreteDark,world);
+for(const x of [-5.8,5.8]){box(x,2.8,-53.7,.2,5.2,.25,amber,world);box(x,6.0,-53.65,.5,.2,.3,red,world)}
+// Exterior generators and transformer banks, kept clear of the player route.
+for(const side of [-1,1]){const x=side*20.4;box(x,1.35,-58,3.6,2.7,4.6,steel,world);box(x,2.75,-58,3.3,.18,4.2,concreteDark,world);for(let z=-59.5;z<=-56.5;z+=.38)box(x-side*1.84,1.4,z,.08,1.75,.12,steelLight,world);box(x,2.2,-55.65,2.7,.12,.18,extRust,world);point(x,2.9,-58,0xff9a52,1.0,9);
+for(let z=-45;z<=-8;z+=9){box(x,.8,z,2.0,1.6,1.5,concreteDark,world);box(x,1.7,z,1.65,.12,1.2,steelLight,world);for(let k=-2;k<=2;k++)box(x+k*.27,1.0,z-.78,.08,.85,.06,steelLight,world)}}
+// Massive exhaust stacks and roof-level ventilation visible from the side yards.
+for(const side of [-1,1]){const x=side*15.2;for(const z of [-18,-34,-46]){cylinder(x,3.5,z,.48,.62,7,steel,world,12);cylinder(x,7.1,z,.68,.68,.28,steelLight,world,12);cylinder(x,7.28,z,.42,.5,.12,black,world,12);line(x,0.2,z,x,7.0,z,.09,extRust,world)}}
+// High-mast security lighting around the service yard and front approach.
+for(const [x,z] of [[-18,12],[18,12],[-18,-63],[18,-63],[0,31]]){line(x,.2,z,x,15,z,.13,steel,world);line(x,13.4,z,x+ (x>0?-1.8:1.8),15,z,.09,steelLight,world);box(x+(x>0?-1.8:1.8),15,z,2.2,.2,.8,black,world);point(x+(x>0?-1.8:1.8),14.8,z,0xffd29a,2.8,34);for(let k=0;k<3;k++)box(x+(x>0?-1.8:1.8)+(k-1)*.62,14.82,z,.42,.12,.55,extGlow,world)}
+// Rear perimeter security fence, with concrete plinths and razor-wire silhouettes.
+for(let x=-23;x<=23;x+=2){box(x,3.0,-77,.12,6,.12,extFence,world);box(x,.28,-77,.38,.56,.38,concreteDark,world)}
+for(const y of [1.1,2.8,4.6,5.7])line(-23,y,-77,23,y,-77,.045,extFence,world);
+for(let x=-22;x<22;x+=1.1){line(x,5.7,-77,x+.55,6.25,-77,.025,steelLight,world);line(x+.55,6.25,-77,x+1.1,5.7,-77,.025,steelLight,world)}
+// Side fence returns and warning placards define the secure grounds.
+for(const side of [-1,1]){for(let z=-75;z<=-64;z+=2){box(side*23,3,z,.12,6,.12,extFence,world)}for(const y of [1.1,2.8,4.6])line(side*23,y,-77,side*23,y,-63,.045,extFence,world);
+box(side*22.7,2.1,-70, .12,1.7,.12,amber,world);box(side*22.58,2.1,-70,.08,1.25,.08,black,world)}
+// Floodlit checkpoint guard cabins, barrier arms and marked vehicle lanes.
+for(const side of [-1,1]){const x=side*9.3;box(x,1.65,25,5.2,3.3,4.2,concreteDark,world);box(x,2.25,22.86,4.3,1.45,.12,extGlass,world);box(x,2.25,27.12,4.3,1.45,.12,extGlass,world);box(x,3.36,25,5.35,.2,4.35,steel,world);box(x,1.0,25,5.0,.12,4.0,steel,world);point(x,3.6,25,0xc4e6eb,.9,10);
+box(x-side*3.4,.75,30,.35,1.5,.35,amber,world);line(x-side*3.4,1.35,30,x-side*3.4,1.35,36,.09,red,world);box(x-side*3.4,1.55,36,.35,.35,.35,red,world)}
+for(const x of [-5.7,5.7]){box(x,.65,19,.45,1.3,.45,steel,world);cylinder(x,1.34,19,.3,.3,.12,amber,world,10)}
+// Building-mounted service conduits, junction housings and weather-stained concrete panels.
+for(const side of [-1,1]){for(const z of [4,-4,-12,-20,-28,-36,-44]){box(side*14.28,5.0,z,.08,2.6,1.5,concreteDark,world);box(side*14.34,5.0,z,.06,1.5,.75,steel,world);for(let k=-2;k<=2;k++)box(side*14.39,5.0,z+k*.19,.035,1.1,.035,steelLight,world)}
+line(side*14.34,8.2,6,side*14.34,8.2,-50,.08,steel,world);line(side*14.38,8.0,6,side*14.38,8.0,-50,.035,extRust,world)}
+// Puddles catch the security lights in the neglected service yard.
+const extWater=mat(0x34484a,.16,.58,{transparent:true,opacity:.52});
+for(const [x,z,w,d] of [[-11,-62,3.2,1.2],[8,-66,2.4,.9],[-17,-39,1.2,3.4],[17,-18,1.0,2.8],[-7,17,2.8,1.0],[7,29,2.2,.8]]){const p=add(new THREE.CircleGeometry(1,24),extWater,x,.075,z,world,-Math.PI/2);p.scale.set(w,d,1)}
+// Weathered warning signs with bold, readable hazard markings.
+for(const [x,z,side] of [[-14.55,-8,-1],[14.55,-8,1],[-14.55,-39,-1],[14.55,-39,1]]){box(x,7.1,z,.12,1.8,2.8,black,world);box(x+side*.08,7.1,z,.08,1.55,2.45,amber,world);for(let k=-3;k<=3;k++)box(x+side*.14,7.1,z+k*.3,.04,1.3,.09,black,world);point(x+side*.35,8.25,z,0xff4b31,.65,5)}
 // Service junction boxes, numbered sector plates and emergency call stations.
 for(let z=1;z>-52;z-=4){for(const side of [-1,1]){box(side*13.15,8.8,z,.3,.48,.55,black,world);box(side*12.95,8.8,z,.06,.18,.25,red,world)}box(0,10.7,z,.18,.16,.18,steelLight,world)}
 for(const side of [-1,1])for(let z=-7;z>-49;z-=12){box(side*12.7,2.1,z,.3,1.0,.25,red,world);box(side*12.5,2.1,z,.06,.6,.12,paint,world);cylinder(side*12.45,2.5,z,.07,.07,.08,amber,world,10)}
