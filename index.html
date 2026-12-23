@@ -23,6 +23,7 @@ const hemi=new THREE.HemisphereLight(0xc5d5dc,0x35302a,1.15);scene.add(hemi);
 const moon=new THREE.DirectionalLight(0xc5d5e0,1.25);moon.position.set(-18,28,18);moon.castShadow=false;moon.shadow.mapSize.set(2048,2048);moon.shadow.bias=-0.00035;moon.shadow.normalBias=0.045;moon.shadow.radius=4;moon.shadow.camera.left=-38;moon.shadow.camera.right=38;moon.shadow.camera.top=34;moon.shadow.camera.bottom=-34;moon.shadow.camera.near=1;moon.shadow.camera.far=90;scene.add(moon);
 function mat(color,rough=.8,metal=.1,extra={}){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal,...extra})}
 const concrete=mat(0x4a4d4b,.96,.02),concreteDark=mat(0x252b2d,.94,.12),steel=mat(0x202a2e,.48,.78),steelLight=mat(0x697274,.52,.72),black=mat(0x101719,.65,.7),rust=mat(0x694332,.9,.25),floorMat=mat(0x303637,.9,.22),paint=mat(0xc0b49a,.92,.03),glass=mat(0x203338,.2,.55,{transparent:true,opacity:.42}),glassLit=mat(0x253c40,.25,.4,{emissive:0x142c31,emissiveIntensity:.55}),red=mat(0x671b16,.45,.35,{emissive:0x9d160c,emissiveIntensity:1.8}),amber=mat(0xa86b2f,.45,.4,{emissive:0x8b4311,emissiveIntensity:1.1}),whiteGlow=mat(0xc5d2cf,.25,.1,{emissive:0x91a7a5,emissiveIntensity:2.1});
+const hazardYellow=mat(0xb18a3d,.78,.18);
 const add=(geo,material,x,y,z,parent=scene,rx=0,ry=0,rz=0)=>{const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m};
 const box=(x,y,z,w,h,d,m,p=scene)=>add(new THREE.BoxGeometry(w,h,d),m,x,y,z,p);
 const cylinder=(x,y,z,r1,r2,h,m,p=scene,seg=12)=>add(new THREE.CylinderGeometry(r1,r2,h,seg),m,x,y,z,p);
@@ -205,7 +206,7 @@ for(const [x,z,side] of [[-14.55,-8,-1],[14.55,-8,1],[-14.55,-39,-1],[14.55,-39,
 const liveWire=mat(0x6fa8b5,.32,.72,{emissive:0x174c61,emissiveIntensity:1.35});
 const insulator=mat(0x8ca7a5,.3,.42,{emissive:0x152b30,emissiveIntensity:.25});
 const razorSteel=mat(0x89918d,.38,.82);
-const hazardYellow=mat(0xb18a3d,.78,.18);
+
 const fencePosts=[];
 const cameras=[];
 function electricPost(x,z){
