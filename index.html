@@ -466,6 +466,20 @@ function prisonSound(kind){
  }catch(e){}
 }
 
+// MATERIAL SAFETY PASS — normalize any malformed material before the first WebGL draw.
+scene.traverse(o=>{
+ if(!o.material)return;
+ const list=Array.isArray(o.material)?o.material:[o.material];
+ for(let i=0;i<list.length;i++){
+  let m=list[i];
+  if(m&&m.isMaterial&&typeof m.customProgramCacheKey!=='function'){
+   m.customProgramCacheKey=THREE.Material.prototype.customProgramCacheKey;
+  }else if(!m||!m.isMaterial){
+   const safe=o.isLine||o.isLineSegments?new THREE.LineBasicMaterial({color:0x7f8988}):new THREE.MeshStandardMaterial({color:0x555b5b,roughness:.85});
+   if(Array.isArray(o.material))o.material[i]=safe;else o.material=safe;
+  }
+ }
+});
 window.__facility13Ready=true;const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);if(started&&!dead&&!won)update(dt);renderer.render(scene,camera)}loop();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
