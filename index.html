@@ -124,6 +124,56 @@ const extWater=mat(0x34484a,.16,.58,{transparent:true,opacity:.52});
 for(const [x,z,w,d] of [[-11,-62,3.2,1.2],[8,-66,2.4,.9],[-17,-39,1.2,3.4],[17,-18,1.0,2.8],[-7,17,2.8,1.0],[7,29,2.2,.8]]){const p=add(new THREE.CircleGeometry(1,24),extWater,x,.075,z,world,-Math.PI/2);p.scale.set(w,d,1)}
 // Weathered warning signs with bold, readable hazard markings.
 for(const [x,z,side] of [[-14.55,-8,-1],[14.55,-8,1],[-14.55,-39,-1],[14.55,-39,1]]){box(x,7.1,z,.12,1.8,2.8,black,world);box(x+side*.08,7.1,z,.08,1.55,2.45,amber,world);for(let k=-3;k<=3;k++)box(x+side*.14,7.1,z+k*.3,.04,1.3,.09,black,world);point(x+side*.35,8.25,z,0xff4b31,.65,5)}
+// HIGH-VOLTAGE PERIMETER — insulated live conductors and continuous razor-wire crown.
+const liveWire=mat(0x6fa8b5,.32,.72,{emissive:0x174c61,emissiveIntensity:1.35});
+const insulator=mat(0x8ca7a5,.3,.42,{emissive:0x152b30,emissiveIntensity:.25});
+const razorSteel=mat(0x89918d,.38,.82);
+const hazardYellow=mat(0xb18a3d,.78,.18);
+const fencePosts=[];
+function electricPost(x,z){
+ const post=box(x,3.45,z,.18,6.9,.18,extFence,world);
+ box(x,6.98,z,.32,.16,.32,steelLight,world);
+ for(const y of [4.2,5.0,5.8,6.55]){
+  const arm=box(x+(x<0?-.24:.24),y,z,.58,.12,.14,steel,world);
+  cylinder(x+(x<0?-.49:.49),y,z,.11,.11,.18,insulator,world,8);
+ }
+ fencePosts.push({x,z});
+}
+for(const side of [-1,1]){
+ for(let z=34;z>=-76;z-=4)electricPost(side*23,z);
+ for(const y of [4.35,5.15,5.95,6.72])line(side*23,y,34,side*23,y,-77,.035,liveWire,world);
+ // Diagonal outriggers carry the razor crown away from the secure yard.
+ for(let z=34;z>=-76;z-=4){line(side*23,6.7,z,side*23+side*.9,7.65,z,.055,steelLight,world)}
+ line(side*23+side*.9,7.65,34,side*23+side*.9,7.65,-77,.045,razorSteel,world);
+}
+// Rear electric conductors connect both side runs into one secure perimeter.
+for(const y of [4.35,5.15,5.95,6.72])line(-23,y,-77,23,y,-77,.035,liveWire,world);
+for(let x=-23;x<=23;x+=4){electricPost(x,-77);line(x,6.7,-77,x,7.55,-77,.055,steelLight,world)}
+// Barbed-wire strands: paired twisted runs with repeating outward-facing barbs.
+function barbRun(points,radius=.028){
+ const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],p[1],p[2])));
+ add(new THREE.TubeGeometry(curve,Math.max(24,points.length*3),radius,5,false),razorSteel,0,0,0,world);
+}
+function razorCoil(x1,z1,x2,z2,y,turns){
+ const pts=[],dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz),steps=turns*18;
+ for(let i=0;i<=steps;i++){const t=i/steps,a=t*turns*Math.PI*2;pts.push([x1+dx*t,y+Math.cos(a)*.38,z1+dz*t+Math.sin(a)*.38])}
+ barbRun(pts,.027);
+ for(let i=0;i<turns*2;i++){const t=(i+.5)/(turns*2),x=x1+dx*t,z=z1+dz*t;line(x-.22,y+.1,z-.16,x+.22,y-.1,z+.16,.035,razorSteel,world);line(x-.22,y-.1,z+.16,x+.22,y+.1,z-.16,.035,razorSteel,world)}
+}
+for(const side of [-1,1])razorCoil(side*23,34,side*23,-77,7.85,34);
+razorCoil(-23,-77,23,-77,7.85,15);
+// Warning placards and ceramic stand-offs make the live perimeter unmistakable.
+for(const side of [-1,1])for(const z of [23,1,-21,-43,-65]){
+ box(side*22.75,5.55,z,.18,1.0,1.65,hazardYellow,world);
+ box(side*22.62,5.55,z,.1,.82,1.42,black,world);
+ for(let k=-2;k<=2;k++)box(side*22.55,5.55,z+k*.22,.06,.62,.055,hazardYellow,world);
+ point(side*22.3,6.2,z,0x66c9e9,.65,7);
+}
+for(const side of [-1,1])for(let z=32;z>=-72;z-=8){
+ for(const y of [4.35,5.15,5.95,6.72])cylinder(side*22.82,y,z,.095,.095,.22,insulator,world,8);
+}
+// Subtle electrical pulse along the high-voltage wires.
+const fencePulse=point(-23,6.7,30,0x69d9ff,.8,13);
 // Service junction boxes, numbered sector plates and emergency call stations.
 for(let z=1;z>-52;z-=4){for(const side of [-1,1]){box(side*13.15,8.8,z,.3,.48,.55,black,world);box(side*12.95,8.8,z,.06,.18,.25,red,world)}box(0,10.7,z,.18,.16,.18,steelLight,world)}
 for(const side of [-1,1])for(let z=-7;z>-49;z-=12){box(side*12.7,2.1,z,.3,1.0,.25,red,world);box(side*12.5,2.1,z,.06,.6,.12,paint,world);cylinder(side*12.45,2.5,z,.07,.07,.08,amber,world,10)}
