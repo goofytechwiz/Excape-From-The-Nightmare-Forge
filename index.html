@@ -143,15 +143,15 @@ for(const x of [-10.65,-8.55]){
 }
 box(-9.6,3.2,-8,1.7,.08,.12,steel,world);
 point(-9.6,3.8,-8,0xffd28a,1.25,7);
-// CONTROL ROOM — status boards and a bank of containment monitors.
-box(-9.6,2.0,-7.0,5.8,.18,.85,steel,world);
+// CONTROL ROOM MONITOR BANK — mounted behind the guard desk, facing the operator.
+box(9.6,2.0,-5.25,5.8,.18,.85,steel,world);
 for(let i=0;i<5;i++){
- const x=-11.85+i*1.12;
- box(x,3.65,-7.7,.92,1.25,.12,black,world);
- box(x,3.72,-7.61,.76,.92,.035,[glassLit,glass,red][i%3],world);
- for(let k=0;k<3;k++)box(x-.22+k*.2,3.0,-7.58,.1,.06,.04,[red,amber,whiteGlow][k],world);
+ const x=7.35+i*1.12;
+ box(x,3.65,-5.85,.92,1.25,.12,black,world);
+ box(x,3.72,-5.76,.76,.92,.035,[glassLit,glass,red][i%3],world);
+ for(let k=0;k<3;k++)box(x-.22+k*.2,3.0,-5.73,.1,.06,.04,[red,amber,whiteGlow][k],world);
 }
-box(-9.6,5.95,-7.75,5.8,.16,.25,steel,world);
+box(9.6,5.95,-5.9,5.8,.16,.25,steel,world);
 
 // Upper service galleries and restrained safety rails.
 for(const side of [-1,1]){box(side*9.3,6.15,-31,7.0,.3,42,steel,world);for(let z=-10;z>=-51;z-=2.2){box(side*5.8,6.65,z,.1,1.0,.1,steelLight,world);box(side*12.8,6.65,z,.1,1.0,.1,steelLight,world)}line(side*5.8,7.15,-52,side*5.8,7.15,-10,.07,steelLight,world);line(side*12.8,7.15,-52,side*12.8,7.15,-10,.07,steelLight,world)}
