@@ -80,8 +80,6 @@ for(const x of [-12,12]){line(x,10,10,x,14,10,.09,steel,world);box(x,13,10,1.1,.
 // Service junction boxes, numbered sector plates and emergency call stations.
 for(let z=1;z>-52;z-=4){for(const side of [-1,1]){box(side*13.15,8.8,z,.3,.48,.55,black,world);box(side*12.95,8.8,z,.06,.18,.25,red,world)}box(0,10.7,z,.18,.16,.18,steelLight,world)}
 for(const side of [-1,1])for(let z=-7;z>-49;z-=12){box(side*12.7,2.1,z,.3,1.0,.25,red,world);box(side*12.5,2.1,z,.06,.6,.12,paint,world);cylinder(side*12.45,2.5,z,.07,.07,.08,amber,world,10)}
-// Security cameras retain their existing patrol animation.
-const cameras=[];for(const side of [-1,1])for(let z=4;z>-50;z-=12){const g=new THREE.Group();g.position.set(side*12.3,9.3,z);world.add(g);box(0,0,0,.6,.3,.6,steel,g);box(0,-.18,-.4,.4,.22,.5,black,g);const led=add(new THREE.SphereGeometry(.065,8,8),red,0,-.16,-.68,g);cameras.push({g,led,phase:Math.random()*6})}
 // Three seal consoles on the central spine. Distinct housings and physical switch lamps.
 const seals=[];for(let i=0;i<3;i++){const z=[-16,-32,-45][i];box(0,1.1,z,2.6,2.2,1.5,steel,world);box(0,2.28,z-.1,2.15,.16,1.1,black,world);box(0,2.4,z-.12,1.35,.05,.58,glassLit,world);for(const x of [-.78,.78]){cylinder(x,2.45,z-.12,.09,.09,.08,red,world,12)}const core=add(new THREE.SphereGeometry(.23,16,12),amber,0,2.95,z-.18,world);const lamp=point(0,3,z,0xff5528,1.8,8);seals.push({z,core,lamp,done:false,index:i})}
 // Emergency call stations and wall-mounted extinguisher cabinets.
