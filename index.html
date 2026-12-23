@@ -179,6 +179,44 @@ const fencePulse=point(-23,6.7,30,0x69d9ff,.8,13);
 for(let x=-23;x<=23;x+=4){electricPost(x,34);line(x,6.7,34,x,7.55,34,.055,steelLight,world)}
 for(const y of [4.35,5.15,5.95,6.72])line(-23,y,34,23,y,34,.035,liveWire,world);
 razorCoil(-23,34,23,34,7.85,15);
+// Real prison-grade chain-link fabric, tension rails and concrete kick plates.
+// A fine diamond lattice replaces the bare, floating wire-only appearance.
+const meshSteel=new THREE.LineBasicMaterial({color:0x596765,transparent:true,opacity:.82});
+function chainLinkPanel(x1,z1,x2,z2){
+ const dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz),steps=Math.ceil(len/.34),verts=[];
+ const y0=.38,y1=6.35,rows=Math.ceil((y1-y0)/.34);
+ const at=(u,v)=>[x1+dx*u,y0+(y1-y0)*v,z1+dz*u];
+ const seg=(a,b)=>verts.push(...a,...b);
+ // Vertical and horizontal wire strands with diagonal cross-lacing.
+ for(let k=0;k<=steps;k++){const u=k/steps;seg(at(u,0),at(u,1))}
+ for(let k=0;k<=rows;k++){const v=k/rows;seg(at(0,v),at(1,v))}
+ for(let k=-rows;k<=steps;k++){
+  for(let j=0;j<steps+rows;j++){
+   const u0=k/steps,v0=j/rows,u1=(k+1)/steps,v1=(j+1)/rows;
+   if(u0>=0&&u0<=1&&v0>=0&&v0<=1&&u1>=0&&u1<=1&&v1>=0&&v1<=1)seg(at(u0,v0),at(u1,v1));
+   const va=(j+1)/rows;
+   if(u0>=0&&u0<=1&&va>=0&&va<=1&&u1>=0&&u1<=1&&j/rows>=0&&j/rows<=1)seg(at(u0,va),at(u1,j/rows));
+  }
+ }
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
+ const fabric=new THREE.LineSegments(geo,meshSteel);world.add(fabric);
+ // Heavy top and bottom tension rails, plus a concrete anti-dig curb.
+ line(x1,6.38,z1,x2,6.38,z2,.075,steel,world);
+ line(x1,.36,z1,x2,.36,z2,.065,steel,world);
+ const midX=(x1+x2)*.5,midZ=(z1+z2)*.5;
+ box(midX,.18,midZ,len,.36,.42,extGravel,world);
+}
+chainLinkPanel(-23,34,-23,-77);chainLinkPanel(23,34,23,-77);
+chainLinkPanel(-23,-77,23,-77);chainLinkPanel(-23,34,23,34);
+// Intermediate tension stays and heavy corner bracing make the fence feel engineered.
+for(const side of [-1,1])for(let z=30;z>=-74;z-=12){
+ line(side*23,.45,z,side*23,.45,z-1.2,.1,steelLight,world);
+ line(side*23,.55,z,side*22.25,1.35,z,.07,steel,world);
+}
+for(const x of [-23,23])for(const z of [34,-77]){
+ box(x,3.5,z,.34,7.1,.34,steelLight,world);
+ for(const y of [1.1,2.2,3.3,4.4,5.5,6.5])box(x+(x<0?-.12:.12),y,z,.22,.055,.055,steel,world);
+}
 // Front warning placards and insulated ceramic stand-offs match the side and rear runs.
 for(const x of [-18,-10,10,18]){
  box(x,5.55,33.72,1.65,1.0,.18,hazardYellow,world);
