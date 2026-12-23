@@ -291,8 +291,20 @@ let fenceAudio=null,nextFenceCrackle=0,nextArcFlash=0;
 function startAudio(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const a=new C();fenceAudio={ctx:a,master:a.createGain()};fenceAudio.master.gain.value=.48;fenceAudio.master.connect(a.destination);const o=a.createOscillator(),g=a.createGain(),filter=a.createBiquadFilter();o.type='sawtooth';o.frequency.value=58;filter.type='lowpass';filter.frequency.value=115;g.gain.value=.014;o.connect(filter).connect(g).connect(fenceAudio.master);o.start();const sub=a.createOscillator(),sg=a.createGain();sub.type='sine';sub.frequency.value=31;sg.gain.value=.012;sub.connect(sg).connect(fenceAudio.master);sub.start()}catch(e){fenceAudio=null}}
 function fenceCrackle(volume=.2){if(!fenceAudio)return;const a=fenceAudio.ctx;try{const duration=.16+Math.random()*.18,n=Math.floor(a.sampleRate*duration),buf=a.createBuffer(1,n,a.sampleRate),data=buf.getChannelData(0);for(let i=0;i<n;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.4);const src=a.createBufferSource(),filter=a.createBiquadFilter(),gain=a.createGain();src.buffer=buf;filter.type='highpass';filter.frequency.value=950+Math.random()*1500;gain.gain.setValueAtTime(.0001,a.currentTime);gain.gain.exponentialRampToValueAtTime(Math.max(.008,volume),a.currentTime+.012);gain.gain.exponentialRampToValueAtTime(.0001,a.currentTime+duration);src.connect(filter).connect(gain).connect(fenceAudio.master);src.start();src.stop(a.currentTime+duration+.02)}catch(e){}}
 const fenceArcs=[];
-function makeFenceArc(x,z,across){const points=[];for(let i=0;i<=8;i++){const t=i/8;points.push(new THREE.Vector3(x+(across?t*1.15:(Math.random()-.5)*.2),5.15+t*.85+(i===0||i===8?0:(Math.random()-.5)*.34),z+(across?(Math.random()-.5)*.2:t*1.15)))}const geo=new THREE.BufferGeometry().setFromPoints(points),arc=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0xb9efff,transparent:true,opacity:.98}));world.add(arc);arc.visible=false;const glow=point(x,5.6,z,0x73d9ff,0,5);fenceArcs.push({arc,glow,until:0})}
-for(const [x,z,a] of [[-23,19,true],[23,-8,true],[-23,-47,true],[23,30,true],[0,-77,false]])makeFenceArc(x,z,a);
+function makeFenceArc(x,z,rear=false){
+ const points=[];
+ for(let i=0;i<=14;i++){
+  const t=i/14,step=(Math.random()-.5)*.46;
+  const along=(t-.5)*2.35;
+  points.push(new THREE.Vector3(x+(rear?along:step),4.35+t*2.37+(i===0||i===14?0:step),z+(rear?step:along)));
+ }
+ const geo=new THREE.BufferGeometry().setFromPoints(points);
+ const arc=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0xdaf7ff,transparent:true,opacity:1}));
+ world.add(arc);arc.visible=false;
+ const glow=point(x,5.55,z,0x73d9ff,0,7);
+ fenceArcs.push({arc,glow,until:0});
+}
+for(const [x,z,rear] of [[-23,19,false],[23,-8,false],[-23,-47,false],[23,30,false],[0,-77,true]])makeFenceArc(x,z,rear);
 
 function showModal(title,body,button='CONTINUE'){ $('modalbox').innerHTML='<h2>'+title+'</h2><p>'+body+'</p><button class="primary" id="closemodal">'+button+'</button>';$('modal').classList.add('show');$('closemodal').onclick=()=>$('modal').classList.remove('show')}
 function begin(){if(started)return;started=true;startAudio();$('menu').classList.add('hide');$('hud').classList.add('on');if(!('ontouchstart'in window))renderer.domElement.requestPointerLock?.()}
@@ -304,9 +316,9 @@ document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'||e.
 function interact(){if(!started||dead||won)return;const s=nearSeal();if(s){s.done=true;s.core.material=whiteGlow;s.lamp.color.setHex(0x66e0b2);s.lamp.intensity=2.5;const n=seals.filter(x=>x.done).length;$('objective').textContent='CONTAINMENT SYSTEMS RESTORED: '+n+' / 3';if(!monsterActive){monsterActive=true;jackal.visible=true;showModal('SOMETHING HEARD THAT','A heavy impact rolls through the cell block. The hunter is awake. Keep the light on when it gets close.','MOVE');}else if(n===3)$('objective').textContent='ALL SYSTEMS RESTORED — REACH THE FREIGHT LIFT';return}
 if(camera.position.z< -49&&seals.every(x=>x.done)){won=true;showModal('THE LIFT IS MOVING','You escaped the prison. But the lift has stopped between floors. Something is breathing above you.','RETURN TO TITLE');$('closemodal').onclick=()=>location.reload()}}
 function update(dt){elapsed+=dt;
- if(elapsed>nextArcFlash){nextArcFlash=elapsed+1.2+Math.random()*2.8;const arc=fenceArcs[Math.floor(Math.random()*fenceArcs.length)];arc.arc.visible=true;arc.until=elapsed+.07+Math.random()*.11;arc.glow.intensity=4.5;fenceCrackle(.12)}
+ if(elapsed>nextArcFlash){nextArcFlash=elapsed+1.5+Math.random()*1.8;const arc=fenceArcs[Math.floor(Math.random()*fenceArcs.length)];arc.arc.visible=true;arc.until=elapsed+.24+Math.random()*.16;arc.glow.intensity=8;fenceCrackle(.2)}
  fenceArcs.forEach(a=>{if(a.arc.visible&&elapsed>a.until){a.arc.visible=false;a.glow.intensity=0}});
- if(fenceAudio&&elapsed>nextFenceCrackle){nextFenceCrackle=elapsed+1.8+Math.random()*3.8;const nearest=Math.min(23-Math.abs(camera.position.x),Math.abs(camera.position.z+77),Math.abs(camera.position.z-34));const proximity=THREE.MathUtils.clamp(1-nearest/24,0,1);if(proximity>.08)fenceCrackle(.025+proximity*.18)}
+ if(fenceAudio&&elapsed>nextFenceCrackle){nextFenceCrackle=elapsed+1.8+Math.random()*3.8;const nearest=Math.min(23-Math.abs(camera.position.x),Math.abs(camera.position.z+77),Math.abs(camera.position.z-34));const proximity=THREE.MathUtils.clamp(1-nearest/24,0,1);if(proximity>.08)fenceCrackle(.05+proximity*.28)}
  fencePulse.intensity=.45+Math.max(0,Math.sin(elapsed*5.5))*1.6;fencePulse.position.z=30+Math.sin(elapsed*1.7)*38;sirenLights.forEach(s=>{const pulse=.25+Math.max(0,Math.sin(elapsed*3.8+s.phase))*2.1;s.glow.intensity=pulse;s.beacon.material.emissiveIntensity=.4+pulse});const wantsOpen=camera.position.z<12&&Math.abs(camera.position.x)<4.25;doorOpen=THREE.MathUtils.damp(doorOpen,wantsOpen?1:0,4,dt);entryLeaves.forEach(d=>{d.g.position.x=d.side*(2.78+doorOpen*4.9)});
 let f=moveF,s=moveS;if(keys.KeyW||keys.ArrowUp)f++;if(keys.KeyS||keys.ArrowDown)f--;if(keys.KeyA||keys.ArrowLeft)s--;if(keys.KeyD||keys.ArrowRight)s++;const n=Math.hypot(f,s);if(n>1){f/=n;s/=n}const response=(Math.abs(f)+Math.abs(s))>.02?11:15;smoothF=THREE.MathUtils.damp(smoothF,f,response,dt);smoothS=THREE.MathUtils.damp(smoothS,s,response,dt);const speed=keys.ShiftLeft?6.3:4.3;const dx=(-Math.sin(yaw)*smoothF+Math.cos(yaw)*smoothS)*speed*dt,dz=(-Math.cos(yaw)*smoothF-Math.sin(yaw)*smoothS)*speed*dt;move(dx,dz);camera.position.y=1.7;camera.rotation.set(pitch,yaw,0,'YXZ');
 const s0=nearSeal();$('hint').textContent=s0?'[ E ] RESTORE CONTAINMENT SYSTEM':camera.position.z< -48?(seals.every(s=>s.done)?'[ E ] ENTER THE FREIGHT LIFT':'THE LIFT HAS NO POWER'):'';
