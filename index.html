@@ -248,6 +248,33 @@ for(const side of [-1,1])for(let i=0;i<6;i++){
  box(side*8.45,4.9,z-2.35,1.25,.16,.45,steel,world);
  box(side*8.45,4.45,z-2.35,1.1,.65,.08,concreteDark,world);
 }
+// CELL PERSONAL EFFECTS — small, believable traces left behind by the former inmates.
+for(const side of [-1,1])for(let i=0;i<6;i++){
+ const z=-13-i*6.1,inner=side*11.2;
+ const paperMat=mat(0xb7aa8e,.98,0),inkMat=mat(0x292b28,1,0),cupMat=mat(0x59615e,.72,.48),scratchMat=mat(0x353b39,1,0);
+ // A folded note and hurried pencil marks lie on the thin mattress.
+ const noteX=inner-side*.28,noteZ=z-1.45+(i%2)*.28;
+ box(noteX,1.315,noteZ,.42,.018,.29,paperMat,world);
+ for(let n=0;n<3;n++)box(noteX+side*(n-1)*.035,1.328,noteZ-.075+n*.055,.2+(n%2)*.08,.006,.012,inkMat,world);
+ // A dented cup is left near the wash fixture; every third cell has it on its side.
+ if(i%3===0){
+  const cup=add(new THREE.CylinderGeometry(.105,.085,.2,9),cupMat,side*12.15,.18,z+.95,world,Math.PI/2,0,.18);
+  cup.rotation.z=side*.18;
+ }else{
+  cylinder(side*12.15,1.82,z+.95,.09,.105,.19,cupMat,world,9);
+ }
+ // Scratched tally marks cut into the cell's inner concrete wall.
+ for(let n=0;n<4+(i%3);n++){
+  const yy=2.0+(n%4)*.16,zz=z-1.05+Math.floor(n/4)*.22;
+  add(new THREE.BoxGeometry(.025,.22,.035),scratchMat,side*13.77,yy,zz,world,.18*(n%2?1:-1),0,0);
+ }
+ // One abandoned shoe / fabric bundle gives selected cells a different lived-in detail.
+ if(i===1||i===4){
+  const shoeMat=mat(0x252a29,.98,0);
+  box(inner-side*.8,.17,z+.85,.52,.18,.24,shoeMat,world,0,0,side*.08);
+  box(inner-side*.58,.24,z+.85,.24,.12,.2,mat(0x44413a,1,0),world,0,0,side*.08);
+ }
+}
 // GUARD STATION — desk consoles, radio rack, evidence shelves and protected observation glass.
 box(9.5,1.0,-3,5.5,.22,1.35,steel,world);
 for(let x=7.25;x<=11.75;x+=1.1){
