@@ -259,7 +259,7 @@ for(let i=0;i<5;i++){
 }
 box(9.6,5.95,-5.9,5.8,.16,.25,steel,world);
 // ABANDONED WATCH DESK — worn operator chair, paper trail, radio and live-looking CCTV feeds.
-function cctvMaterial(index){
+const cctvFeeds=[];let cctvRefresh=0;function cctvMaterial(index){
  const c=document.createElement('canvas');c.width=256;c.height=160;const g=c.getContext('2d');
  g.fillStyle='#081114';g.fillRect(0,0,256,160);
  g.strokeStyle='#38534e';g.lineWidth=2;
@@ -272,6 +272,7 @@ function cctvMaterial(index){
  g.fillStyle='#a4b2a8';g.font='10px monospace';g.fillText('REC 00:13:07',10,149);
  for(let n=0;n<18;n++){g.fillStyle='rgba(210,225,210,.10)';g.fillRect(Math.random()*256,Math.random()*160,1,1)}
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+ if(index===3)cctvFeeds.push({canvas:c,ctx:g,texture:t});
  return new THREE.MeshStandardMaterial({map:t,roughness:.65,emissive:0x10201b,emissiveIntensity:.32});
 }
 for(let i=0;i<5;i++){
@@ -791,6 +792,29 @@ scene.traverse(o=>{
   }
  }
 });
-window.__facility13Ready=true;const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);if(started&&!dead&&!won&&!settingsOpen)update(dt);renderer.render(scene,camera)}loop();
+function refreshCCTVAnomaly(){
+ const feed=cctvFeeds[0];if(!feed)return;const g=feed.ctx,c=feed.canvas;
+ g.fillStyle='#071014';g.fillRect(0,0,256,160);
+ g.fillStyle='#8ca69a';g.font='bold 13px monospace';g.fillText('LOWER CORRIDOR · CAM 04',9,16);
+ g.strokeStyle='#29413d';g.lineWidth=2;for(let y=30;y<160;y+=20){g.beginPath();g.moveTo(0,y);g.lineTo(256,y);g.stroke()}
+ // A corridor view with a far doorway; the figure is rendered only after the hunter awakens.
+ g.fillStyle='#172522';g.beginPath();g.moveTo(72,159);g.lineTo(100,48);g.lineTo(156,48);g.lineTo(184,159);g.fill();
+ g.fillStyle='#30433b';g.fillRect(108,58,40,84);
+ if(monsterActive){
+  // A tall, thin silhouette with two tiny red eyes, absent from the real corridor.
+  g.fillStyle='#020405';g.beginPath();g.moveTo(124,48);g.lineTo(116,60);g.lineTo(111,91);g.lineTo(104,133);g.lineTo(113,136);g.lineTo(123,104);g.lineTo(126,150);g.lineTo(136,150);g.lineTo(137,103);g.lineTo(148,136);g.lineTo(156,132);g.lineTo(143,88);g.lineTo(140,60);g.closePath();g.fill();
+  g.beginPath();g.moveTo(118,61);g.lineTo(112,48);g.lineTo(125,55);g.lineTo(138,53);g.lineTo(150,45);g.lineTo(145,66);g.fill();
+  g.fillStyle='#ff3428';g.fillRect(124,64,3,2);g.fillRect(135,64,3,2);
+  g.fillStyle='#e24a36';g.font='bold 12px monospace';g.fillText('MOTION DETECTED',9,151);
+  g.fillStyle='#e24a36';g.fillRect(232,7,8,8);
+ }else{
+  g.fillStyle='#9aaa9e';g.font='10px monospace';g.fillText('NO MOTION',9,151);
+ }
+ // CRT scan lines and a subtle recording indicator.
+ for(let y=1;y<160;y+=4){g.fillStyle='rgba(0,0,0,.24)';g.fillRect(0,y,256,1)}
+ g.fillStyle='#d14b3b';g.fillRect(235,7,7,7);
+ feed.texture.needsUpdate=true;
+}
+window.__facility13Ready=true;const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);if(started&&!dead&&!won&&!settingsOpen)update(dt);cctvRefresh+=dt;if(cctvRefresh>.45){refreshCCTVAnomaly();cctvRefresh=0}renderer.render(scene,camera)}loop();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
