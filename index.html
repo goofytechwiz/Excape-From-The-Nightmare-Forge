@@ -542,7 +542,33 @@ const stick=$('stick'),knob=$('knob');stick.addEventListener('pointerdown',e=>{s
 document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'||e.code==='Space')interact();if(e.code==='KeyF'&&!e.repeat)setLight(!lightOn)});document.addEventListener('keyup',e=>keys[e.code]=false);$('use').onclick=interact;$('light').onclick=()=>setLight(!lightOn);
 function interact(){if(!started||dead||won)return;const evidence=nearEvidence();if(evidence){evidence.found=true;evidence.file.visible=false;evidence.led.visible=false;evidence.glow.visible=false;const count=evidenceItems.filter(e=>e.found).length;$('archive-count').textContent='EVIDENCE RECOVERED · '+count+' / 3';saveProgress();showModal(evidence.title,evidence.body,'RETURN TO THE CORRIDOR');return}const s=nearSeal();if(s){s.done=true;s.core.material=whiteGlow;s.lamp.color.setHex(0x66e0b2);s.lamp.intensity=2.5;saveProgress();const n=seals.filter(x=>x.done).length;$('objective').textContent='CONTAINMENT SYSTEMS RESTORED: '+n+' / 3';if(!monsterActive){monsterActive=true;jackal.visible=true;showModal('SOMETHING HEARD THAT','A heavy impact rolls through the cell block. The hunter is awake. Keep the light on when it gets close.','MOVE');}else if(n===3)$('objective').textContent='ALL SYSTEMS RESTORED — REACH THE FREIGHT LIFT';return}
 if(camera.position.z< -49&&seals.every(x=>x.done)){won=true;showModal('THE LIFT IS MOVING','You escaped the prison. But the lift has stopped between floors. Something is breathing above you.','RETURN TO TITLE');$('closemodal').onclick=()=>location.reload()}}
+// SUBTLE INTERIOR DUST — slow, low-contrast motes drifting through the abandoned intake corridor.
+const dustGeometry=new THREE.BufferGeometry();
+const dustCount=110,dustPositions=new Float32Array(dustCount*3),dustDrift=new Float32Array(dustCount*3);
+for(let i=0;i<dustCount;i++){
+ const k=i*3;
+ dustPositions[k]=(Math.random()-.5)*9.5;
+ dustPositions[k+1]=.45+Math.random()*8.4;
+ dustPositions[k+2]=-49+Math.random()*54;
+ dustDrift[k]=(Math.random()-.5)*.12;
+ dustDrift[k+1]=.025+Math.random()*.055;
+ dustDrift[k+2]=(Math.random()-.5)*.1;
+}
+dustGeometry.setAttribute('position',new THREE.BufferAttribute(dustPositions,3));
+const dustField=new THREE.Points(dustGeometry,new THREE.PointsMaterial({color:0x9ba9a5,size:.045,transparent:true,opacity:.24,depthWrite:false,sizeAttenuation:true}));
+dustField.frustumCulled=false;world.add(dustField);
 function update(dt){elapsed+=dt;
+ // Dust drifts gently through the corridor and quietly respawns at the floor.
+ const dust=dustGeometry.attributes.position;
+ for(let i=0;i<dustCount;i++){
+  const k=i*3;
+  dust.array[k]+=dustDrift[k]*dt;
+  dust.array[k+1]+=dustDrift[k+1]*dt;
+  dust.array[k+2]+=dustDrift[k+2]*dt;
+  if(dust.array[k+1]>9.1){dust.array[k+1]=.45;dust.array[k]=(Math.random()-.5)*9.5;dust.array[k+2]=-49+Math.random()*54}
+  if(dust.array[k]<-5.2||dust.array[k]>5.2)dustDrift[k]*=-1;
+ }
+ dust.needsUpdate=true;
   // HORROR DIRECTOR — varies the pressure with restrained, non-repeating environmental beats.
   if(monsterActive&&elapsed>nextDirectorBeat){
    nextDirectorBeat=elapsed+22+Math.random()*19;
