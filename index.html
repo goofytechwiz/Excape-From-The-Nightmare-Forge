@@ -225,6 +225,15 @@ for(let i=0;i<15;i++){
 for(let i=0;i<9;i++)box(-3.2+i*.8,.07,8.2,.38,.06,.16,hazardYellow,world);
 // Cell blocks: solid partitions, individual barred doors, inspection windows and ID lamps.
 const cellFronts=[];for(const side of [-1,1]){for(let i=0;i<6;i++){const z=-13-i*6.1,face=side*7.0;box(side*10.3,3.05,z,6.0,6.1,.5,concrete,world);box(face,2.7,z,.18,5.0,2.45,steel,world);box(face-side*.12,2.7,z,.08,4.65,2.2,black,world);for(let k=-4;k<=4;k++)box(face-side*.22,2.7,z+k*.23,.05,4.4,.055,steelLight,world);box(face-side*.3,5.45,z,.14,.28,1.2,black,world);box(face-side*.4,5.45,z,.06,.12,.55,amber,world);box(side*11.7,3.3,z,1.6,3.8,2.8,concreteDark,world)}}
+// INTERACTIVE CELL FRONTS — reinforced bars subtly shudder during isolated disturbances.
+const cellDoorActors=[];
+for(const side of [-1,1])for(let i=0;i<6;i++){
+ const z=-13-i*6.1,door=new THREE.Group();
+ door.position.set(side*7.0-side*.26,2.7,z);world.add(door);
+ for(let k=-4;k<=4;k++)add(new THREE.BoxGeometry(.065,4.4,.065),steelLight,-side*.0,0,k*.23,door);
+ const latch=add(new THREE.BoxGeometry(.12,.16,.12),amber,0,2.42,0,door);
+ cellDoorActors.push({door,latch,side,z,activeUntil:0,phase:Math.random()*6});
+}
 // CELL FURNISHINGS — bolted bunks, thin mattresses, shelves and stainless wash fixtures.
 for(const side of [-1,1])for(let i=0;i<6;i++){
  const z=-13-i*6.1,inner=side*11.2;
@@ -707,7 +716,24 @@ const paMessages=[
 ];
 let nextPAAnnouncement=20+Math.random()*12,paUntil=0,paIndex=0;
 const paDisplay=$('environment-event');
+let nextCellRattle=34+Math.random()*18;
 function update(dt){elapsed+=dt;
+ // A single cell rattles at a time, with a short, physical shudder and metal impact.
+ if(elapsed>nextCellRattle&&started&&!dead&&!won&&camera.position.z<4&&camera.position.z>-50){
+  nextCellRattle=elapsed+38+Math.random()*32;
+  const actor=cellDoorActors[Math.floor(Math.random()*cellDoorActors.length)];
+  actor.activeUntil=elapsed+2.15;
+  prisonSound('impact');
+  if(Math.abs(camera.position.z-actor.z)<24)paDisplay.textContent='CELL BLOCK / IMPACT REGISTERED · '+(actor.side<0?'WEST':'EAST')+' WING';
+  if(Math.abs(camera.position.z-actor.z)<24){paUntil=elapsed+3.4;paDisplay.classList.add('show')}
+ }
+ cellDoorActors.forEach(actor=>{
+  const strength=THREE.MathUtils.clamp((actor.activeUntil-elapsed)/.38,0,1);
+  const pulse=elapsed<actor.activeUntil?Math.sin(elapsed*43+actor.phase)*.032*strength:0;
+  actor.door.rotation.x=pulse;
+  actor.door.rotation.z=elapsed<actor.activeUntil?Math.sin(elapsed*31+actor.phase)*.009*strength:0;
+  actor.latch.material.emissiveIntensity=elapsed<actor.activeUntil?.8:0;
+ });
  // Dust drifts gently through the corridor and quietly respawns at the floor.
  const dust=dustGeometry.attributes.position;
  for(let i=0;i<dustCount;i++){
