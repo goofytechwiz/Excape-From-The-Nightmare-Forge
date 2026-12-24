@@ -258,6 +258,56 @@ for(let i=0;i<5;i++){
  for(let k=0;k<3;k++)box(x-.22+k*.2,3.0,-5.73,.1,.06,.04,[red,amber,whiteGlow][k],world);
 }
 box(9.6,5.95,-5.9,5.8,.16,.25,steel,world);
+// ABANDONED WATCH DESK — worn operator chair, paper trail, radio and live-looking CCTV feeds.
+function cctvMaterial(index){
+ const c=document.createElement('canvas');c.width=256;c.height=160;const g=c.getContext('2d');
+ g.fillStyle='#081114';g.fillRect(0,0,256,160);
+ g.strokeStyle='#38534e';g.lineWidth=2;
+ for(let y=18;y<160;y+=22){g.beginPath();g.moveTo(0,y);g.lineTo(256,y);g.stroke()}
+ g.fillStyle='#8ca69a';g.font='bold 13px monospace';
+ g.fillText(['GATE 01','CELL BLOCK A','CELL BLOCK B','LOWER CORRIDOR','FREIGHT LIFT'][index],10,16);
+ g.fillStyle='#283d38';g.fillRect(18+index*5,55,70,72);
+ g.fillStyle='#52675e';g.fillRect(35+index*5,73,38,54);
+ g.fillStyle='#bd4c35';g.fillRect(210,10,8,8);
+ g.fillStyle='#a4b2a8';g.font='10px monospace';g.fillText('REC 00:13:07',10,149);
+ for(let n=0;n<18;n++){g.fillStyle='rgba(210,225,210,.10)';g.fillRect(Math.random()*256,Math.random()*160,1,1)}
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+ return new THREE.MeshStandardMaterial({map:t,roughness:.65,emissive:0x10201b,emissiveIntensity:.32});
+}
+for(let i=0;i<5;i++){
+ const x=7.35+i*1.12;
+ box(x,3.72,-5.735,.72,.86,.009,cctvMaterial(i),world);
+}
+// Operator chair pulled back as if someone left in a hurry.
+box(9.55,1.15,-1.55,1.05,.16,.95,black,world);
+box(9.55,1.85,-1.12,1.0,1.25,.16,steel,world);
+cylinder(9.55,.55,-1.55,.11,.11,.72,steel,world,10);
+for(let a=0;a<5;a++){const ang=a*Math.PI*2/5;line(9.55,.35,-1.55,9.55+Math.cos(ang)*.48,.22,-1.55+Math.sin(ang)*.42,.045,steel,world)}
+// Scattered shift paperwork, a stamped incident folder and a half-finished report.
+for(const [x,z,rot] of [[8.0,-2.72,-.12],[9.0,-2.88,.18],[10.2,-2.68,-.2]]){
+ const sheet=box(x,1.145,z,.64,.018,.82,mat(0xc0b9a4,.95,.02),world);
+ sheet.rotation.y=rot;
+ for(let j=0;j<4;j++)box(x-.19,1.158,z-.23+j*.13,.31,.006,.012,mat(0x555b55,.95),world);
+}
+box(11.0,1.17,-2.78,.72,.08,.9,mat(0x49352c,.9,.08),world);
+box(11.0,1.22,-2.78,.62,.025,.8,mat(0x9b8c70,.95,.02),world);
+// Radio handset and coiled lead on the desk.
+box(7.55,1.22,-2.65,.34,.16,.52,black,world);
+box(7.55,1.32,-2.65,.2,.025,.22,steelLight,world);
+for(let j=0;j<4;j++)box(7.42+j*.08,1.34,-2.65,.035,.018,.09,j===0?red:amber,world);
+line(7.72,1.19,-2.72,7.95,1.12,-2.92,.025,black,world);
+// Cold coffee mug and a fallen access badge.
+cylinder(10.75,1.31,-2.25,.13,.12,.24,mat(0x77736a,.55,.12),world,16);
+cylinder(10.75,1.44,-2.25,.105,.105,.012,black,world,16);
+box(8.55,1.17,-2.2,.28,.025,.42,mat(0x777d79,.65,.25),world);
+// Wall-mounted emergency alarm with protective cage and red lens.
+box(12.95,3.45,-3.9,.22,.62,.72,black,world);
+box(12.81,3.45,-3.9,.08,.44,.54,red,world);
+for(const y of [3.17,3.73])box(12.74,y,-3.9,.08,.045,.62,steel,world);
+point(12.5,3.45,-3.9,0xff241c,.48,6);
+// A final handwritten warning on the desk-side wall.
+box(12.98,2.25,-5.0,.035,.92,1.35,mat(0x9a8e75,.95,.02),world);
+for(let j=0;j<5;j++)box(12.95,2.48-j*.13,-5.0,.025,.018,.9-j*.08,mat(0x403c34,.95),world);
 
 // Upper service galleries and restrained safety rails.
 for(const side of [-1,1]){box(side*9.3,6.15,-31,7.0,.3,42,steel,world);for(let z=-10;z>=-51;z-=2.2){box(side*5.8,6.65,z,.1,1.0,.1,steelLight,world);box(side*12.8,6.65,z,.1,1.0,.1,steelLight,world)}line(side*5.8,7.15,-52,side*5.8,7.15,-10,.07,steelLight,world);line(side*12.8,7.15,-52,side*12.8,7.15,-10,.07,steelLight,world)}
