@@ -160,6 +160,59 @@ for(const [x,z,r] of [[-6.15,-18,.12],[6.2,-28,.16],[-6.1,-39,.1],[6.15,-45,.13]
  const chip=add(new THREE.DodecahedronGeometry(r,0),debrisMat,x,.12,z,world);
  chip.rotation.set(Math.random()*.5,Math.random()*3,Math.random()*.4);
 }
+// PRISON WAYFINDING & DAMAGED SERVICES — readable sector plates, emergency call points and exposed cable runs.
+const signCanvas=document.createElement('canvas');signCanvas.width=512;signCanvas.height=256;
+const signCtx=signCanvas.getContext('2d');
+function makeFacilitySign(label,sub,color='#d6b48e'){
+ const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d');
+ g.fillStyle='#11191b';g.fillRect(0,0,512,256);
+ g.strokeStyle='#8b765f';g.lineWidth=9;g.strokeRect(10,10,492,236);
+ g.fillStyle=color;g.font='900 42px Arial';g.fillText(label,28,105);
+ g.fillStyle='#aeb8b5';g.font='bold 22px Arial';g.fillText(sub,30,158);
+ g.fillStyle='#a94d35';g.fillRect(30,190,150,9);
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+ return new THREE.MeshStandardMaterial({map:tex,roughness:.82,metalness:.12,emissive:0x21140d,emissiveIntensity:.18});
+}
+const facilitySigns=[
+ [-1,-13,'CELL BLOCK A','AUTHORIZED PERSONNEL ONLY'],
+ [1,-19.1,'CELL BLOCK B','SECURE DOORS · KEEP CLEAR'],
+ [-1,-31.3,'MEDICAL / HOLDING','STAFF ACCESS RESTRICTED'],
+ [1,-37.4,'SECTOR C','CONTAINMENT ROUTE'],
+ [-1,-45.2,'FREIGHT LIFT','EMERGENCY EGRESS'],
+ [1,-48.1,'THIRTEENTH WING','DO NOT OPEN']
+];
+for(const [side,z,label,sub] of facilitySigns){
+ const plate=box(side*13.34,5.75,z,.075,1.05,2.25,steel,world);
+ const face=box(side*13.292,5.75,z,.018,.91,2.08,makeFacilitySign(label,sub),world);
+ face.rotation.y=side===1?Math.PI/2:-Math.PI/2;
+ // Small amber/red status lamps below each sign.
+ box(side*13.28,4.98,z,.12,.2,.62,black,world);
+ const indicator=box(side*13.205,4.98,z,.025,.09,.12,label.includes('THIRTEENTH')?red:amber,world);
+ point(side*13.08,5.0,z,label.includes('THIRTEENTH')?0xd83d32:0xd18a42,.12,2.8);
+}
+// Emergency call stations at alternating cell-block intervals.
+for(const [side,z] of [[-1,-16],[1,-25],[ -1,-34],[1,-43]]){
+ box(side*13.29,2.35,z,.16,.92,.62,black,world);
+ box(side*13.19,2.53,z,.035,.42,.38,steelLight,world);
+ box(side*13.165,2.63,z,.025,.12,.12,red,world);
+ box(side*13.165,2.38,z,.025,.08,.28,amber,world);
+}
+// A damaged overhead cable tray: one sagging run and two loose hanging leads.
+line(-4.45,9.25,-17,4.45,9.25,-17,.075,steel,world);
+line(-4.45,9.25,-17,-1.8,8.98,-17,.035,black,world);
+line(1.9,9.25,-17,2.35,7.95,-17,.028,black,world);
+line(2.35,7.95,-17,2.62,7.72,-17,.028,black,world);
+box(2.55,9.18,-17,.48,.28,.72,concreteDark,world);
+box(2.55,9.02,-17,.3,.08,.48,black,world);
+for(const x of [-3.8,3.9]){
+ box(x,9.48,-17,.18,.3,.2,rust,world);
+}
+// Restricted Thirteenth Wing bulkhead markings near the rear approach.
+box(0,9.45,-49.8,7.4,.12,.22,black,world);
+for(let i=0;i<15;i++){
+ const stripe=box(-3.35+i*.48,9.54,-49.8,.22,.045,.025,i%2?hazardYellow:black,world);
+ stripe.rotation.z=-.45;
+}
 // Intake warning stripes at the threshold.
 for(let i=0;i<9;i++)box(-3.2+i*.8,.07,8.2,.38,.06,.16,hazardYellow,world);
 // Cell blocks: solid partitions, individual barred doors, inspection windows and ID lamps.
