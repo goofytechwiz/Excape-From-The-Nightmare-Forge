@@ -761,7 +761,7 @@ function update(dt){elapsed+=dt;
    nextDirectorBeat=elapsed+22+Math.random()*19;
    const beat=Math.floor(Math.random()*3);
    if(beat===0){if(!gameSettings.reduceFlashes)directorBlackoutUntil=elapsed+1.15;prisonSound('impact');}
-   else if(beat===1){const side=Math.random()<.5?-1:1,z=[-13,-19.1,-25.2,-31.3,-37.4,-43.5][Math.floor(Math.random()*6)];cellWatcher.position.set(side*10.7,0,z);cellWatcher.visible=true;watcherUntil=elapsed+(gameSettings.reduceFlashes?1.5:3.2);}
+   else if(beat===1){watcherSide=Math.random()<.5?-1:1;const z=[-13,-19.1,-25.2,-31.3,-37.4,-43.5][Math.floor(Math.random()*6)];cellWatcher.position.set(watcherSide*10.7,0,z);cellWatcher.rotation.y=watcherSide<0?-Math.PI/2:Math.PI/2;cellWatcher.visible=true;watcherUntil=elapsed+(gameSettings.reduceFlashes?1.5:3.2);}
    else{prisonSound(Math.random()<.5?'groan':'scrape');}
   }
  // Fluorescents stutter independently, with occasional full blackouts.
@@ -775,18 +775,26 @@ function update(dt){elapsed+=dt;
   prisonSound(['impact','groan','scrape'][Math.floor(Math.random()*3)]);
  }
  if(elapsed>nextWatcher){
-  nextWatcher=elapsed+27+Math.random()*24;
-  watcherUntil=elapsed+2.8+Math.random()*2.2;
+  nextWatcher=elapsed+34+Math.random()*30;
+  watcherSide=Math.random()<.5?-1:1;
+  const z=[-13,-19.1,-25.2,-31.3,-37.4,-43.5][Math.floor(Math.random()*6)];
+  watcherUntil=elapsed+2.0+Math.random()*1.1;
+  cellWatcher.position.set(watcherSide*10.7,0,z);
+  cellWatcher.rotation.y=watcherSide<0?-Math.PI/2:Math.PI/2;
   cellWatcher.visible=true;
-  cellWatcher.position.x=-10.7;
+  watcherEyes.forEach(e=>e.material.emissiveIntensity=0);
+  if(started&&!dead&&!won&&Math.abs(camera.position.z-z)<22) {
+   paDisplay.textContent='CELL BLOCK / MOVEMENT BEHIND THE BARS · '+(watcherSide<0?'WEST':'EAST')+' WING';
+   paUntil=elapsed+3.2;paDisplay.classList.add('show');
+  }
  }
  if(cellWatcher.visible){
-  if(elapsed>watcherUntil){cellWatcher.visible=false;}
+  if(elapsed>watcherUntil){cellWatcher.visible=false;watcherEyes.forEach(e=>e.material.emissiveIntensity=0);}
   else{
-   const fade=Math.min(1,(watcherUntil-elapsed)*1.8);
-   watcherEyes.forEach(e=>e.material.emissiveIntensity=1.8*fade);
-   cellWatcher.position.x=-10.7+Math.sin(elapsed*2.2)*.18;
-   cellWatcher.rotation.y=Math.sin(elapsed*1.7)*.12;
+   const fade=Math.min(1,(watcherUntil-elapsed)*1.5);
+   watcherEyes.forEach(e=>e.material.emissiveIntensity=1.35*fade);
+   cellWatcher.position.x=watcherSide*10.7+Math.sin(elapsed*1.45)*.045;
+   cellWatcher.rotation.y=(watcherSide<0?-Math.PI/2:Math.PI/2)+Math.sin(elapsed*1.1)*.035;
   }
  }
  if(gameSettings.reduceFlashes){fenceArcs.forEach(a=>{a.arc.visible=false;a.glow.intensity=0});nextArcFlash=elapsed+2}else if(elapsed>nextArcFlash){nextArcFlash=elapsed+1.5+Math.random()*1.8;const arc=fenceArcs[Math.floor(Math.random()*fenceArcs.length)];arc.arc.visible=true;arc.until=elapsed+.24+Math.random()*.16;arc.glow.intensity=8;fenceCrackle(.2)}
@@ -807,12 +815,18 @@ for(const [x,z] of [[-4.8,-13], [4.8,-21], [-4.8,-29], [4.8,-37], [0,-45]]){
  horrorLamps.push({lamp,phase:Math.random()*8,base:1.0+Math.random()*.45});
 }
 const cellWatcher=new THREE.Group();world.add(cellWatcher);
-const watcherMat=mat(0x050708,1,0);
-add(new THREE.CylinderGeometry(.22,.32,1.45,7),watcherMat,0,1.25,0,cellWatcher);
-add(new THREE.SphereGeometry(.27,8,7),watcherMat,0,2.18,-.04,cellWatcher);
-add(new THREE.ConeGeometry(.11,.38,6),watcherMat,-.16,2.42,-.02,cellWatcher);
-add(new THREE.ConeGeometry(.11,.38,6),watcherMat,.16,2.42,-.02,cellWatcher);
+const watcherMat=mat(0x030506,1,0);
+// A gaunt, almost human silhouette: narrow shoulders, hanging arms and uneven legs.
+add(new THREE.CylinderGeometry(.19,.27,1.55,7),watcherMat,0,1.27,0,cellWatcher);
+add(new THREE.SphereGeometry(.29,8,7),watcherMat,0,2.23,-.04,cellWatcher);
+add(new THREE.CylinderGeometry(.075,.11,.92,6),watcherMat,-.29,1.45,-.015,cellWatcher,0,0,-.12);
+add(new THREE.CylinderGeometry(.075,.11,.92,6),watcherMat,.29,1.45,-.015,cellWatcher,0,0,.12);
+add(new THREE.CylinderGeometry(.105,.075,.9,6),watcherMat,-.13,.42,0,cellWatcher,0,0,.035);
+add(new THREE.CylinderGeometry(.105,.075,.9,6),watcherMat,.13,.42,0,cellWatcher,0,0,-.035);
+add(new THREE.ConeGeometry(.105,.3,6),watcherMat,-.16,2.47,-.02,cellWatcher);
+add(new THREE.ConeGeometry(.105,.3,6),watcherMat,.16,2.47,-.02,cellWatcher);
 cellWatcher.position.set(-10.7,0,-25.2);cellWatcher.visible=false;
+let watcherSide=-1;
 const watcherEyes=[];
 for(const x of [-.105,.105]){
  const eye=add(new THREE.SphereGeometry(.035,8,6),red,x,2.2,-.285,cellWatcher);
