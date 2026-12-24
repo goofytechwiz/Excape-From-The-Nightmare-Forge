@@ -494,7 +494,14 @@ function openArchive(){
  showModal('FIELD ARCHIVE',body,'CLOSE ARCHIVE');
 }
 $('archive-button').addEventListener('click',openArchive);
-function begin(){if(started){startAudio();return}restoreProgress();started=true;startAudio();saveProgress();$('menu').classList.add('hide');$('hud').classList.add('on');if(!('ontouchstart'in window))renderer.domElement.requestPointerLock?.()}
+let warningAccepted=false;
+function showGameWarning(){
+ $('modalbox').innerHTML='<div style="font-size:10px;letter-spacing:.34em;color:#d99b70;font-weight:900;margin-bottom:16px">KAEVORYN STUDIOS · PLAYER SAFETY</div><h2 style="color:#e8a071">GAME WARNING</h2><p style="text-align:left">This game is an intense first-person horror experience. It contains:</p><ul style="text-align:left;color:#c2c8c6;line-height:1.8;padding-left:22px"><li>Sudden jump scares and threatening encounters</li><li>Disturbing horror imagery and dark environments</li><li>Loud sounds, unsettling audio and sudden impacts</li><li>Flashing lights and electrical effects</li><li>First-person movement and camera motion</li></ul><p style="text-align:left">Take a break or stop playing if you feel uncomfortable, dizzy, or unwell. You can lower audio, adjust movement, and reduce flashing effects in Settings.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="primary" id="warning-continue">I UNDERSTAND — CONTINUE</button><button class="secondary" id="warning-back">BACK</button></div>';
+ $('modal').classList.add('show');
+ $('warning-continue').addEventListener('click',()=>{warningAccepted=true;$('modal').classList.remove('show');begin()});
+ $('warning-back').addEventListener('click',()=>$('modal').classList.remove('show'));
+}
+function begin(){if(!warningAccepted){showGameWarning();return}if(started){startAudio();return}restoreProgress();started=true;startAudio();saveProgress();$('menu').classList.add('hide');$('hud').classList.add('on');if(!('ontouchstart'in window))renderer.domElement.requestPointerLock?.()}
 $('start').onclick=begin;$('how').onclick=()=>showModal('KEEP YOUR DISTANCE','Use the left joystick or WASD to move. Drag the right side of the screen to look. Approach each illuminated console and press USE or E. Restore all three systems, then reach the freight lift. The flashlight slows the hunter. It is not a weapon.','UNDERSTOOD');
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement&&started&&!dead){yaw-=e.movementX*.0018*(gameSettings.look/100);pitch=THREE.MathUtils.clamp(pitch-e.movementY*.0016*(gameSettings.look/100)*(gameSettings.invert?-1:1),-1.05,1.05)}});
 const lookPad=$('look');
