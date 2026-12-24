@@ -372,7 +372,7 @@ function applySettings(){
  camera.fov=gameSettings.fov;camera.updateProjectionMatrix();
  renderer.setPixelRatio(Math.min(devicePixelRatio*(gameSettings.quality/1.2),1.75));
  scene.fog.density=gameSettings.fog/1000;
- $('vignette').style.opacity=String(gameSettings.vignette/35);
+ $('vignette').style.background='radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,'+(gameSettings.vignette/100)+') 100%)';
  flashlight.intensity=190*(gameSettings.flash/100);flashlight.distance=42*(gameSettings.flash/100);
  if(fenceAudio)fenceAudio.master.gain.setTargetAtTime(gameSettings.volume/100*.48,fenceAudio.ctx.currentTime,.06);
  $('hud').classList.toggle('large-ui',gameSettings.largeUI);$('hud').classList.toggle('high-contrast',gameSettings.contrast);
