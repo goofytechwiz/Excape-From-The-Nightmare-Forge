@@ -231,7 +231,8 @@ for(const side of [-1,1])for(let i=0;i<6;i++){
  const z=-13-i*6.1,door=new THREE.Group();
  door.position.set(side*7.0-side*.26,2.7,z);world.add(door);
  for(let k=-4;k<=4;k++)add(new THREE.BoxGeometry(.065,4.4,.065),steelLight,-side*.0,0,k*.23,door);
- const latch=add(new THREE.BoxGeometry(.12,.16,.12),amber,0,2.42,0,door);
+ const latchMat=mat(0x9b6036,.55,.2,{emissive:0x9b6036,emissiveIntensity:0});
+ const latch=add(new THREE.BoxGeometry(.12,.16,.12),latchMat,0,2.42,0,door);
  cellDoorActors.push({door,latch,side,z,activeUntil:0,phase:Math.random()*6});
 }
 // CELL FURNISHINGS — bolted bunks, thin mattresses, shelves and stainless wash fixtures.
