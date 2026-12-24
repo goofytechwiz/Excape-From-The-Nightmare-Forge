@@ -392,15 +392,26 @@ function begin(){if(started){startAudio();return}started=true;startAudio();$('me
 $('start').onclick=begin;$('how').onclick=()=>showModal('KEEP YOUR DISTANCE','Use the left joystick or WASD to move. Drag the right side of the screen to look. Approach each illuminated console and press USE or E. Restore all three systems, then reach the freight lift. The flashlight slows the hunter. It is not a weapon.','UNDERSTOOD');
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement&&started&&!dead){yaw-=e.movementX*.0018;pitch=THREE.MathUtils.clamp(pitch-e.movementY*.0016,-1.05,1.05)}});
 const lookPad=$('look');
- // Android touch uses native touch identifiers so the camera-look finger stays
- // independent from the movement-stick finger.
+ // Whole-screen mobile camera look: any finger drag across the play area rotates
+ // the view. The movement stick continues to receive its own pointer events.
  let lookTouchId=null,lastLookX=0,lastLookY=0;
  function applyLookDelta(dx,dy,sensitivity){yaw-=dx*sensitivity;pitch=THREE.MathUtils.clamp(pitch-dy*sensitivity*.82,-1.05,1.05)}
+ function isControlSurface(node){return !!(node&&node.closest&&node.closest('#menu,#modal,#use,#light'))}
  if('ontouchstart' in window){
-  lookPad.addEventListener('touchstart',e=>{if(!started||dead||lookTouchId!==null)return;const t=e.changedTouches[0];if(!t)return;e.preventDefault();lookTouchId=t.identifier;lastLookX=t.clientX;lastLookY=t.clientY},{passive:false});
-  lookPad.addEventListener('touchmove',e=>{if(lookTouchId===null)return;const t=Array.from(e.changedTouches).find(v=>v.identifier===lookTouchId);if(!t)return;e.preventDefault();applyLookDelta(t.clientX-lastLookX,t.clientY-lastLookY,.006);lastLookX=t.clientX;lastLookY=t.clientY},{passive:false});
+  document.addEventListener('touchstart',e=>{
+   if(!started||dead||lookTouchId!==null||isControlSurface(e.target))return;
+   const t=e.changedTouches[0];if(!t)return;
+   lookTouchId=t.identifier;lastLookX=t.clientX;lastLookY=t.clientY;
+  },{passive:true,capture:true});
+  document.addEventListener('touchmove',e=>{
+   if(lookTouchId===null)return;
+   const t=Array.from(e.changedTouches).find(v=>v.identifier===lookTouchId);if(!t)return;
+   e.preventDefault();applyLookDelta(t.clientX-lastLookX,t.clientY-lastLookY,.006);
+   lastLookX=t.clientX;lastLookY=t.clientY;
+  },{passive:false,capture:true});
   const endTouchLook=e=>{if(lookTouchId!==null&&Array.from(e.changedTouches).some(t=>t.identifier===lookTouchId))lookTouchId=null};
-  lookPad.addEventListener('touchend',endTouchLook,{passive:true});lookPad.addEventListener('touchcancel',endTouchLook,{passive:true});
+  document.addEventListener('touchend',endTouchLook,{passive:true,capture:true});
+  document.addEventListener('touchcancel',endTouchLook,{passive:true,capture:true});
  }else{
   lookPad.addEventListener('pointerdown',e=>{if(!started||dead)return;e.preventDefault();lookState={x:e.clientX,y:e.clientY,id:e.pointerId};lookPad.setPointerCapture(e.pointerId)},{passive:false});
   lookPad.addEventListener('pointermove',e=>{if(!lookState||lookState.id!==e.pointerId)return;e.preventDefault();applyLookDelta(e.clientX-lookState.x,e.clientY-lookState.y,.004);lookState.x=e.clientX;lookState.y=e.clientY},{passive:false});
