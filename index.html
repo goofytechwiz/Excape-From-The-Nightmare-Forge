@@ -131,6 +131,35 @@ for(const side of [-1,1]){
   point(side*12.05,8.2,z,0xff9c42,.18,3);
  }
 }
+// WATER INGRESS & CORROSION — old leaks leave mineral staining, rust runs and shallow floor water.
+const leakStain=mat(0x343d3a,.98,.0,{transparent:true,opacity:.48});
+const rustRun=mat(0x704532,.96,.02,{transparent:true,opacity:.82});
+for(const side of [-1,1]){
+ for(const z of [-12,-24,-36,-46]){
+  // Vertical rust trails below pipe brackets on the inner concrete wall.
+  for(let j=0;j<3;j++){
+   const h=.7+Math.random()*1.25,w=.035+Math.random()*.055;
+   box(side*13.365,7.8-h*.5,z+(j-1)*.22,w,h,.018,rustRun,world);
+  }
+  // Dark mineral bloom around a leaking service penetration.
+  box(side*13.365,8.55,z,.34,.48,.025,leakStain,world);
+  line(side*12.52,8.55,z,side*12.52,7.95,z,.035,steelLight,world);
+  const drip=cylinder(side*12.52,7.78,z,.035,.018,.34,mat(0x46524f,.3,.05,{transparent:true,opacity:.55}),world,8);
+  drip.rotation.z=.08;
+ }
+}
+// Shallow irregular puddles catch a little of the cold ceiling light.
+const puddleMat=mat(0x26383a,.18,.38,{transparent:true,opacity:.58});
+for(const [x,z,sx,sz] of [[-2.7,-17,1.15,.62],[2.9,-23,.8,.48],[-1.8,-31,1.35,.55],[3.1,-40,.95,.7],[-3.4,-46,.72,.42],[.8,-11,.55,.34]]){
+ const puddle=new THREE.Mesh(new THREE.CircleGeometry(1,28),puddleMat);
+ puddle.rotation.x=-Math.PI/2;puddle.position.set(x,.012,z);puddle.scale.set(sx,sz,1);puddle.receiveShadow=true;world.add(puddle);
+}
+// A few broken concrete flakes sit against the cell-block edges, never in the walking lane.
+const debrisMat=mat(0x555956,.98,.02);
+for(const [x,z,r] of [[-6.15,-18,.12],[6.2,-28,.16],[-6.1,-39,.1],[6.15,-45,.13]]){
+ const chip=add(new THREE.DodecahedronGeometry(r,0),debrisMat,x,.12,z,world);
+ chip.rotation.set(Math.random()*.5,Math.random()*3,Math.random()*.4);
+}
 // Intake warning stripes at the threshold.
 for(let i=0;i<9;i++)box(-3.2+i*.8,.07,8.2,.38,.06,.16,hazardYellow,world);
 // Cell blocks: solid partitions, individual barred doors, inspection windows and ID lamps.
