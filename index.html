@@ -368,7 +368,7 @@ const progressKey='facility13-checkpoint-v1';
 function saveProgress(){
  try{
   localStorage.setItem(progressKey,JSON.stringify({
-   x:camera.position.x,yaw,pitch,
+   x:camera.position.x,z:camera.position.z,yaw,pitch,
    seals:seals.map(s=>s.done),
    evidence:evidenceItems.map(e=>e.found),
    savedAt:Date.now()
