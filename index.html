@@ -21,6 +21,8 @@
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.module.js';
 const $=id=>document.getElementById(id);
+// Initialize shared audio state before settings are applied during startup.
+let fenceAudio=null,nextFenceCrackle=0,nextArcFlash=0;
 // Bind title-screen controls immediately, before scene construction, so a later scene issue cannot leave the menu inert.
 $('start').addEventListener('click',e=>{e.preventDefault();begin()},{passive:false});
 $('how').addEventListener('click',e=>{e.preventDefault();showModal('KEEP YOUR DISTANCE','Use the left joystick or WASD to move. Drag the right side of the screen to look. Approach each illuminated console and press USE or E. Restore all three systems, then reach the freight lift. The flashlight slows the hunter. It is not a weapon.','UNDERSTOOD')},{passive:false});
@@ -402,7 +404,6 @@ function nearSeal(){let best=null,d0=3.4;for(const s of seals){if(s.done)continu
 const jackal=new THREE.Group();scene.add(jackal);jackal.visible=false;
 add(new THREE.CylinderGeometry(.27,.4,1.7,7),black,0,1.25,0,jackal);add(new THREE.SphereGeometry(.34,10,8),black,0,2.35,-.08,jackal);add(new THREE.ConeGeometry(.2,.62,6),black,0,2.2,-.42, jackal);for(const side of [-1,1]){add(new THREE.ConeGeometry(.12,.55,5),black,side*.22,2.65,-.03,jackal);add(new THREE.SphereGeometry(.055,8,6),red,side*.14,2.38,-.34,jackal);line(side*.2,1.8,0,side*.33,.25,-.08,.1,black,jackal);line(side*.32,.3,-.08,side*.45,.08,-.2,.06,steelLight,jackal)}
 jackal.position.set(-8,0,-39);
-let fenceAudio=null,nextFenceCrackle=0,nextArcFlash=0;
 function startAudio(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(fenceAudio){if(fenceAudio.ctx.state==='suspended')fenceAudio.ctx.resume().catch(()=>{});return}const a=new C();fenceAudio={ctx:a,master:a.createGain()};fenceAudio.master.gain.value=(gameSettings?gameSettings.volume:100)/100*.48;fenceAudio.master.connect(a.destination);const o=a.createOscillator(),g=a.createGain(),filter=a.createBiquadFilter();o.type='sawtooth';o.frequency.value=58;filter.type='lowpass';filter.frequency.value=115;g.gain.value=.014;o.connect(filter).connect(g).connect(fenceAudio.master);o.start();const sub=a.createOscillator(),sg=a.createGain();sub.type='sine';sub.frequency.value=31;sg.gain.value=.012;sub.connect(sg).connect(fenceAudio.master);sub.start();if(a.state==='suspended')a.resume().catch(()=>{})}catch(e){fenceAudio=null}}
 function fenceCrackle(volume=.2){if(!fenceAudio)return;const a=fenceAudio.ctx;try{const duration=.16+Math.random()*.18,n=Math.floor(a.sampleRate*duration),buf=a.createBuffer(1,n,a.sampleRate),data=buf.getChannelData(0);for(let i=0;i<n;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.4);const src=a.createBufferSource(),filter=a.createBiquadFilter(),gain=a.createGain();src.buffer=buf;filter.type='highpass';filter.frequency.value=950+Math.random()*1500;gain.gain.setValueAtTime(.0001,a.currentTime);gain.gain.exponentialRampToValueAtTime(Math.max(.008,volume),a.currentTime+.012);gain.gain.exponentialRampToValueAtTime(.0001,a.currentTime+duration);src.connect(filter).connect(gain).connect(fenceAudio.master);src.start();src.stop(a.currentTime+duration+.02)}catch(e){}}
 const fenceArcs=[];
