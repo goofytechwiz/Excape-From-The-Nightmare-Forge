@@ -640,7 +640,7 @@ function showGameWarning(){
  $('warning-continue').addEventListener('click',()=>{warningAccepted=true;$('modal').classList.remove('show');begin()});
  $('warning-back').addEventListener('click',()=>{pendingVR=false;$('modal').classList.remove('show')});
 }
-function begin(){if(!warningAccepted){showGameWarning();return}if(started){startAudio();if(pendingVR){pendingVR=false;startVRSession()}return}restoreProgress();started=true;startAudio();saveProgress();$('menu').classList.add('hide');$('hud').classList.add('on');if(!('ontouchstart'in window))renderer.domElement.requestPointerLock?.();if(pendingVR){pendingVR=false;startVRSession()}}
+function begin(){if(!warningAccepted){showGameWarning();return}if(started){startAudio();if(pendingVR){pendingVR=false;startVRSession()}return}restoreProgress();started=true;startAudio();saveProgress();$('menu').classList.add('hide');$('hud').classList.add('on');if(!pendingVR&&!('ontouchstart'in window))renderer.domElement.requestPointerLock?.();if(pendingVR){pendingVR=false;startVRSession()}}
 $('start').onclick=begin;$('how').onclick=()=>showModal('KEEP YOUR DISTANCE','Use the left joystick or WASD to move. Drag the right side of the screen to look. Approach each illuminated console and press USE or E. Restore all three systems, then reach the freight lift. The flashlight slows the hunter. It is not a weapon.','UNDERSTOOD');
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement&&started&&!dead){yaw-=e.movementX*.0018*(gameSettings.look/100);pitch=THREE.MathUtils.clamp(pitch-e.movementY*.0016*(gameSettings.look/100)*(gameSettings.invert?-1:1),-1.05,1.05)}});
 const lookPad=$('look');
