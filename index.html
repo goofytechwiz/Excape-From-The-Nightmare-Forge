@@ -184,7 +184,6 @@ const facilitySigns=[
 for(const [side,z,label,sub] of facilitySigns){
  const plate=box(side*13.34,5.75,z,.075,1.05,2.25,steel,world);
  const face=box(side*13.292,5.75,z,.018,.91,2.08,makeFacilitySign(label,sub),world);
- face.rotation.y=side===1?Math.PI/2:-Math.PI/2;
  // Small amber/red status lamps below each sign.
  box(side*13.28,4.98,z,.12,.2,.62,black,world);
  const indicator=box(side*13.205,4.98,z,.025,.09,.12,label.includes('THIRTEENTH')?red:amber,world);
