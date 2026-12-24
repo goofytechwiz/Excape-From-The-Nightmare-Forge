@@ -363,6 +363,36 @@ const evidenceRecords=[
  {x:3.45,z:-40.2,title:'SEALED DIRECTOR MEMO',body:'DIRECTOR MEMO · LEVEL BLACK. The thirteen are not being held inside the prison. They are being held away from what waits below it. If the freight lift opens, do not follow the lights.'}
 ];
 const evidenceItems=evidenceRecords.map((r,i)=>{box(r.x,.24,r.z,.9,.42,.72,concreteDark,world);box(r.x,.49,r.z,.76,.08,.58,steelLight,world);const file=box(r.x,.59,r.z,.55,.12,.4,mat(0x6c4a35,.92,.05),world);box(r.x,.67,r.z-.04,.36,.018,.025,paint,world);const led=add(new THREE.SphereGeometry(.055,8,8),amber,r.x+.31,.55,r.z-.2,world);const glow=point(r.x,.9,r.z,0xffa35e,.55,3.5);return {...r,file,led,glow,found:false,index:i}});
+// CHECKPOINT SAVE — preserves the last safe interaction, evidence, and restored seals.
+const progressKey='facility13-checkpoint-v1';
+function saveProgress(){
+ try{
+  localStorage.setItem(progressKey,JSON.stringify({
+   x:camera.position.x,yaw,pitch,
+   seals:seals.map(s=>s.done),
+   evidence:evidenceItems.map(e=>e.found),
+   savedAt:Date.now()
+  }));
+ }catch(e){}
+}
+function restoreProgress(){
+ try{
+  const p=JSON.parse(localStorage.getItem(progressKey)||'null');
+  if(!p)return;
+  if(Number.isFinite(p.x)&&Number.isFinite(p.yaw)&&Number.isFinite(p.pitch)){
+   camera.position.x=THREE.MathUtils.clamp(p.x,-12.5,12.5);
+   camera.position.z=Number.isFinite(p.z)?THREE.MathUtils.clamp(p.z,-50,5):camera.position.z;
+   yaw=p.yaw;pitch=THREE.MathUtils.clamp(p.pitch,-1.05,1.05);
+  }
+  if(Array.isArray(p.seals))seals.forEach((s,i)=>{if(p.seals[i]){s.done=true;s.core.material=whiteGlow;s.lamp.color.setHex(0x66e0b2);s.lamp.intensity=2.5}});
+  if(Array.isArray(p.evidence))evidenceItems.forEach((e,i)=>{if(p.evidence[i]){e.found=true;e.file.visible=false;e.led.visible=false;e.glow.visible=false}});
+  const count=evidenceItems.filter(e=>e.found).length;
+  $('archive-count').textContent='EVIDENCE RECOVERED · '+count+' / 3';
+  const restored=seals.filter(s=>s.done).length;
+  if(restored){monsterActive=true;jackal.visible=true}
+  $('objective').textContent=restored===3?'ALL SYSTEMS RESTORED — REACH THE FREIGHT LIFT':restored?'CONTAINMENT SYSTEMS RESTORED: '+restored+' / 3':'RESTORE THE THREE CONTAINMENT SYSTEMS';
+ }catch(e){}
+}
 // Emergency call stations and wall-mounted extinguisher cabinets.
 for(const side of [-1,1])for(let z=-7;z>-49;z-=12){box(side*12.7,2.2,z,.35,1.1,.3,red,world);box(side*12.49,2.2,z,.08,.65,.18,paint,world);cylinder(side*12.45,2.55,z,.08,.08,.1,amber,world,10)}
 // Security cameras with small red status LEDs.
@@ -458,7 +488,7 @@ function makeFenceArc(x,z,rear=false){
 for(const [x,z,rear] of [[-23,19,false],[23,-8,false],[-23,-47,false],[23,30,false],[0,-77,true],[-14,34,true],[-8,34,true],[0,34,true],[8,34,true],[14,34,true]])makeFenceArc(x,z,rear);
 
 function showModal(title,body,button='CONTINUE'){ $('modalbox').innerHTML='<h2>'+title+'</h2><p>'+body+'</p><button class="primary" id="closemodal">'+button+'</button>';$('modal').classList.add('show');$('closemodal').onclick=()=>$('modal').classList.remove('show')}
-function begin(){if(started){startAudio();return}started=true;startAudio();$('menu').classList.add('hide');$('hud').classList.add('on');if(!('ontouchstart'in window))renderer.domElement.requestPointerLock?.()}
+function begin(){if(started){startAudio();return}restoreProgress();started=true;startAudio();saveProgress();$('menu').classList.add('hide');$('hud').classList.add('on');if(!('ontouchstart'in window))renderer.domElement.requestPointerLock?.()}
 $('start').onclick=begin;$('how').onclick=()=>showModal('KEEP YOUR DISTANCE','Use the left joystick or WASD to move. Drag the right side of the screen to look. Approach each illuminated console and press USE or E. Restore all three systems, then reach the freight lift. The flashlight slows the hunter. It is not a weapon.','UNDERSTOOD');
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement&&started&&!dead){yaw-=e.movementX*.0018*(gameSettings.look/100);pitch=THREE.MathUtils.clamp(pitch-e.movementY*.0016*(gameSettings.look/100)*(gameSettings.invert?-1:1),-1.05,1.05)}});
 const lookPad=$('look');
@@ -490,7 +520,7 @@ const lookPad=$('look');
  }
 const stick=$('stick'),knob=$('knob');stick.addEventListener('pointerdown',e=>{stickId=e.pointerId;const r=stick.getBoundingClientRect();origin={x:r.left+r.width/2,y:r.top+r.height/2};stick.setPointerCapture(e.pointerId);stickMove(e)});function stickMove(e){if(e.pointerId!==stickId||!origin)return;let dx=e.clientX-origin.x,dy=e.clientY-origin.y,len=Math.hypot(dx,dy),m=42;if(len>m){dx=dx/len*m;dy=dy/len*m}knob.style.transform='translate('+dx+'px,'+dy+'px)';moveS=dx/m;moveF=-dy/m}function release(){stickId=null;origin=null;moveF=moveS=0;knob.style.transform=''}stick.addEventListener('pointermove',stickMove);stick.addEventListener('pointerup',release);stick.addEventListener('pointercancel',release);
 document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'||e.code==='Space')interact();if(e.code==='KeyF'&&!e.repeat)setLight(!lightOn)});document.addEventListener('keyup',e=>keys[e.code]=false);$('use').onclick=interact;$('light').onclick=()=>setLight(!lightOn);
-function interact(){if(!started||dead||won)return;const evidence=nearEvidence();if(evidence){evidence.found=true;evidence.file.visible=false;evidence.led.visible=false;evidence.glow.visible=false;const count=evidenceItems.filter(e=>e.found).length;$('archive-count').textContent='EVIDENCE RECOVERED · '+count+' / 3';showModal(evidence.title,evidence.body,'RETURN TO THE CORRIDOR');return}const s=nearSeal();if(s){s.done=true;s.core.material=whiteGlow;s.lamp.color.setHex(0x66e0b2);s.lamp.intensity=2.5;const n=seals.filter(x=>x.done).length;$('objective').textContent='CONTAINMENT SYSTEMS RESTORED: '+n+' / 3';if(!monsterActive){monsterActive=true;jackal.visible=true;showModal('SOMETHING HEARD THAT','A heavy impact rolls through the cell block. The hunter is awake. Keep the light on when it gets close.','MOVE');}else if(n===3)$('objective').textContent='ALL SYSTEMS RESTORED — REACH THE FREIGHT LIFT';return}
+function interact(){if(!started||dead||won)return;const evidence=nearEvidence();if(evidence){evidence.found=true;evidence.file.visible=false;evidence.led.visible=false;evidence.glow.visible=false;const count=evidenceItems.filter(e=>e.found).length;$('archive-count').textContent='EVIDENCE RECOVERED · '+count+' / 3';saveProgress();showModal(evidence.title,evidence.body,'RETURN TO THE CORRIDOR');return}const s=nearSeal();if(s){s.done=true;s.core.material=whiteGlow;s.lamp.color.setHex(0x66e0b2);s.lamp.intensity=2.5;saveProgress();const n=seals.filter(x=>x.done).length;$('objective').textContent='CONTAINMENT SYSTEMS RESTORED: '+n+' / 3';if(!monsterActive){monsterActive=true;jackal.visible=true;showModal('SOMETHING HEARD THAT','A heavy impact rolls through the cell block. The hunter is awake. Keep the light on when it gets close.','MOVE');}else if(n===3)$('objective').textContent='ALL SYSTEMS RESTORED — REACH THE FREIGHT LIFT';return}
 if(camera.position.z< -49&&seals.every(x=>x.done)){won=true;showModal('THE LIFT IS MOVING','You escaped the prison. But the lift has stopped between floors. Something is breathing above you.','RETURN TO TITLE');$('closemodal').onclick=()=>location.reload()}}
 function update(dt){elapsed+=dt;
   // HORROR DIRECTOR — varies the pressure with restrained, non-repeating environmental beats.
