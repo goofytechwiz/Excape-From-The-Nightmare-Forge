@@ -355,10 +355,12 @@ for(let i=0;i<5;i++){
  box(x,3.72,-5.735,.72,.86,.009,cctvMaterial(i),world);
 }
 // Operator chair pulled back as if someone left in a hurry.
-box(9.55,1.15,-1.55,1.05,.16,.95,black,world);
-box(9.55,1.85,-1.12,1.0,1.25,.16,steel,world);
-cylinder(9.55,.55,-1.55,.11,.11,.72,steel,world,10);
-for(let a=0;a<5;a++){const ang=a*Math.PI*2/5;line(9.55,.35,-1.55,9.55+Math.cos(ang)*.48,.22,-1.55+Math.sin(ang)*.42,.045,steel,world)}
+const operatorChair=new THREE.Group();operatorChair.position.set(9.55,0,-1.55);world.add(operatorChair);
+add(new THREE.BoxGeometry(1.05,.16,.95),black,0,1.15,0,operatorChair);
+add(new THREE.BoxGeometry(1.0,1.25,.16),steel,0,1.85,.43,operatorChair);
+add(new THREE.CylinderGeometry(.11,.11,.72,10),steel,0,.55,0,operatorChair);
+for(let a=0;a<5;a++){const ang=a*Math.PI*2/5;line(0,.35,0,Math.cos(ang)*.48,.22,Math.sin(ang)*.42,.045,steel,operatorChair)}
+let operatorChairTriggered=false,operatorChairTurn=0;
 // Scattered shift paperwork, a stamped incident folder and a half-finished report.
 for(const [x,z,rot] of [[8.0,-2.72,-.12],[9.0,-2.88,.18],[10.2,-2.68,-.2]]){
  const sheet=box(x,1.145,z,.64,.018,.82,mat(0xc0b9a4,.95,.02),world);
@@ -804,6 +806,17 @@ let nextPAAnnouncement=20+Math.random()*12,paUntil=0,paIndex=0;
 const paDisplay=$('environment-event');
 let nextCellRattle=34+Math.random()*18;
 function update(dt){elapsed+=dt;
+ // The abandoned chair turns only when the player crosses into the guard station.
+ if(!operatorChairTriggered&&Math.hypot(camera.position.x-9.55,camera.position.z+1.55)<5.2){
+  operatorChairTriggered=true;
+  paDisplay.textContent='GUARD STATION / CHAIR MOVEMENT DETECTED';
+  paUntil=elapsed+4.2;paDisplay.classList.add('show');
+ }
+ if(operatorChairTriggered&&operatorChairTurn<1.35){
+  operatorChairTurn=Math.min(1.35,operatorChairTurn+dt*.34);
+  const ease=operatorChairTurn/1.35;
+  operatorChair.rotation.y=1.35*(ease*ease*(3-2*ease));
+ }
  // A single cell rattles at a time, with a short, physical shudder and metal impact.
  if(elapsed>nextCellRattle&&started&&!dead&&!won&&camera.position.z<4&&camera.position.z>-50){
   nextCellRattle=elapsed+38+Math.random()*32;
