@@ -367,6 +367,35 @@ for(const [x,z,rot] of [[8.0,-2.72,-.12],[9.0,-2.88,.18],[10.2,-2.68,-.2]]){
 }
 box(11.0,1.17,-2.78,.72,.08,.9,mat(0x49352c,.9,.08),world);
 box(11.0,1.22,-2.78,.62,.025,.8,mat(0x9b8c70,.95,.02),world);
+// INCIDENT REPORT 013 — the Warden was never entered on the prison register.
+{
+ const reportCanvas=document.createElement('canvas');reportCanvas.width=512;reportCanvas.height=640;
+ const reportCtx=reportCanvas.getContext('2d');
+ reportCtx.fillStyle='#b8ad91';reportCtx.fillRect(0,0,512,640);
+ reportCtx.fillStyle='#514c40';reportCtx.fillRect(24,24,464,592);
+ reportCtx.fillStyle='#c5baa0';reportCtx.fillRect(31,31,450,578);
+ reportCtx.strokeStyle='#6d6250';reportCtx.lineWidth=3;reportCtx.strokeRect(43,43,426,554);
+ reportCtx.fillStyle='#373a35';reportCtx.font='bold 27px monospace';reportCtx.fillText('FACILITY 13  /  INTERNAL',58,82);
+ reportCtx.fillStyle='#6b3028';reportCtx.font='bold 35px monospace';reportCtx.fillText('INCIDENT 013',58,132);
+ reportCtx.fillStyle='#49483f';reportCtx.font='bold 20px monospace';reportCtx.fillText('PERSONNEL / ENTITY REGISTER',58,178);
+ reportCtx.fillRect(58,194,392,3);
+ reportCtx.font='19px monospace';reportCtx.fillText('SUBJECT: THE WARDEN',58,239);
+ reportCtx.fillText('ASSIGNED CELL: NONE',58,278);
+ reportCtx.fillText('AUTHORIZED BY: ———',58,317);
+ reportCtx.fillText('ENTRY DATE: NOT FOUND',58,356);
+ reportCtx.fillStyle='#6b3028';reportCtx.font='bold 25px monospace';reportCtx.fillText('NO MATCH IN ANY ROSTER.',58,421);
+ reportCtx.fillText('NO STAFF RECORD. NO FILE.',58,459);
+ reportCtx.strokeStyle='#6b3028';reportCtx.lineWidth=7;reportCtx.strokeRect(54,492,400,62);
+ reportCtx.font='bold 31px monospace';reportCtx.fillText('DO NOT ADDRESS IT.',68,534);
+ reportCtx.fillStyle='rgba(45,40,32,.18)';
+ for(let n=0;n<110;n++)reportCtx.fillRect(Math.random()*512,Math.random()*640,1+Math.random()*4,1+Math.random()*3);
+ const reportTexture=new THREE.CanvasTexture(reportCanvas);reportTexture.colorSpace=THREE.SRGBColorSpace;
+ const reportMaterial=new THREE.MeshBasicMaterial({map:reportTexture,side:THREE.DoubleSide});
+ const incidentReport=add(new THREE.PlaneGeometry(.54,.68),reportMaterial,8.0,1.163,-2.72,world,-Math.PI/2,-.12,0);
+ incidentReport.renderOrder=3;
+}
+// A red pencil line circles the missing registry entry.
+box(8.0,1.168,-2.72,.43,.004,.018,mat(0x6b3028,.95),world);
 // Radio handset and coiled lead on the desk.
 box(7.55,1.22,-2.65,.34,.16,.52,black,world);
 box(7.55,1.32,-2.65,.2,.025,.22,steelLight,world);
