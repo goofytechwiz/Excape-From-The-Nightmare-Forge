@@ -778,6 +778,16 @@ const lookPad=$('look');
  }
 const stick=$('stick'),knob=$('knob');stick.addEventListener('pointerdown',e=>{stickId=e.pointerId;const r=stick.getBoundingClientRect();origin={x:r.left+r.width/2,y:r.top+r.height/2};stick.setPointerCapture(e.pointerId);stickMove(e)});function stickMove(e){if(e.pointerId!==stickId||!origin)return;let dx=e.clientX-origin.x,dy=e.clientY-origin.y,len=Math.hypot(dx,dy),m=42;if(len>m){dx=dx/len*m;dy=dy/len*m}knob.style.transform='translate('+dx+'px,'+dy+'px)';moveS=dx/m;moveF=-dy/m}function release(){stickId=null;origin=null;moveF=moveS=0;knob.style.transform=''}stick.addEventListener('pointermove',stickMove);stick.addEventListener('pointerup',release);stick.addEventListener('pointercancel',release);
 document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'||e.code==='Space')interact();if(e.code==='KeyF'&&!e.repeat)setLight(!lightOn)});document.addEventListener('keyup',e=>keys[e.code]=false);$('use').onclick=interact;$('light').onclick=()=>setLight(!lightOn);
+function refreshInteractionHint(){
+ const hint=$('hint');if(!hint)return;
+ if(!started||dead||won){hint.textContent='';return}
+ const evidence=nearEvidence(),seal=nearSeal();
+ if(evidence){hint.textContent='E / USE  ·  COLLECT '+evidence.title;return}
+ if(seal){hint.textContent='E / USE  ·  RESTORE CONTAINMENT SEAL '+(seal.index+1)+' / 3';return}
+ if(seals.every(s=>s.done)&&camera.position.z< -48.5&&Math.abs(camera.position.x)<4.2){hint.textContent='E / USE  ·  ACTIVATE FREIGHT LIFT';return}
+ if(!seals.every(s=>s.done)){hint.textContent='THREE CONTAINMENT SYSTEMS REMAIN ACTIVE';return}
+ hint.textContent='ALL SEALS RESTORED  ·  REACH THE FREIGHT LIFT';
+}
 function interact(){if(!started||dead||won)return;const evidence=nearEvidence();if(evidence){evidence.found=true;evidence.file.visible=false;evidence.led.visible=false;evidence.glow.visible=false;const count=evidenceItems.filter(e=>e.found).length;$('archive-count').textContent='EVIDENCE RECOVERED · '+count+' / 3';saveProgress();showModal(evidence.title,evidence.body,'RETURN TO THE CORRIDOR');return}const s=nearSeal();if(s){s.done=true;s.core.material=whiteGlow;s.lamp.color.setHex(0x66e0b2);s.lamp.intensity=2.5;saveProgress();const n=seals.filter(x=>x.done).length;$('objective').textContent='CONTAINMENT SYSTEMS RESTORED: '+n+' / 3';if(!monsterActive){monsterActive=true;jackal.visible=true;showModal('SOMETHING HEARD THAT','A heavy impact rolls through the cell block. The hunter is awake. Keep the light on when it gets close.','MOVE');}else if(n===3)$('objective').textContent='ALL SYSTEMS RESTORED — REACH THE FREIGHT LIFT';return}
 if(camera.position.z< -49&&seals.every(x=>x.done)){won=true;showModal('THE LIFT IS MOVING','You escaped the prison. But the lift has stopped between floors. Something is breathing above you.','RETURN TO TITLE');$('closemodal').onclick=()=>location.reload()}}
 // SUBTLE INTERIOR DUST — slow, low-contrast motes drifting through the abandoned intake corridor.
@@ -805,7 +815,7 @@ const paMessages=[
 let nextPAAnnouncement=20+Math.random()*12,paUntil=0,paIndex=0;
 const paDisplay=$('environment-event');
 let nextCellRattle=34+Math.random()*18;
-function update(dt){elapsed+=dt;
+function update(dt){elapsed+=dt;refreshInteractionHint();
  // The abandoned chair turns only when the player crosses into the guard station.
  if(!operatorChairTriggered&&Math.hypot(camera.position.x-9.55,camera.position.z+1.55)<5.2){
   operatorChairTriggered=true;
