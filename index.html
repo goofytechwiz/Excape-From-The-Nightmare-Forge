@@ -477,6 +477,10 @@ function electricPost(x,z){
  for(const y of [4.2,5.0,5.8,6.55]){
   const arm=box(x+(x<0?-.24:.24),y,z,.58,.12,.14,steel,world);
   cylinder(x+(x<0?-.49:.49),y,z,.11,.11,.18,insulator,world,8);
+  // Ribbed ceramic stand-off, steel terminal shoe and conductor clamp.
+  cylinder(x+(x<0?-.49:.49),y+.13,z,.075,.075,.12,insulator,world,10);
+  box(x+(x<0?-.49:.49),y+.22,z,.24,.055,.18,steelLight,world);
+  box(x+(x<0?-.49:.49),y+.27,z,.12,.035,.22,liveWire,world);
  }
  fencePosts.push({x,z});
 }
@@ -713,17 +717,33 @@ function startAudio(){try{const C=window.AudioContext||window.webkitAudioContext
 function fenceCrackle(volume=.2){if(!fenceAudio)return;const a=fenceAudio.ctx;try{const duration=.16+Math.random()*.18,n=Math.floor(a.sampleRate*duration),buf=a.createBuffer(1,n,a.sampleRate),data=buf.getChannelData(0);for(let i=0;i<n;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.4);const src=a.createBufferSource(),filter=a.createBiquadFilter(),gain=a.createGain();src.buffer=buf;filter.type='highpass';filter.frequency.value=950+Math.random()*1500;gain.gain.setValueAtTime(.0001,a.currentTime);gain.gain.exponentialRampToValueAtTime(Math.max(.008,volume),a.currentTime+.012);gain.gain.exponentialRampToValueAtTime(.0001,a.currentTime+duration);src.connect(filter).connect(gain).connect(fenceAudio.buses.electric);src.start();src.stop(a.currentTime+duration+.02)}catch(e){}}
 const fenceArcs=[];
 function makeFenceArc(x,z,rear=false){
- const points=[];
- for(let i=0;i<=14;i++){
-  const t=i/14,step=(Math.random()-.5)*.46;
-  const along=(t-.5)*2.35;
-  points.push(new THREE.Vector3(x+(rear?along:step),4.35+t*2.37+(i===0||i===14?0:step),z+(rear?step:along)));
+ const group=new THREE.Group();world.add(group);group.visible=false;
+ const makeBolt=(pts,color,opacity)=>{
+  const geo=new THREE.BufferGeometry().setFromPoints(pts);
+  const strand=new THREE.Line(geo,new THREE.LineBasicMaterial({color,transparent:true,opacity,depthWrite:false}));
+  group.add(strand);
+ };
+ // A bright central discharge with uneven branching side leaders.
+ const main=[];
+ for(let i=0;i<=12;i++){
+  const t=i/12,side=(Math.random()-.5)*.34,vertical=(i===0||i===12)?0:(Math.random()-.5)*.5;
+  main.push(new THREE.Vector3(x+(rear?(t-.5)*2.7:side),4.35+t*2.37+vertical,z+(rear?side:(t-.5)*2.7)));
  }
- const geo=new THREE.BufferGeometry().setFromPoints(points);
- const arc=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0xdaf7ff,transparent:true,opacity:1}));
- world.add(arc);arc.visible=false;
- const glow=point(x,5.55,z,0x73d9ff,0,7);
- fenceArcs.push({arc,glow,until:0});
+ makeBolt(main,0xe8fbff,1);
+ makeBolt(main.map(p=>p.clone().add(new THREE.Vector3(0,-.045,0))),0x56cfff,.48);
+ for(let b=0;b<5;b++){
+  const start=2+Math.floor(Math.random()*8),base=main[start],direction=Math.random()<.5?-1:1;
+  const branch=[base.clone()];let px=base.x,pz=base.z,py=base.y;
+  for(let j=1;j<=4;j++){
+   px+=rear?direction*.17:(Math.random()-.5)*.12;
+   pz+=rear?(Math.random()-.5)*.12:direction*.17;
+   py-=.11+Math.random()*.19;
+   branch.push(new THREE.Vector3(px,py,pz));
+  }
+  makeBolt(branch,0xb7f0ff,.88);
+ }
+ const glow=point(x,5.55,z,0x55cfff,0,8);
+ fenceArcs.push({arc:group,glow,until:0});
 }
 for(const [x,z,rear] of [[-23,19,false],[23,-8,false],[-23,-47,false],[23,30,false],[0,-77,true],[-14,34,true],[-8,34,true],[0,34,true],[8,34,true],[14,34,true]])makeFenceArc(x,z,rear);
 
@@ -905,7 +925,16 @@ function update(dt){elapsed+=dt;refreshInteractionHint();
    cellWatcher.rotation.y=(watcherSide<0?-Math.PI/2:Math.PI/2)+Math.sin(elapsed*1.1)*.035;
   }
  }
- if(gameSettings.reduceFlashes){fenceArcs.forEach(a=>{a.arc.visible=false;a.glow.intensity=0});nextArcFlash=elapsed+2}else if(elapsed>nextArcFlash){nextArcFlash=elapsed+1.5+Math.random()*1.8;const arc=fenceArcs[Math.floor(Math.random()*fenceArcs.length)];arc.arc.visible=true;arc.until=elapsed+.24+Math.random()*.16;arc.glow.intensity=8;fenceCrackle(.2)}
+ if(gameSettings.reduceFlashes){
+  // Reduced-flashing mode keeps the live perimeter readable without animated discharges.
+  fenceArcs.forEach(a=>{a.arc.visible=false;a.glow.intensity=0});
+  nextArcFlash=elapsed+2;
+ }else if(elapsed>nextArcFlash){
+  nextArcFlash=elapsed+2.4+Math.random()*2.2;
+  const arc=fenceArcs[Math.floor(Math.random()*fenceArcs.length)];
+  arc.arc.visible=true;arc.until=elapsed+.34+Math.random()*.18;arc.glow.intensity=4.2;
+  fenceCrackle(.11);
+ }
  fenceArcs.forEach(a=>{if(a.arc.visible&&elapsed>a.until){a.arc.visible=false;a.glow.intensity=0}});
  if(fenceAudio&&elapsed>nextFenceCrackle){nextFenceCrackle=elapsed+1.8+Math.random()*3.8;const nearest=Math.min(23-Math.abs(camera.position.x),Math.abs(camera.position.z+77),Math.abs(camera.position.z-34));const proximity=THREE.MathUtils.clamp(1-nearest/24,0,1);if(proximity>.08)fenceCrackle(.05+proximity*.28)}
  fencePulse.intensity=.45+Math.max(0,Math.sin(elapsed*5.5))*1.6;fencePulse.position.z=30+Math.sin(elapsed*1.7)*38;sirenLights.forEach(s=>{const pulse=.25+Math.max(0,Math.sin(elapsed*3.8+s.phase))*2.1;s.glow.intensity=pulse;s.beacon.material.emissiveIntensity=.4+pulse});const wantsOpen=camera.position.z<12&&Math.abs(camera.position.x)<4.25;doorOpen=THREE.MathUtils.damp(doorOpen,wantsOpen?1:0,4,dt);entryLeaves.forEach(d=>{d.g.position.x=d.side*(2.78+doorOpen*4.9)});
