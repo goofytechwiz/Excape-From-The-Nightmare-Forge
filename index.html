@@ -57,6 +57,8 @@ const moon=new THREE.DirectionalLight(0xc5d5e0,1.25);moon.position.set(-18,28,18
 function mat(color,rough=.8,metal=.1,extra={}){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal,...extra})}
 const concrete=mat(0x4a4d4b,.96,.02),concreteDark=mat(0x252b2d,.94,.12),steel=mat(0x202a2e,.48,.78),steelLight=mat(0x697274,.52,.72),black=mat(0x101719,.65,.7),rust=mat(0x694332,.9,.25),floorMat=mat(0x303637,.9,.22),paint=mat(0xc0b49a,.92,.03),glass=mat(0x203338,.2,.55,{transparent:true,opacity:.42}),glassLit=mat(0x253c40,.25,.4,{emissive:0x142c31,emissiveIntensity:.55}),red=mat(0x671b16,.45,.35,{emissive:0x9d160c,emissiveIntensity:1.8}),amber=mat(0xa86b2f,.45,.4,{emissive:0x8b4311,emissiveIntensity:1.1}),whiteGlow=mat(0xc5d2cf,.25,.1,{emissive:0x91a7a5,emissiveIntensity:2.1});
 const hazardYellow=mat(0xb18a3d,.78,.18);
+// Keep the facility shell opaque from both the yard and interior viewpoints.
+concrete.side=THREE.DoubleSide;concrete.needsUpdate=true;concreteDark.side=THREE.DoubleSide;concreteDark.needsUpdate=true;
 const add=(geo,material,x,y,z,parent=scene,rx=0,ry=0,rz=0)=>{const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m};
 const box=(x,y,z,w,h,d,m,p=scene)=>add(new THREE.BoxGeometry(w,h,d),m,x,y,z,p);
 const cylinder=(x,y,z,r1,r2,h,m,p=scene,seg=12)=>add(new THREE.CylinderGeometry(r1,r2,h,seg),m,x,y,z,p);
@@ -689,11 +691,13 @@ const keys={};let xrPressed={};let moveF=0,moveS=0,smoothF=0,smoothS=0,yaw=0,pit
 function collides(x,z){
  const r=.38;
  // The player can use the full courtyard and the full interior width.
- if(x < -19+r || x > 19-r || z > 38-r || z < -68+r)return true;
+ if(x < -22.62 || x > 22.62 || z > 38-r || z < -76.62)return true;
  // Continuous side walls: no slipping around or through the prison shell.
  if(z > -53.2 && z < 8.85 && (x > 13.25-r && x < 14.45+r || x < -13.25+r && x > -14.45-r))return true;
- // Closed rear wall and containment bulkhead.
+ // Closed rear wall and containment bulkhead. Keep both outside service lanes open.
  if(z < -52.45+r && Math.abs(x)<14.25)return true;
+ // The rear perimeter fence is the final boundary; the whole loading apron stays walkable.
+ if(z < -76.62)return true;
  // Front facade wings and reinforced shoulders. Keep the central intake clear.
  if(z > 7.35-r && z < 8.7+r && Math.abs(x)>7.05-r && Math.abs(x)<14.3)return true;
  if(z > 6.75-r && z < 8.8+r && Math.abs(x)>5.48-r && Math.abs(x)<7.35+r)return true;
@@ -712,7 +716,22 @@ function nearEvidence(){let best=null,d0=2.7;for(const e of evidenceItems){if(e.
 const jackal=new THREE.Group();scene.add(jackal);jackal.visible=false;
 add(new THREE.CylinderGeometry(.27,.4,1.7,7),black,0,1.25,0,jackal);add(new THREE.SphereGeometry(.34,10,8),black,0,2.35,-.08,jackal);add(new THREE.ConeGeometry(.2,.62,6),black,0,2.2,-.42, jackal);for(const side of [-1,1]){add(new THREE.ConeGeometry(.12,.55,5),black,side*.22,2.65,-.03,jackal);add(new THREE.SphereGeometry(.055,8,6),red,side*.14,2.38,-.34,jackal);line(side*.2,1.8,0,side*.33,.25,-.08,.1,black,jackal);line(side*.32,.3,-.08,side*.45,.08,-.2,.06,steelLight,jackal)}
 jackal.position.set(-8,0,-39);
-function startAudio(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(fenceAudio){if(fenceAudio.ctx.state==='suspended')fenceAudio.ctx.resume().catch(()=>{});return}const a=new C();fenceAudio={ctx:a,master:a.createGain(),buses:{}};fenceAudio.master.gain.value=(gameSettings?gameSettings.volume:100)/100*.48;fenceAudio.master.connect(a.destination);for(const name of ['ambience','electric','impacts','entities']){const bus=a.createGain();bus.gain.value=(gameSettings?gameSettings[name]:100)/100;bus.connect(fenceAudio.master);fenceAudio.buses[name]=bus}const o=a.createOscillator(),g=a.createGain(),filter=a.createBiquadFilter();o.type='sawtooth';o.frequency.value=58;filter.type='lowpass';filter.frequency.value=115;g.gain.value=.014;o.connect(filter).connect(g).connect(fenceAudio.buses.ambience);o.start();const sub=a.createOscillator(),sg=a.createGain();sub.type='sine';sub.frequency.value=31;sg.gain.value=.012;sub.connect(sg).connect(fenceAudio.buses.ambience);sub.start();if(a.state==='suspended')a.resume().catch(()=>{})}catch(e){fenceAudio=null}}
+function startAudio(){try{
+ const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+ if(fenceAudio){if(fenceAudio.ctx.state==='suspended')fenceAudio.ctx.resume().catch(()=>{});return}
+ const a=new C();fenceAudio={ctx:a,master:a.createGain(),buses:{}};
+ fenceAudio.master.gain.value=(gameSettings?gameSettings.volume:100)/100*.58;fenceAudio.master.connect(a.destination);
+ for(const name of ['ambience','electric','impacts','entities']){const bus=a.createGain();bus.gain.value=(gameSettings?gameSettings[name]:100)/100;bus.connect(fenceAudio.master);fenceAudio.buses[name]=bus}
+ // Layered substation hum: a low mains tone, a detuned motor rumble and filtered air.
+ const hum=a.createOscillator(),humGain=a.createGain(),humFilter=a.createBiquadFilter();
+ hum.type='sawtooth';hum.frequency.value=58.7;humFilter.type='lowpass';humFilter.frequency.value=145;humGain.gain.value=.026;
+ hum.connect(humFilter).connect(humGain).connect(fenceAudio.buses.ambience);hum.start();
+ const sub=a.createOscillator(),subGain=a.createGain();sub.type='sine';sub.frequency.value=29.4;subGain.gain.value=.024;sub.connect(subGain).connect(fenceAudio.buses.ambience);sub.start();
+ const motor=a.createOscillator(),motorGain=a.createGain(),motorFilter=a.createBiquadFilter();motor.type='triangle';motor.frequency.value=43.2;motorFilter.type='lowpass';motorFilter.frequency.value=82;motorGain.gain.value=.018;motor.connect(motorFilter).connect(motorGain).connect(fenceAudio.buses.ambience);motor.start();
+ const airBuffer=a.createBuffer(1,a.sampleRate*3,a.sampleRate),airData=airBuffer.getChannelData(0);for(let i=0;i<airData.length;i++)airData[i]=(Math.random()*2-1)*.22;
+ const air=a.createBufferSource(),airFilter=a.createBiquadFilter(),airGain=a.createGain();air.buffer=airBuffer;air.loop=true;airFilter.type='lowpass';airFilter.frequency.value=330;airGain.gain.value=.035;air.connect(airFilter).connect(airGain).connect(fenceAudio.buses.ambience);air.start();
+ if(a.state==='suspended')a.resume().catch(()=>{});
+ }catch(e){fenceAudio=null}}
 function fenceCrackle(volume=.2){if(!fenceAudio)return;const a=fenceAudio.ctx;try{const duration=.16+Math.random()*.18,n=Math.floor(a.sampleRate*duration),buf=a.createBuffer(1,n,a.sampleRate),data=buf.getChannelData(0);for(let i=0;i<n;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.4);const src=a.createBufferSource(),filter=a.createBiquadFilter(),gain=a.createGain();src.buffer=buf;filter.type='highpass';filter.frequency.value=950+Math.random()*1500;gain.gain.setValueAtTime(.0001,a.currentTime);gain.gain.exponentialRampToValueAtTime(Math.max(.008,volume),a.currentTime+.012);gain.gain.exponentialRampToValueAtTime(.0001,a.currentTime+duration);src.connect(filter).connect(gain).connect(fenceAudio.buses.electric);src.start();src.stop(a.currentTime+duration+.02)}catch(e){}}
 const fenceArcs=[];
 function makeFenceArc(x,z,rear=false){
@@ -925,8 +944,8 @@ function update(dt){elapsed+=dt;refreshInteractionHint();
   }
  }
  if(gameSettings.reduceFlashes){
-  // Reduced-flashing mode keeps the live perimeter readable without animated discharges.
-  fenceArcs.forEach(a=>{a.arc.visible=false;a.glow.intensity=0});
+  // Safe default: visible, steady electrical filaments with no flicker or pulsing.
+  fenceArcs.forEach(a=>{a.arc.visible=true;a.glow.intensity=.42});
   nextArcFlash=elapsed+2;
  }else if(elapsed>nextArcFlash){
   nextArcFlash=elapsed+2.4+Math.random()*2.2;
@@ -934,8 +953,8 @@ function update(dt){elapsed+=dt;refreshInteractionHint();
   arc.arc.visible=true;arc.until=elapsed+.34+Math.random()*.18;arc.glow.intensity=4.2;
   fenceCrackle(.11);
  }
- fenceArcs.forEach(a=>{if(a.arc.visible&&elapsed>a.until){a.arc.visible=false;a.glow.intensity=0}});
- if(fenceAudio&&elapsed>nextFenceCrackle){nextFenceCrackle=elapsed+1.8+Math.random()*3.8;const nearest=Math.min(23-Math.abs(camera.position.x),Math.abs(camera.position.z+77),Math.abs(camera.position.z-34));const proximity=THREE.MathUtils.clamp(1-nearest/24,0,1);if(proximity>.08)fenceCrackle(.05+proximity*.28)}
+ if(!gameSettings.reduceFlashes)fenceArcs.forEach(a=>{if(a.arc.visible&&elapsed>a.until){a.arc.visible=false;a.glow.intensity=0}});
+ if(fenceAudio&&!gameSettings.reduceFlashes&&elapsed>nextFenceCrackle){nextFenceCrackle=elapsed+2.1+Math.random()*3.2;const nearest=Math.min(23-Math.abs(camera.position.x),Math.abs(camera.position.z+77),Math.abs(camera.position.z-34));const proximity=THREE.MathUtils.clamp(1-nearest/24,0,1);if(proximity>.08)fenceCrackle(.045+proximity*.2)}
  fencePulse.intensity=.45+Math.max(0,Math.sin(elapsed*5.5))*1.6;fencePulse.position.z=30+Math.sin(elapsed*1.7)*38;sirenLights.forEach(s=>{const pulse=.25+Math.max(0,Math.sin(elapsed*3.8+s.phase))*2.1;s.glow.intensity=pulse;s.beacon.material.emissiveIntensity=.4+pulse});const wantsOpen=camera.position.z<12&&Math.abs(camera.position.x)<4.25;doorOpen=THREE.MathUtils.damp(doorOpen,wantsOpen?1:0,4,dt);entryLeaves.forEach(d=>{d.g.position.x=d.side*(2.78+doorOpen*4.9)});
 if(renderer.xr.isPresenting){const xrView=renderer.xr.getCamera(camera).cameras[0];if(xrView){const viewDir=new THREE.Vector3();xrView.getWorldDirection(viewDir);yaw=Math.atan2(-viewDir.x,-viewDir.z)}const session=renderer.xr.getSession();for(const source of (session?.inputSources||[])){const gp=source.gamepad;if(!gp)continue;if(source.handedness==='left'&&gp.axes.length>=4){moveF=-gp.axes[3];moveS=gp.axes[2];if(Math.abs(moveF)<.16)moveF=0;if(Math.abs(moveS)<.16)moveS=0}const trigger=!!gp.buttons[0]?.pressed,flash=!!gp.buttons[4]?.pressed;if(trigger&&!xrPressed[source.handedness+'-trigger'])interact();if(flash&&!xrPressed[source.handedness+'-flash'])setLight(!lightOn);xrPressed[source.handedness+'-trigger']=trigger;xrPressed[source.handedness+'-flash']=flash}}let f=moveF,s=moveS;if(keys.KeyW||keys.ArrowUp)f++;if(keys.KeyS||keys.ArrowDown)s--;if(keys.KeyA||keys.ArrowLeft)s--;if(keys.KeyD||keys.ArrowRight)s++;const n=Math.hypot(f,s);if(n>1){f/=n;s/=n}const response=(Math.abs(f)+Math.abs(s))>.02?11:15;smoothF=THREE.MathUtils.damp(smoothF,f,response,dt);smoothS=THREE.MathUtils.damp(smoothS,s,response,dt);const speed=(keys.ShiftLeft?6.3:4.3)*(gameSettings.speed/100);const dx=(-Math.sin(yaw)*smoothF+Math.cos(yaw)*smoothS)*speed*dt,dz=(-Math.cos(yaw)*smoothF-Math.sin(yaw)*smoothS)*speed*dt;move(dx,dz);camera.position.y=renderer.xr.isPresenting?0:1.7;if(!renderer.xr.isPresenting){viewYaw=THREE.MathUtils.damp(viewYaw,yaw,gameSettings.motion?11:20,dt);viewPitch=THREE.MathUtils.damp(viewPitch,pitch,gameSettings.motion?11:20,dt);camera.rotation.set(viewPitch,viewYaw,0,'YXZ');}
 refreshInteractionHint();
@@ -970,17 +989,21 @@ for(const x of [-.105,.105]){
 }
 let nextWatcher=22+Math.random()*12,watcherUntil=0,nextPrisonSound=8;
 function prisonSound(kind){
- if(!fenceAudio)return;
- const a=fenceAudio.ctx,now=a.currentTime;
+ if(!fenceAudio)return;const a=fenceAudio.ctx,now=a.currentTime;
  try{
-  const osc=a.createOscillator(),gain=a.createGain(),filter=a.createBiquadFilter();
-  osc.type=kind==='impact'?'triangle':'sawtooth';
-  osc.frequency.setValueAtTime(kind==='impact'?58:kind==='groan'?74:210,now);
-  osc.frequency.exponentialRampToValueAtTime(kind==='impact'?25:kind==='groan'?39:95,now+(kind==='impact'?.8:1.7));
-  filter.type='lowpass';filter.frequency.value=kind==='scrape'?520:180;
-  gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(kind==='impact'?.24:.075,now+.025);
-  gain.gain.exponentialRampToValueAtTime(.0001,now+(kind==='impact'?.95:2.0));
-  osc.connect(filter).connect(gain).connect(kind==='groan'?fenceAudio.buses.entities:fenceAudio.buses.impacts);osc.start(now);osc.stop(now+2.1);
+  const bus=kind==='groan'?fenceAudio.buses.entities:fenceAudio.buses.impacts;
+  if(kind==='impact'){
+   // Heavy steel door hit: a short broadband attack followed by two resonant body tones.
+   const n=Math.floor(a.sampleRate*.42),buf=a.createBuffer(1,n,a.sampleRate),data=buf.getChannelData(0);
+   for(let i=0;i<n;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.4);
+   const src=a.createBufferSource(),nf=a.createBiquadFilter(),ng=a.createGain();src.buffer=buf;nf.type='lowpass';nf.frequency.value=680;ng.gain.setValueAtTime(.0001,now);ng.gain.exponentialRampToValueAtTime(.22,now+.008);ng.gain.exponentialRampToValueAtTime(.0001,now+.42);src.connect(nf).connect(ng).connect(bus);src.start(now);
+   [54,91,147].forEach((hz,i)=>{const o=a.createOscillator(),g=a.createGain(),f=a.createBiquadFilter();o.type='triangle';o.frequency.setValueAtTime(hz,now);o.frequency.exponentialRampToValueAtTime(hz*.68,now+.65);f.type='lowpass';f.frequency.value=260+i*120;g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.085/(i+1),now+.012);g.gain.exponentialRampToValueAtTime(.0001,now+.72);o.connect(f).connect(g).connect(bus);o.start(now);o.stop(now+.75)});
+  }else if(kind==='groan'){
+   [63,66.5].forEach((hz,i)=>{const o=a.createOscillator(),g=a.createGain(),f=a.createBiquadFilter();o.type='sine';o.frequency.setValueAtTime(hz,now);o.frequency.linearRampToValueAtTime(hz*.72,now+1.8);f.type='lowpass';f.frequency.value=190;g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.095,now+.2);g.gain.exponentialRampToValueAtTime(.0001,now+2.0);o.connect(f).connect(g).connect(bus);o.start(now);o.stop(now+2.05)});
+  }else{
+   const n=Math.floor(a.sampleRate*1.15),buf=a.createBuffer(1,n,a.sampleRate),data=buf.getChannelData(0);for(let i=0;i<n;i++)data[i]=(Math.random()*2-1)*(.55+.45*Math.sin(i/a.sampleRate*9));
+   const src=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();src.buffer=buf;f.type='bandpass';f.frequency.setValueAtTime(900,now);f.frequency.exponentialRampToValueAtTime(260,now+1.1);f.Q.value=1.2;g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.09,now+.06);g.gain.exponentialRampToValueAtTime(.0001,now+1.12);src.connect(f).connect(g).connect(bus);src.start(now);
+  }
  }catch(e){}
 }
 
