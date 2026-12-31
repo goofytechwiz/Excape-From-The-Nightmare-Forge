@@ -621,11 +621,10 @@ function restoreProgress(){
  try{
   const p=JSON.parse(localStorage.getItem(progressKey)||'null');
   if(!p)return;
-  if(Number.isFinite(p.x)&&Number.isFinite(p.yaw)&&Number.isFinite(p.pitch)){
-   camera.position.x=THREE.MathUtils.clamp(p.x,-12.5,12.5);
-   camera.position.z=Number.isFinite(p.z)?THREE.MathUtils.clamp(p.z,-50,5):camera.position.z;
-   yaw=p.yaw;pitch=THREE.MathUtils.clamp(p.pitch,-1.05,1.05);
-  }
+  // Every new session begins outside Facility 13. Checkpoints preserve collected
+  // evidence and restored seals, but never drop the player back into the prison.
+  camera.position.set(0,1.7,25);
+  yaw=0;pitch=0;
   if(Array.isArray(p.seals))seals.forEach((s,i)=>{if(p.seals[i]){s.done=true;s.core.material=whiteGlow;s.lamp.color.setHex(0x66e0b2);s.lamp.intensity=2.5}});
   if(Array.isArray(p.evidence))evidenceItems.forEach((e,i)=>{if(p.evidence[i]){e.found=true;e.file.visible=false;e.led.visible=false;e.glow.visible=false}});
   const count=evidenceItems.filter(e=>e.found).length;
